@@ -13,6 +13,10 @@ Tout tourne dans Docker, par mise (depuis la racine du dépôt) :
   applique Rector, `test:db` prépare la base de test).
 - Schéma de base : modifier les entités, puis `mise run api:console -- doctrine:migrations:diff`, relire la migration
   et lui écrire une description. Elle suit les règles de déploiement ci-dessous.
+- PunPHP est à l'essai (`mise run api:pun`, job CI informatif) : `pun.toml` reste équivalent à
+  `.php-cs-fixer.dist.php`, `rector.php` et `phpstan.dist.neon`. Une règle changée dans l'un d'eux se reporte dans
+  `pun.toml` (`vendor/bin/pun migrate --dry-run` montre l'écart). Les outils d'origine décident ; Pun ne corrige
+  jamais rien (`pun check` sans `--fix`).
 - Nouvelle capacité : `mise run api:composer -- require <paquet>` et laisser la recette Flex écrire la configuration.
 
 ## Déploiement sans interruption

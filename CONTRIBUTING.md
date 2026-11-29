@@ -122,6 +122,7 @@ npm run qa:front      # = npm run lint && npm run typecheck && npm test
 | `mise run qa:front` | `npm run qa:front` | jeu : lint, types, puis `test` |
 | `mise run qa:back` | — | API : `oas:lint`, puis `api:qa` (Docker) |
 | `mise run qa` | — | `qa:front` puis `qa:back`, sans tests de bout en bout |
+| `mise run api:pun` | — | essai de PunPHP sur l'API (`pun check`, configuration équivalente à nos outils) : informatif, hors `qa` |
 | `mise run report` | `npx playwright show-report` | ouvre le rapport HTML du dernier passage (`playwright-report/`) |
 | `mise run ci` | — | ce que fait le job du jeu dans la CI : `install`, `audit`, `qa:front`, `oas:lint`, `test:e2e` |
 

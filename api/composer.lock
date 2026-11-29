@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "03783790d54a89c2b41e3abb71c891a0",
+    "content-hash": "c93c25d79406aaf9352fcdc8ca3a2765",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -10068,6 +10068,50 @@
                 }
             ],
             "time": "2026-11-09T06:31:27+00:00"
+        },
+        {
+            "name": "shipfastlabs/pun",
+            "version": "v0.4.4",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/shipfastlabs/pun.git",
+                "reference": "8e1058b8fdcc29f5fb7d06492d3899870229e026"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/shipfastlabs/pun/zipball/8e1058b8fdcc29f5fb7d06492d3899870229e026",
+                "reference": "8e1058b8fdcc29f5fb7d06492d3899870229e026",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.3"
+            },
+            "bin": [
+                "composer/bin/pun"
+            ],
+            "type": "library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Pun formats, lints, and analyses PHP 8.3+ projects in one Rust binary. Downloads the native binary on first run.",
+            "homepage": "https://github.com/shipfastlabs/pun",
+            "keywords": [
+                "PHPStan",
+                "Pint",
+                "dev",
+                "formatter",
+                "laravel",
+                "linter",
+                "php",
+                "rector",
+                "static analysis"
+            ],
+            "support": {
+                "issues": "https://github.com/shipfastlabs/pun/issues",
+                "source": "https://github.com/shipfastlabs/pun/tree/v0.4.4"
+            },
+            "time": "2026-11-26T02:30:37+00:00"
         },
         {
             "name": "staabm/side-effects-detector",

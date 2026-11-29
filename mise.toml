@@ -144,6 +144,10 @@ run = [
 description = "API quality: style, Rector, config lint, PHPStan, deptrac, dependency audit, schema vs migrations, PHPUnit (in the php container)"
 run = "docker compose exec php composer qa"
 
+[tasks."api:pun"]
+description = "PunPHP trial: pun check (format, lint, analyse) with a pun.toml equivalent to our tools. Informational, not part of qa"
+run = "docker compose exec php vendor/bin/pun check --no-agent"
+
 [tasks."api:console"]
 description = "Symfony console in the php container: mise run api:console -- debug:router"
 run = "docker compose exec php bin/console"

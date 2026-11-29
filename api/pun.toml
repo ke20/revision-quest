@@ -1,0 +1,240 @@
+# Essai de PunPHP (https://punphp.com), à côté des outils d'origine qui restent la référence : PHP-CS-Fixer,
+# Rector et PHPStan. Ce fichier leur est équivalent, pour comparer à égalité ; il ne décide rien (hors de composer qa).
+# Écrit par `pun migrate` à partir de .php-cs-fixer.dist.php, rector.php et phpstan.dist.neon. Quand l'un d'eux
+# change : `pun migrate --dry-run` montre l'écart. `pun migrate` réécrit aussi les commentaires @phpstan-ignore en
+# @pun-ignore : les remettre (git checkout), PHPStan en a besoin.
+[files]
+exclude = ["var"]
+
+[extensions]
+phpunit = "on"
+
+[format]
+preset = "empty"
+not-path = ["config/bundles.php", "config/reference.php"]
+
+[format.rules]
+"comments/align-multiline" = true
+"functions/backtick-to-shell-exec" = true
+"operators/binary-spacing" = true
+"statements/blank-line-before" = ["return"]
+"statements/braces-position" = { allow-single-line-anonymous-functions = true, allow-single-line-empty-anonymous-classes = true }
+"classes/member-separation" = { elements = { method = "one" } }
+"classes/definition" = { single-line = true }
+"casing/class-reference" = true
+"imports/clean-namespace" = true
+"operators/concat-spacing" = true
+"statements/declare-parentheses" = true
+"tags/echo-syntax" = true
+"control-flow/empty-loop-body" = "braces"
+"control-flow/empty-loop-condition" = true
+"imports/fully-qualified-strict-types" = true
+"functions/declaration" = { closure-fn-spacing = "one" }
+"imports/global-namespace" = { import-classes = false, import-constants = false, import-functions = false }
+"control-flow/include" = true
+"operators/increment-style" = true
+"casing/integer-literals" = true
+"tags/linebreak-after-opening" = true
+"casing/magic-constants" = true
+"casing/magic-methods" = true
+"functions/argument-spacing" = { after-heredoc = true, on-multiline = "ignore" }
+"casing/native-functions" = true
+"casing/native-types" = true
+"functions/no-alias-construct-call" = true
+"control-flow/no-alternative-syntax" = true
+"strings/no-binary" = true
+"phpdoc/no-blank-line-after" = true
+"comments/no-empty" = true
+"phpdoc/no-empty" = true
+"whitespace/no-extra-blank-lines" = ["attribute", "case", "continue", "curly-brace-block", "default", "extra", "parenthesis-brace-block", "square-brace-block", "switch", "throw", "use"]
+"imports/no-leading-namespace-whitespace" = true
+"statements/no-mixed-echo-print" = true
+"arrays/no-multiline-double-arrow" = true
+"casts/no-short-bool" = true
+"statements/no-space-before-semicolon" = true
+"arrays/no-space-around-offset" = true
+"arrays/no-trailing-comma-single-line" = true
+"control-flow/no-unneeded-braces" = { namespaces = true }
+"control-flow/no-unneeded-parentheses" = ["break", "clone", "continue", "echo-print", "negative-instanceof", "others", "return", "switch-case", "yield", "yield-from"]
+"imports/no-unneeded-alias" = true
+"casts/no-unset" = true
+"operators/no-useless-concat" = true
+"arrays/no-space-before-comma" = { after-heredoc = true }
+"arrays/index-brace" = true
+"types/nullable-for-null-default" = true
+"operators/no-space-around-arrow" = true
+"operators/linebreak" = { only-booleans = true }
+"imports/ordered" = { order = ["class", "function", "const"], sort = "alphabetical" }
+"phpunit/fqcn-annotation" = true
+"phpdoc/align" = { align = "left" }
+"phpdoc/annotation-without-dot" = true
+"phpdoc/indent" = true
+"phpdoc/inline-tag" = true
+"phpdoc/no-alias-tag" = { replacements = { const = "var", link = "see", property-read = "property", property-write = "property", type = "var" } }
+"phpdoc/order" = ["param", "return", "throws"]
+"phpdoc/return-self-reference" = true
+"phpdoc/scalar" = ["boolean", "callback", "double", "integer", "never-return", "never-returns", "no-return", "real", "str"]
+"phpdoc/single-line-var-spacing" = true
+"phpdoc/summary" = true
+"phpdoc/tag-type" = { tags = { inheritDoc = "inline" } }
+"phpdoc/trim" = true
+"phpdoc/trim-blank-lines" = true
+"phpdoc/types" = true
+"phpdoc/types-order" = { null-position = "last", sort = "none" }
+"phpdoc/var-order" = true
+"phpdoc/var-without-name" = true
+"statements/semicolon-after-instruction" = true
+"strings/complex-variable" = true
+"imports/single-per-statement" = true
+"comments/single-line-spacing" = true
+"comments/single-line-style" = ["hash"]
+"functions/single-line-throw" = true
+"strings/single-quote" = true
+"statements/space-around-construct" = true
+"statements/space-after-semicolon" = { remove-in-empty-for-expressions = true }
+"operators/standardize-increment" = true
+"operators/standardize-not-equals" = true
+"whitespace/statement-indentation" = { stick-comment-to-next-continuous-control-statement = true }
+"arrays/trailing-comma-multiline" = { after-heredoc = true, elements = ["array-destructuring", "arrays", "match", "parameters"] }
+"arrays/trim-spaces" = true
+"types/declaration-spacing" = ["function", "property"]
+"operators/unary-spacing" = true
+"arrays/space-after-comma" = true
+"control-flow/yoda" = true
+"types/nullable-syntax" = true
+"types/ordered" = { null-position = "last", sort = "none" }
+"classes/single-member-per-statement" = true
+"types/union-spacing" = true
+"arrays/indentation" = true
+"arrays/syntax" = true
+"attributes/no-block-spaces" = true
+"casts/spacing" = true
+"operators/new-parentheses" = { anonymous-class = false }
+"tags/blank-line-after-opening" = true
+"imports/blank-line-between-groups" = true
+"imports/blank-lines-before-namespace" = true
+"types/compact-nullable" = true
+"statements/declare-equal" = true
+"casts/lowercase" = true
+"casing/static-reference" = true
+"classes/modifier-keywords" = true
+"classes/no-blank-line-after-opening" = true
+"imports/no-leading-slash" = true
+"whitespace/no-blank-line-whitespace" = true
+"functions/return-type-spacing" = true
+"casts/short-scalar" = true
+"classes/single-trait-per-statement" = true
+"operators/ternary-spacing" = true
+"imports/blank-line-after-namespace" = true
+"casing/constants" = true
+"control-flow/braces" = true
+"control-flow/continuation-position" = true
+"control-flow/elseif" = true
+"whitespace/indentation-type" = true
+"whitespace/line-ending" = true
+"casing/keywords" = true
+"control-flow/no-break-comment" = true
+"tags/no-closing" = true
+"statements/one-per-line" = true
+"operators/no-space-around-double-colon" = true
+"functions/no-space-after-name" = true
+"whitespace/no-trailing" = true
+"comments/no-trailing-whitespace" = true
+"whitespace/final-newline" = true
+"imports/blank-line-after" = true
+"whitespace/inside-parentheses" = true
+"control-flow/switch-case-colon" = true
+"control-flow/switch-case-space" = true
+"whitespace/encoding" = true
+"tags/full-opening" = true
+
+[lint]
+sets = ["rector/dead-code", "rector/code-quality", "rector/type-declaration", "rector/php-polyfills", "rector/php-sets"]
+exclude = ["config", "migrations", "public", "rector.php"]
+
+[lint.rules]
+"refactor/rename-phpdoc-tag" = { replacements = { inheritDocs = "inheritDoc" } }
+"functions/no-unused-closure-use" = "error"
+"statements/no-empty" = "error"
+"classes/no-null-property-default" = "error"
+"phpdoc/no-superfluous-tags" = { allow-hidden-params = true, remove-inheritdoc = true }
+"imports/no-unused" = "error"
+"control-flow/no-useless-else" = "error"
+"operators/no-useless-nullsafe" = "error"
+"control-flow/no-useless-return" = "error"
+"phpunit/require-method-casing" = "error"
+"phpdoc/no-access" = "error"
+"phpdoc/no-package" = "error"
+"phpdoc/no-useless-inheritdoc" = "error"
+"classes/no-protected-in-final" = "error"
+"control-flow/no-switch-continue" = "error"
+"classes/require-member-order" = { order = ["use_trait"] }
+"style/no-array-push" = "error"
+"style/prefer-dirname-levels" = "error"
+"statements/require-strict-types" = "error"
+"style/prefer-dir-constant" = "error"
+"style/no-ereg" = "error"
+"operators/no-error-suppression" = "error"
+"style/require-fopen-flag-order" = "error"
+"style/require-fopen-binary-flag" = { b-mode = false }
+"refactor/prefer-constant" = "error"
+"style/prefer-class-keyword-on-object" = "error"
+"style/require-implode-separator" = "error"
+"style/no-is-null" = "error"
+"operators/no-and-or-keywords" = "error"
+"style/prefer-compound-assignment" = "error"
+"style/no-sleep-wakeup" = "error"
+"style/prefer-str-contains" = "error"
+"style/prefer-cast-over-intval" = "error"
+"performance/require-qualified-native-constant" = { strict = false }
+"performance/require-qualified-native-function" = { include = ["@compiler_optimized"], scope = "namespaced" }
+"style/no-alias-function" = "error"
+"security/no-homoglyph-names" = "error"
+"style/no-php4-constructor" = "error"
+"style/no-redundant-final" = "error"
+"style/no-useless-sprintf" = "error"
+"strings/no-non-printable-character" = "error"
+"style/require-ordered-traits" = "error"
+"phpunit/prefer-specific-assertions" = "error"
+"phpunit/prefer-short-will-return" = "error"
+"phpunit/require-protected-setup" = "error"
+"phpunit/require-test-annotation-style" = "error"
+"classes/require-class-matches-file" = "error"
+"style/prefer-self-reference" = "error"
+"style/prefer-cast-over-settype" = "error"
+"performance/prefer-static-closure" = "error"
+"style/prefer-empty-string-compare" = "error"
+"strings/require-string-line-ending" = "error"
+"style/prefer-short-ternary" = "error"
+"types/add-void-return-type" = { fix-lambda = false }
+"style/prefer-pow-operator" = "error"
+"functions/no-unreachable-default-argument-value" = "error"
+"style/prefer-class-constant" = { namespaced-only = true, checks = ["string-class-name"] }
+"operators/prefer-coalesce" = { null-checks = true }
+"php-8.5/prefer-array-first-last" = "error"
+"php-8.5/no-finfo-buffer-context" = "error"
+"php-8.5/no-null-debug-info" = "error"
+"php-8.5/no-null-array-key" = "error"
+"php-8.5/no-out-of-range-chr" = "error"
+"php-8.5/prefer-ord-first-byte" = "error"
+"refactor/add-override-attribute" = "error"
+"php-8.6/prefer-clamp" = "error"
+"php-8.6/prefer-readonly-property-default" = "error"
+"refactor/remove-function-argument" = { items = [{ function = "ldap_first_attribute", argument-position = 2 }] }
+"refactor/rename-function" = { mysqli_param_count = "mysqli_stmt_param_count", mcrypt_generic_end = "mcrypt_generic_deinit", set_socket_blocking = "stream_set_blocking", ocibindbyname = "oci_bind_by_name", ocicancel = "oci_cancel", ocicolumnisnull = "oci_field_is_null", ocicolumnname = "oci_field_name", ocicolumnprecision = "oci_field_precision", ocicolumnscale = "oci_field_scale", ocicolumnsize = "oci_field_size", ocicolumntype = "oci_field_type", ocicolumntyperaw = "oci_field_type_raw", ocicommit = "oci_commit", ocidefinebyname = "oci_define_by_name", ocierror = "oci_error", ociexecute = "oci_execute", ocifetch = "oci_fetch", ocifetchstatement = "oci_fetch_all", ocifreecursor = "oci_free_statement", ocifreestatement = "oci_free_statement", ociinternaldebug = "oci_internal_debug", ocilogoff = "oci_close", ocilogon = "oci_connect", ocinewcollection = "oci_new_collection", ocinewcursor = "oci_new_cursor", ocinewdescriptor = "oci_new_descriptor", ocinlogon = "oci_new_connect", ocinumcols = "oci_num_fields", ociparse = "oci_parse", ociplogon = "oci_pconnect", ociresult = "oci_result", ocirollback = "oci_rollback", ocirowcount = "oci_num_rows", ociserverversion = "oci_server_version", ocisetprefetch = "oci_set_prefetch", ocistatementtype = "oci_statement_type", jpeg2wbmp = "imagecreatefromjpeg", png2wbmp = "imagecreatefrompng", gmp_random = "gmp_random_bits", read_exif_data = "exif_read_data", image2wbmp = "imagewbmp", mbregex_encoding = "mb_regex_encoding", mbereg = "mb_ereg", mberegi = "mb_eregi", mbereg_replace = "mb_ereg_replace", mberegi_replace = "mb_eregi_replace", mbsplit = "mb_split", mbereg_match = "mb_ereg_match", mbereg_search = "mb_ereg_search", mbereg_search_pos = "mb_ereg_search_pos", mbereg_search_regs = "mb_ereg_search_regs", mbereg_search_init = "mb_ereg_search_init", mbereg_search_getregs = "mb_ereg_search_getregs", mbereg_search_getpos = "mb_ereg_search_getpos", is_real = "is_float", pg_clientencoding = "pg_client_encoding", pg_cmdtuples = "pg_affected_rows", pg_errormessage = "pg_last_error", pg_fieldisnull = "pg_field_is_null", pg_fieldname = "pg_field_name", pg_fieldnum = "pg_field_num", pg_fieldprtlen = "pg_field_prtlen", pg_fieldsize = "pg_field_size", pg_fieldtype = "pg_field_type", pg_freeresult = "pg_free_result", pg_getlastoid = "pg_last_oid", pg_loclose = "pg_lo_close", pg_locreate = "pg_lo_create", pg_loexport = "pg_lo_export", pg_loimport = "pg_lo_import", pg_loopen = "pg_lo_open", pg_loread = "pg_lo_read", pg_loreadall = "pg_lo_read_all", pg_lounlink = "pg_lo_unlink", pg_lowrite = "pg_lo_write", pg_numfields = "pg_num_fields", pg_numrows = "pg_num_rows", pg_result = "pg_fetch_result", pg_setclientencoding = "pg_set_client_encoding", split = "explode", join = "implode", sizeof = "count", chop = "rtrim", doubleval = "floatval", gzputs = "gzwrite", fputs = "fwrite", ini_alter = "ini_set", is_double = "is_float", is_integer = "is_int", is_long = "is_int", is_writeable = "is_writable", key_exists = "array_key_exists", pos = "current", strchr = "strstr", mbstrcut = "mb_strcut", mbstrlen = "mb_strlen", mbstrpos = "mb_strpos", mbstrrpos = "mb_strrpos", mbsubstr = "mb_substr" }
+"refactor/rename-cast" = { items = [{ from-cast-expr-class = 'PhpParser\Node\Expr\Cast\Double', from-cast-kind = 3, to-cast-kind = 2 }] }
+"refactor/replace-static-with-function" = { items = [{ class = 'Nette\Utils\Strings', method = "startsWith", function = "str_starts_with" }, { class = 'Nette\Utils\Strings', method = "endsWith", function = "str_ends_with" }, { class = 'Nette\Utils\Strings', method = "contains", function = "str_contains" }] }
+"control-flow/no-return-assignment" = { skip-commented = true }
+"complexity/no-redundant-nullsafe" = "off"
+
+[[lint.overrides]]
+files = ["src/Infrastructure/Http"]
+rules = { "dead-code/no-unused-public-method-param" = "off" }
+
+[[lint.overrides]]
+files = ["bin", "config", "public", "src", "tests"]
+rules = { "complexity/no-redundant-nullsafe" = "error" }
+
+[analyse]
+preset = "phpstan/level_8"
+paths = ["bin", "config", "public", "src", "tests"]
