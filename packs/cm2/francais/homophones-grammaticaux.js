@@ -1,13 +1,14 @@
 /* Pack « Les homophones grammaticaux » — français CM2 (path: cm2/francais/homophones-grammaticaux).
    Format : voir packs/README.md
-   Source : fiches d'orthographe CM2 « Confusions à éviter » (tableau des homophones grammaticaux) et « On, on n', ont ».
+   Source : fiches d'orthographe CM2 « Confusions à éviter » (tableau des homophones grammaticaux) et « On, on n', ont » ;
+   cahier de CM2, fiche « Homonymes grammaticaux » (mes/mais, met/mets, ma/m'a, mon/m'ont, é/er).
    Les phrases d'exemple sont reformulées ; chaque homophone vient avec son test de remplacement. */
 window.registerPack({
   "path": "cm2/francais/homophones-grammaticaux",
   "lang": "fr",
   "meta": {
     "title": "Les homophones grammaticaux",
-    "description": "a/à, et/est, son/sont, on/ont/on n', ce/se, c'est/s'est, leur/leurs, la/là/l'a, quand/quant/qu'en, peu/peut, près/prêt, plus tôt/plutôt… et les tests pour ne plus les confondre.",
+    "description": "a/à, et/est, son/sont, on/ont, ce/se, c'est/s'est, leur, la/là/l'a, quand/qu'en, peu/peut, près/prêt, plutôt, mes/mais, ma/m'a, mon/m'ont, é/er… et les tests pour ne plus les confondre.",
     "icon": "🔀",
     "color": "#7C3AED"
   },
@@ -1492,6 +1493,214 @@ window.registerPack({
       ]
     },
     {
+      "id": "mes-ma-mon",
+      "title": "mes, ma, mon, é/er",
+      "subtitle": "mes/mais, met/mets, ma/m'a, mon/m'ont, é/er",
+      "icon": "🪞",
+      "color": "#7C3AED",
+      "lesson": {
+        "title": "mes, mais, mets, ma, m'a, mon, m'ont, é ou er",
+        "points": [
+          "**mes** = les miens (mes affaires → mon affaire). **mais** relie deux idées qui s'opposent.\n**met** / **mets** = verbe **mettre** (on peut dire **mettait**) :\n- je, tu **mets**\n- il, elle **met**",
+          "**ma** = la mienne : **ma** chambre. **m'a** = on peut dire **m'avait** : il **m'a** aidé.",
+          "**mon** = le mien : **mon** crayon. **m'ont** = on peut dire **m'avaient** : ils **m'ont** aidé.",
+          "**-er** ou **-é** ? Remplace par **dormir** ou **dormi** :\n- il aime **marcher** (dormir) → **-er**\n- il a **marché** (dormi) → **-é**"
+        ],
+        "examples": [
+          "Il **m'a** prêté **ma** gomme.",
+          "Je veux **jouer** (dormir) ; j'ai **joué** (dormi)."
+        ]
+      },
+      "exercises": [
+        {
+          "id": "4acd4628-113f-4c0a-bb3a-46d0f369c1c1",
+          "type": "sort",
+          "prompt": "Range chaque phrase : mes ou mais ?",
+          "categories": [
+            {
+              "id": "mes",
+              "label": "mes (les miens)"
+            },
+            {
+              "id": "mais",
+              "label": "mais (opposition)"
+            }
+          ],
+          "items": [
+            {
+              "text": "Je range ___ affaires.",
+              "cat": "mes"
+            },
+            {
+              "text": "J'ai perdu ___ gants.",
+              "cat": "mes"
+            },
+            {
+              "text": "Il se dépêche, ___ il sera en retard.",
+              "cat": "mais"
+            },
+            {
+              "text": "Il pleut, ___ nous sortons quand même.",
+              "cat": "mais"
+            }
+          ],
+          "explanation": "Si on peut dire **mon**, **ma** au singulier (mon gant), c'est **mes**. Si la phrase oppose deux idées, c'est **mais**."
+        },
+        {
+          "id": "0c8bd367-d558-4796-9c09-c125d8badf44",
+          "type": "mcq",
+          "prompt": "« Tu ___ tes bottes. »",
+          "options": [
+            "mets",
+            "met",
+            "mais"
+          ],
+          "answer": 0,
+          "explanation": "On peut dire « tu **mettais** » : c'est le verbe mettre. Avec **tu** : **mets**."
+        },
+        {
+          "id": "579562dd-1760-481b-b698-aef0ab7cf4e4",
+          "type": "mcq",
+          "prompt": "« Il ___ ses chaussures. »",
+          "options": [
+            "mets",
+            "met",
+            "mes"
+          ],
+          "answer": 1,
+          "explanation": "On peut dire « il **mettait** » : c'est le verbe mettre. Avec **il** : **met**."
+        },
+        {
+          "id": "435f5cb0-22d6-4abc-b689-4e1d9e672c35",
+          "type": "fill",
+          "prompt": "Complète avec ma ou m'a.",
+          "sentence": "Mon oncle ___ aidé à réparer mon vélo.",
+          "answers": [
+            "m'a"
+          ],
+          "explanation": "On peut dire « mon oncle **m'avait** aidé » : c'est **m'a**.",
+          "hint": "Essaie « m'avait » à la place."
+        },
+        {
+          "id": "0d0c1474-3257-43a8-bf17-c8c1e9997349",
+          "type": "fill",
+          "prompt": "Complète avec ma ou m'a.",
+          "sentence": "Je range ___ chambre.",
+          "answers": [
+            "ma"
+          ],
+          "explanation": "On peut dire « **mon** lit », « **ma** chambre » : c'est **ma** (la mienne)."
+        },
+        {
+          "id": "a8eb7ca7-9c18-43a3-905f-21585438d224",
+          "type": "mcq",
+          "prompt": "« Mes cousins ___ invité à leur fête. »",
+          "options": [
+            "mon",
+            "m'ont"
+          ],
+          "answer": 1,
+          "explanation": "On peut dire « mes cousins **m'avaient** invité » : c'est **m'ont**."
+        },
+        {
+          "id": "33b082fa-dd23-4482-a990-ce0a28f2de95",
+          "type": "mcq",
+          "prompt": "« J'ai retrouvé ___ crayon. »",
+          "options": [
+            "m'ont",
+            "mon"
+          ],
+          "answer": 1,
+          "explanation": "On ne peut pas dire « m'avaient crayon » : c'est **mon** (le mien)."
+        },
+        {
+          "id": "167aa948-5825-43f6-9653-85c64e210f1c",
+          "type": "sort",
+          "prompt": "Range chaque phrase : -er (dormir) ou -é (dormi) ?",
+          "categories": [
+            {
+              "id": "er",
+              "label": "-er (dormir)"
+            },
+            {
+              "id": "e",
+              "label": "-é (dormi)"
+            }
+          ],
+          "items": [
+            {
+              "text": "Marc aime march… dans les bois.",
+              "cat": "er"
+            },
+            {
+              "text": "Je vais mang… une pomme.",
+              "cat": "er"
+            },
+            {
+              "text": "Il faut rang… ta chambre.",
+              "cat": "er"
+            },
+            {
+              "text": "Toute la nuit, il a march….",
+              "cat": "e"
+            },
+            {
+              "text": "Nous avons mang… des crêpes.",
+              "cat": "e"
+            },
+            {
+              "text": "Tu as rang… ta chambre.",
+              "cat": "e"
+            }
+          ],
+          "explanation": "Remplace par un verbe du 3e groupe :\n- on peut dire **dormir** → **-er**\n- on peut dire **dormi** → **-é**"
+        },
+        {
+          "id": "74c4d144-1508-4337-9ac7-8458712557f0",
+          "type": "fill",
+          "prompt": "Complète avec é ou er.",
+          "sentence": "Hier, nous avons jou___ au ballon.",
+          "answers": [
+            "é"
+          ],
+          "explanation": "On peut dire « nous avons **dormi** » : c'est **-é**, joué.",
+          "hint": "Remplace par « dormi » ou « dormir »."
+        },
+        {
+          "id": "c7867130-af17-41be-980d-e99b5af03ee0",
+          "type": "spot",
+          "prompt": "Touche le mot faux.",
+          "tokens": [
+            "Il",
+            "m'ont",
+            "prêté",
+            "son",
+            "livre",
+            "."
+          ],
+          "wrongIndex": 1,
+          "correction": "m'a",
+          "explanation": "Le sujet **il** est au singulier : il **m'a** (m'avait) prêté. **m'ont** va avec **ils**."
+        },
+        {
+          "id": "af61ed90-768a-4101-9aab-27625984f55c",
+          "type": "spot",
+          "prompt": "Touche le mot faux.",
+          "tokens": [
+            "Je",
+            "veux",
+            "mangé",
+            "une",
+            "pomme",
+            "."
+          ],
+          "wrongIndex": 2,
+          "correction": "manger",
+          "explanation": "On peut dire « je veux **dormir** » : c'est l'infinitif en **-er**, **manger**."
+        }
+      ]
+    },
+    {
       "id": "boss",
       "title": "Le grand mélange",
       "subtitle": "Tous les homophones",
@@ -1780,6 +1989,60 @@ window.registerPack({
             "plutôt"
           ],
           "explanation": "C'est une **préférence** (au lieu du lait) : on écrit **plutôt** en un seul mot."
+        },
+        {
+          "id": "328c5bec-9fed-4d12-b2a4-498e0b5a5fc7",
+          "type": "question",
+          "prompt": "Complète avec mes ou mais : « Je range ___ affaires. »",
+          "answers": [
+            "mes"
+          ],
+          "explanation": "On peut dire « **mon** affaire » : c'est **mes** (monde « mes, ma, mon, é/er »)."
+        },
+        {
+          "id": "d0b669b4-5b0b-4379-b523-5bbe99cc1140",
+          "type": "question",
+          "prompt": "Complète avec met ou mets : « Tu ___ tes bottes. »",
+          "answers": [
+            "mets"
+          ],
+          "explanation": "Verbe mettre avec **tu** : **mets** (monde « mes, ma, mon, é/er »)."
+        },
+        {
+          "id": "e5b62ba0-e656-436e-9beb-32e191a86ded",
+          "type": "question",
+          "prompt": "Complète avec ma ou m'a : « Mon oncle ___ aidé à réparer mon vélo. »",
+          "answers": [
+            "m'a"
+          ],
+          "explanation": "On peut dire « m'avait aidé » : **m'a** (monde « mes, ma, mon, é/er »)."
+        },
+        {
+          "id": "5ad362d8-8ab5-4fcc-b191-440abbc9d109",
+          "type": "question",
+          "prompt": "Complète avec mon ou m'ont : « Mes cousins ___ invité à leur fête. »",
+          "answers": [
+            "m'ont"
+          ],
+          "explanation": "On peut dire « m'avaient invité » : **m'ont** (monde « mes, ma, mon, é/er »)."
+        },
+        {
+          "id": "1b77d2d1-d88e-4608-a8d1-faa62f624ba4",
+          "type": "question",
+          "prompt": "Complète avec le verbe ranger : « Tu as ___ ta chambre. »",
+          "answers": [
+            "rangé"
+          ],
+          "explanation": "On peut dire « tu as dormi » : **-é**, rangé (monde « mes, ma, mon, é/er »)."
+        },
+        {
+          "id": "17e82d34-6914-4afc-a9d2-d064741aac9f",
+          "type": "question",
+          "prompt": "Complète avec le verbe manger : « Je veux ___ une pomme. »",
+          "answers": [
+            "manger"
+          ],
+          "explanation": "On peut dire « je veux dormir » : **-er**, manger (monde « mes, ma, mon, é/er »)."
         }
       ]
     }
