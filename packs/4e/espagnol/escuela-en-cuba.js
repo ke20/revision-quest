@@ -1,5 +1,6 @@
 /* Pack « La escuela en Cuba » — espagnol 4e (path: 4e/espagnol/escuela-en-cuba).
-   Format : voir packs/README.md. Pas de document source : vocabulaire et commentaire donnés par la demande.
+   Format : voir packs/README.md. Pas de document source : vocabulaire et commentaire donnés par la demande ;
+   page de cahier « Vocabulario » (recursos, material, instalaciones, rico/pobre, dinero) ajoutée au monde 1.
    Conjugaison au présent : voir 4e/espagnol/present-indicatif. */
 window.registerPack({
   "path": "4e/espagnol/escuela-en-cuba",
@@ -29,11 +30,13 @@ window.registerPack({
         "points": [
           "Depuis la **révolution de 1959** (Fidel Castro), Cuba est un pays communiste à parti unique.",
           "Les expressions à connaître :\n- [[**hacer el saludo revolucionario**|faire le salut révolutionnaire]]\n- [[**llevar un uniforme**|porter un uniforme]]\n- [[**defender el comunismo**|défendre le communisme]]\n- [[**aprender la historia de la revolución**|apprendre l'histoire de la révolution]]",
-          "[[**una dictadura**|une dictature]] : un pouvoir qui ne laisse pas de liberté au peuple."
+          "[[**una dictadura**|une dictature]] : un pouvoir qui ne laisse pas de liberté au peuple.",
+          "Ailleurs en Amérique latine, certaines écoles sont pauvres :\n- [[**los recursos**|les ressources]]\n- [[**el material**|le matériel]]\n- [[**las instalaciones**|les installations]]\n- [[**rico**|riche]] ≠ [[**pobre**|pauvre]]"
         ],
         "examples": [
           "[[Los alumnos **llevan un uniforme**.|Les élèves portent un uniforme.]]",
-          "[[Cuba es **una dictadura**.|Cuba est une dictature.]]"
+          "[[Cuba es **una dictadura**.|Cuba est une dictature.]]",
+          "[[La escuela no tiene **tantos recursos como** el colegio.|L'école n'a pas autant de ressources que le collège.]]"
         ]
       },
       "exercises": [
@@ -168,6 +171,90 @@ window.registerPack({
           "explanation": "✅ [[**Los alumnos llevan un uniforme.**|Les élèves portent un uniforme.]] **uniforme** : même mot qu'en français.",
           "hint": "Un vêtement pareil pour tous.",
           "listen": "Los alumnos llevan un uniforme."
+        },
+        {
+          "id": "50cee027-35fe-42c5-b069-de910b43cdce",
+          "type": "match",
+          "prompt": "Relie chaque mot à sa traduction.",
+          "pairs": [
+            {
+              "left": "los recursos",
+              "right": "les ressources"
+            },
+            {
+              "left": "el material",
+              "right": "le matériel"
+            },
+            {
+              "left": "las instalaciones",
+              "right": "les installations"
+            },
+            {
+              "left": "rico",
+              "right": "riche"
+            },
+            {
+              "left": "pobre",
+              "right": "pauvre"
+            }
+          ],
+          "explanation": "✅ Le vocabulaire d'une école riche ou pauvre."
+        },
+        {
+          "id": "7d78d711-0319-4d81-8f6a-bd8ddc0212a6",
+          "type": "mcq",
+          "prompt": "Que veut dire **pobre** ?",
+          "options": [
+            "pauvre",
+            "riche",
+            "petit",
+            "propre"
+          ],
+          "answer": 0,
+          "explanation": "✅ **pobre** = pauvre ; le contraire est **rico** (riche)."
+        },
+        {
+          "id": "bcda03f1-5f1a-4db0-a819-5efc6a0292ff",
+          "type": "fill",
+          "prompt": "Écris le contraire de « pobre ».",
+          "sentence": "Es un país ___.",
+          "answers": [
+            "rico"
+          ],
+          "explanation": "✅ **rico** (riche) ≠ **pobre** (pauvre). [[Es un país rico.|C'est un pays riche.]]"
+        },
+        {
+          "id": "2642ac42-b347-42f6-b00d-003b9487222e",
+          "type": "fill",
+          "prompt": "Écris en espagnol : « les ressources ».",
+          "sentence": "La escuela no tiene tantos ___ como el colegio.",
+          "answers": [
+            "recursos"
+          ],
+          "explanation": "✅ [[La escuela no tiene tantos **recursos** como el colegio.|L'école n'a pas autant de ressources que le collège.]] **recursos** est masculin pluriel : **tantos**.",
+          "hint": "los recur…"
+        },
+        {
+          "id": "2fd20a2c-de45-4290-ada4-d9a0c222ca59",
+          "type": "mcq",
+          "prompt": "Traduis : « L'école n'a pas autant de ressources que le collège. »",
+          "options": [
+            "La escuela no tiene tantos recursos como el colegio.",
+            "La escuela no tiene tantas recursos como el colegio.",
+            "La escuela no tiene tanto de recursos que el colegio."
+          ],
+          "answer": 0,
+          "explanation": "✅ autant de… que = **tantos** + nom + **como** ; **recursos** est masculin pluriel : **tantos**."
+        },
+        {
+          "id": "37dc579e-1d72-4ef4-9eae-6445264d7006",
+          "type": "fill",
+          "prompt": "Complète : « les installations ».",
+          "sentence": "El colegio tiene buenas ___.",
+          "answers": [
+            "instalaciones"
+          ],
+          "explanation": "✅ **las instalaciones** : un **c** à la place du **t** français, et un seul **l**. [[El colegio tiene buenas instalaciones.|Le collège a de bonnes installations.]]"
         }
       ],
       "id": 1
@@ -1444,6 +1531,25 @@ window.registerPack({
             "cada mañana"
           ],
           "explanation": "✅ **cada mañana**, avec un **ñ**."
+        },
+        {
+          "id": "8292e743-a3cf-4192-aa33-0fe33b77e860",
+          "type": "question",
+          "prompt": "Comment dit-on « les ressources » en espagnol ?",
+          "answers": [
+            "los recursos",
+            "recursos"
+          ],
+          "explanation": "✅ **los recursos** : masculin, avec un **u**."
+        },
+        {
+          "id": "98293efa-4400-455b-be26-71e5d6532e4f",
+          "type": "question",
+          "prompt": "Comment dit-on « pauvre » en espagnol ?",
+          "answers": [
+            "pobre"
+          ],
+          "explanation": "✅ **pobre** ≠ **rico** (riche)."
         }
       ]
     },
@@ -1775,6 +1881,33 @@ window.registerPack({
           ],
           "multiline": true,
           "explanation": "✅ **defienden** (e → ie), puis **tienen que** + infinitif. (mondes 3 et 4)"
+        },
+        {
+          "id": "9932e213-96ff-466c-a71f-b6784b494c3b",
+          "type": "question",
+          "prompt": "Traduis : « L'école n'a pas autant de ressources que le collège. »",
+          "answers": [
+            "La escuela no tiene tantos recursos como el colegio."
+          ],
+          "explanation": "✅ **tantos recursos como** : tantos s'accorde avec recursos (monde 1)."
+        },
+        {
+          "id": "a69801e4-445a-4778-ac84-cec7360210a7",
+          "type": "question",
+          "prompt": "Traduis : « C'est un pays pauvre. »",
+          "answers": [
+            "Es un país pobre."
+          ],
+          "explanation": "✅ pauvre = **pobre** ; pays = **país**, avec un accent (monde 1)."
+        },
+        {
+          "id": "671f88d8-34c8-45f3-b9c3-417b9aa8acdd",
+          "type": "question",
+          "prompt": "Traduis : « Le collège a de bonnes installations. »",
+          "answers": [
+            "El colegio tiene buenas instalaciones."
+          ],
+          "explanation": "✅ **las instalaciones** est féminin : **buenas** (monde 1)."
         }
       ],
       "id": 8
