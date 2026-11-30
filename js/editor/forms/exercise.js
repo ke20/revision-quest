@@ -13,8 +13,9 @@ import { sortForm } from "./types/sort.js";
 import { spotForm } from "./types/spot.js";
 import { questionForm } from "./types/question.js";
 
-/** @type {Record<string, (root: HTMLElement, ex: any) => void>} */
-/** One form per exercise type. A Map: a type read from a file can only reach these functions (never Object.prototype). */
+/** One form per exercise type. A Map, checked with `has` and `typeof`: a type read from a file can only reach these
+    functions (never Object.prototype). */
+/** @type {Map<string, (root: HTMLElement, ex: any) => void>} */
 var TYPE_FORMS = new Map([
   ["mcq", mcqForm], ["sort", sortForm], ["match", matchForm], ["order", orderForm], ["fill", fillForm], ["spot", spotForm],
   ["question", questionForm],
@@ -24,9 +25,10 @@ var TYPE_FORMS = new Map([
 export function exerciseForm(root, wi, ei) {
   var pack = store.draft.pack;
   var ex = /** @type {any} */ (pack.worlds[wi].exercises[ei]);
-  var typeForm = TYPE_FORMS.get(ex.type);
+  var type = String(ex.type);
+  var typeForm = TYPE_FORMS.has(type) ? TYPE_FORMS.get(type) : undefined;
   root.appendChild(el("h2", "ed-form-title", typeLabel(ex.type) + " · exercice " + (ei + 1) + " du monde " + (wi + 1)));
-  if (!typeForm) {
+  if (typeof typeForm !== "function") {
     keptNote(root, "Exercice de type « " + String(ex.type) + " » (inconnu)");
     return;
   }

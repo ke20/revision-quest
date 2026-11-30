@@ -26,6 +26,17 @@ TypeScript vérifie le JavaScript sans rien compiler (`mise run typecheck`, mode
 - Une valeur que le code sait présente mais que TypeScript ne suit pas : `must(…)` (`app/ui/util.js`) ou
   `qs(node, sélecteur)` (`app/ui/ui.js`).
 
+## Données venues d'un fichier (CodeQL)
+
+Un pack, une sauvegarde ou un brouillon se lisent depuis un fichier : CodeQL les traite comme non sûrs. Ces règles
+ferment les alertes déjà rencontrées.
+
+- Une fonction choisie par une valeur lue (type d'exercice…) : une `Map`, avec `map.has(clé)` avant `map.get(clé)`,
+  puis `typeof f === "function"` avant l'appel. Un objet `{ type: fonction }` ou un test `if (!f)` laisse l'alerte
+  ouverte (`js/editor/forms/exercise.js`).
+- Le texte d'un fragment HTML : `plainText(html)` (`app/ui/util.js`, DOMParser). Une expression régulière qui retire
+  les balises est signalée comme filtre incomplet.
+
 ## Moteur et sauvegarde (`core/engine/`)
 
 - La sauvegarde vit dans `localStorage` (une clé par version du format), avec une copie de secours en cookies
