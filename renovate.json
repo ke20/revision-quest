@@ -48,8 +48,20 @@
       "enabled": false
     },
     {
-      "description": "Patch updates of dev tools merge themselves once CI is green, but only 3 days after their release (time for a hijacked version to be spotted and unpublished)",
-      "matchDepTypes": ["devDependencies"],
+      "description": "PostgreSQL majors are moved by hand: the data volume must be dumped and restored, and serverVersion in compose.yaml changes with the image",
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Ubuntu runner majors are moved by hand: Playwright browsers depend on the Ubuntu version",
+      "matchDatasources": ["github-runners"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Patch updates of dev tools (npm and Composer) merge themselves once CI is green, but only 3 days after their release (time for a hijacked version to be spotted and unpublished)",
+      "matchDepTypes": ["devDependencies", "require-dev"],
       "matchUpdateTypes": ["patch"],
       "minimumReleaseAge": "3 days",
       "automerge": true
