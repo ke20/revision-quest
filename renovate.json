@@ -6,7 +6,7 @@
     ":dependencyDashboard"
   ],
   "timezone": "Europe/Paris",
-  "schedule": ["before 7am on monday"],
+  "schedule": ["every weekend"],
   "labels": ["dependencies"],
   "prConcurrentLimit": 5,
   "minimumReleaseAge": "3 days",
