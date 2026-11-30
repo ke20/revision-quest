@@ -344,7 +344,7 @@ Tout exercice peut afficher une **figure** sous sa consigne (`figure: {...}`), e
 figure: {
   w: 10, h: 6,                     // taille en carreaux (1 à 24) ; x vers la droite, y vers le BAS, [0, 0] en haut à gauche
   grid: true,                      // optionnel : quadrillage
-  points: {                        // 40 max ; nom = 1 lettre + 3 caractères max ("A", "D'", "Port")
+  points: {                        // 128 max ; nom = 1 lettre + 3 caractères max ("A", "D'", "Port")
     A: [1, 3],                     // [x, y] : croix × et nom en haut à droite
     B: [9, 3, "se"],               // position du nom : n, s, e, w, ne, nw, se, sw
     p: [0, 5, "hidden"]            // point d'appui non dessiné (pour faire passer une droite)
@@ -381,7 +381,8 @@ Le validateur vérifie les noms, les coordonnées (dans la figure, cercles compr
 **Solides en perspective cavalière** : la face avant en vraie grandeur, les arêtes fuyantes en oblique (même décalage
 pour toutes, par exemple +2 en x et −1,5 en y), les arêtes cachées en `dashed: true`.
 Pour des points alignés ou des droites perpendiculaires, calculer les coordonnées (les vérifier à l'œil ne suffit pas).
-Une figure haute pousse les réponses vers le bas : sur téléphone, garder `h` raisonnable (≤ 10).
+Une figure haute pousse les réponses vers le bas : sur téléphone, garder `h` raisonnable (≤ 10, ou environ 0,6 × `w`
+pour une figure large, comme un bloc-diagramme de 21 × 12).
 Dans le jeu, toucher une figure (ou son bouton 🔍) l'affiche en plein écran ; une figure large y est tournée d'un
 quart de tour sur un téléphone en portrait, pour prendre toute la hauteur de l'écran.
 
@@ -390,6 +391,15 @@ quart de tour sur un téléphone en portrait, pour prendre toute la hauteur de l
 `fill` : `blue` (eau), `green`, `sand`, `brown` (roches), `orange`, `red` (roches chaudes, magma), `grey`. Pour un schéma à légender, mettre des numéros dans les `note`
 (« 1 », « 2 »…) et demander le nom de chaque numéro dans l'exercice. Chaque symbole que le schéma n'écrit pas en toutes lettres (✱, zone
 colorée, flèche, pointillés) a sa ligne dans `legend`, sauf celui que l'exercice demande de reconnaître.
+
+**Bloc-diagramme** (schéma en 3D) : la face avant est une coupe ; le dessus et la face de droite sont décalés vers
+l'arrière, du même décalage pour tous leurs points (par exemple +0,5 en x et −1,6 en y). Les zones se recouvrent dans
+l'ordre de `draw` : dessiner d'abord le dessus et la face de droite, puis la face avant. Une limite qui passe sous une
+autre surface (l'axe d'une dorsale sous l'eau) est en `dashed: true`.
+
+**Alterner les représentations** : la leçon montre une seule forme d'une structure, la coupe (2D) ou le
+bloc-diagramme (3D) ; les exercices utilisent les deux (un schéma à légender dans chaque forme, une question qui
+relie les deux). L'élève apprend ainsi à transposer un schéma qu'il n'a pas vu sous cette forme, comme au contrôle.
 
 **Droite graduée** (`axis`) : graduations de `from` à `to` tous les `step` (40 au plus ; `to − from` multiple de
 `step`), nombres écrits à la française (« 1 250 », « 0,5 ») sous les graduations, flèches (`marks`) au-dessus. Les

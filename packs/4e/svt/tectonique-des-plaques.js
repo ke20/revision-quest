@@ -770,9 +770,9 @@ window.registerPack({
           }
         },
         {
-          "id": "6d6b1c59-7101-429c-96f1-0b084084e395",
+          "id": "fc5cfefa-d059-46eb-a9a3-f49ab5ea9e15",
           "type": "mcq",
-          "prompt": "Sur la coupe, où la lithosphère est-elle la plus épaisse ?",
+          "prompt": "Sur le bloc-diagramme, où la lithosphère est-elle la plus épaisse ?",
           "options": [
             "sous le continent",
             "c'est la même épaisseur partout",
@@ -781,147 +781,172 @@ window.registerPack({
           "answer": 0,
           "explanation": "✅ Environ **150 km** sous le continent, contre **100 km** sous l'océan.",
           "figure": {
-            "w": 16,
+            "w": 16.5,
             "h": 10,
             "points": {
               "P0": [
                 0,
-                1.5,
+                2.9,
                 "hidden"
               ],
               "P1": [
                 7.5,
-                1.5,
+                2.9,
                 "hidden"
               ],
               "P2": [
-                6.5,
-                2.3,
+                8,
+                1.6,
                 "hidden"
               ],
               "P3": [
-                0,
-                2.3,
+                0.5,
+                1.6,
                 "hidden"
               ],
               "P4": [
                 8,
-                1.1,
+                2.5,
                 "hidden"
               ],
               "P5": [
                 16,
-                1.1,
+                2.5,
                 "hidden"
               ],
               "P6": [
-                16,
-                6.5,
+                16.5,
+                1.2,
                 "hidden"
               ],
               "P7": [
-                9.5,
-                6.5,
+                8.5,
+                1.2,
                 "hidden"
               ],
               "P8": [
-                7,
-                4.5,
+                16.5,
+                6.6,
                 "hidden"
               ],
               "P9": [
-                0,
-                4.5,
+                16,
+                7.9,
                 "hidden"
               ],
               "P10": [
-                16,
-                9.2,
+                16.5,
+                8.5,
                 "hidden"
               ],
               "P11": [
-                0,
-                9.2,
+                16,
+                9.8,
                 "hidden"
               ],
               "P12": [
-                1,
-                3.4,
+                6.5,
+                3.7,
                 "hidden"
               ],
               "P13": [
-                1,
-                2.35,
+                0,
+                3.7,
                 "hidden"
               ],
               "P14": [
-                1,
-                4.45,
+                9.5,
+                7.9,
                 "hidden"
               ],
               "P15": [
-                15.2,
-                3.8,
+                7,
+                5.9,
                 "hidden"
               ],
               "P16": [
-                15.2,
-                1.15,
+                0,
+                5.9,
                 "hidden"
               ],
               "P17": [
-                15.2,
-                6.45,
+                0,
+                9.8,
                 "hidden"
               ],
               "P18": [
-                2.6,
-                3.55,
+                1,
+                4.8,
                 "hidden"
               ],
               "P19": [
-                13.8,
-                5.4,
+                1,
+                3.75,
                 "hidden"
               ],
               "P20": [
-                3.5,
-                0.6,
+                1,
+                5.85,
                 "hidden"
               ],
               "P21": [
-                12,
-                0.4,
+                15.2,
+                5.2,
                 "hidden"
               ],
               "P22": [
-                3.4,
-                1.95,
+                15.2,
+                2.55,
                 "hidden"
               ],
               "P23": [
-                10.8,
-                3.1,
+                15.2,
+                7.85,
                 "hidden"
               ],
               "P24": [
-                10.8,
-                3.9,
+                2.6,
+                4.95,
                 "hidden"
               ],
               "P25": [
-                8,
-                7.6,
+                13.8,
+                6.6,
                 "hidden"
               ],
               "P26": [
-                8,
-                8.4,
+                3.6,
+                2.1,
                 "hidden"
               ],
               "P27": [
+                12,
+                1.95,
+                "hidden"
+              ],
+              "P28": [
+                3.4,
+                3.35,
+                "hidden"
+              ],
+              "P29": [
+                10.8,
+                4.2,
+                "hidden"
+              ],
+              "P30": [
+                10.8,
+                5,
+                "hidden"
+              ],
+              "P31": [
                 8,
-                9.75,
+                8.5,
+                "hidden"
+              ],
+              "P32": [
+                8,
+                9.3,
                 "hidden"
               ]
             },
@@ -937,12 +962,19 @@ window.registerPack({
               },
               {
                 "area": [
-                  "P3",
-                  "P2",
+                  "P1",
                   "P4",
                   "P5",
                   "P6",
                   "P7",
+                  "P2"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P5",
+                  "P6",
                   "P8",
                   "P9"
                 ],
@@ -952,10 +984,41 @@ window.registerPack({
                 "area": [
                   "P9",
                   "P8",
-                  "P7",
-                  "P6",
                   "P10",
                   "P11"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P12",
+                  "P13"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P13",
+                  "P12",
+                  "P4",
+                  "P5",
+                  "P9",
+                  "P14",
+                  "P15",
+                  "P16"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P16",
+                  "P15",
+                  "P14",
+                  "P9",
+                  "P11",
+                  "P17"
                 ],
                 "fill": "orange"
               },
@@ -967,13 +1030,13 @@ window.registerPack({
               },
               {
                 "segment": [
-                  "P3",
-                  "P2"
+                  "P13",
+                  "P12"
                 ]
               },
               {
                 "segment": [
-                  "P2",
+                  "P12",
                   "P4"
                 ]
               },
@@ -985,6 +1048,78 @@ window.registerPack({
               },
               {
                 "segment": [
+                  "P0",
+                  "P17"
+                ]
+              },
+              {
+                "segment": [
+                  "P17",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P11",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P7",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P3"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P4",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P6",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
                   "P9",
                   "P8"
                 ],
@@ -992,105 +1127,106 @@ window.registerPack({
               },
               {
                 "segment": [
-                  "P8",
-                  "P7"
+                  "P16",
+                  "P15"
                 ],
                 "hl": true
               },
               {
                 "segment": [
-                  "P7",
-                  "P6"
+                  "P15",
+                  "P14"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P14",
+                  "P9"
                 ],
                 "hl": true
               },
               {
                 "arrow": [
-                  "P12",
-                  "P13"
-                ]
-              },
-              {
-                "arrow": [
-                  "P12",
-                  "P14"
-                ]
-              },
-              {
-                "arrow": [
-                  "P15",
-                  "P16"
-                ]
-              },
-              {
-                "arrow": [
-                  "P15",
-                  "P17"
-                ]
-              },
-              {
-                "note": [
-                  "P18"
-                ],
-                "label": "100 km"
-              },
-              {
-                "note": [
+                  "P18",
                   "P19"
-                ],
-                "label": "150 km"
+                ]
               },
               {
-                "note": [
+                "arrow": [
+                  "P18",
                   "P20"
-                ],
-                "label": "Océan"
+                ]
               },
               {
-                "note": [
-                  "P21"
-                ],
-                "label": "Continent"
-              },
-              {
-                "note": [
+                "arrow": [
+                  "P21",
                   "P22"
-                ],
-                "label": "eau de mer"
+                ]
               },
               {
-                "note": [
+                "arrow": [
+                  "P21",
                   "P23"
-                ],
-                "label": "Lithosphère"
+                ]
               },
               {
                 "note": [
                   "P24"
                 ],
-                "label": "solide et très rigide"
+                "label": "100 km"
               },
               {
                 "note": [
                   "P25"
                 ],
-                "label": "Asthénosphère"
+                "label": "150 km"
               },
               {
                 "note": [
                   "P26"
                 ],
-                "label": "solide mais moins rigide"
+                "label": "Océan"
               },
               {
                 "note": [
                   "P27"
                 ],
-                "label": "schéma non à l'échelle"
+                "label": "Continent"
+              },
+              {
+                "note": [
+                  "P28"
+                ],
+                "label": "eau de mer"
+              },
+              {
+                "note": [
+                  "P29"
+                ],
+                "label": "Lithosphère"
+              },
+              {
+                "note": [
+                  "P30"
+                ],
+                "label": "solide et très rigide"
+              },
+              {
+                "note": [
+                  "P31"
+                ],
+                "label": "Asthénosphère"
+              },
+              {
+                "note": [
+                  "P32"
+                ],
+                "label": "solide mais moins rigide"
               }
             ],
-            "alt": "Coupe du globe, sous un océan à gauche et sous un continent à droite. En haut, la lithosphère, solide et très rigide : environ 100 km d'épaisseur sous l'océan, 150 km sous le continent. En dessous, l'asthénosphère, solide mais moins rigide.",
-            "caption": "La lithosphère rigide (les plaques) repose sur l'asthénosphère",
+            "alt": "Bloc-diagramme : sous un océan à gauche et sous un continent à droite, la lithosphère, solide et très rigide (environ 100 km sous l'océan, 150 km sous le continent), repose sur l'asthénosphère, solide mais moins rigide. Le dessus montre la surface de l'océan et du continent.",
+            "caption": "Bloc-diagramme : la lithosphère sur l'asthénosphère (non à l'échelle)",
             "legend": [
               {
                 "arrow": "plain",
@@ -2082,147 +2218,292 @@ window.registerPack({
         ],
         "figures": [
           {
-            "w": 16,
-            "h": 8,
+            "w": 21,
+            "h": 12.3,
             "points": {
               "P0": [
                 0,
-                1,
+                3.6,
                 "hidden"
               ],
               "P1": [
-                16,
-                1,
+                2.4,
+                3.6,
                 "hidden"
               ],
               "P2": [
-                16,
-                3,
+                2.6,
+                4.3,
                 "hidden"
               ],
               "P3": [
-                9,
-                2.5,
+                3.3,
+                4.3,
                 "hidden"
               ],
               "P4": [
-                8,
-                2,
+                3.8,
+                2.7,
                 "hidden"
               ],
               "P5": [
-                7,
-                2.5,
+                3.1,
+                2.7,
                 "hidden"
               ],
               "P6": [
-                0,
-                3,
+                2.9,
+                2,
                 "hidden"
               ],
               "P7": [
-                16,
-                6.5,
+                0.5,
+                2,
                 "hidden"
               ],
               "P8": [
-                8,
-                3.5,
+                16.7,
+                4.3,
                 "hidden"
               ],
               "P9": [
-                0,
-                6.5,
+                17.4,
+                4.3,
                 "hidden"
               ],
               "P10": [
-                16,
-                8,
+                17.6,
+                3.6,
                 "hidden"
               ],
               "P11": [
-                0,
-                8,
+                20,
+                3.6,
                 "hidden"
               ],
               "P12": [
-                7.55,
-                8,
+                20.5,
+                2,
                 "hidden"
               ],
               "P13": [
-                8.45,
-                8,
+                18.1,
+                2,
                 "hidden"
               ],
               "P14": [
-                8.2,
-                2.6,
+                17.9,
+                2.7,
                 "hidden"
               ],
               "P15": [
-                7.8,
-                2.6,
+                17.2,
+                2.7,
                 "hidden"
               ],
               "P16": [
-                8,
-                7.8,
+                20.5,
+                7.2,
                 "hidden"
               ],
               "P17": [
-                8,
-                2.3,
+                20,
+                8.8,
                 "hidden"
               ],
               "P18": [
-                6,
-                3.6,
+                20.5,
+                10.4,
                 "hidden"
               ],
               "P19": [
-                2.5,
-                3.6,
+                20,
+                12,
                 "hidden"
               ],
               "P20": [
-                10,
-                3.6,
+                16.5,
+                5,
                 "hidden"
               ],
               "P21": [
-                13.5,
-                3.6,
+                10,
+                4.6,
                 "hidden"
               ],
               "P22": [
-                3,
-                1.6,
+                3.5,
+                5,
                 "hidden"
               ],
               "P23": [
-                8,
-                1.4,
+                14,
+                8.4,
                 "hidden"
               ],
               "P24": [
-                2.1,
-                4.4,
+                11.4,
+                7.3,
                 "hidden"
               ],
               "P25": [
-                13.9,
-                4.4,
+                10,
+                5.2,
                 "hidden"
               ],
               "P26": [
-                4,
+                8.6,
                 7.3,
                 "hidden"
               ],
               "P27": [
-                9.6,
-                6.4,
+                6,
+                8.4,
+                "hidden"
+              ],
+              "P28": [
+                0,
+                8.8,
+                "hidden"
+              ],
+              "P29": [
+                0,
+                12,
+                "hidden"
+              ],
+              "P30": [
+                9.2,
+                10.6,
+                "hidden"
+              ],
+              "P31": [
+                9.5,
+                10.05,
+                "hidden"
+              ],
+              "P32": [
+                9.82,
+                9.9,
+                "hidden"
+              ],
+              "P33": [
+                10.18,
+                9.9,
+                "hidden"
+              ],
+              "P34": [
+                10.5,
+                10.05,
+                "hidden"
+              ],
+              "P35": [
+                10.8,
+                10.6,
+                "hidden"
+              ],
+              "P36": [
+                10.55,
+                11.15,
+                "hidden"
+              ],
+              "P37": [
+                10,
+                11.35,
+                "hidden"
+              ],
+              "P38": [
+                9.45,
+                11.15,
+                "hidden"
+              ],
+              "P39": [
+                10,
+                4.3,
+                "hidden"
+              ],
+              "P40": [
+                10.5,
+                2.7,
+                "hidden"
+              ],
+              "P41": [
+                10,
+                9.7,
+                "hidden"
+              ],
+              "P42": [
+                10,
+                5,
+                "hidden"
+              ],
+              "P43": [
+                8.4,
+                6,
+                "hidden"
+              ],
+              "P44": [
+                5.4,
+                6,
+                "hidden"
+              ],
+              "P45": [
+                11.6,
+                6,
+                "hidden"
+              ],
+              "P46": [
+                14.6,
+                6,
+                "hidden"
+              ],
+              "P47": [
+                10.25,
+                0.9,
+                "hidden"
+              ],
+              "P48": [
+                10.25,
+                3.45,
+                "hidden"
+              ],
+              "P49": [
+                13.6,
+                1.75,
+                "hidden"
+              ],
+              "P50": [
+                10.12,
+                4.5,
+                "hidden"
+              ],
+              "P51": [
+                10.25,
+                0.5,
+                "hidden"
+              ],
+              "P52": [
+                17.2,
+                1.3,
+                "hidden"
+              ],
+              "P53": [
+                6.5,
+                3.4,
+                "hidden"
+              ],
+              "P54": [
+                2.4,
+                6.6,
+                "hidden"
+              ],
+              "P55": [
+                5,
+                10.6,
+                "hidden"
+              ],
+              "P56": [
+                11.9,
+                10.8,
                 "hidden"
               ]
             },
@@ -2235,40 +2516,110 @@ window.registerPack({
                   "P3",
                   "P4",
                   "P5",
-                  "P6"
-                ],
-                "fill": "blue"
-              },
-              {
-                "area": [
                   "P6",
-                  "P5",
-                  "P4",
-                  "P3",
-                  "P2",
-                  "P7",
-                  "P8",
-                  "P9"
+                  "P7"
                 ],
                 "fill": "brown"
               },
               {
                 "area": [
-                  "P9",
                   "P8",
-                  "P7",
+                  "P9",
                   "P10",
-                  "P11"
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P14",
+                  "P15"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P3",
+                  "P8",
+                  "P15",
+                  "P4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P11",
+                  "P12",
+                  "P16",
+                  "P17"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P17",
+                  "P16",
+                  "P18",
+                  "P19"
                 ],
                 "fill": "orange"
               },
               {
                 "area": [
-                  "P12",
-                  "P13",
-                  "P14",
-                  "P4",
-                  "P15"
+                  "P3",
+                  "P8",
+                  "P20",
+                  "P21",
+                  "P22"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P22",
+                  "P21",
+                  "P20",
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P17",
+                  "P23",
+                  "P24",
+                  "P25",
+                  "P26",
+                  "P27",
+                  "P28"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P28",
+                  "P27",
+                  "P26",
+                  "P25",
+                  "P24",
+                  "P23",
+                  "P17",
+                  "P19",
+                  "P29"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P30",
+                  "P31",
+                  "P32",
+                  "P21",
+                  "P33",
+                  "P34",
+                  "P35",
+                  "P36",
+                  "P37",
+                  "P38"
                 ],
                 "fill": "red"
               },
@@ -2276,6 +2627,72 @@ window.registerPack({
                 "segment": [
                   "P0",
                   "P1"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P3"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P22"
+                ]
+              },
+              {
+                "segment": [
+                  "P22",
+                  "P21"
+                ]
+              },
+              {
+                "segment": [
+                  "P21",
+                  "P20"
+                ]
+              },
+              {
+                "segment": [
+                  "P20",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P9"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P7",
+                  "P6"
                 ]
               },
               {
@@ -2293,361 +2710,1090 @@ window.registerPack({
               {
                 "segment": [
                   "P4",
-                  "P3"
+                  "P15"
+                ]
+              },
+              {
+                "segment": [
+                  "P15",
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P14",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P13",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P5"
                 ]
               },
               {
                 "segment": [
                   "P3",
-                  "P2"
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P15"
                 ]
               },
               {
                 "segment": [
                   "P9",
-                  "P8"
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P11",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P29"
+                ]
+              },
+              {
+                "segment": [
+                  "P29",
+                  "P19"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P18"
+                ]
+              },
+              {
+                "segment": [
+                  "P18",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P28",
+                  "P27"
                 ],
                 "hl": true
               },
               {
                 "segment": [
-                  "P8",
-                  "P7"
+                  "P27",
+                  "P26"
                 ],
                 "hl": true
               },
               {
-                "arrow": [
-                  "P16",
+                "segment": [
+                  "P26",
+                  "P25"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P25",
+                  "P24"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P24",
+                  "P23"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P23",
                   "P17"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P17",
+                  "P16"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P39",
+                  "P40"
                 ],
                 "dashed": true
               },
               {
                 "arrow": [
-                  "P18",
-                  "P19"
+                  "P41",
+                  "P42"
                 ],
-                "label": "divergence"
+                "dashed": true
               },
               {
                 "arrow": [
-                  "P20",
-                  "P21"
+                  "P43",
+                  "P44"
+                ]
+              },
+              {
+                "arrow": [
+                  "P45",
+                  "P46"
+                ]
+              },
+              {
+                "arrow": [
+                  "P47",
+                  "P48"
+                ]
+              },
+              {
+                "arrow": [
+                  "P49",
+                  "P50"
                 ]
               },
               {
                 "note": [
-                  "P22"
+                  "P51"
+                ],
+                "label": "Axe de la dorsale"
+              },
+              {
+                "note": [
+                  "P52"
+                ],
+                "label": "Formation de basalte"
+              },
+              {
+                "note": [
+                  "P53"
                 ],
                 "label": "Océan"
               },
               {
                 "note": [
-                  "P23"
-                ],
-                "label": "Dorsale"
-              },
-              {
-                "note": [
-                  "P24"
+                  "P54"
                 ],
                 "label": "Lithosphère"
               },
               {
                 "note": [
-                  "P25"
-                ],
-                "label": "Lithosphère"
-              },
-              {
-                "note": [
-                  "P26"
+                  "P55"
                 ],
                 "label": "Asthénosphère"
               },
               {
                 "note": [
-                  "P27"
+                  "P56"
                 ],
                 "label": "Magma"
               }
             ],
-            "alt": "Coupe d'une dorsale : au milieu, le magma monte de l'asthénosphère et forme du basalte ; de chaque côté, la lithosphère s'écarte (flèches vers l'extérieur).",
-            "caption": "Coupe d'une dorsale océanique",
+            "alt": "Bloc-diagramme d'une dorsale, entre deux continents : de face, la lithosphère (plus fine sous la dorsale) sur l'asthénosphère ; au milieu, le magma monte d'une poche dans l'asthénosphère jusqu'à l'axe de la dorsale, où il forme du basalte ; de chaque côté, la lithosphère s'écarte.",
+            "caption": "Bloc-diagramme d'une dorsale océanique",
             "legend": [
               {
-                "fill": "red",
-                "label": "magma"
+                "arrow": "plain",
+                "label": "mouvement de divergence"
               },
               {
                 "arrow": "dashed",
                 "label": "remontée du magma"
               },
               {
-                "arrow": "plain",
-                "label": "écartement des plaques"
-              },
-              {
                 "line": "hl",
                 "label": "base de la lithosphère"
+              },
+              {
+                "line": "dashed",
+                "label": "axe de la dorsale (sous l'eau)"
               }
             ]
           },
           {
-            "w": 20,
-            "h": 5.5,
+            "w": 16,
+            "h": 8.64,
             "points": {
               "P0": [
+                6.579,
                 0,
-                2,
                 "hidden"
               ],
               "P1": [
-                20,
-                2,
+                7.224,
+                1.44,
                 "hidden"
               ],
               "P2": [
-                10,
-                1.7,
+                7.695,
+                1.44,
                 "hidden"
               ],
               "P3": [
-                10,
-                2.3,
+                7.795,
+                2.64,
                 "hidden"
               ],
               "P4": [
-                10,
-                2.9,
+                7.594,
+                3.84,
                 "hidden"
               ],
               "P5": [
-                7,
-                1.7,
+                7.366,
+                3.84,
                 "hidden"
               ],
               "P6": [
-                7,
-                2.3,
+                7.487,
+                5.76,
                 "hidden"
               ],
               "P7": [
-                7,
-                2.9,
+                7.379,
+                7.2,
                 "hidden"
               ],
               "P8": [
-                13,
-                1.7,
+                7.151,
+                7.2,
                 "hidden"
               ],
               "P9": [
-                13,
-                2.3,
+                7.026,
+                8.64,
                 "hidden"
               ],
               "P10": [
-                13,
-                2.9,
+                9.277,
+                8.64,
                 "hidden"
               ],
               "P11": [
-                4,
-                1.7,
+                9.163,
+                7.2,
                 "hidden"
               ],
               "P12": [
-                4,
-                2.3,
+                9.392,
+                7.2,
                 "hidden"
               ],
               "P13": [
-                4,
-                2.9,
+                9.234,
+                5.76,
                 "hidden"
               ],
               "P14": [
-                16,
-                1.7,
+                8.981,
+                3.84,
                 "hidden"
               ],
               "P15": [
-                16,
-                2.3,
+                9.209,
+                3.84,
                 "hidden"
               ],
               "P16": [
-                16,
-                2.9,
+                9.313,
+                2.64,
                 "hidden"
               ],
               "P17": [
-                1.2,
-                1.7,
+                9.251,
+                1.44,
                 "hidden"
               ],
               "P18": [
-                1.2,
-                2.3,
+                8.78,
+                1.44,
                 "hidden"
               ],
               "P19": [
-                1.2,
-                2.9,
+                8.451,
+                0,
                 "hidden"
               ],
               "P20": [
-                18.8,
-                1.7,
+                5.319,
+                0,
                 "hidden"
               ],
               "P21": [
-                18.8,
-                2.3,
+                6.344,
+                1.44,
                 "hidden"
               ],
               "P22": [
-                18.8,
-                2.9,
+                6.683,
+                1.44,
                 "hidden"
               ],
               "P23": [
-                3,
-                0.7,
+                6.911,
+                2.64,
                 "hidden"
               ],
               "P24": [
-                10,
-                0.7,
+                6.586,
+                3.84,
                 "hidden"
               ],
               "P25": [
-                17,
-                0.7,
+                6.422,
+                3.84,
+                "hidden"
+              ],
+              "P26": [
+                6.387,
+                5.76,
+                "hidden"
+              ],
+              "P27": [
+                5.963,
+                7.2,
+                "hidden"
+              ],
+              "P28": [
+                5.799,
+                7.2,
+                "hidden"
+              ],
+              "P29": [
+                5.47,
+                8.64,
+                "hidden"
+              ],
+              "P30": [
+                10.597,
+                8.64,
+                "hidden"
+              ],
+              "P31": [
+                10.383,
+                7.2,
+                "hidden"
+              ],
+              "P32": [
+                10.548,
+                7.2,
+                "hidden"
+              ],
+              "P33": [
+                10.366,
+                5.76,
+                "hidden"
+              ],
+              "P34": [
+                10.101,
+                3.84,
+                "hidden"
+              ],
+              "P35": [
+                10.265,
+                3.84,
+                "hidden"
+              ],
+              "P36": [
+                10.369,
+                2.64,
+                "hidden"
+              ],
+              "P37": [
+                10.227,
+                1.44,
+                "hidden"
+              ],
+              "P38": [
+                9.888,
+                1.44,
+                "hidden"
+              ],
+              "P39": [
+                9.583,
+                0,
+                "hidden"
+              ],
+              "P40": [
+                3.511,
+                0,
+                "hidden"
+              ],
+              "P41": [
+                5.082,
+                1.44,
+                "hidden"
+              ],
+              "P42": [
+                5.231,
+                1.44,
+                "hidden"
+              ],
+              "P43": [
+                5.643,
+                2.64,
+                "hidden"
+              ],
+              "P44": [
+                5.139,
+                3.84,
+                "hidden"
+              ],
+              "P45": [
+                5.067,
+                3.84,
+                "hidden"
+              ],
+              "P46": [
+                4.809,
+                5.76,
+                "hidden"
+              ],
+              "P47": [
+                3.931,
+                7.2,
+                "hidden"
+              ],
+              "P48": [
+                3.859,
+                7.2,
+                "hidden"
+              ],
+              "P49": [
+                3.237,
+                8.64,
+                "hidden"
+              ],
+              "P50": [
+                12.49,
+                8.64,
+                "hidden"
+              ],
+              "P51": [
+                12.134,
+                7.2,
+                "hidden"
+              ],
+              "P52": [
+                12.206,
+                7.2,
+                "hidden"
+              ],
+              "P53": [
+                11.99,
+                5.76,
+                "hidden"
+              ],
+              "P54": [
+                11.708,
+                3.84,
+                "hidden"
+              ],
+              "P55": [
+                11.78,
+                3.84,
+                "hidden"
+              ],
+              "P56": [
+                11.885,
+                2.64,
+                "hidden"
+              ],
+              "P57": [
+                11.627,
+                1.44,
+                "hidden"
+              ],
+              "P58": [
+                11.478,
+                1.44,
+                "hidden"
+              ],
+              "P59": [
+                11.207,
+                0,
+                "hidden"
+              ],
+              "P60": [
+                2.087,
+                0,
+                "hidden"
+              ],
+              "P61": [
+                4.087,
+                1.44,
+                "hidden"
+              ],
+              "P62": [
+                4.643,
+                2.64,
+                "hidden"
+              ],
+              "P63": [
+                4,
+                3.84,
+                "hidden"
+              ],
+              "P64": [
+                3.565,
+                5.76,
+                "hidden"
+              ],
+              "P65": [
+                2.33,
+                7.2,
+                "hidden"
+              ],
+              "P66": [
+                1.478,
+                8.64,
+                "hidden"
+              ],
+              "P67": [
+                13.983,
+                8.64,
+                "hidden"
+              ],
+              "P68": [
+                13.513,
+                7.2,
+                "hidden"
+              ],
+              "P69": [
+                13.27,
+                5.76,
+                "hidden"
+              ],
+              "P70": [
+                12.974,
+                3.84,
+                "hidden"
+              ],
+              "P71": [
+                13.078,
+                2.64,
+                "hidden"
+              ],
+              "P72": [
+                12.73,
+                1.44,
+                "hidden"
+              ],
+              "P73": [
+                12.487,
+                0,
+                "hidden"
+              ],
+              "P74": [
+                0,
+                0,
+                "hidden"
+              ],
+              "P75": [
+                0,
+                8.64,
+                "hidden"
+              ],
+              "P76": [
+                16,
+                8.64,
+                "hidden"
+              ],
+              "P77": [
+                16,
+                0,
+                "hidden"
+              ],
+              "P78": [
+                7.565,
+                0,
+                "hidden"
+              ],
+              "P79": [
+                7.913,
+                1.44,
+                "hidden"
+              ],
+              "P80": [
+                8.487,
+                1.44,
+                "hidden"
+              ],
+              "P81": [
+                8.487,
+                2.64,
+                "hidden"
+              ],
+              "P82": [
+                8.383,
+                3.84,
+                "hidden"
+              ],
+              "P83": [
+                8.104,
+                3.84,
+                "hidden"
+              ],
+              "P84": [
+                8.348,
+                5.76,
+                "hidden"
+              ],
+              "P85": [
+                8.487,
+                7.2,
+                "hidden"
+              ],
+              "P86": [
+                8.209,
+                7.2,
+                "hidden"
+              ],
+              "P87": [
+                8.243,
+                8.64,
+                "hidden"
+              ],
+              "P88": [
+                1.9,
+                2.5,
+                "hidden"
+              ],
+              "P89": [
+                1.9,
+                3.3,
+                "hidden"
+              ],
+              "P90": [
+                14.6,
+                4.6,
                 "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
+                "area": [
                   "P0",
-                  "P1"
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P14",
+                  "P15",
+                  "P16",
+                  "P17",
+                  "P18",
+                  "P19"
+                ],
+                "fill": "red"
+              },
+              {
+                "area": [
+                  "P20",
+                  "P21",
+                  "P22",
+                  "P23",
+                  "P24",
+                  "P25",
+                  "P26",
+                  "P27",
+                  "P28",
+                  "P29",
+                  "P9",
+                  "P8",
+                  "P7",
+                  "P6",
+                  "P5",
+                  "P4",
+                  "P3",
+                  "P2",
+                  "P1",
+                  "P0"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P19",
+                  "P18",
+                  "P17",
+                  "P16",
+                  "P15",
+                  "P14",
+                  "P13",
+                  "P12",
+                  "P11",
+                  "P10",
+                  "P30",
+                  "P31",
+                  "P32",
+                  "P33",
+                  "P34",
+                  "P35",
+                  "P36",
+                  "P37",
+                  "P38",
+                  "P39"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P40",
+                  "P41",
+                  "P42",
+                  "P43",
+                  "P44",
+                  "P45",
+                  "P46",
+                  "P47",
+                  "P48",
+                  "P49",
+                  "P29",
+                  "P28",
+                  "P27",
+                  "P26",
+                  "P25",
+                  "P24",
+                  "P23",
+                  "P22",
+                  "P21",
+                  "P20"
+                ],
+                "fill": "sand"
+              },
+              {
+                "area": [
+                  "P39",
+                  "P38",
+                  "P37",
+                  "P36",
+                  "P35",
+                  "P34",
+                  "P33",
+                  "P32",
+                  "P31",
+                  "P30",
+                  "P50",
+                  "P51",
+                  "P52",
+                  "P53",
+                  "P54",
+                  "P55",
+                  "P56",
+                  "P57",
+                  "P58",
+                  "P59"
+                ],
+                "fill": "sand"
+              },
+              {
+                "area": [
+                  "P60",
+                  "P61",
+                  "P62",
+                  "P63",
+                  "P64",
+                  "P65",
+                  "P66",
+                  "P49",
+                  "P48",
+                  "P47",
+                  "P46",
+                  "P45",
+                  "P44",
+                  "P43",
+                  "P42",
+                  "P41",
+                  "P40"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P59",
+                  "P58",
+                  "P57",
+                  "P56",
+                  "P55",
+                  "P54",
+                  "P53",
+                  "P52",
+                  "P51",
+                  "P50",
+                  "P67",
+                  "P68",
+                  "P69",
+                  "P70",
+                  "P71",
+                  "P72",
+                  "P73"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P74",
+                  "P60",
+                  "P61",
+                  "P62",
+                  "P63",
+                  "P64",
+                  "P65",
+                  "P66",
+                  "P75"
+                ],
+                "fill": "grey"
+              },
+              {
+                "area": [
+                  "P73",
+                  "P72",
+                  "P71",
+                  "P70",
+                  "P69",
+                  "P68",
+                  "P67",
+                  "P76",
+                  "P77"
+                ],
+                "fill": "grey"
+              },
+              {
+                "segment": [
+                  "P60",
+                  "P61"
                 ]
               },
               {
                 "segment": [
-                  "P2",
-                  "P3"
+                  "P61",
+                  "P62"
+                ]
+              },
+              {
+                "segment": [
+                  "P62",
+                  "P63"
+                ]
+              },
+              {
+                "segment": [
+                  "P63",
+                  "P64"
+                ]
+              },
+              {
+                "segment": [
+                  "P64",
+                  "P65"
+                ]
+              },
+              {
+                "segment": [
+                  "P65",
+                  "P66"
+                ]
+              },
+              {
+                "segment": [
+                  "P73",
+                  "P72"
+                ]
+              },
+              {
+                "segment": [
+                  "P72",
+                  "P71"
+                ]
+              },
+              {
+                "segment": [
+                  "P71",
+                  "P70"
+                ]
+              },
+              {
+                "segment": [
+                  "P70",
+                  "P69"
+                ]
+              },
+              {
+                "segment": [
+                  "P69",
+                  "P68"
+                ]
+              },
+              {
+                "segment": [
+                  "P68",
+                  "P67"
+                ]
+              },
+              {
+                "segment": [
+                  "P78",
+                  "P79"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P79",
+                  "P80"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P80",
+                  "P81"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P81",
+                  "P82"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P82",
+                  "P83"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P83",
+                  "P84"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P84",
+                  "P85"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P85",
+                  "P86"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P86",
+                  "P87"
                 ],
                 "hl": true
               },
               {
                 "note": [
-                  "P4"
+                  "P88"
                 ],
-                "label": "0"
-              },
-              {
-                "segment": [
-                  "P5",
-                  "P6"
-                ],
-                "hl": false
+                "label": "Amérique"
               },
               {
                 "note": [
-                  "P7"
+                  "P89"
                 ],
-                "label": "30 Ma"
-              },
-              {
-                "segment": [
-                  "P8",
-                  "P9"
-                ],
-                "hl": false
+                "label": "du Sud"
               },
               {
                 "note": [
-                  "P10"
-                ],
-                "label": "30 Ma"
-              },
-              {
-                "segment": [
-                  "P11",
-                  "P12"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P13"
-                ],
-                "label": "65 Ma"
-              },
-              {
-                "segment": [
-                  "P14",
-                  "P15"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P16"
-                ],
-                "label": "65 Ma"
-              },
-              {
-                "segment": [
-                  "P17",
-                  "P18"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P19"
-                ],
-                "label": "130 Ma"
-              },
-              {
-                "segment": [
-                  "P20",
-                  "P21"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P22"
-                ],
-                "label": "130 Ma"
-              },
-              {
-                "note": [
-                  "P23"
-                ],
-                "label": "Amérique du Sud"
-              },
-              {
-                "note": [
-                  "P24"
-                ],
-                "label": "Dorsale"
-              },
-              {
-                "note": [
-                  "P25"
+                  "P90"
                 ],
                 "label": "Afrique"
               }
             ],
-            "alt": "Fond de l'Atlantique sud, de l'Amérique du Sud à l'Afrique : les basaltes ont 0 an à la dorsale, puis 30, 65 et 130 millions d'années (Ma) en s'éloignant, de la même façon des deux côtés.",
-            "caption": "Âge des basaltes du fond de l'Atlantique sud (simplifié)"
+            "alt": "Carte du fond de l'Atlantique sud, entre l'Amérique du Sud (à gauche) et l'Afrique (à droite). Au milieu, la dorsale, décalée par des failles. Les bandes de couleur donnent l'âge du basalte : de 0 à 23 millions d'années (Ma) le long de la dorsale, puis 23 à 53 Ma, 53 à 96 Ma et 96 à 135 Ma près des continents, de la même façon des deux côtés.",
+            "caption": "Âge des basaltes du fond de l'Atlantique sud (simplifié)",
+            "legend": [
+              {
+                "fill": "red",
+                "label": "0 à 23 Ma : les plus jeunes"
+              },
+              {
+                "fill": "orange",
+                "label": "23 à 53 Ma"
+              },
+              {
+                "fill": "sand",
+                "label": "53 à 96 Ma"
+              },
+              {
+                "fill": "brown",
+                "label": "96 à 135 Ma : les plus vieux"
+              },
+              {
+                "fill": "grey",
+                "label": "continent"
+              },
+              {
+                "line": "hl",
+                "label": "axe de la dorsale"
+              }
+            ]
           }
         ]
       },
@@ -2711,259 +3857,845 @@ window.registerPack({
           "answer": 2,
           "explanation": "✅ 0 an à la dorsale : c'est là qu'ils se forment.",
           "figure": {
-            "w": 20,
-            "h": 5.5,
+            "w": 16,
+            "h": 8.64,
             "points": {
               "P0": [
+                6.579,
                 0,
-                2,
                 "hidden"
               ],
               "P1": [
-                20,
-                2,
+                7.224,
+                1.44,
                 "hidden"
               ],
               "P2": [
-                10,
-                1.7,
+                7.695,
+                1.44,
                 "hidden"
               ],
               "P3": [
-                10,
-                2.3,
+                7.795,
+                2.64,
                 "hidden"
               ],
               "P4": [
-                10,
-                2.9,
+                7.594,
+                3.84,
                 "hidden"
               ],
               "P5": [
-                7,
-                1.7,
+                7.366,
+                3.84,
                 "hidden"
               ],
               "P6": [
-                7,
-                2.3,
+                7.487,
+                5.76,
                 "hidden"
               ],
               "P7": [
-                7,
-                2.9,
+                7.379,
+                7.2,
                 "hidden"
               ],
               "P8": [
-                13,
-                1.7,
+                7.151,
+                7.2,
                 "hidden"
               ],
               "P9": [
-                13,
-                2.3,
+                7.026,
+                8.64,
                 "hidden"
               ],
               "P10": [
-                13,
-                2.9,
+                9.277,
+                8.64,
                 "hidden"
               ],
               "P11": [
-                4,
-                1.7,
+                9.163,
+                7.2,
                 "hidden"
               ],
               "P12": [
-                4,
-                2.3,
+                9.392,
+                7.2,
                 "hidden"
               ],
               "P13": [
-                4,
-                2.9,
+                9.234,
+                5.76,
                 "hidden"
               ],
               "P14": [
-                16,
-                1.7,
+                8.981,
+                3.84,
                 "hidden"
               ],
               "P15": [
-                16,
-                2.3,
+                9.209,
+                3.84,
                 "hidden"
               ],
               "P16": [
-                16,
-                2.9,
+                9.313,
+                2.64,
                 "hidden"
               ],
               "P17": [
-                1.2,
-                1.7,
+                9.251,
+                1.44,
                 "hidden"
               ],
               "P18": [
-                1.2,
-                2.3,
+                8.78,
+                1.44,
                 "hidden"
               ],
               "P19": [
-                1.2,
-                2.9,
+                8.451,
+                0,
                 "hidden"
               ],
               "P20": [
-                18.8,
-                1.7,
+                5.319,
+                0,
                 "hidden"
               ],
               "P21": [
-                18.8,
-                2.3,
+                6.344,
+                1.44,
                 "hidden"
               ],
               "P22": [
-                18.8,
-                2.9,
+                6.683,
+                1.44,
                 "hidden"
               ],
               "P23": [
-                3,
-                0.7,
+                6.911,
+                2.64,
                 "hidden"
               ],
               "P24": [
-                10,
-                0.7,
+                6.586,
+                3.84,
                 "hidden"
               ],
               "P25": [
-                17,
-                0.7,
+                6.422,
+                3.84,
+                "hidden"
+              ],
+              "P26": [
+                6.387,
+                5.76,
+                "hidden"
+              ],
+              "P27": [
+                5.963,
+                7.2,
+                "hidden"
+              ],
+              "P28": [
+                5.799,
+                7.2,
+                "hidden"
+              ],
+              "P29": [
+                5.47,
+                8.64,
+                "hidden"
+              ],
+              "P30": [
+                10.597,
+                8.64,
+                "hidden"
+              ],
+              "P31": [
+                10.383,
+                7.2,
+                "hidden"
+              ],
+              "P32": [
+                10.548,
+                7.2,
+                "hidden"
+              ],
+              "P33": [
+                10.366,
+                5.76,
+                "hidden"
+              ],
+              "P34": [
+                10.101,
+                3.84,
+                "hidden"
+              ],
+              "P35": [
+                10.265,
+                3.84,
+                "hidden"
+              ],
+              "P36": [
+                10.369,
+                2.64,
+                "hidden"
+              ],
+              "P37": [
+                10.227,
+                1.44,
+                "hidden"
+              ],
+              "P38": [
+                9.888,
+                1.44,
+                "hidden"
+              ],
+              "P39": [
+                9.583,
+                0,
+                "hidden"
+              ],
+              "P40": [
+                3.511,
+                0,
+                "hidden"
+              ],
+              "P41": [
+                5.082,
+                1.44,
+                "hidden"
+              ],
+              "P42": [
+                5.231,
+                1.44,
+                "hidden"
+              ],
+              "P43": [
+                5.643,
+                2.64,
+                "hidden"
+              ],
+              "P44": [
+                5.139,
+                3.84,
+                "hidden"
+              ],
+              "P45": [
+                5.067,
+                3.84,
+                "hidden"
+              ],
+              "P46": [
+                4.809,
+                5.76,
+                "hidden"
+              ],
+              "P47": [
+                3.931,
+                7.2,
+                "hidden"
+              ],
+              "P48": [
+                3.859,
+                7.2,
+                "hidden"
+              ],
+              "P49": [
+                3.237,
+                8.64,
+                "hidden"
+              ],
+              "P50": [
+                12.49,
+                8.64,
+                "hidden"
+              ],
+              "P51": [
+                12.134,
+                7.2,
+                "hidden"
+              ],
+              "P52": [
+                12.206,
+                7.2,
+                "hidden"
+              ],
+              "P53": [
+                11.99,
+                5.76,
+                "hidden"
+              ],
+              "P54": [
+                11.708,
+                3.84,
+                "hidden"
+              ],
+              "P55": [
+                11.78,
+                3.84,
+                "hidden"
+              ],
+              "P56": [
+                11.885,
+                2.64,
+                "hidden"
+              ],
+              "P57": [
+                11.627,
+                1.44,
+                "hidden"
+              ],
+              "P58": [
+                11.478,
+                1.44,
+                "hidden"
+              ],
+              "P59": [
+                11.207,
+                0,
+                "hidden"
+              ],
+              "P60": [
+                2.087,
+                0,
+                "hidden"
+              ],
+              "P61": [
+                4.087,
+                1.44,
+                "hidden"
+              ],
+              "P62": [
+                4.643,
+                2.64,
+                "hidden"
+              ],
+              "P63": [
+                4,
+                3.84,
+                "hidden"
+              ],
+              "P64": [
+                3.565,
+                5.76,
+                "hidden"
+              ],
+              "P65": [
+                2.33,
+                7.2,
+                "hidden"
+              ],
+              "P66": [
+                1.478,
+                8.64,
+                "hidden"
+              ],
+              "P67": [
+                13.983,
+                8.64,
+                "hidden"
+              ],
+              "P68": [
+                13.513,
+                7.2,
+                "hidden"
+              ],
+              "P69": [
+                13.27,
+                5.76,
+                "hidden"
+              ],
+              "P70": [
+                12.974,
+                3.84,
+                "hidden"
+              ],
+              "P71": [
+                13.078,
+                2.64,
+                "hidden"
+              ],
+              "P72": [
+                12.73,
+                1.44,
+                "hidden"
+              ],
+              "P73": [
+                12.487,
+                0,
+                "hidden"
+              ],
+              "P74": [
+                0,
+                0,
+                "hidden"
+              ],
+              "P75": [
+                0,
+                8.64,
+                "hidden"
+              ],
+              "P76": [
+                16,
+                8.64,
+                "hidden"
+              ],
+              "P77": [
+                16,
+                0,
+                "hidden"
+              ],
+              "P78": [
+                7.565,
+                0,
+                "hidden"
+              ],
+              "P79": [
+                7.913,
+                1.44,
+                "hidden"
+              ],
+              "P80": [
+                8.487,
+                1.44,
+                "hidden"
+              ],
+              "P81": [
+                8.487,
+                2.64,
+                "hidden"
+              ],
+              "P82": [
+                8.383,
+                3.84,
+                "hidden"
+              ],
+              "P83": [
+                8.104,
+                3.84,
+                "hidden"
+              ],
+              "P84": [
+                8.348,
+                5.76,
+                "hidden"
+              ],
+              "P85": [
+                8.487,
+                7.2,
+                "hidden"
+              ],
+              "P86": [
+                8.209,
+                7.2,
+                "hidden"
+              ],
+              "P87": [
+                8.243,
+                8.64,
+                "hidden"
+              ],
+              "P88": [
+                1.9,
+                2.5,
+                "hidden"
+              ],
+              "P89": [
+                1.9,
+                3.3,
+                "hidden"
+              ],
+              "P90": [
+                14.6,
+                4.6,
                 "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
+                "area": [
                   "P0",
-                  "P1"
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P14",
+                  "P15",
+                  "P16",
+                  "P17",
+                  "P18",
+                  "P19"
+                ],
+                "fill": "red"
+              },
+              {
+                "area": [
+                  "P20",
+                  "P21",
+                  "P22",
+                  "P23",
+                  "P24",
+                  "P25",
+                  "P26",
+                  "P27",
+                  "P28",
+                  "P29",
+                  "P9",
+                  "P8",
+                  "P7",
+                  "P6",
+                  "P5",
+                  "P4",
+                  "P3",
+                  "P2",
+                  "P1",
+                  "P0"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P19",
+                  "P18",
+                  "P17",
+                  "P16",
+                  "P15",
+                  "P14",
+                  "P13",
+                  "P12",
+                  "P11",
+                  "P10",
+                  "P30",
+                  "P31",
+                  "P32",
+                  "P33",
+                  "P34",
+                  "P35",
+                  "P36",
+                  "P37",
+                  "P38",
+                  "P39"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P40",
+                  "P41",
+                  "P42",
+                  "P43",
+                  "P44",
+                  "P45",
+                  "P46",
+                  "P47",
+                  "P48",
+                  "P49",
+                  "P29",
+                  "P28",
+                  "P27",
+                  "P26",
+                  "P25",
+                  "P24",
+                  "P23",
+                  "P22",
+                  "P21",
+                  "P20"
+                ],
+                "fill": "sand"
+              },
+              {
+                "area": [
+                  "P39",
+                  "P38",
+                  "P37",
+                  "P36",
+                  "P35",
+                  "P34",
+                  "P33",
+                  "P32",
+                  "P31",
+                  "P30",
+                  "P50",
+                  "P51",
+                  "P52",
+                  "P53",
+                  "P54",
+                  "P55",
+                  "P56",
+                  "P57",
+                  "P58",
+                  "P59"
+                ],
+                "fill": "sand"
+              },
+              {
+                "area": [
+                  "P60",
+                  "P61",
+                  "P62",
+                  "P63",
+                  "P64",
+                  "P65",
+                  "P66",
+                  "P49",
+                  "P48",
+                  "P47",
+                  "P46",
+                  "P45",
+                  "P44",
+                  "P43",
+                  "P42",
+                  "P41",
+                  "P40"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P59",
+                  "P58",
+                  "P57",
+                  "P56",
+                  "P55",
+                  "P54",
+                  "P53",
+                  "P52",
+                  "P51",
+                  "P50",
+                  "P67",
+                  "P68",
+                  "P69",
+                  "P70",
+                  "P71",
+                  "P72",
+                  "P73"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P74",
+                  "P60",
+                  "P61",
+                  "P62",
+                  "P63",
+                  "P64",
+                  "P65",
+                  "P66",
+                  "P75"
+                ],
+                "fill": "grey"
+              },
+              {
+                "area": [
+                  "P73",
+                  "P72",
+                  "P71",
+                  "P70",
+                  "P69",
+                  "P68",
+                  "P67",
+                  "P76",
+                  "P77"
+                ],
+                "fill": "grey"
+              },
+              {
+                "segment": [
+                  "P60",
+                  "P61"
                 ]
               },
               {
                 "segment": [
-                  "P2",
-                  "P3"
+                  "P61",
+                  "P62"
+                ]
+              },
+              {
+                "segment": [
+                  "P62",
+                  "P63"
+                ]
+              },
+              {
+                "segment": [
+                  "P63",
+                  "P64"
+                ]
+              },
+              {
+                "segment": [
+                  "P64",
+                  "P65"
+                ]
+              },
+              {
+                "segment": [
+                  "P65",
+                  "P66"
+                ]
+              },
+              {
+                "segment": [
+                  "P73",
+                  "P72"
+                ]
+              },
+              {
+                "segment": [
+                  "P72",
+                  "P71"
+                ]
+              },
+              {
+                "segment": [
+                  "P71",
+                  "P70"
+                ]
+              },
+              {
+                "segment": [
+                  "P70",
+                  "P69"
+                ]
+              },
+              {
+                "segment": [
+                  "P69",
+                  "P68"
+                ]
+              },
+              {
+                "segment": [
+                  "P68",
+                  "P67"
+                ]
+              },
+              {
+                "segment": [
+                  "P78",
+                  "P79"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P79",
+                  "P80"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P80",
+                  "P81"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P81",
+                  "P82"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P82",
+                  "P83"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P83",
+                  "P84"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P84",
+                  "P85"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P85",
+                  "P86"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P86",
+                  "P87"
                 ],
                 "hl": true
               },
               {
                 "note": [
-                  "P4"
+                  "P88"
                 ],
-                "label": "0"
-              },
-              {
-                "segment": [
-                  "P5",
-                  "P6"
-                ],
-                "hl": false
+                "label": "Amérique"
               },
               {
                 "note": [
-                  "P7"
+                  "P89"
                 ],
-                "label": "30 Ma"
-              },
-              {
-                "segment": [
-                  "P8",
-                  "P9"
-                ],
-                "hl": false
+                "label": "du Sud"
               },
               {
                 "note": [
-                  "P10"
-                ],
-                "label": "30 Ma"
-              },
-              {
-                "segment": [
-                  "P11",
-                  "P12"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P13"
-                ],
-                "label": "65 Ma"
-              },
-              {
-                "segment": [
-                  "P14",
-                  "P15"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P16"
-                ],
-                "label": "65 Ma"
-              },
-              {
-                "segment": [
-                  "P17",
-                  "P18"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P19"
-                ],
-                "label": "130 Ma"
-              },
-              {
-                "segment": [
-                  "P20",
-                  "P21"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P22"
-                ],
-                "label": "130 Ma"
-              },
-              {
-                "note": [
-                  "P23"
-                ],
-                "label": "Amérique du Sud"
-              },
-              {
-                "note": [
-                  "P24"
-                ],
-                "label": "Dorsale"
-              },
-              {
-                "note": [
-                  "P25"
+                  "P90"
                 ],
                 "label": "Afrique"
               }
             ],
-            "alt": "Fond de l'Atlantique sud, de l'Amérique du Sud à l'Afrique : les basaltes ont 0 an à la dorsale, puis 30, 65 et 130 millions d'années (Ma) en s'éloignant, de la même façon des deux côtés.",
-            "caption": "Âge des basaltes du fond de l'Atlantique sud (simplifié)"
+            "alt": "Carte du fond de l'Atlantique sud, entre l'Amérique du Sud (à gauche) et l'Afrique (à droite). Au milieu, la dorsale, décalée par des failles. Les bandes de couleur donnent l'âge du basalte : de 0 à 23 millions d'années (Ma) le long de la dorsale, puis 23 à 53 Ma, 53 à 96 Ma et 96 à 135 Ma près des continents, de la même façon des deux côtés.",
+            "caption": "Âge des basaltes du fond de l'Atlantique sud (simplifié)",
+            "legend": [
+              {
+                "fill": "red",
+                "label": "0 à 23 Ma : les plus jeunes"
+              },
+              {
+                "fill": "orange",
+                "label": "23 à 53 Ma"
+              },
+              {
+                "fill": "sand",
+                "label": "53 à 96 Ma"
+              },
+              {
+                "fill": "brown",
+                "label": "96 à 135 Ma : les plus vieux"
+              },
+              {
+                "fill": "grey",
+                "label": "continent"
+              },
+              {
+                "line": "hl",
+                "label": "axe de la dorsale"
+              }
+            ]
           }
         },
         {
@@ -3245,259 +4977,845 @@ window.registerPack({
           "answer": 0,
           "explanation": "✅ Ils sont **symétriques** : la dorsale fabrique du basalte qui part des deux côtés.",
           "figure": {
-            "w": 20,
-            "h": 5.5,
+            "w": 16,
+            "h": 8.64,
             "points": {
               "P0": [
+                6.579,
                 0,
-                2,
                 "hidden"
               ],
               "P1": [
-                20,
-                2,
+                7.224,
+                1.44,
                 "hidden"
               ],
               "P2": [
-                10,
-                1.7,
+                7.695,
+                1.44,
                 "hidden"
               ],
               "P3": [
-                10,
-                2.3,
+                7.795,
+                2.64,
                 "hidden"
               ],
               "P4": [
-                10,
-                2.9,
+                7.594,
+                3.84,
                 "hidden"
               ],
               "P5": [
-                7,
-                1.7,
+                7.366,
+                3.84,
                 "hidden"
               ],
               "P6": [
-                7,
-                2.3,
+                7.487,
+                5.76,
                 "hidden"
               ],
               "P7": [
-                7,
-                2.9,
+                7.379,
+                7.2,
                 "hidden"
               ],
               "P8": [
-                13,
-                1.7,
+                7.151,
+                7.2,
                 "hidden"
               ],
               "P9": [
-                13,
-                2.3,
+                7.026,
+                8.64,
                 "hidden"
               ],
               "P10": [
-                13,
-                2.9,
+                9.277,
+                8.64,
                 "hidden"
               ],
               "P11": [
-                4,
-                1.7,
+                9.163,
+                7.2,
                 "hidden"
               ],
               "P12": [
-                4,
-                2.3,
+                9.392,
+                7.2,
                 "hidden"
               ],
               "P13": [
-                4,
-                2.9,
+                9.234,
+                5.76,
                 "hidden"
               ],
               "P14": [
-                16,
-                1.7,
+                8.981,
+                3.84,
                 "hidden"
               ],
               "P15": [
-                16,
-                2.3,
+                9.209,
+                3.84,
                 "hidden"
               ],
               "P16": [
-                16,
-                2.9,
+                9.313,
+                2.64,
                 "hidden"
               ],
               "P17": [
-                1.2,
-                1.7,
+                9.251,
+                1.44,
                 "hidden"
               ],
               "P18": [
-                1.2,
-                2.3,
+                8.78,
+                1.44,
                 "hidden"
               ],
               "P19": [
-                1.2,
-                2.9,
+                8.451,
+                0,
                 "hidden"
               ],
               "P20": [
-                18.8,
-                1.7,
+                5.319,
+                0,
                 "hidden"
               ],
               "P21": [
-                18.8,
-                2.3,
+                6.344,
+                1.44,
                 "hidden"
               ],
               "P22": [
-                18.8,
-                2.9,
+                6.683,
+                1.44,
                 "hidden"
               ],
               "P23": [
-                3,
-                0.7,
+                6.911,
+                2.64,
                 "hidden"
               ],
               "P24": [
-                10,
-                0.7,
+                6.586,
+                3.84,
                 "hidden"
               ],
               "P25": [
-                17,
-                0.7,
+                6.422,
+                3.84,
+                "hidden"
+              ],
+              "P26": [
+                6.387,
+                5.76,
+                "hidden"
+              ],
+              "P27": [
+                5.963,
+                7.2,
+                "hidden"
+              ],
+              "P28": [
+                5.799,
+                7.2,
+                "hidden"
+              ],
+              "P29": [
+                5.47,
+                8.64,
+                "hidden"
+              ],
+              "P30": [
+                10.597,
+                8.64,
+                "hidden"
+              ],
+              "P31": [
+                10.383,
+                7.2,
+                "hidden"
+              ],
+              "P32": [
+                10.548,
+                7.2,
+                "hidden"
+              ],
+              "P33": [
+                10.366,
+                5.76,
+                "hidden"
+              ],
+              "P34": [
+                10.101,
+                3.84,
+                "hidden"
+              ],
+              "P35": [
+                10.265,
+                3.84,
+                "hidden"
+              ],
+              "P36": [
+                10.369,
+                2.64,
+                "hidden"
+              ],
+              "P37": [
+                10.227,
+                1.44,
+                "hidden"
+              ],
+              "P38": [
+                9.888,
+                1.44,
+                "hidden"
+              ],
+              "P39": [
+                9.583,
+                0,
+                "hidden"
+              ],
+              "P40": [
+                3.511,
+                0,
+                "hidden"
+              ],
+              "P41": [
+                5.082,
+                1.44,
+                "hidden"
+              ],
+              "P42": [
+                5.231,
+                1.44,
+                "hidden"
+              ],
+              "P43": [
+                5.643,
+                2.64,
+                "hidden"
+              ],
+              "P44": [
+                5.139,
+                3.84,
+                "hidden"
+              ],
+              "P45": [
+                5.067,
+                3.84,
+                "hidden"
+              ],
+              "P46": [
+                4.809,
+                5.76,
+                "hidden"
+              ],
+              "P47": [
+                3.931,
+                7.2,
+                "hidden"
+              ],
+              "P48": [
+                3.859,
+                7.2,
+                "hidden"
+              ],
+              "P49": [
+                3.237,
+                8.64,
+                "hidden"
+              ],
+              "P50": [
+                12.49,
+                8.64,
+                "hidden"
+              ],
+              "P51": [
+                12.134,
+                7.2,
+                "hidden"
+              ],
+              "P52": [
+                12.206,
+                7.2,
+                "hidden"
+              ],
+              "P53": [
+                11.99,
+                5.76,
+                "hidden"
+              ],
+              "P54": [
+                11.708,
+                3.84,
+                "hidden"
+              ],
+              "P55": [
+                11.78,
+                3.84,
+                "hidden"
+              ],
+              "P56": [
+                11.885,
+                2.64,
+                "hidden"
+              ],
+              "P57": [
+                11.627,
+                1.44,
+                "hidden"
+              ],
+              "P58": [
+                11.478,
+                1.44,
+                "hidden"
+              ],
+              "P59": [
+                11.207,
+                0,
+                "hidden"
+              ],
+              "P60": [
+                2.087,
+                0,
+                "hidden"
+              ],
+              "P61": [
+                4.087,
+                1.44,
+                "hidden"
+              ],
+              "P62": [
+                4.643,
+                2.64,
+                "hidden"
+              ],
+              "P63": [
+                4,
+                3.84,
+                "hidden"
+              ],
+              "P64": [
+                3.565,
+                5.76,
+                "hidden"
+              ],
+              "P65": [
+                2.33,
+                7.2,
+                "hidden"
+              ],
+              "P66": [
+                1.478,
+                8.64,
+                "hidden"
+              ],
+              "P67": [
+                13.983,
+                8.64,
+                "hidden"
+              ],
+              "P68": [
+                13.513,
+                7.2,
+                "hidden"
+              ],
+              "P69": [
+                13.27,
+                5.76,
+                "hidden"
+              ],
+              "P70": [
+                12.974,
+                3.84,
+                "hidden"
+              ],
+              "P71": [
+                13.078,
+                2.64,
+                "hidden"
+              ],
+              "P72": [
+                12.73,
+                1.44,
+                "hidden"
+              ],
+              "P73": [
+                12.487,
+                0,
+                "hidden"
+              ],
+              "P74": [
+                0,
+                0,
+                "hidden"
+              ],
+              "P75": [
+                0,
+                8.64,
+                "hidden"
+              ],
+              "P76": [
+                16,
+                8.64,
+                "hidden"
+              ],
+              "P77": [
+                16,
+                0,
+                "hidden"
+              ],
+              "P78": [
+                7.565,
+                0,
+                "hidden"
+              ],
+              "P79": [
+                7.913,
+                1.44,
+                "hidden"
+              ],
+              "P80": [
+                8.487,
+                1.44,
+                "hidden"
+              ],
+              "P81": [
+                8.487,
+                2.64,
+                "hidden"
+              ],
+              "P82": [
+                8.383,
+                3.84,
+                "hidden"
+              ],
+              "P83": [
+                8.104,
+                3.84,
+                "hidden"
+              ],
+              "P84": [
+                8.348,
+                5.76,
+                "hidden"
+              ],
+              "P85": [
+                8.487,
+                7.2,
+                "hidden"
+              ],
+              "P86": [
+                8.209,
+                7.2,
+                "hidden"
+              ],
+              "P87": [
+                8.243,
+                8.64,
+                "hidden"
+              ],
+              "P88": [
+                1.9,
+                2.5,
+                "hidden"
+              ],
+              "P89": [
+                1.9,
+                3.3,
+                "hidden"
+              ],
+              "P90": [
+                14.6,
+                4.6,
                 "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
+                "area": [
                   "P0",
-                  "P1"
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P14",
+                  "P15",
+                  "P16",
+                  "P17",
+                  "P18",
+                  "P19"
+                ],
+                "fill": "red"
+              },
+              {
+                "area": [
+                  "P20",
+                  "P21",
+                  "P22",
+                  "P23",
+                  "P24",
+                  "P25",
+                  "P26",
+                  "P27",
+                  "P28",
+                  "P29",
+                  "P9",
+                  "P8",
+                  "P7",
+                  "P6",
+                  "P5",
+                  "P4",
+                  "P3",
+                  "P2",
+                  "P1",
+                  "P0"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P19",
+                  "P18",
+                  "P17",
+                  "P16",
+                  "P15",
+                  "P14",
+                  "P13",
+                  "P12",
+                  "P11",
+                  "P10",
+                  "P30",
+                  "P31",
+                  "P32",
+                  "P33",
+                  "P34",
+                  "P35",
+                  "P36",
+                  "P37",
+                  "P38",
+                  "P39"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P40",
+                  "P41",
+                  "P42",
+                  "P43",
+                  "P44",
+                  "P45",
+                  "P46",
+                  "P47",
+                  "P48",
+                  "P49",
+                  "P29",
+                  "P28",
+                  "P27",
+                  "P26",
+                  "P25",
+                  "P24",
+                  "P23",
+                  "P22",
+                  "P21",
+                  "P20"
+                ],
+                "fill": "sand"
+              },
+              {
+                "area": [
+                  "P39",
+                  "P38",
+                  "P37",
+                  "P36",
+                  "P35",
+                  "P34",
+                  "P33",
+                  "P32",
+                  "P31",
+                  "P30",
+                  "P50",
+                  "P51",
+                  "P52",
+                  "P53",
+                  "P54",
+                  "P55",
+                  "P56",
+                  "P57",
+                  "P58",
+                  "P59"
+                ],
+                "fill": "sand"
+              },
+              {
+                "area": [
+                  "P60",
+                  "P61",
+                  "P62",
+                  "P63",
+                  "P64",
+                  "P65",
+                  "P66",
+                  "P49",
+                  "P48",
+                  "P47",
+                  "P46",
+                  "P45",
+                  "P44",
+                  "P43",
+                  "P42",
+                  "P41",
+                  "P40"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P59",
+                  "P58",
+                  "P57",
+                  "P56",
+                  "P55",
+                  "P54",
+                  "P53",
+                  "P52",
+                  "P51",
+                  "P50",
+                  "P67",
+                  "P68",
+                  "P69",
+                  "P70",
+                  "P71",
+                  "P72",
+                  "P73"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P74",
+                  "P60",
+                  "P61",
+                  "P62",
+                  "P63",
+                  "P64",
+                  "P65",
+                  "P66",
+                  "P75"
+                ],
+                "fill": "grey"
+              },
+              {
+                "area": [
+                  "P73",
+                  "P72",
+                  "P71",
+                  "P70",
+                  "P69",
+                  "P68",
+                  "P67",
+                  "P76",
+                  "P77"
+                ],
+                "fill": "grey"
+              },
+              {
+                "segment": [
+                  "P60",
+                  "P61"
                 ]
               },
               {
                 "segment": [
-                  "P2",
-                  "P3"
+                  "P61",
+                  "P62"
+                ]
+              },
+              {
+                "segment": [
+                  "P62",
+                  "P63"
+                ]
+              },
+              {
+                "segment": [
+                  "P63",
+                  "P64"
+                ]
+              },
+              {
+                "segment": [
+                  "P64",
+                  "P65"
+                ]
+              },
+              {
+                "segment": [
+                  "P65",
+                  "P66"
+                ]
+              },
+              {
+                "segment": [
+                  "P73",
+                  "P72"
+                ]
+              },
+              {
+                "segment": [
+                  "P72",
+                  "P71"
+                ]
+              },
+              {
+                "segment": [
+                  "P71",
+                  "P70"
+                ]
+              },
+              {
+                "segment": [
+                  "P70",
+                  "P69"
+                ]
+              },
+              {
+                "segment": [
+                  "P69",
+                  "P68"
+                ]
+              },
+              {
+                "segment": [
+                  "P68",
+                  "P67"
+                ]
+              },
+              {
+                "segment": [
+                  "P78",
+                  "P79"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P79",
+                  "P80"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P80",
+                  "P81"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P81",
+                  "P82"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P82",
+                  "P83"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P83",
+                  "P84"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P84",
+                  "P85"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P85",
+                  "P86"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P86",
+                  "P87"
                 ],
                 "hl": true
               },
               {
                 "note": [
-                  "P4"
+                  "P88"
                 ],
-                "label": "0"
-              },
-              {
-                "segment": [
-                  "P5",
-                  "P6"
-                ],
-                "hl": false
+                "label": "Amérique"
               },
               {
                 "note": [
-                  "P7"
+                  "P89"
                 ],
-                "label": "30 Ma"
-              },
-              {
-                "segment": [
-                  "P8",
-                  "P9"
-                ],
-                "hl": false
+                "label": "du Sud"
               },
               {
                 "note": [
-                  "P10"
-                ],
-                "label": "30 Ma"
-              },
-              {
-                "segment": [
-                  "P11",
-                  "P12"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P13"
-                ],
-                "label": "65 Ma"
-              },
-              {
-                "segment": [
-                  "P14",
-                  "P15"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P16"
-                ],
-                "label": "65 Ma"
-              },
-              {
-                "segment": [
-                  "P17",
-                  "P18"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P19"
-                ],
-                "label": "130 Ma"
-              },
-              {
-                "segment": [
-                  "P20",
-                  "P21"
-                ],
-                "hl": false
-              },
-              {
-                "note": [
-                  "P22"
-                ],
-                "label": "130 Ma"
-              },
-              {
-                "note": [
-                  "P23"
-                ],
-                "label": "Amérique du Sud"
-              },
-              {
-                "note": [
-                  "P24"
-                ],
-                "label": "Dorsale"
-              },
-              {
-                "note": [
-                  "P25"
+                  "P90"
                 ],
                 "label": "Afrique"
               }
             ],
-            "alt": "Fond de l'Atlantique sud, de l'Amérique du Sud à l'Afrique : les basaltes ont 0 an à la dorsale, puis 30, 65 et 130 millions d'années (Ma) en s'éloignant, de la même façon des deux côtés.",
-            "caption": "Âge des basaltes du fond de l'Atlantique sud (simplifié)"
+            "alt": "Carte du fond de l'Atlantique sud, entre l'Amérique du Sud (à gauche) et l'Afrique (à droite). Au milieu, la dorsale, décalée par des failles. Les bandes de couleur donnent l'âge du basalte : de 0 à 23 millions d'années (Ma) le long de la dorsale, puis 23 à 53 Ma, 53 à 96 Ma et 96 à 135 Ma près des continents, de la même façon des deux côtés.",
+            "caption": "Âge des basaltes du fond de l'Atlantique sud (simplifié)",
+            "legend": [
+              {
+                "fill": "red",
+                "label": "0 à 23 Ma : les plus jeunes"
+              },
+              {
+                "fill": "orange",
+                "label": "23 à 53 Ma"
+              },
+              {
+                "fill": "sand",
+                "label": "53 à 96 Ma"
+              },
+              {
+                "fill": "brown",
+                "label": "96 à 135 Ma : les plus vieux"
+              },
+              {
+                "fill": "grey",
+                "label": "continent"
+              },
+              {
+                "line": "hl",
+                "label": "axe de la dorsale"
+              }
+            ]
           }
         },
         {
@@ -4380,9 +6698,9 @@ window.registerPack({
           "explanation": "✅ La **convergence** (le contraire de la divergence)."
         },
         {
-          "id": "67cfee88-cb10-4f6f-8105-f0bd247515db",
+          "id": "c289eb4b-ac40-4ab9-befe-eb3438191537",
           "type": "mcq",
-          "prompt": "Sur la coupe, que représentent les ✱ ?",
+          "prompt": "Sur le bloc-diagramme, que représentent les ✱ ?",
           "options": [
             "des foyers de séismes",
             "des volcans",
@@ -4391,182 +6709,227 @@ window.registerPack({
           "answer": 0,
           "explanation": "✅ Les ✱ sont les **foyers des séismes**.",
           "figure": {
-            "w": 18,
-            "h": 10,
+            "w": 18.5,
+            "h": 11.4,
             "points": {
               "P0": [
-                8.5,
-                1.6,
+                0,
+                3.3,
                 "hidden"
               ],
               "P1": [
-                18,
-                1.6,
+                4.6,
+                3.3,
                 "hidden"
               ],
               "P2": [
-                18,
-                2.6,
+                5.3,
+                2.3,
                 "hidden"
               ],
               "P3": [
-                11,
-                2.6,
+                6,
+                3.3,
                 "hidden"
               ],
               "P4": [
-                10,
-                3.4,
+                8.5,
+                3.3,
                 "hidden"
               ],
               "P5": [
-                0,
-                1.6,
+                9,
+                2.1,
                 "hidden"
               ],
               "P6": [
-                4.6,
-                1.6,
+                6.5,
+                2.1,
                 "hidden"
               ],
               "P7": [
-                5.3,
-                0.6,
+                5.8,
+                1.1,
                 "hidden"
               ],
               "P8": [
-                6,
-                1.6,
+                5.1,
+                2.1,
                 "hidden"
               ],
               "P9": [
-                7.85,
-                5,
+                0.5,
+                2.1,
                 "hidden"
               ],
               "P10": [
-                0,
-                5,
+                18,
+                3.3,
                 "hidden"
               ],
               "P11": [
-                18,
-                4.6,
+                18.5,
+                2.1,
                 "hidden"
               ],
               "P12": [
-                11,
-                4.6,
+                18.5,
+                3.1,
                 "hidden"
               ],
               "P13": [
-                4.4,
-                9.5,
+                18,
+                4.3,
                 "hidden"
               ],
               "P14": [
-                3,
-                8.6,
+                18.5,
+                5.1,
                 "hidden"
               ],
               "P15": [
                 18,
-                10,
+                6.3,
                 "hidden"
               ],
               "P16": [
-                0,
-                10,
+                18.5,
+                10.2,
                 "hidden"
               ],
               "P17": [
-                4.6,
-                3.3,
+                18,
+                11.4,
                 "hidden"
               ],
               "P18": [
-                6,
-                3.3,
+                11,
+                4.3,
                 "hidden"
               ],
               "P19": [
-                5.8,
-                4,
+                10,
+                5.1,
                 "hidden"
               ],
               "P20": [
-                4.8,
-                4,
+                7.85,
+                6.7,
                 "hidden"
               ],
               "P21": [
-                5.5,
-                6.4,
+                0,
+                6.7,
                 "hidden"
               ],
               "P22": [
-                5.3,
-                0.9,
+                11,
+                6.3,
                 "hidden"
               ],
               "P23": [
-                17,
-                1,
+                4.4,
+                11.2,
                 "hidden"
               ],
               "P24": [
-                13.5,
-                1,
+                3,
+                10.3,
                 "hidden"
               ],
               "P25": [
-                5.32,
-                7.85,
+                0,
+                11.4,
                 "hidden"
               ],
               "P26": [
-                3.92,
-                8.89,
+                4.6,
+                5,
                 "hidden"
               ],
               "P27": [
-                9.2,
-                4.53,
+                6,
+                5,
                 "hidden"
               ],
               "P28": [
-                8.01,
-                5.414,
+                5.8,
+                5.7,
                 "hidden"
               ],
               "P29": [
-                6.82,
-                6.298,
+                4.8,
+                5.7,
                 "hidden"
               ],
               "P30": [
-                5.63,
-                7.182,
+                5.5,
+                8.1,
                 "hidden"
               ],
               "P31": [
-                10.3,
-                2.4,
+                5.3,
+                2.6,
                 "hidden"
               ],
               "P32": [
-                14.5,
-                3.7,
+                17,
+                2.7,
                 "hidden"
               ],
               "P33": [
-                14,
-                7.5,
+                13.5,
+                2.7,
                 "hidden"
               ],
               "P34": [
-                5.3,
-                0.1,
+                5.32,
+                9.55,
+                "hidden"
+              ],
+              "P35": [
+                3.92,
+                10.59,
+                "hidden"
+              ],
+              "P36": [
+                9.2,
+                6.23,
+                "hidden"
+              ],
+              "P37": [
+                8.01,
+                7.114,
+                "hidden"
+              ],
+              "P38": [
+                6.82,
+                7.998,
+                "hidden"
+              ],
+              "P39": [
+                5.63,
+                8.882,
+                "hidden"
+              ],
+              "P40": [
+                10.6,
+                4.05,
+                "hidden"
+              ],
+              "P41": [
+                14.5,
+                5.4,
+                "hidden"
+              ],
+              "P42": [
+                14,
+                9.2,
+                "hidden"
+              ],
+              "P43": [
+                5.8,
+                0.3,
                 "hidden"
               ]
             },
@@ -4577,105 +6940,114 @@ window.registerPack({
                   "P1",
                   "P2",
                   "P3",
-                  "P4"
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8",
+                  "P9"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P4",
+                  "P10",
+                  "P11",
+                  "P5"
                 ],
                 "fill": "blue"
               },
               {
                 "area": [
-                  "P5",
-                  "P6",
-                  "P7",
-                  "P8",
-                  "P0",
-                  "P4",
-                  "P9",
-                  "P10"
-                ],
-                "fill": "brown"
-              },
-              {
-                "area": [
-                  "P4",
-                  "P3",
-                  "P2",
-                  "P11",
-                  "P12",
-                  "P13",
-                  "P14"
-                ],
-                "fill": "brown"
-              },
-              {
-                "area": [
                   "P10",
-                  "P9",
-                  "P14",
+                  "P11",
+                  "P12",
+                  "P13"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
                   "P13",
                   "P12",
-                  "P11",
+                  "P14",
+                  "P15"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
                   "P15",
-                  "P16"
+                  "P14",
+                  "P16",
+                  "P17"
                 ],
                 "fill": "orange"
               },
               {
                 "area": [
-                  "P17",
+                  "P4",
+                  "P10",
+                  "P13",
                   "P18",
+                  "P19"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
                   "P19",
-                  "P20"
+                  "P20",
+                  "P21"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P19",
+                  "P18",
+                  "P13",
+                  "P15",
+                  "P22",
+                  "P23",
+                  "P24"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P21",
+                  "P20",
+                  "P24",
+                  "P23",
+                  "P22",
+                  "P15",
+                  "P17",
+                  "P25"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P26",
+                  "P27",
+                  "P28",
+                  "P29"
                 ],
                 "fill": "red"
               },
               {
                 "arrow": [
-                  "P21",
-                  "P22"
+                  "P30",
+                  "P31"
                 ],
                 "dashed": true
-              },
-              {
-                "segment": [
-                  "P5",
-                  "P6"
-                ]
-              },
-              {
-                "segment": [
-                  "P6",
-                  "P7"
-                ]
-              },
-              {
-                "segment": [
-                  "P7",
-                  "P8"
-                ]
-              },
-              {
-                "segment": [
-                  "P8",
-                  "P0"
-                ]
-              },
-              {
-                "segment": [
-                  "P0",
-                  "P4"
-                ]
-              },
-              {
-                "segment": [
-                  "P4",
-                  "P3"
-                ]
-              },
-              {
-                "segment": [
-                  "P3",
-                  "P2"
-                ]
               },
               {
                 "segment": [
@@ -4685,102 +7057,260 @@ window.registerPack({
               },
               {
                 "segment": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P3"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
                   "P4",
-                  "P14"
+                  "P19"
                 ]
               },
               {
                 "segment": [
-                  "P11",
-                  "P12"
+                  "P19",
+                  "P18"
                 ]
               },
               {
                 "segment": [
-                  "P12",
+                  "P18",
                   "P13"
                 ]
               },
               {
                 "segment": [
-                  "P13",
-                  "P14"
+                  "P4",
+                  "P10"
                 ]
               },
               {
                 "segment": [
-                  "P10",
-                  "P9"
+                  "P19",
+                  "P24"
                 ]
               },
               {
-                "arrow": [
+                "segment": [
+                  "P15",
+                  "P22"
+                ]
+              },
+              {
+                "segment": [
+                  "P22",
+                  "P23"
+                ]
+              },
+              {
+                "segment": [
                   "P23",
                   "P24"
                 ]
               },
               {
-                "arrow": [
+                "segment": [
+                  "P21",
+                  "P20"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P25"
+                ]
+              },
+              {
+                "segment": [
                   "P25",
-                  "P26"
+                  "P17"
+                ]
+              },
+              {
+                "segment": [
+                  "P17",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P7",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P6",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P9"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P4",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P11",
+                  "P16"
+                ]
+              },
+              {
+                "segment": [
+                  "P16",
+                  "P17"
+                ]
+              },
+              {
+                "segment": [
+                  "P13",
+                  "P12"
+                ],
+                "hl": false
+              },
+              {
+                "segment": [
+                  "P15",
+                  "P14"
+                ],
+                "hl": false
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P11"
+                ]
+              },
+              {
+                "arrow": [
+                  "P32",
+                  "P33"
+                ]
+              },
+              {
+                "arrow": [
+                  "P34",
+                  "P35"
                 ],
                 "hl": true
               },
               {
                 "note": [
-                  "P27"
+                  "P36"
                 ],
                 "label": "✱"
               },
               {
                 "note": [
-                  "P28"
+                  "P37"
                 ],
                 "label": "✱"
               },
               {
                 "note": [
-                  "P29"
+                  "P38"
                 ],
                 "label": "✱"
               },
               {
                 "note": [
-                  "P30"
+                  "P39"
                 ],
                 "label": "✱"
               },
               {
                 "note": [
-                  "P31"
+                  "P40"
                 ],
                 "label": "1",
                 "hl": true
               },
               {
                 "note": [
-                  "P32"
+                  "P41"
                 ],
                 "label": "2",
                 "hl": true
               },
               {
                 "note": [
-                  "P33"
+                  "P42"
                 ],
                 "label": "3",
                 "hl": true
               },
               {
                 "note": [
-                  "P34"
+                  "P43"
                 ],
                 "label": "4",
                 "hl": true
               }
             ],
-            "alt": "Coupe d'une zone de subduction : à droite, la lithosphère océanique avance (flèche) et plonge sous la lithosphère continentale au niveau de la fosse ; les foyers des séismes (✱) suivent la plaque qui plonge, de plus en plus profonds sous le continent ; un volcan se trouve sur le continent.",
-            "caption": "Légende la coupe de la subduction",
+            "alt": "Bloc-diagramme d'une zone de subduction : à droite, la lithosphère océanique avance et plonge sous la lithosphère continentale au niveau de la fosse, qui s'allonge vers l'arrière ; les foyers des séismes (✱) suivent la plaque qui plonge ; sur le continent, une ligne de volcans.",
+            "caption": "Légende le bloc-diagramme de la subduction",
             "legend": [
               {
                 "fill": "red",
@@ -5287,207 +7817,252 @@ window.registerPack({
           "answer": 2,
           "explanation": "✅ De plus en plus **profonds** : la plaque océanique s'enfonce.",
           "figure": {
-            "w": 18,
-            "h": 10,
+            "w": 18.5,
+            "h": 11.4,
             "points": {
               "P0": [
-                8.5,
-                1.6,
+                0,
+                3.3,
                 "hidden"
               ],
               "P1": [
-                18,
-                1.6,
+                4.6,
+                3.3,
                 "hidden"
               ],
               "P2": [
-                18,
-                2.6,
+                5.3,
+                2.3,
                 "hidden"
               ],
               "P3": [
-                11,
-                2.6,
+                6,
+                3.3,
                 "hidden"
               ],
               "P4": [
-                10,
-                3.4,
+                8.5,
+                3.3,
                 "hidden"
               ],
               "P5": [
-                0,
-                1.6,
+                9,
+                2.1,
                 "hidden"
               ],
               "P6": [
-                4.6,
-                1.6,
+                6.5,
+                2.1,
                 "hidden"
               ],
               "P7": [
-                5.3,
-                0.6,
+                5.8,
+                1.1,
                 "hidden"
               ],
               "P8": [
-                6,
-                1.6,
+                5.1,
+                2.1,
                 "hidden"
               ],
               "P9": [
-                7.85,
-                5,
+                0.5,
+                2.1,
                 "hidden"
               ],
               "P10": [
-                0,
-                5,
+                18,
+                3.3,
                 "hidden"
               ],
               "P11": [
-                18,
-                4.6,
+                18.5,
+                2.1,
                 "hidden"
               ],
               "P12": [
-                11,
-                4.6,
+                18.5,
+                3.1,
                 "hidden"
               ],
               "P13": [
-                4.4,
-                9.5,
+                18,
+                4.3,
                 "hidden"
               ],
               "P14": [
-                3,
-                8.6,
+                18.5,
+                5.1,
                 "hidden"
               ],
               "P15": [
                 18,
-                10,
+                6.3,
                 "hidden"
               ],
               "P16": [
-                0,
-                10,
+                18.5,
+                10.2,
                 "hidden"
               ],
               "P17": [
-                4.6,
-                3.3,
+                18,
+                11.4,
                 "hidden"
               ],
               "P18": [
-                6,
-                3.3,
+                11,
+                4.3,
                 "hidden"
               ],
               "P19": [
-                5.8,
-                4,
+                10,
+                5.1,
                 "hidden"
               ],
               "P20": [
-                4.8,
-                4,
+                7.85,
+                6.7,
                 "hidden"
               ],
               "P21": [
-                5.5,
-                6.4,
+                0,
+                6.7,
                 "hidden"
               ],
               "P22": [
-                5.3,
-                0.9,
+                11,
+                6.3,
                 "hidden"
               ],
               "P23": [
-                17,
-                1,
+                4.4,
+                11.2,
                 "hidden"
               ],
               "P24": [
-                13.5,
-                1,
+                3,
+                10.3,
                 "hidden"
               ],
               "P25": [
-                5.32,
-                7.85,
+                0,
+                11.4,
                 "hidden"
               ],
               "P26": [
-                3.92,
-                8.89,
+                4.6,
+                5,
                 "hidden"
               ],
               "P27": [
-                9.2,
-                4.53,
+                6,
+                5,
                 "hidden"
               ],
               "P28": [
-                8.01,
-                5.414,
+                5.8,
+                5.7,
                 "hidden"
               ],
               "P29": [
-                6.82,
-                6.298,
+                4.8,
+                5.7,
                 "hidden"
               ],
               "P30": [
-                5.63,
-                7.182,
+                5.5,
+                8.1,
                 "hidden"
               ],
               "P31": [
-                10.6,
-                2.35,
+                5.3,
+                2.6,
                 "hidden"
               ],
               "P32": [
-                14,
-                2.05,
+                17,
+                2.7,
                 "hidden"
               ],
               "P33": [
-                5.3,
-                0.1,
+                13.5,
+                2.7,
                 "hidden"
               ],
               "P34": [
-                2.4,
-                2.8,
+                5.32,
+                9.55,
                 "hidden"
               ],
               "P35": [
-                2.4,
-                3.6,
+                3.92,
+                10.59,
                 "hidden"
               ],
               "P36": [
-                7.2,
-                3.9,
+                9.2,
+                6.23,
                 "hidden"
               ],
               "P37": [
-                14.5,
-                3.3,
+                8.01,
+                7.114,
                 "hidden"
               ],
               "P38": [
-                14.5,
-                4.1,
+                6.82,
+                7.998,
                 "hidden"
               ],
               "P39": [
+                5.63,
+                8.882,
+                "hidden"
+              ],
+              "P40": [
+                10.6,
+                4.05,
+                "hidden"
+              ],
+              "P41": [
                 14,
-                7.5,
+                3.75,
+                "hidden"
+              ],
+              "P42": [
+                5.8,
+                0.3,
+                "hidden"
+              ],
+              "P43": [
+                2.4,
+                4.5,
+                "hidden"
+              ],
+              "P44": [
+                2.4,
+                5.3,
+                "hidden"
+              ],
+              "P45": [
+                7.2,
+                5.6,
+                "hidden"
+              ],
+              "P46": [
+                14.5,
+                5,
+                "hidden"
+              ],
+              "P47": [
+                14.5,
+                5.8,
+                "hidden"
+              ],
+              "P48": [
+                14,
+                9.2,
                 "hidden"
               ]
             },
@@ -5498,105 +8073,114 @@ window.registerPack({
                   "P1",
                   "P2",
                   "P3",
-                  "P4"
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8",
+                  "P9"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P4",
+                  "P10",
+                  "P11",
+                  "P5"
                 ],
                 "fill": "blue"
               },
               {
                 "area": [
-                  "P5",
-                  "P6",
-                  "P7",
-                  "P8",
-                  "P0",
-                  "P4",
-                  "P9",
-                  "P10"
-                ],
-                "fill": "brown"
-              },
-              {
-                "area": [
-                  "P4",
-                  "P3",
-                  "P2",
-                  "P11",
-                  "P12",
-                  "P13",
-                  "P14"
-                ],
-                "fill": "brown"
-              },
-              {
-                "area": [
                   "P10",
-                  "P9",
-                  "P14",
+                  "P11",
+                  "P12",
+                  "P13"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
                   "P13",
                   "P12",
-                  "P11",
+                  "P14",
+                  "P15"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
                   "P15",
-                  "P16"
+                  "P14",
+                  "P16",
+                  "P17"
                 ],
                 "fill": "orange"
               },
               {
                 "area": [
-                  "P17",
+                  "P4",
+                  "P10",
+                  "P13",
                   "P18",
+                  "P19"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
                   "P19",
-                  "P20"
+                  "P20",
+                  "P21"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P19",
+                  "P18",
+                  "P13",
+                  "P15",
+                  "P22",
+                  "P23",
+                  "P24"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P21",
+                  "P20",
+                  "P24",
+                  "P23",
+                  "P22",
+                  "P15",
+                  "P17",
+                  "P25"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P26",
+                  "P27",
+                  "P28",
+                  "P29"
                 ],
                 "fill": "red"
               },
               {
                 "arrow": [
-                  "P21",
-                  "P22"
+                  "P30",
+                  "P31"
                 ],
                 "dashed": true
-              },
-              {
-                "segment": [
-                  "P5",
-                  "P6"
-                ]
-              },
-              {
-                "segment": [
-                  "P6",
-                  "P7"
-                ]
-              },
-              {
-                "segment": [
-                  "P7",
-                  "P8"
-                ]
-              },
-              {
-                "segment": [
-                  "P8",
-                  "P0"
-                ]
-              },
-              {
-                "segment": [
-                  "P0",
-                  "P4"
-                ]
-              },
-              {
-                "segment": [
-                  "P4",
-                  "P3"
-                ]
-              },
-              {
-                "segment": [
-                  "P3",
-                  "P2"
-                ]
               },
               {
                 "segment": [
@@ -5606,129 +8190,286 @@ window.registerPack({
               },
               {
                 "segment": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P3"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
                   "P4",
-                  "P14"
+                  "P19"
                 ]
               },
               {
                 "segment": [
-                  "P11",
-                  "P12"
+                  "P19",
+                  "P18"
                 ]
               },
               {
                 "segment": [
-                  "P12",
+                  "P18",
                   "P13"
                 ]
               },
               {
                 "segment": [
-                  "P13",
-                  "P14"
+                  "P4",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P24"
+                ]
+              },
+              {
+                "segment": [
+                  "P15",
+                  "P22"
+                ]
+              },
+              {
+                "segment": [
+                  "P22",
+                  "P23"
+                ]
+              },
+              {
+                "segment": [
+                  "P23",
+                  "P24"
+                ]
+              },
+              {
+                "segment": [
+                  "P21",
+                  "P20"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P25"
+                ]
+              },
+              {
+                "segment": [
+                  "P25",
+                  "P17"
+                ]
+              },
+              {
+                "segment": [
+                  "P17",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P7",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P6",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P9"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P4",
+                  "P5"
                 ]
               },
               {
                 "segment": [
                   "P10",
-                  "P9"
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P11",
+                  "P16"
+                ]
+              },
+              {
+                "segment": [
+                  "P16",
+                  "P17"
+                ]
+              },
+              {
+                "segment": [
+                  "P13",
+                  "P12"
+                ],
+                "hl": false
+              },
+              {
+                "segment": [
+                  "P15",
+                  "P14"
+                ],
+                "hl": false
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P11"
                 ]
               },
               {
                 "arrow": [
-                  "P23",
-                  "P24"
-                ],
-                "label": "convergence"
+                  "P32",
+                  "P33"
+                ]
               },
               {
                 "arrow": [
-                  "P25",
-                  "P26"
+                  "P34",
+                  "P35"
                 ],
                 "hl": true
               },
               {
                 "note": [
-                  "P27"
-                ],
-                "label": "✱"
-              },
-              {
-                "note": [
-                  "P28"
-                ],
-                "label": "✱"
-              },
-              {
-                "note": [
-                  "P29"
-                ],
-                "label": "✱"
-              },
-              {
-                "note": [
-                  "P30"
-                ],
-                "label": "✱"
-              },
-              {
-                "note": [
-                  "P31"
-                ],
-                "label": "Fosse"
-              },
-              {
-                "note": [
-                  "P32"
-                ],
-                "label": "Océan"
-              },
-              {
-                "note": [
-                  "P33"
-                ],
-                "label": "Volcan"
-              },
-              {
-                "note": [
-                  "P34"
-                ],
-                "label": "Lithosphère"
-              },
-              {
-                "note": [
-                  "P35"
-                ],
-                "label": "continentale"
-              },
-              {
-                "note": [
                   "P36"
                 ],
-                "label": "magma"
+                "label": "✱"
               },
               {
                 "note": [
                   "P37"
                 ],
-                "label": "Lithosphère"
+                "label": "✱"
               },
               {
                 "note": [
                   "P38"
                 ],
-                "label": "océanique"
+                "label": "✱"
               },
               {
                 "note": [
                   "P39"
                 ],
+                "label": "✱"
+              },
+              {
+                "note": [
+                  "P40"
+                ],
+                "label": "Fosse"
+              },
+              {
+                "note": [
+                  "P41"
+                ],
+                "label": "Océan"
+              },
+              {
+                "note": [
+                  "P42"
+                ],
+                "label": "Volcans"
+              },
+              {
+                "note": [
+                  "P43"
+                ],
+                "label": "Lithosphère"
+              },
+              {
+                "note": [
+                  "P44"
+                ],
+                "label": "continentale"
+              },
+              {
+                "note": [
+                  "P45"
+                ],
+                "label": "magma"
+              },
+              {
+                "note": [
+                  "P46"
+                ],
+                "label": "Lithosphère"
+              },
+              {
+                "note": [
+                  "P47"
+                ],
+                "label": "océanique"
+              },
+              {
+                "note": [
+                  "P48"
+                ],
                 "label": "Asthénosphère"
               }
             ],
-            "alt": "Coupe d'une zone de subduction : à droite, la lithosphère océanique avance (flèche) et plonge sous la lithosphère continentale au niveau de la fosse ; les foyers des séismes (✱) suivent la plaque qui plonge, de plus en plus profonds sous le continent ; un volcan se trouve sur le continent.",
-            "caption": "Coupe d'une zone de subduction",
+            "alt": "Bloc-diagramme d'une zone de subduction : à droite, la lithosphère océanique avance et plonge sous la lithosphère continentale au niveau de la fosse, qui s'allonge vers l'arrière ; les foyers des séismes (✱) suivent la plaque qui plonge ; sur le continent, une ligne de volcans.",
+            "caption": "Bloc-diagramme d'une zone de subduction",
             "legend": [
               {
                 "symbol": "✱",
@@ -6669,6 +9410,547 @@ window.registerPack({
           "docId": "himalaya"
         },
         {
+          "id": "f7a05fef-1892-4b3f-84f3-bf0c3b33f5f5",
+          "type": "match",
+          "prompt": "Légende le bloc-diagramme de la collision : relie chaque numéro à son nom.",
+          "pairs": [
+            {
+              "left": "1",
+              "right": "Himalaya"
+            },
+            {
+              "left": "2",
+              "right": "Inde"
+            },
+            {
+              "left": "3",
+              "right": "Asie"
+            },
+            {
+              "left": "4",
+              "right": "asthénosphère"
+            }
+          ],
+          "explanation": "✅ L'Inde (2) est poussée contre l'Asie (3) : les roches se plissent et forment l'Himalaya (1). Dessous, l'asthénosphère (4).",
+          "figure": {
+            "w": 16.5,
+            "h": 9,
+            "points": {
+              "P0": [
+                0,
+                4.6,
+                "hidden"
+              ],
+              "P1": [
+                5,
+                4.6,
+                "hidden"
+              ],
+              "P2": [
+                6.5,
+                3,
+                "hidden"
+              ],
+              "P3": [
+                7.5,
+                3.9,
+                "hidden"
+              ],
+              "P4": [
+                8.5,
+                2.6,
+                "hidden"
+              ],
+              "P5": [
+                9.5,
+                3.7,
+                "hidden"
+              ],
+              "P6": [
+                11,
+                4.6,
+                "hidden"
+              ],
+              "P7": [
+                16,
+                4.6,
+                "hidden"
+              ],
+              "P8": [
+                16.5,
+                3.2,
+                "hidden"
+              ],
+              "P9": [
+                11.5,
+                3.2,
+                "hidden"
+              ],
+              "P10": [
+                10,
+                2.3,
+                "hidden"
+              ],
+              "P11": [
+                9,
+                1.2,
+                "hidden"
+              ],
+              "P12": [
+                8,
+                2.5,
+                "hidden"
+              ],
+              "P13": [
+                7,
+                1.6,
+                "hidden"
+              ],
+              "P14": [
+                5.5,
+                3.2,
+                "hidden"
+              ],
+              "P15": [
+                0.5,
+                3.2,
+                "hidden"
+              ],
+              "P16": [
+                16.5,
+                5.6,
+                "hidden"
+              ],
+              "P17": [
+                16,
+                7,
+                "hidden"
+              ],
+              "P18": [
+                16.5,
+                7.6,
+                "hidden"
+              ],
+              "P19": [
+                16,
+                9,
+                "hidden"
+              ],
+              "P20": [
+                11,
+                7,
+                "hidden"
+              ],
+              "P21": [
+                8,
+                8.6,
+                "hidden"
+              ],
+              "P22": [
+                5,
+                7,
+                "hidden"
+              ],
+              "P23": [
+                0,
+                7,
+                "hidden"
+              ],
+              "P24": [
+                0,
+                9,
+                "hidden"
+              ],
+              "P25": [
+                7.3,
+                6.4,
+                "hidden"
+              ],
+              "P26": [
+                8.8,
+                6.6,
+                "hidden"
+              ],
+              "P27": [
+                0.9,
+                3.9,
+                "hidden"
+              ],
+              "P28": [
+                4,
+                3.9,
+                "hidden"
+              ],
+              "P29": [
+                15.6,
+                3.9,
+                "hidden"
+              ],
+              "P30": [
+                12.5,
+                3.9,
+                "hidden"
+              ],
+              "P31": [
+                9,
+                0.4,
+                "hidden"
+              ],
+              "P32": [
+                2.5,
+                5.7,
+                "hidden"
+              ],
+              "P33": [
+                13.5,
+                5.7,
+                "hidden"
+              ],
+              "P34": [
+                2.5,
+                8.1,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P14",
+                  "P15"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P7",
+                  "P8",
+                  "P16",
+                  "P17"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P17",
+                  "P16",
+                  "P18",
+                  "P19"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7",
+                  "P17",
+                  "P20",
+                  "P21",
+                  "P22",
+                  "P23"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P23",
+                  "P22",
+                  "P21",
+                  "P20",
+                  "P17",
+                  "P19",
+                  "P24"
+                ],
+                "fill": "orange"
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P1"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P3"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
+                  "P4",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P6",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P24"
+                ]
+              },
+              {
+                "segment": [
+                  "P24",
+                  "P19"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P15",
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P14",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P13",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P12",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P11",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P9"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P15"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P4",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P6",
+                  "P9"
+                ]
+              },
+              {
+                "segment": [
+                  "P7",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P18"
+                ]
+              },
+              {
+                "segment": [
+                  "P18",
+                  "P19"
+                ]
+              },
+              {
+                "segment": [
+                  "P17",
+                  "P16"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P23",
+                  "P22"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P22",
+                  "P21"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P21",
+                  "P20"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P20",
+                  "P17"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P25"
+                ],
+                "dashed": true
+              },
+              {
+                "segment": [
+                  "P4",
+                  "P26"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P27",
+                  "P28"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P29",
+                  "P30"
+                ],
+                "hl": true
+              },
+              {
+                "note": [
+                  "P31"
+                ],
+                "label": "1",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P32"
+                ],
+                "label": "2",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P33"
+                ],
+                "label": "3",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P34"
+                ],
+                "label": "4",
+                "hl": true
+              }
+            ],
+            "alt": "Bloc-diagramme d'une collision : l'Inde (à gauche) et l'Asie (à droite) sont poussées l'une contre l'autre (flèches) ; entre les deux, les roches plissées forment la chaîne de l'Himalaya, qui s'allonge vers l'arrière.",
+            "caption": "Légende le bloc-diagramme de la collision",
+            "legend": [
+              {
+                "arrow": "hl",
+                "label": "forces de compression"
+              },
+              {
+                "line": "dashed",
+                "label": "faille"
+              }
+            ]
+          }
+        },
+        {
           "id": "3967c91d-38d7-4d2c-b741-f508e369b32c",
           "type": "sort",
           "prompt": "Dorsale, subduction ou collision ?",
@@ -6758,7 +10040,7 @@ window.registerPack({
         "title": "La méthode du contrôle",
         "points": [
           "Pour répondre avec des documents :\n1. Je lis la question.\n2. **Je vois que…** : pour chaque document, j'écris ce que j'observe (chiffres, mots).\n3. **J'en déduis que…** : je relie les observations pour répondre.",
-          "Un schéma :\n- je lis la **légende** et le titre ;\n- les **flèches** montrent les mouvements ;\n- je repère les couches (lithosphère, asthénosphère).",
+          "Un schéma :\n- je lis la **légende** et le titre ;\n- les **flèches** montrent les mouvements ;\n- je repère les couches (lithosphère, asthénosphère) ;\n- un **bloc-diagramme** est un schéma en 3D : sa face avant est une coupe, le dessus montre la surface.",
           "Pour reconnaître la limite de plaques :\n- **dorsale** : éruptions sous-marines, basalte jeune, divergence ;\n- **fosse** : séismes sur un plan incliné, volcans, convergence ;\n- **chaîne de collision** : roches plissées, failles, séismes sans volcans."
         ],
         "examples": [
@@ -7245,9 +10527,9 @@ window.registerPack({
           }
         },
         {
-          "id": "50e1bd58-b40b-4621-b22e-d0a5e09e22af",
+          "id": "b0d09253-1e0a-47cd-9604-189b7576ca7e",
           "type": "mcq",
-          "prompt": "Que montrent les flèches horizontales de la coupe ?",
+          "prompt": "Que montrent les flèches horizontales du bloc-diagramme ?",
           "options": [
             "le trajet des ondes sismiques",
             "les plaques qui se rapprochent (convergence)",
@@ -7256,137 +10538,287 @@ window.registerPack({
           "answer": 2,
           "explanation": "✅ Les flèches partent de la dorsale vers l'extérieur : **divergence**.",
           "figure": {
-            "w": 16,
-            "h": 8,
+            "w": 21,
+            "h": 12.3,
             "points": {
               "P0": [
                 0,
-                1,
+                3.6,
                 "hidden"
               ],
               "P1": [
-                16,
-                1,
+                2.4,
+                3.6,
                 "hidden"
               ],
               "P2": [
-                16,
-                3,
+                2.6,
+                4.3,
                 "hidden"
               ],
               "P3": [
-                9,
-                2.5,
+                3.3,
+                4.3,
                 "hidden"
               ],
               "P4": [
-                8,
-                2,
+                3.8,
+                2.7,
                 "hidden"
               ],
               "P5": [
-                7,
-                2.5,
+                3.1,
+                2.7,
                 "hidden"
               ],
               "P6": [
-                0,
-                3,
+                2.9,
+                2,
                 "hidden"
               ],
               "P7": [
-                16,
-                6.5,
+                0.5,
+                2,
                 "hidden"
               ],
               "P8": [
-                8,
-                3.5,
+                16.7,
+                4.3,
                 "hidden"
               ],
               "P9": [
-                0,
-                6.5,
+                17.4,
+                4.3,
                 "hidden"
               ],
               "P10": [
-                16,
-                8,
+                17.6,
+                3.6,
                 "hidden"
               ],
               "P11": [
-                0,
-                8,
+                20,
+                3.6,
                 "hidden"
               ],
               "P12": [
-                7.55,
-                8,
+                20.5,
+                2,
                 "hidden"
               ],
               "P13": [
-                8.45,
-                8,
+                18.1,
+                2,
                 "hidden"
               ],
               "P14": [
-                8.2,
-                2.6,
+                17.9,
+                2.7,
                 "hidden"
               ],
               "P15": [
-                7.8,
-                2.6,
+                17.2,
+                2.7,
                 "hidden"
               ],
               "P16": [
-                8,
-                7.8,
+                20.5,
+                7.2,
                 "hidden"
               ],
               "P17": [
-                8,
-                2.3,
+                20,
+                8.8,
                 "hidden"
               ],
               "P18": [
-                6,
-                3.6,
+                20.5,
+                10.4,
                 "hidden"
               ],
               "P19": [
-                2.5,
-                3.6,
+                20,
+                12,
                 "hidden"
               ],
               "P20": [
-                10,
-                3.6,
+                16.5,
+                5,
                 "hidden"
               ],
               "P21": [
-                13.5,
-                3.6,
+                10,
+                4.6,
                 "hidden"
               ],
               "P22": [
-                8,
-                1.4,
+                3.5,
+                5,
                 "hidden"
               ],
               "P23": [
-                2.1,
-                4.4,
+                14,
+                8.4,
                 "hidden"
               ],
               "P24": [
-                4,
+                11.4,
                 7.3,
                 "hidden"
               ],
               "P25": [
+                10,
+                5.2,
+                "hidden"
+              ],
+              "P26": [
+                8.6,
+                7.3,
+                "hidden"
+              ],
+              "P27": [
+                6,
+                8.4,
+                "hidden"
+              ],
+              "P28": [
+                0,
+                8.8,
+                "hidden"
+              ],
+              "P29": [
+                0,
+                12,
+                "hidden"
+              ],
+              "P30": [
                 9.2,
-                6.4,
+                10.6,
+                "hidden"
+              ],
+              "P31": [
+                9.5,
+                10.05,
+                "hidden"
+              ],
+              "P32": [
+                9.82,
+                9.9,
+                "hidden"
+              ],
+              "P33": [
+                10.18,
+                9.9,
+                "hidden"
+              ],
+              "P34": [
+                10.5,
+                10.05,
+                "hidden"
+              ],
+              "P35": [
+                10.8,
+                10.6,
+                "hidden"
+              ],
+              "P36": [
+                10.55,
+                11.15,
+                "hidden"
+              ],
+              "P37": [
+                10,
+                11.35,
+                "hidden"
+              ],
+              "P38": [
+                9.45,
+                11.15,
+                "hidden"
+              ],
+              "P39": [
+                10,
+                4.3,
+                "hidden"
+              ],
+              "P40": [
+                10.5,
+                2.7,
+                "hidden"
+              ],
+              "P41": [
+                10,
+                9.7,
+                "hidden"
+              ],
+              "P42": [
+                10,
+                5,
+                "hidden"
+              ],
+              "P43": [
+                8.4,
+                6,
+                "hidden"
+              ],
+              "P44": [
+                5.4,
+                6,
+                "hidden"
+              ],
+              "P45": [
+                11.6,
+                6,
+                "hidden"
+              ],
+              "P46": [
+                14.6,
+                6,
+                "hidden"
+              ],
+              "P47": [
+                10.25,
+                0.9,
+                "hidden"
+              ],
+              "P48": [
+                10.25,
+                3.45,
+                "hidden"
+              ],
+              "P49": [
+                13.6,
+                1.75,
+                "hidden"
+              ],
+              "P50": [
+                10.12,
+                4.5,
+                "hidden"
+              ],
+              "P51": [
+                10.25,
+                0.5,
+                "hidden"
+              ],
+              "P52": [
+                13.9,
+                1.3,
+                "hidden"
+              ],
+              "P53": [
+                2.4,
+                6.6,
+                "hidden"
+              ],
+              "P54": [
+                5,
+                10.6,
+                "hidden"
+              ],
+              "P55": [
+                11.6,
+                10.8,
                 "hidden"
               ]
             },
@@ -7399,40 +10831,110 @@ window.registerPack({
                   "P3",
                   "P4",
                   "P5",
-                  "P6"
-                ],
-                "fill": "blue"
-              },
-              {
-                "area": [
                   "P6",
-                  "P5",
-                  "P4",
-                  "P3",
-                  "P2",
-                  "P7",
-                  "P8",
-                  "P9"
+                  "P7"
                 ],
                 "fill": "brown"
               },
               {
                 "area": [
-                  "P9",
                   "P8",
-                  "P7",
+                  "P9",
                   "P10",
-                  "P11"
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P14",
+                  "P15"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P3",
+                  "P8",
+                  "P15",
+                  "P4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P11",
+                  "P12",
+                  "P16",
+                  "P17"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P17",
+                  "P16",
+                  "P18",
+                  "P19"
                 ],
                 "fill": "orange"
               },
               {
                 "area": [
-                  "P12",
-                  "P13",
-                  "P14",
-                  "P4",
-                  "P15"
+                  "P3",
+                  "P8",
+                  "P20",
+                  "P21",
+                  "P22"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P22",
+                  "P21",
+                  "P20",
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P17",
+                  "P23",
+                  "P24",
+                  "P25",
+                  "P26",
+                  "P27",
+                  "P28"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P28",
+                  "P27",
+                  "P26",
+                  "P25",
+                  "P24",
+                  "P23",
+                  "P17",
+                  "P19",
+                  "P29"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P30",
+                  "P31",
+                  "P32",
+                  "P21",
+                  "P33",
+                  "P34",
+                  "P35",
+                  "P36",
+                  "P37",
+                  "P38"
                 ],
                 "fill": "red"
               },
@@ -7440,6 +10942,72 @@ window.registerPack({
                 "segment": [
                   "P0",
                   "P1"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P3"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P22"
+                ]
+              },
+              {
+                "segment": [
+                  "P22",
+                  "P21"
+                ]
+              },
+              {
+                "segment": [
+                  "P21",
+                  "P20"
+                ]
+              },
+              {
+                "segment": [
+                  "P20",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P9"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P7",
+                  "P6"
                 ]
               },
               {
@@ -7457,79 +11025,1720 @@ window.registerPack({
               {
                 "segment": [
                   "P4",
-                  "P3"
+                  "P15"
+                ]
+              },
+              {
+                "segment": [
+                  "P15",
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P14",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P13",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P5"
                 ]
               },
               {
                 "segment": [
                   "P3",
-                  "P2"
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P15"
                 ]
               },
               {
                 "segment": [
                   "P9",
-                  "P8"
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P11",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P29"
+                ]
+              },
+              {
+                "segment": [
+                  "P29",
+                  "P19"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P18"
+                ]
+              },
+              {
+                "segment": [
+                  "P18",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P28",
+                  "P27"
                 ],
                 "hl": true
               },
               {
                 "segment": [
-                  "P8",
-                  "P7"
+                  "P27",
+                  "P26"
                 ],
                 "hl": true
               },
               {
-                "arrow": [
-                  "P16",
+                "segment": [
+                  "P26",
+                  "P25"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P25",
+                  "P24"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P24",
+                  "P23"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P23",
                   "P17"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P17",
+                  "P16"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P39",
+                  "P40"
                 ],
                 "dashed": true
               },
               {
                 "arrow": [
-                  "P18",
-                  "P19"
+                  "P41",
+                  "P42"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P43",
+                  "P44"
                 ]
               },
               {
                 "arrow": [
-                  "P20",
-                  "P21"
+                  "P45",
+                  "P46"
+                ]
+              },
+              {
+                "arrow": [
+                  "P47",
+                  "P48"
+                ]
+              },
+              {
+                "arrow": [
+                  "P49",
+                  "P50"
                 ]
               },
               {
                 "note": [
-                  "P22"
+                  "P51"
                 ],
                 "label": "1",
                 "hl": true
               },
               {
                 "note": [
-                  "P23"
+                  "P52"
                 ],
                 "label": "2",
                 "hl": true
               },
               {
                 "note": [
-                  "P24"
+                  "P53"
                 ],
                 "label": "3",
                 "hl": true
               },
               {
                 "note": [
-                  "P25"
+                  "P54"
                 ],
                 "label": "4",
                 "hl": true
+              },
+              {
+                "note": [
+                  "P55"
+                ],
+                "label": "5",
+                "hl": true
               }
             ],
-            "alt": "Coupe d'une dorsale : au milieu, le magma monte de l'asthénosphère et forme du basalte ; de chaque côté, la lithosphère s'écarte (flèches vers l'extérieur).",
-            "caption": "Légende la coupe de la dorsale"
+            "alt": "Bloc-diagramme d'une dorsale, entre deux continents : de face, la lithosphère (plus fine sous la dorsale) sur l'asthénosphère ; au milieu, le magma monte d'une poche dans l'asthénosphère jusqu'à l'axe de la dorsale, où il forme du basalte ; de chaque côté, la lithosphère s'écarte.",
+            "caption": "Légende le bloc-diagramme de la dorsale"
+          }
+        },
+        {
+          "id": "f27c1b48-0c9f-4e02-a6b3-7f1264863785",
+          "type": "match",
+          "prompt": "Légende le bloc-diagramme : relie chaque numéro à son nom.",
+          "pairs": [
+            {
+              "left": "1",
+              "right": "axe de la dorsale"
+            },
+            {
+              "left": "2",
+              "right": "formation de basalte"
+            },
+            {
+              "left": "3",
+              "right": "lithosphère"
+            },
+            {
+              "left": "4",
+              "right": "asthénosphère"
+            },
+            {
+              "left": "5",
+              "right": "magma"
+            }
+          ],
+          "explanation": "✅ Le magma (5) monte de l'asthénosphère (4) jusqu'à l'axe de la dorsale (1), où il forme du basalte (2) ; la lithosphère (3) s'écarte.",
+          "figure": {
+            "w": 21,
+            "h": 12.3,
+            "points": {
+              "P0": [
+                0,
+                3.6,
+                "hidden"
+              ],
+              "P1": [
+                2.4,
+                3.6,
+                "hidden"
+              ],
+              "P2": [
+                2.6,
+                4.3,
+                "hidden"
+              ],
+              "P3": [
+                3.3,
+                4.3,
+                "hidden"
+              ],
+              "P4": [
+                3.8,
+                2.7,
+                "hidden"
+              ],
+              "P5": [
+                3.1,
+                2.7,
+                "hidden"
+              ],
+              "P6": [
+                2.9,
+                2,
+                "hidden"
+              ],
+              "P7": [
+                0.5,
+                2,
+                "hidden"
+              ],
+              "P8": [
+                16.7,
+                4.3,
+                "hidden"
+              ],
+              "P9": [
+                17.4,
+                4.3,
+                "hidden"
+              ],
+              "P10": [
+                17.6,
+                3.6,
+                "hidden"
+              ],
+              "P11": [
+                20,
+                3.6,
+                "hidden"
+              ],
+              "P12": [
+                20.5,
+                2,
+                "hidden"
+              ],
+              "P13": [
+                18.1,
+                2,
+                "hidden"
+              ],
+              "P14": [
+                17.9,
+                2.7,
+                "hidden"
+              ],
+              "P15": [
+                17.2,
+                2.7,
+                "hidden"
+              ],
+              "P16": [
+                20.5,
+                7.2,
+                "hidden"
+              ],
+              "P17": [
+                20,
+                8.8,
+                "hidden"
+              ],
+              "P18": [
+                20.5,
+                10.4,
+                "hidden"
+              ],
+              "P19": [
+                20,
+                12,
+                "hidden"
+              ],
+              "P20": [
+                16.5,
+                5,
+                "hidden"
+              ],
+              "P21": [
+                10,
+                4.6,
+                "hidden"
+              ],
+              "P22": [
+                3.5,
+                5,
+                "hidden"
+              ],
+              "P23": [
+                14,
+                8.4,
+                "hidden"
+              ],
+              "P24": [
+                11.4,
+                7.3,
+                "hidden"
+              ],
+              "P25": [
+                10,
+                5.2,
+                "hidden"
+              ],
+              "P26": [
+                8.6,
+                7.3,
+                "hidden"
+              ],
+              "P27": [
+                6,
+                8.4,
+                "hidden"
+              ],
+              "P28": [
+                0,
+                8.8,
+                "hidden"
+              ],
+              "P29": [
+                0,
+                12,
+                "hidden"
+              ],
+              "P30": [
+                9.2,
+                10.6,
+                "hidden"
+              ],
+              "P31": [
+                9.5,
+                10.05,
+                "hidden"
+              ],
+              "P32": [
+                9.82,
+                9.9,
+                "hidden"
+              ],
+              "P33": [
+                10.18,
+                9.9,
+                "hidden"
+              ],
+              "P34": [
+                10.5,
+                10.05,
+                "hidden"
+              ],
+              "P35": [
+                10.8,
+                10.6,
+                "hidden"
+              ],
+              "P36": [
+                10.55,
+                11.15,
+                "hidden"
+              ],
+              "P37": [
+                10,
+                11.35,
+                "hidden"
+              ],
+              "P38": [
+                9.45,
+                11.15,
+                "hidden"
+              ],
+              "P39": [
+                10,
+                4.3,
+                "hidden"
+              ],
+              "P40": [
+                10.5,
+                2.7,
+                "hidden"
+              ],
+              "P41": [
+                10,
+                9.7,
+                "hidden"
+              ],
+              "P42": [
+                10,
+                5,
+                "hidden"
+              ],
+              "P43": [
+                8.4,
+                6,
+                "hidden"
+              ],
+              "P44": [
+                5.4,
+                6,
+                "hidden"
+              ],
+              "P45": [
+                11.6,
+                6,
+                "hidden"
+              ],
+              "P46": [
+                14.6,
+                6,
+                "hidden"
+              ],
+              "P47": [
+                10.25,
+                0.9,
+                "hidden"
+              ],
+              "P48": [
+                10.25,
+                3.45,
+                "hidden"
+              ],
+              "P49": [
+                13.6,
+                1.75,
+                "hidden"
+              ],
+              "P50": [
+                10.12,
+                4.5,
+                "hidden"
+              ],
+              "P51": [
+                10.25,
+                0.5,
+                "hidden"
+              ],
+              "P52": [
+                13.9,
+                1.3,
+                "hidden"
+              ],
+              "P53": [
+                2.4,
+                6.6,
+                "hidden"
+              ],
+              "P54": [
+                5,
+                10.6,
+                "hidden"
+              ],
+              "P55": [
+                11.6,
+                10.8,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P14",
+                  "P15"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P3",
+                  "P8",
+                  "P15",
+                  "P4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P11",
+                  "P12",
+                  "P16",
+                  "P17"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P17",
+                  "P16",
+                  "P18",
+                  "P19"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P3",
+                  "P8",
+                  "P20",
+                  "P21",
+                  "P22"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P22",
+                  "P21",
+                  "P20",
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P17",
+                  "P23",
+                  "P24",
+                  "P25",
+                  "P26",
+                  "P27",
+                  "P28"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P28",
+                  "P27",
+                  "P26",
+                  "P25",
+                  "P24",
+                  "P23",
+                  "P17",
+                  "P19",
+                  "P29"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P30",
+                  "P31",
+                  "P32",
+                  "P21",
+                  "P33",
+                  "P34",
+                  "P35",
+                  "P36",
+                  "P37",
+                  "P38"
+                ],
+                "fill": "red"
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P1"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P3"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P22"
+                ]
+              },
+              {
+                "segment": [
+                  "P22",
+                  "P21"
+                ]
+              },
+              {
+                "segment": [
+                  "P21",
+                  "P20"
+                ]
+              },
+              {
+                "segment": [
+                  "P20",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P9"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P7",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P6",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
+                  "P4",
+                  "P15"
+                ]
+              },
+              {
+                "segment": [
+                  "P15",
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P14",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P13",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P15"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P11",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P29"
+                ]
+              },
+              {
+                "segment": [
+                  "P29",
+                  "P19"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P18"
+                ]
+              },
+              {
+                "segment": [
+                  "P18",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P28",
+                  "P27"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P27",
+                  "P26"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P26",
+                  "P25"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P25",
+                  "P24"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P24",
+                  "P23"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P23",
+                  "P17"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P17",
+                  "P16"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P39",
+                  "P40"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P41",
+                  "P42"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P43",
+                  "P44"
+                ]
+              },
+              {
+                "arrow": [
+                  "P45",
+                  "P46"
+                ]
+              },
+              {
+                "arrow": [
+                  "P47",
+                  "P48"
+                ]
+              },
+              {
+                "arrow": [
+                  "P49",
+                  "P50"
+                ]
+              },
+              {
+                "note": [
+                  "P51"
+                ],
+                "label": "1",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P52"
+                ],
+                "label": "2",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P53"
+                ],
+                "label": "3",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P54"
+                ],
+                "label": "4",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P55"
+                ],
+                "label": "5",
+                "hl": true
+              }
+            ],
+            "alt": "Bloc-diagramme d'une dorsale, entre deux continents : de face, la lithosphère (plus fine sous la dorsale) sur l'asthénosphère ; au milieu, le magma monte d'une poche dans l'asthénosphère jusqu'à l'axe de la dorsale, où il forme du basalte ; de chaque côté, la lithosphère s'écarte.",
+            "caption": "Légende le bloc-diagramme de la dorsale"
+          }
+        },
+        {
+          "id": "a15b5eb0-6242-4e61-9878-bd38b54d973f",
+          "type": "mcq",
+          "prompt": "Sur ce bloc-diagramme, la face avant est…",
+          "options": [
+            "une carte des plaques",
+            "la surface de l'océan vue de dessus",
+            "une coupe, comme un schéma en 2D"
+          ],
+          "answer": 2,
+          "explanation": "✅ La face avant est une **coupe** ; le dessus du bloc montre la surface (l'océan, les continents).",
+          "figure": {
+            "w": 21,
+            "h": 12.3,
+            "points": {
+              "P0": [
+                0,
+                3.6,
+                "hidden"
+              ],
+              "P1": [
+                2.4,
+                3.6,
+                "hidden"
+              ],
+              "P2": [
+                2.6,
+                4.3,
+                "hidden"
+              ],
+              "P3": [
+                3.3,
+                4.3,
+                "hidden"
+              ],
+              "P4": [
+                3.8,
+                2.7,
+                "hidden"
+              ],
+              "P5": [
+                3.1,
+                2.7,
+                "hidden"
+              ],
+              "P6": [
+                2.9,
+                2,
+                "hidden"
+              ],
+              "P7": [
+                0.5,
+                2,
+                "hidden"
+              ],
+              "P8": [
+                16.7,
+                4.3,
+                "hidden"
+              ],
+              "P9": [
+                17.4,
+                4.3,
+                "hidden"
+              ],
+              "P10": [
+                17.6,
+                3.6,
+                "hidden"
+              ],
+              "P11": [
+                20,
+                3.6,
+                "hidden"
+              ],
+              "P12": [
+                20.5,
+                2,
+                "hidden"
+              ],
+              "P13": [
+                18.1,
+                2,
+                "hidden"
+              ],
+              "P14": [
+                17.9,
+                2.7,
+                "hidden"
+              ],
+              "P15": [
+                17.2,
+                2.7,
+                "hidden"
+              ],
+              "P16": [
+                20.5,
+                7.2,
+                "hidden"
+              ],
+              "P17": [
+                20,
+                8.8,
+                "hidden"
+              ],
+              "P18": [
+                20.5,
+                10.4,
+                "hidden"
+              ],
+              "P19": [
+                20,
+                12,
+                "hidden"
+              ],
+              "P20": [
+                16.5,
+                5,
+                "hidden"
+              ],
+              "P21": [
+                10,
+                4.6,
+                "hidden"
+              ],
+              "P22": [
+                3.5,
+                5,
+                "hidden"
+              ],
+              "P23": [
+                14,
+                8.4,
+                "hidden"
+              ],
+              "P24": [
+                11.4,
+                7.3,
+                "hidden"
+              ],
+              "P25": [
+                10,
+                5.2,
+                "hidden"
+              ],
+              "P26": [
+                8.6,
+                7.3,
+                "hidden"
+              ],
+              "P27": [
+                6,
+                8.4,
+                "hidden"
+              ],
+              "P28": [
+                0,
+                8.8,
+                "hidden"
+              ],
+              "P29": [
+                0,
+                12,
+                "hidden"
+              ],
+              "P30": [
+                9.2,
+                10.6,
+                "hidden"
+              ],
+              "P31": [
+                9.5,
+                10.05,
+                "hidden"
+              ],
+              "P32": [
+                9.82,
+                9.9,
+                "hidden"
+              ],
+              "P33": [
+                10.18,
+                9.9,
+                "hidden"
+              ],
+              "P34": [
+                10.5,
+                10.05,
+                "hidden"
+              ],
+              "P35": [
+                10.8,
+                10.6,
+                "hidden"
+              ],
+              "P36": [
+                10.55,
+                11.15,
+                "hidden"
+              ],
+              "P37": [
+                10,
+                11.35,
+                "hidden"
+              ],
+              "P38": [
+                9.45,
+                11.15,
+                "hidden"
+              ],
+              "P39": [
+                10,
+                4.3,
+                "hidden"
+              ],
+              "P40": [
+                10.5,
+                2.7,
+                "hidden"
+              ],
+              "P41": [
+                10,
+                9.7,
+                "hidden"
+              ],
+              "P42": [
+                10,
+                5,
+                "hidden"
+              ],
+              "P43": [
+                8.4,
+                6,
+                "hidden"
+              ],
+              "P44": [
+                5.4,
+                6,
+                "hidden"
+              ],
+              "P45": [
+                11.6,
+                6,
+                "hidden"
+              ],
+              "P46": [
+                14.6,
+                6,
+                "hidden"
+              ],
+              "P47": [
+                10.25,
+                0.9,
+                "hidden"
+              ],
+              "P48": [
+                10.25,
+                3.45,
+                "hidden"
+              ],
+              "P49": [
+                13.6,
+                1.75,
+                "hidden"
+              ],
+              "P50": [
+                10.12,
+                4.5,
+                "hidden"
+              ],
+              "P51": [
+                10.25,
+                0.5,
+                "hidden"
+              ],
+              "P52": [
+                17.2,
+                1.3,
+                "hidden"
+              ],
+              "P53": [
+                6.5,
+                3.4,
+                "hidden"
+              ],
+              "P54": [
+                2.4,
+                6.6,
+                "hidden"
+              ],
+              "P55": [
+                5,
+                10.6,
+                "hidden"
+              ],
+              "P56": [
+                11.9,
+                10.8,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P14",
+                  "P15"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P3",
+                  "P8",
+                  "P15",
+                  "P4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P11",
+                  "P12",
+                  "P16",
+                  "P17"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P17",
+                  "P16",
+                  "P18",
+                  "P19"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P3",
+                  "P8",
+                  "P20",
+                  "P21",
+                  "P22"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P22",
+                  "P21",
+                  "P20",
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P17",
+                  "P23",
+                  "P24",
+                  "P25",
+                  "P26",
+                  "P27",
+                  "P28"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P28",
+                  "P27",
+                  "P26",
+                  "P25",
+                  "P24",
+                  "P23",
+                  "P17",
+                  "P19",
+                  "P29"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P30",
+                  "P31",
+                  "P32",
+                  "P21",
+                  "P33",
+                  "P34",
+                  "P35",
+                  "P36",
+                  "P37",
+                  "P38"
+                ],
+                "fill": "red"
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P1"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P3"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P22"
+                ]
+              },
+              {
+                "segment": [
+                  "P22",
+                  "P21"
+                ]
+              },
+              {
+                "segment": [
+                  "P21",
+                  "P20"
+                ]
+              },
+              {
+                "segment": [
+                  "P20",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P9"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P7",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P6",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
+                  "P4",
+                  "P15"
+                ]
+              },
+              {
+                "segment": [
+                  "P15",
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P14",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P13",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P15"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P11",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P29"
+                ]
+              },
+              {
+                "segment": [
+                  "P29",
+                  "P19"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P18"
+                ]
+              },
+              {
+                "segment": [
+                  "P18",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P28",
+                  "P27"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P27",
+                  "P26"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P26",
+                  "P25"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P25",
+                  "P24"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P24",
+                  "P23"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P23",
+                  "P17"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P17",
+                  "P16"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P39",
+                  "P40"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P41",
+                  "P42"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P43",
+                  "P44"
+                ]
+              },
+              {
+                "arrow": [
+                  "P45",
+                  "P46"
+                ]
+              },
+              {
+                "arrow": [
+                  "P47",
+                  "P48"
+                ]
+              },
+              {
+                "arrow": [
+                  "P49",
+                  "P50"
+                ]
+              },
+              {
+                "note": [
+                  "P51"
+                ],
+                "label": "Axe de la dorsale"
+              },
+              {
+                "note": [
+                  "P52"
+                ],
+                "label": "Formation de basalte"
+              },
+              {
+                "note": [
+                  "P53"
+                ],
+                "label": "Océan"
+              },
+              {
+                "note": [
+                  "P54"
+                ],
+                "label": "Lithosphère"
+              },
+              {
+                "note": [
+                  "P55"
+                ],
+                "label": "Asthénosphère"
+              },
+              {
+                "note": [
+                  "P56"
+                ],
+                "label": "Magma"
+              }
+            ],
+            "alt": "Bloc-diagramme d'une dorsale, entre deux continents : de face, la lithosphère (plus fine sous la dorsale) sur l'asthénosphère ; au milieu, le magma monte d'une poche dans l'asthénosphère jusqu'à l'axe de la dorsale, où il forme du basalte ; de chaque côté, la lithosphère s'écarte.",
+            "caption": "Bloc-diagramme d'une dorsale océanique",
+            "legend": [
+              {
+                "arrow": "plain",
+                "label": "mouvement de divergence"
+              },
+              {
+                "arrow": "dashed",
+                "label": "remontée du magma"
+              },
+              {
+                "line": "hl",
+                "label": "base de la lithosphère"
+              },
+              {
+                "line": "dashed",
+                "label": "axe de la dorsale (sous l'eau)"
+              }
+            ]
           }
         },
         {
@@ -7538,10 +12747,10 @@ window.registerPack({
           "prompt": "Que montre la flèche en haut à droite de la coupe ?",
           "options": [
             "un volcan qui se forme",
-            "la plaque océanique qui s'éloigne de la fosse",
-            "la plaque océanique qui avance vers la fosse"
+            "la plaque océanique qui avance vers la fosse",
+            "la plaque océanique qui s'éloigne de la fosse"
           ],
-          "answer": 2,
+          "answer": 1,
           "explanation": "✅ La plaque océanique avance vers la fosse et plonge : **convergence**.",
           "figure": {
             "w": 18,
@@ -7956,10 +13165,10 @@ window.registerPack({
           "prompt": "Je vois que la vitesse des ondes diminue après 150 km sous le continent. J'en déduis que…",
           "options": [
             "la lithosphère continentale fait 50 km.",
-            "la lithosphère continentale est épaisse d'environ 150 km.",
-            "l'asthénosphère est liquide."
+            "l'asthénosphère est liquide.",
+            "la lithosphère continentale est épaisse d'environ 150 km."
           ],
-          "answer": 1,
+          "answer": 2,
           "explanation": "✅ La base de la plaque est là où les ondes ralentissent.",
           "figure": {
             "w": 12,
@@ -8118,11 +13327,11 @@ window.registerPack({
           "type": "mcq",
           "prompt": "Quelle phrase commence une déduction ?",
           "options": [
-            "Le document montre…",
             "Je vois que…",
-            "J'en déduis que…"
+            "J'en déduis que…",
+            "Le document montre…"
           ],
-          "answer": 2,
+          "answer": 1,
           "explanation": "✅ « Je vois que » et « le document montre » décrivent ; « j'en déduis que » explique."
         },
         {
@@ -8143,11 +13352,11 @@ window.registerPack({
           "type": "mcq",
           "prompt": "Dans un liquide, ces ondes sismiques ne passent pas. Sous les plaques, elles passent. L'asthénosphère est donc…",
           "options": [
-            "liquide",
             "solide",
-            "gazeuse"
+            "gazeuse",
+            "liquide"
           ],
-          "answer": 1,
+          "answer": 0,
           "explanation": "✅ Les ondes la traversent (ralenties) : l'asthénosphère est **solide**, moins rigide.",
           "docId": "ondes"
         }
@@ -8943,6 +14152,736 @@ window.registerPack({
                 "label": "enfoncement de la plaque"
               }
             ]
+          }
+        },
+        {
+          "id": "52538cf2-86d2-423e-8a46-7acb3074e6dd",
+          "type": "question",
+          "prompt": "Sur le bloc-diagramme, que montre la flèche 2 ?",
+          "answers": [
+            "formation de basalte",
+            "la formation de basalte",
+            "formation du basalte",
+            "la formation du basalte",
+            "du basalte qui se forme",
+            "le basalte qui se forme",
+            "basalte",
+            "du basalte",
+            "le basalte"
+          ],
+          "explanation": "✅ La **formation de basalte**, à l'axe de la dorsale (monde 7).",
+          "figure": {
+            "w": 21,
+            "h": 12.3,
+            "points": {
+              "P0": [
+                0,
+                3.6,
+                "hidden"
+              ],
+              "P1": [
+                2.4,
+                3.6,
+                "hidden"
+              ],
+              "P2": [
+                2.6,
+                4.3,
+                "hidden"
+              ],
+              "P3": [
+                3.3,
+                4.3,
+                "hidden"
+              ],
+              "P4": [
+                3.8,
+                2.7,
+                "hidden"
+              ],
+              "P5": [
+                3.1,
+                2.7,
+                "hidden"
+              ],
+              "P6": [
+                2.9,
+                2,
+                "hidden"
+              ],
+              "P7": [
+                0.5,
+                2,
+                "hidden"
+              ],
+              "P8": [
+                16.7,
+                4.3,
+                "hidden"
+              ],
+              "P9": [
+                17.4,
+                4.3,
+                "hidden"
+              ],
+              "P10": [
+                17.6,
+                3.6,
+                "hidden"
+              ],
+              "P11": [
+                20,
+                3.6,
+                "hidden"
+              ],
+              "P12": [
+                20.5,
+                2,
+                "hidden"
+              ],
+              "P13": [
+                18.1,
+                2,
+                "hidden"
+              ],
+              "P14": [
+                17.9,
+                2.7,
+                "hidden"
+              ],
+              "P15": [
+                17.2,
+                2.7,
+                "hidden"
+              ],
+              "P16": [
+                20.5,
+                7.2,
+                "hidden"
+              ],
+              "P17": [
+                20,
+                8.8,
+                "hidden"
+              ],
+              "P18": [
+                20.5,
+                10.4,
+                "hidden"
+              ],
+              "P19": [
+                20,
+                12,
+                "hidden"
+              ],
+              "P20": [
+                16.5,
+                5,
+                "hidden"
+              ],
+              "P21": [
+                10,
+                4.6,
+                "hidden"
+              ],
+              "P22": [
+                3.5,
+                5,
+                "hidden"
+              ],
+              "P23": [
+                14,
+                8.4,
+                "hidden"
+              ],
+              "P24": [
+                11.4,
+                7.3,
+                "hidden"
+              ],
+              "P25": [
+                10,
+                5.2,
+                "hidden"
+              ],
+              "P26": [
+                8.6,
+                7.3,
+                "hidden"
+              ],
+              "P27": [
+                6,
+                8.4,
+                "hidden"
+              ],
+              "P28": [
+                0,
+                8.8,
+                "hidden"
+              ],
+              "P29": [
+                0,
+                12,
+                "hidden"
+              ],
+              "P30": [
+                9.2,
+                10.6,
+                "hidden"
+              ],
+              "P31": [
+                9.5,
+                10.05,
+                "hidden"
+              ],
+              "P32": [
+                9.82,
+                9.9,
+                "hidden"
+              ],
+              "P33": [
+                10.18,
+                9.9,
+                "hidden"
+              ],
+              "P34": [
+                10.5,
+                10.05,
+                "hidden"
+              ],
+              "P35": [
+                10.8,
+                10.6,
+                "hidden"
+              ],
+              "P36": [
+                10.55,
+                11.15,
+                "hidden"
+              ],
+              "P37": [
+                10,
+                11.35,
+                "hidden"
+              ],
+              "P38": [
+                9.45,
+                11.15,
+                "hidden"
+              ],
+              "P39": [
+                10,
+                4.3,
+                "hidden"
+              ],
+              "P40": [
+                10.5,
+                2.7,
+                "hidden"
+              ],
+              "P41": [
+                10,
+                9.7,
+                "hidden"
+              ],
+              "P42": [
+                10,
+                5,
+                "hidden"
+              ],
+              "P43": [
+                8.4,
+                6,
+                "hidden"
+              ],
+              "P44": [
+                5.4,
+                6,
+                "hidden"
+              ],
+              "P45": [
+                11.6,
+                6,
+                "hidden"
+              ],
+              "P46": [
+                14.6,
+                6,
+                "hidden"
+              ],
+              "P47": [
+                10.25,
+                0.9,
+                "hidden"
+              ],
+              "P48": [
+                10.25,
+                3.45,
+                "hidden"
+              ],
+              "P49": [
+                13.6,
+                1.75,
+                "hidden"
+              ],
+              "P50": [
+                10.12,
+                4.5,
+                "hidden"
+              ],
+              "P51": [
+                10.25,
+                0.5,
+                "hidden"
+              ],
+              "P52": [
+                13.9,
+                1.3,
+                "hidden"
+              ],
+              "P53": [
+                2.4,
+                6.6,
+                "hidden"
+              ],
+              "P54": [
+                5,
+                10.6,
+                "hidden"
+              ],
+              "P55": [
+                11.6,
+                10.8,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P12",
+                  "P13",
+                  "P14",
+                  "P15"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P3",
+                  "P8",
+                  "P15",
+                  "P4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P11",
+                  "P12",
+                  "P16",
+                  "P17"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P17",
+                  "P16",
+                  "P18",
+                  "P19"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P3",
+                  "P8",
+                  "P20",
+                  "P21",
+                  "P22"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3",
+                  "P22",
+                  "P21",
+                  "P20",
+                  "P8",
+                  "P9",
+                  "P10",
+                  "P11",
+                  "P17",
+                  "P23",
+                  "P24",
+                  "P25",
+                  "P26",
+                  "P27",
+                  "P28"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P28",
+                  "P27",
+                  "P26",
+                  "P25",
+                  "P24",
+                  "P23",
+                  "P17",
+                  "P19",
+                  "P29"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P30",
+                  "P31",
+                  "P32",
+                  "P21",
+                  "P33",
+                  "P34",
+                  "P35",
+                  "P36",
+                  "P37",
+                  "P38"
+                ],
+                "fill": "red"
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P1"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P3"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P22"
+                ]
+              },
+              {
+                "segment": [
+                  "P22",
+                  "P21"
+                ]
+              },
+              {
+                "segment": [
+                  "P21",
+                  "P20"
+                ]
+              },
+              {
+                "segment": [
+                  "P20",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P9"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P10"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P8"
+                ]
+              },
+              {
+                "segment": [
+                  "P7",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P6",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
+                  "P4",
+                  "P15"
+                ]
+              },
+              {
+                "segment": [
+                  "P15",
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P14",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P13",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P15"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P14"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P13"
+                ]
+              },
+              {
+                "segment": [
+                  "P11",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P29"
+                ]
+              },
+              {
+                "segment": [
+                  "P29",
+                  "P19"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P19",
+                  "P18"
+                ]
+              },
+              {
+                "segment": [
+                  "P18",
+                  "P12"
+                ]
+              },
+              {
+                "segment": [
+                  "P28",
+                  "P27"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P27",
+                  "P26"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P26",
+                  "P25"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P25",
+                  "P24"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P24",
+                  "P23"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P23",
+                  "P17"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P17",
+                  "P16"
+                ],
+                "hl": true
+              },
+              {
+                "segment": [
+                  "P39",
+                  "P40"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P41",
+                  "P42"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P43",
+                  "P44"
+                ]
+              },
+              {
+                "arrow": [
+                  "P45",
+                  "P46"
+                ]
+              },
+              {
+                "arrow": [
+                  "P47",
+                  "P48"
+                ]
+              },
+              {
+                "arrow": [
+                  "P49",
+                  "P50"
+                ]
+              },
+              {
+                "note": [
+                  "P51"
+                ],
+                "label": "1",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P52"
+                ],
+                "label": "2",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P53"
+                ],
+                "label": "3",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P54"
+                ],
+                "label": "4",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P55"
+                ],
+                "label": "5",
+                "hl": true
+              }
+            ],
+            "alt": "Bloc-diagramme d'une dorsale, entre deux continents : de face, la lithosphère (plus fine sous la dorsale) sur l'asthénosphère ; au milieu, le magma monte d'une poche dans l'asthénosphère jusqu'à l'axe de la dorsale, où il forme du basalte ; de chaque côté, la lithosphère s'écarte.",
+            "caption": "Légende le bloc-diagramme de la dorsale"
           }
         },
         {

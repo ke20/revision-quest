@@ -25,7 +25,7 @@
 
   var NS = "http://www.w3.org/2000/svg";
   var PAD = 0.8;            // margin around the drawing area (labels can go there)
-  var MAX_SIZE = 24, MAX_POINTS = 40, MAX_ITEMS = 60;
+  var MAX_SIZE = 24, MAX_POINTS = 128, MAX_ITEMS = 60;
   /** @type {Record<string, FigVec>} */
   var DIRS = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0], ne: [0.75, -0.75], nw: [-0.75, -0.75], se: [0.75, 0.75], sw: [-0.75, 0.75] };
   var KINDS = ["segment", "line", "ray", "circle", "rightAngle", "angle", "ticks", "axis", "arrow", "note", "area"];

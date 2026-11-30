@@ -92,6 +92,15 @@ test("validateFigure: reports bad sizes, points, items and options", () => {
   assert.match(errs({ ...BASE, svg: "<svg/>" }), /champ "svg" inconnu/);
 });
 
+test("128 points at most: the validator reports more, layout skips the extra ones (a map needs about 90)", () => {
+  const pts = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => ["P" + i, [i % 10, Math.floor(i / 10), "hidden"]]));
+  const fig = (n) => ({ w: 10, h: 13, alt: "Points", points: pts(n), draw: [{ segment: ["P0", "P127"] }] });
+  assert.deepStrictEqual(check(fig(128)).errors, []);
+  assert.match(check(fig(129)).errors.join(" | "), /128 points maximum/);
+  const L = j(F.layout({ ...fig(129), draw: [{ segment: ["P0", "P127"] }, { segment: ["P0", "P128"] }] }));
+  assert.strictEqual(L.shapes.filter((s) => s.cls === "fig-stroke").length, 1, "the 129th point is skipped, so is its segment");
+});
+
 /* ---------- circle and dashed strokes ---------- */
 
 test("layout: a circle of centre O through A, dashed strokes for segments, lines, rays and circles only", () => {

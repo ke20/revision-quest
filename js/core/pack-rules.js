@@ -85,7 +85,7 @@
     if (f.grid != null && typeof f.grid !== "boolean") err(F + " : grid doit être true ou false");
     if (!f.points || typeof f.points !== "object" || isArr(f.points) || !Object.keys(f.points).length) return err(F + " : points manquant ({ A: [x, y], … })");
     const names = Object.keys(f.points);
-    if (names.length > 40) err(F + " : 40 points maximum");
+    if (names.length > 128) err(F + " : 128 points maximum");
     names.forEach((n) => {
       const p = f.points[n], P = `${F} point ${n}`;
       if (!FIG_POINT_RE.test(n)) err(P + " : nom invalide (une lettre puis 3 lettres, chiffres ou ' au plus)");

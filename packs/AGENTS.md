@@ -20,7 +20,8 @@ règle utile aussi à un humain va dans ce guide ; ce fichier garde la démarche
 - QCM : le jeu mélange les options, donc aucune option ne dépend de sa position (« A et B »).
 - `spot` : la phrase contient exactement une erreur, et devient entièrement juste une fois le mot corrigé.
 - Figures : coordonnées calculées (alignement, angle droit, milieu), points d'appui `"hidden"` pour faire passer une
-  droite, `alt` toujours rempli, `h` ≤ 10 pour garder les réponses à l'écran.
+  droite, `alt` toujours rempli, `h` ≤ 10 (environ 0,6 × `w` pour une figure large) pour garder les réponses à
+  l'écran.
 - Tableaux : affichés dans les exercices du monde où la méthode s'apprend, plus ensuite, et sur aucun exercice dont
   ils donnent la réponse. Espace insécable dans les nombres affichés (« 1 000 »).
 
