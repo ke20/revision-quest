@@ -1,7 +1,9 @@
 /* Révision Quest — geometry figures drawn from pack data (no SVG or HTML comes from a pack).
    A figure is plain data: points + a list of things to draw (segment, line, ray, circle, right angle, angle,
-   equal-length ticks, number line). Segments, lines, rays and circles can be dashed (hidden edges of a solid,
-   construction lines).
+   equal-length ticks, number line, arrow, note, area). Segments, lines, rays, circles and arrows can be dashed (hidden
+   edges of a solid, construction lines). An arrow shows a movement; a note writes a word at a point (a layer of a
+   cross-section, a legend); an area fills a polygon with a colour of FILLS, behind everything else.
+   A legend (list under the drawing) explains the symbols: a colour, a line, an arrow or a sign, each with its words.
    layout(fig) is pure (unit-tested) and turns the data into shapes; build(fig) turns the shapes into a <figure><svg>.
    Bad data never throws: unknown items, unknown points and non-finite numbers are skipped.
    Format: see packs/README.md § « Les figures ». Exposes window.Figures. */
@@ -15,7 +17,8 @@
  *   | { kind: "circle", cx: number, cy: number, r: number, cls: string }
  *   | { kind: "text", x: number, y: number, text: string, anchor: string, cls: string }} FigShape A shape to draw.
  */
-/** @typedef {{ w: number, h: number, pad: number, grid: boolean, alt: string, caption: string, shapes: FigShape[] }} FigLayout */
+/** @typedef {{ key: string, value: string, label: string }} FigLegend One legend line: key fill | line | arrow | symbol. */
+/** @typedef {{ w: number, h: number, pad: number, grid: boolean, alt: string, caption: string, shapes: FigShape[], legend: FigLegend[] }} FigLayout */
 /** @typedef {{ text: string, span: number, hl: boolean, th: boolean, col: number, groupStart: boolean }} FigCell A laid-out table cell. */
 (function () {
   "use strict";
@@ -25,8 +28,28 @@
   var MAX_SIZE = 24, MAX_POINTS = 40, MAX_ITEMS = 60;
   /** @type {Record<string, FigVec>} */
   var DIRS = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0], ne: [0.75, -0.75], nw: [-0.75, -0.75], se: [0.75, 0.75], sw: [-0.75, 0.75] };
-  var KINDS = ["segment", "line", "ray", "circle", "rightAngle", "angle", "ticks", "axis"];
+  var KINDS = ["segment", "line", "ray", "circle", "rightAngle", "angle", "ticks", "axis", "arrow", "note", "area"];
+  var FILLS = ["blue", "green", "sand", "brown", "orange", "red", "grey"];
+  var MAX_AREA_POINTS = 20;
   var MAX_AXIS_TICKS = 40, MAX_AXIS_MARKS = 6;
+  var MAX_UNIT_PX = 48;
+  var MAX_LEGEND = 8, LEGEND_KEYS = ["fill", "line", "arrow", "symbol"], LEGEND_STYLES = ["plain", "hl", "dashed"];
+
+  /** Legend lines of a figure, checked: { key, value, label }; bad lines are skipped. @param {unknown} src @returns {FigLegend[]} */
+  function readLegend(src) {
+    var out = /** @type {FigLegend[]} */ ([]);
+    (Array.isArray(src) ? src.slice(0, MAX_LEGEND) : []).forEach(function (it) {
+      if (!it || typeof it !== "object") return;
+      var label = text(it.label, 40), key = LEGEND_KEYS.filter(function (k) { return it[k] != null; });
+      if (!label || key.length !== 1) return;
+      var v = it[key[0]];
+      if (key[0] === "fill" && FILLS.indexOf(v) < 0) return;
+      if ((key[0] === "line" || key[0] === "arrow") && LEGEND_STYLES.indexOf(v) < 0) return;
+      if (key[0] === "symbol" && !(typeof v === "string" && v.length >= 1 && v.length <= 2)) return;
+      out.push({ key: key[0], value: String(v), label: label });
+    });
+    return out;
+  }
 
   /** A number written the French way: thin groups of 3 digits, decimal comma ("1 250", "0,5"). @param {number} n */
   function frNumber(n) {
@@ -101,6 +124,7 @@
     var w = num(fig.w, 1, MAX_SIZE, 10), h = num(fig.h, 1, MAX_SIZE, 6);
     var pts = readPoints(fig, w, h);
     var shapes = /** @type {FigShape[]} */ ([]), marks = /** @type {FigShape[]} */ ([]), labels = /** @type {FigShape[]} */ ([]);
+    var fills = /** @type {FigShape[]} */ ([]); // areas, drawn first
     /** @param {unknown} name @returns {FigVec | null} */
     function P(name) { var p = typeof name === "string" && Object.prototype.hasOwnProperty.call(pts, name) ? pts[name] : null; return p && [p.x, p.y]; }
     /** @param {FigVec} a @param {FigVec} b @param {string} cls */
@@ -115,15 +139,31 @@
       // it[kind] is an array (filter above); null refs are rejected on the next line.
       var refs = /** @type {FigVec[]} */ (/** @type {unknown[]} */ (it[kind]).map(P));
       if (refs.some(function (r) { return !r; })) return;
-      var cls = (it.hl ? " fig-hl" : "") + (it.dashed === true && (kind === "segment" || kind === "line" || kind === "ray" || kind === "circle") ? " fig-dashed" : "");
+      var cls = (it.hl ? " fig-hl" : "") + (it.dashed === true && (kind === "segment" || kind === "line" || kind === "ray" || kind === "circle" || kind === "arrow") ? " fig-dashed" : "");
       var A = refs[0], B = refs[1], C = refs[2];
-      var lab = text(it.label, 16);
-      if ((kind === "segment" || kind === "line" || kind === "ray" || kind === "circle" || kind === "ticks" || kind === "axis") && (refs.length !== 2 || !unit(sub(B, A)))) return;
+      var lab = text(it.label, kind === "note" ? 24 : 16);
+      if ((kind === "segment" || kind === "line" || kind === "ray" || kind === "circle" || kind === "ticks" || kind === "axis" || kind === "arrow") && (refs.length !== 2 || !unit(sub(B, A)))) return;
+      if (kind === "note" && refs.length !== 1) return;
+      if (kind === "area") { // a filled polygon (a layer of a cross-section), no stroke
+        if (refs.length < 3 || refs.length > MAX_AREA_POINTS) return;
+        var fill = FILLS.indexOf(/** @type {string} */ (it.fill)) >= 0 ? it.fill : "grey";
+        fills.push({ kind: "poly", points: refs.map(function (p) { return [round(p[0]), round(p[1])]; }), cls: "fig-area fig-fill-" + fill });
+        return;
+      }
       if ((kind === "rightAngle" || kind === "angle") && (refs.length !== 3 || !unit(sub(A, B)) || !unit(sub(C, B)))) return;
 
       if (kind === "circle") { // circle of centre A through B
         var dx = B[0] - A[0], dy = B[1] - A[1];
         shapes.push({ kind: "circle", cx: round(A[0]), cy: round(A[1]), r: round(Math.sqrt(dx * dx + dy * dy)), cls: "fig-stroke fig-circle" + cls });
+      } else if (kind === "note") { // a word centred on the point (hidden point: no cross)
+        label([A[0], A[1] + 0.2], lab, "middle", "fig-label" + (it.hl ? " fig-name" : ""));
+      } else if (kind === "arrow") { // shaft from A, filled head at B; label above the middle, like a segment
+        var ad = /** @type {FigVec} */ (unit(sub(B, A))), an = [ad[1], -ad[0]], base = sub(B, mul(ad, 0.38));
+        seg(A, base, "fig-stroke" + cls);
+        marks.push({ kind: "poly", points: [add(base, mul(an, 0.22)), B, sub(base, mul(an, 0.22))].map(function (p) { return [round(p[0]), round(p[1])]; }),
+          cls: "fig-arrow" + (it.hl ? " fig-hl" : "") });
+        if (an[1] > 0) an = mul(an, -1);
+        label(add(mul(add(A, B), 0.5), mul(an, 0.45 + Math.abs(an[0]) * lab.length * 0.14)), lab, "middle", "fig-label fig-small");
       } else if (kind === "segment") {
         seg(A, B, "fig-stroke" + cls);
         // Normal of a non-zero A→B (checked above): never null.
@@ -209,7 +249,7 @@
     return {
       w: w, h: h, pad: PAD, grid: fig.grid === true,
       alt: text(fig.alt, 300), caption: text(fig.caption, 80),
-      shapes: shapes.concat(marks, labels)
+      shapes: fills.concat(shapes, marks, labels), legend: readLegend(fig.legend)
     };
   }
 
@@ -250,7 +290,9 @@
     // A tap on the figure (or its 🔍 button) shows it full screen: small labels become easy to read.
     var box = doc.createElement("div");
     box.className = "fig-box";
-    box.style.maxWidth = Math.round(vw * 32) + "px";
+    // at most 48 px per grid unit: a science diagram (14 units and more) takes the whole card, a small geometry
+    // figure does not turn into giant letters
+    box.style.maxWidth = Math.round(vw * MAX_UNIT_PX) + "px";
     box.appendChild(svg);
     var zoom = doc.createElement("button");
     zoom.type = "button";
@@ -259,15 +301,53 @@
     zoom.textContent = "🔍";
     box.appendChild(zoom);
     wrap.appendChild(box);
+    var legend = L.legend.length ? buildLegend(L.legend, doc) : null;
+    if (legend) wrap.appendChild(legend);
     if (L.caption) {
       var cap = doc.createElement("figcaption");
       cap.textContent = L.caption;
       wrap.appendChild(cap);
     }
-    var open = function () { openZoom(svg, L.caption, L.alt || L.caption || "Figure", zoom, vw / vh); };
+    var open = function () { openZoom(svg, L.caption, L.alt || L.caption || "Figure", zoom, vw / vh, legend); };
     svg.addEventListener("click", open);
     zoom.addEventListener("click", open);
     return wrap;
+  }
+
+  /**
+   * <ul class="fig-legend"> : per line, a small drawing of the symbol (same classes as the figure) and its words.
+   * @param {FigLegend[]} items @param {Document} doc @returns {HTMLElement}
+   */
+  function buildLegend(items, doc) {
+    var ul = doc.createElement("ul");
+    ul.className = "fig-legend";
+    items.forEach(function (it) {
+      var li = doc.createElement("li");
+      var key = /** @type {SVGSVGElement} */ (doc.createElementNS(NS, "svg"));
+      key.setAttribute("viewBox", "0 0 2.4 1");
+      key.setAttribute("class", "fig-legend-key");
+      key.setAttribute("aria-hidden", "true");
+      /** @param {string} tag @param {Record<string, string | number>} attrs */
+      function node(tag, attrs) {
+        var e = doc.createElementNS(NS, tag);
+        Object.keys(attrs).forEach(function (k) { e.setAttribute(k, /** @type {string} */ (attrs[k])); });
+        key.appendChild(e);
+        return e;
+      }
+      var style = (it.value === "hl" ? " fig-hl" : "") + (it.value === "dashed" ? " fig-dashed" : "");
+      if (it.key === "fill") node("rect", { x: 0.1, y: 0.15, width: 2.2, height: 0.7, rx: 0.12, "class": "fig-area fig-legend-swatch fig-fill-" + it.value });
+      else if (it.key === "line") node("line", { x1: 0.15, y1: 0.5, x2: 2.25, y2: 0.5, "class": "fig-stroke" + style });
+      else if (it.key === "arrow") {
+        node("line", { x1: 0.15, y1: 0.5, x2: 1.9, y2: 0.5, "class": "fig-stroke" + style });
+        node("polyline", { points: "1.9,0.28 2.28,0.5 1.9,0.72", "class": "fig-arrow" + (it.value === "hl" ? " fig-hl" : "") });
+      } else node("text", { x: 1.2, y: 1.02, "text-anchor": "middle", "class": "fig-label fig-legend-symbol" }).textContent = it.value;
+      li.appendChild(key);
+      var span = doc.createElement("span");
+      span.textContent = it.label;
+      li.appendChild(span);
+      ul.appendChild(li);
+    });
+    return ul;
   }
 
   /** @type {(() => void) | null} */
@@ -277,13 +357,13 @@
    * Full-screen copy of a figure, over everything; a tap, Escape, the ✕ button or a navigation closes it.
    * A wide figure on a portrait screen is turned a quarter turn (CSS): it then uses the height of the screen.
    * @param {SVGSVGElement} svg @param {string} caption @param {string} label @param {HTMLElement} back focus target on close
-   * @param {number} ratio width / height of the figure
+   * @param {number} ratio width / height of the figure @param {HTMLElement | null} legend the legend under the figure
    */
-  function openZoom(svg, caption, label, back, ratio) {
+  function openZoom(svg, caption, label, back, ratio, legend) {
     if (closeZoom) closeZoom();
     var doc = svg.ownerDocument;
     var layer = doc.createElement("div");
-    layer.className = "fig-zoom" + (ratio > 1.2 ? " fig-zoom-wide" : "") + (caption ? " has-cap" : "");
+    layer.className = "fig-zoom" + (ratio > 1.2 ? " fig-zoom-wide" : "") + (caption ? " has-cap" : "") + (legend ? " has-legend" : "");
     layer.style.setProperty("--ar", String(round(ratio)));
     // the layer sits in <body>: keep the world colour of the figure (highlighted segments)
     var win0 = doc.defaultView;
@@ -302,6 +382,7 @@
     var body = doc.createElement("div");
     body.className = "fig-zoom-body";
     body.appendChild(big);
+    if (legend) body.appendChild(legend.cloneNode(true));
     if (caption) {
       var cap = doc.createElement("p");
       cap.className = "fig-zoom-caption";
@@ -394,6 +475,6 @@
     return wrap;
   }
 
-  window.Figures = { layout: layout, build: build, clip: clip, frNumber: frNumber, MAX_AXIS_TICKS: MAX_AXIS_TICKS, MAX_AXIS_MARKS: MAX_AXIS_MARKS, tableLayout: tableLayout, buildTable: buildTable, KINDS: KINDS, DIRS: Object.keys(DIRS),
+  window.Figures = { layout: layout, build: build, clip: clip, frNumber: frNumber, MAX_AXIS_TICKS: MAX_AXIS_TICKS, MAX_AXIS_MARKS: MAX_AXIS_MARKS, tableLayout: tableLayout, buildTable: buildTable, KINDS: KINDS, FILLS: FILLS, DIRS: Object.keys(DIRS),
                      MAX_SIZE: MAX_SIZE, MAX_POINTS: MAX_POINTS, MAX_ITEMS: MAX_ITEMS, MAX_ROWS: MAX_ROWS, MAX_COLS: MAX_COLS, MAX_CELL: MAX_CELL };
 })();

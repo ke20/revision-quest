@@ -32,6 +32,8 @@ interface FiguresApi {
   /** <figure class="fig fig-table"><table…></figure>, textContent only. */
   buildTable(t: Table, doc?: Document): HTMLElement;
   KINDS: string[];
+  /** Colours of an area. */
+  FILLS: string[];
   DIRS: string[];
   MAX_SIZE: number;
   MAX_POINTS: number;

@@ -59,6 +59,12 @@
       "label": "Technologie",
       "icon": "⚙️",
       "color": "#475569"
+    },
+    {
+      "id": "svt",
+      "label": "SVT",
+      "icon": "🌱",
+      "color": "#65A30D"
     }
   ],
   "levels": [

@@ -334,7 +334,7 @@ Un seul essai : juste ou faux, la bonne réponse (`answers[0]`) s'affiche après
   Autres matières : une question à réponse **courte et précise** (une date, un nom, un nombre, un mot).
 - `listen` n'existe pas sur `question` (utiliser `fill`).
 
-### Les figures (géométrie)
+### Les figures (géométrie, schémas)
 
 Tout exercice peut afficher une **figure** sous sa consigne (`figure: {...}`), et une leçon peut en montrer jusqu'à 6
 (`lesson.figures: [...]`). Une figure est une **description en données** : le jeu dessine lui-même le SVG
@@ -361,10 +361,19 @@ figure: {
     { segment: ["A", "B"], hl: true },             // hl : trait épais, couleur du monde
     { axis: ["O", "Z"], from: 1100, to: 1500, step: 100,   // droite graduée de O à Z (points "hidden")
       every: 1,                                    // optionnel : un nombre sous chaque graduation (2 : une sur deux, 0 : aucun)
-      marks: [{ at: 1250 }, { at: 1400, label: "?" }] }    // 6 flèches max, au-dessus ; label par défaut = le nombre
+      marks: [{ at: 1250 }, { at: 1400, label: "?" }] },   // 6 flèches max, au-dessus ; label par défaut = le nombre
+    { arrow: ["A", "B"], label: "divergence" },    // flèche de A vers B (un mouvement) ; dashed, hl et label comme un segment
+    { note: ["L"], label: "Lithosphère" },         // un mot centré sur le point L (24 caractères max) : couche d'une coupe, légende
+    { area: ["A", "B", "C", "D"], fill: "blue" }   // zone remplie (3 à 20 points), dessinée sous tout le reste
   ],
   alt: "Un segment [AB] de 8 cm.", // description pour les lecteurs d'écran (conseillée)
-  caption: "Le segment [AB]"       // optionnel : légende sous la figure
+  caption: "Le segment [AB]",      // optionnel : titre sous la figure
+  legend: [                        // optionnel : légende des symboles, sous le schéma (8 lignes max, 40 caractères)
+    { fill: "red", label: "chambre magmatique" },  // une couleur de zone (area)
+    { arrow: "dashed", label: "remontée du magma" }, // une flèche : "plain", "hl" (couleur du monde) ou "dashed"
+    { line: "hl", label: "base de la lithosphère" }, // un trait : mêmes styles
+    { symbol: "✱", label: "foyer de séisme" }       // un signe (1 ou 2 caractères) écrit avec note
+  ]
 }
 ```
 
@@ -375,6 +384,12 @@ Pour des points alignés ou des droites perpendiculaires, calculer les coordonn�
 Une figure haute pousse les réponses vers le bas : sur téléphone, garder `h` raisonnable (≤ 10).
 Dans le jeu, toucher une figure (ou son bouton 🔍) l'affiche en plein écran ; une figure large y est tournée d'un
 quart de tour sur un téléphone en portrait, pour prendre toute la hauteur de l'écran.
+
+**Schémas de sciences** (coupes, mouvements) : `area` pour colorer une couche, `arrow` pour un mouvement ou une
+épaisseur, `note` pour écrire le nom d'une couche ou d'une zone sur un point `"hidden"` (sans croix). Couleurs de
+`fill` : `blue` (eau), `green`, `sand`, `brown` (roches), `orange`, `red` (roches chaudes, magma), `grey`. Pour un schéma à légender, mettre des numéros dans les `note`
+(« 1 », « 2 »…) et demander le nom de chaque numéro dans l'exercice. Chaque symbole que le schéma n'écrit pas en toutes lettres (✱, zone
+colorée, flèche, pointillés) a sa ligne dans `legend`, sauf celui que l'exercice demande de reconnaître.
 
 **Droite graduée** (`axis`) : graduations de `from` à `to` tous les `step` (40 au plus ; `to − from` multiple de
 `step`), nombres écrits à la française (« 1 250 », « 0,5 ») sous les graduations, flèches (`marks`) au-dessus. Les

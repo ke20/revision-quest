@@ -58,7 +58,9 @@ for (const width of [390, 1280]) {
     await expect(layer).toBeVisible();
     ok(await layer.getAttribute("role") === "dialog" && await layer.getAttribute("aria-modal") === "true", "zoom is a modal dialog");
     const bigBox = await layer.locator("svg.fig-svg-big").boundingBox();
-    ok(bigBox.width > smallBox.width * 1.3, `figure is bigger: ${Math.round(smallBox.width)} → ${Math.round(bigBox.width)} px`);
+    // longest side: a lesson figure already takes the card width, and a wide one turns a quarter on a portrait phone
+    const long = (b) => Math.max(b.width, b.height);
+    ok(long(bigBox) > long(smallBox) * 1.3, `figure is bigger: ${Math.round(long(smallBox))} → ${Math.round(long(bigBox))} px`);
     ok(bigBox.width <= width && bigBox.y + bigBox.height <= (width === 390 ? 844 : 800), "zoomed figure fits the screen");
     ok(await layer.locator(".fig-zoom-caption").innerText() === "Le segment [AB]", "caption repeated");
     ok(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains("fig-zoom-close")), "focus on ✕");

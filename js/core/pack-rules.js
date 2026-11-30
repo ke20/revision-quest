@@ -63,14 +63,16 @@
   /* ---------- figures (js/exercises/figures.js draws them; same limits) ---------- */
 
   /** Kind of drawing → number of points. @type {Record<string, number>} */
-  const FIG_KINDS = { segment: 2, line: 2, ray: 2, circle: 2, ticks: 2, rightAngle: 3, angle: 3, axis: 2 };
+  const FIG_KINDS = { segment: 2, line: 2, ray: 2, circle: 2, ticks: 2, rightAngle: 3, angle: 3, axis: 2, arrow: 2, note: 1, area: 0 };
+  const FIG_FILLS = ["blue", "green", "sand", "brown", "orange", "red", "grey"], MAX_AREA_POINTS = 20;
   const FIG_KIND_NAMES = Object.keys(FIG_KINDS);
   const FIG_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw", "hidden"];
   const FIG_POINT_RE = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9']{0,3}$/;
-  const FIG_ITEM_KEYS = FIG_KIND_NAMES.concat(["label", "labelAt", "n", "hl", "dashed", "from", "to", "step", "every", "marks"]);
+  const FIG_ITEM_KEYS = FIG_KIND_NAMES.concat(["label", "labelAt", "n", "hl", "dashed", "from", "to", "step", "every", "marks", "fill"]);
   const AXIS_KEYS = ["from", "to", "step", "every", "marks"], AXIS_MARK_KEYS = ["at", "label", "hl"];
   const MAX_AXIS_TICKS = 40, MAX_AXIS_MARKS = 6;
-  const FIG_KEYS = ["w", "h", "grid", "points", "draw", "alt", "caption"];
+  const FIG_KEYS = ["w", "h", "grid", "points", "draw", "alt", "caption", "legend"];
+  const LEGEND_KEYS = ["fill", "line", "arrow", "symbol"], LEGEND_STYLES = ["plain", "hl", "dashed"];
 
   /** @param {any} f figure not checked yet @param {string} where @param {PackReport} err @param {PackReport} warn */
   function validateFigure(f, where, err, warn) {
@@ -100,18 +102,22 @@
       const kinds = FIG_KIND_NAMES.filter((k) => k in it);
       if (kinds.length !== 1) return err(D + ` : un seul tracé par élément (${FIG_KIND_NAMES.join(", ")})`);
       const kind = kinds[0], refs = it[kind];
-      if (!isArr(refs) || refs.length !== FIG_KINDS[kind]) return err(D + ` : ${kind} attend ${FIG_KINDS[kind]} noms de points`);
+      if (kind === "area") {
+        if (!isArr(refs) || refs.length < 3 || refs.length > MAX_AREA_POINTS) return err(D + ` : area attend 3 à ${MAX_AREA_POINTS} noms de points`);
+      } else if (!isArr(refs) || refs.length !== FIG_KINDS[kind]) return err(D + ` : ${kind} attend ${FIG_KINDS[kind]} noms de points`);
       refs.forEach((r) => { if (!has(f.points, r)) err(D + ` : point "${r}" absent de points`); });
       if (hasDup(refs)) err(D + " : points identiques");
       else if (refs.every((r) => isArr(f.points[r]))) {
         const [a, b, c] = refs.map((r) => f.points[r]);
         /** @param {number[]} p @param {number[]} q */
         const same = (p, q) => p[0] === q[0] && p[1] === q[1];
-        if (same(a, b) || (c && same(b, c))) err(D + " : deux points au même endroit");
+        if ((b && same(a, b)) || (c && same(b, c))) err(D + " : deux points au même endroit");
       }
-      if (it.label != null && (typeof it.label !== "string" || it.label.length > 16)) err(D + " : label doit être un texte court (16 caractères max)");
+      const maxLabel = kind === "note" ? 24 : 16;
+      if (it.label != null && (typeof it.label !== "string" || it.label.length > maxLabel)) err(D + ` : label doit être un texte court (${maxLabel} caractères max)`);
+      if (kind === "note" && !isStr(it.label)) err(D + " : note attend un label (le mot à écrire)");
       if (it.label != null && (kind === "rightAngle" || kind === "angle" || kind === "ticks" || kind === "circle")) warn(D + ` : label ignoré pour ${kind}`);
-      if (it.dashed != null && (typeof it.dashed !== "boolean" || !["segment", "line", "ray", "circle"].includes(kind))) err(D + " : dashed (true ou false) seulement pour segment, line, ray et circle");
+      if (it.dashed != null && (typeof it.dashed !== "boolean" || !["segment", "line", "ray", "circle", "arrow"].includes(kind))) err(D + " : dashed (true ou false) seulement pour segment, line, ray, circle et arrow");
       if (kind === "circle" && refs.every((r) => isArr(f.points[r]))) { // circle of centre refs[0] through refs[1]: inside the figure
         const [o, p] = refs.map((r) => f.points[r]);
         const r = Math.hypot(p[0] - o[0], p[1] - o[1]);
@@ -120,12 +126,34 @@
       if (it.labelAt != null && (it.labelAt !== "start" && it.labelAt !== "end" || (kind !== "line" && kind !== "ray"))) err(D + ' : labelAt ("start" ou "end") seulement pour line et ray');
       if (it.n != null && (kind !== "ticks" || !Number.isInteger(it.n) || it.n < 1 || it.n > 3)) err(D + " : n (1 à 3 traits) seulement pour ticks");
       if (it.hl != null && typeof it.hl !== "boolean") err(D + " : hl doit être true ou false");
+      if (kind === "area" && !FIG_FILLS.includes(it.fill)) err(D + ` : area attend fill (${FIG_FILLS.join(", ")})`);
+      if (kind !== "area" && it.fill != null) err(D + " : fill seulement pour area");
+      if (kind === "area" && (it.label != null || it.hl != null)) warn(D + " : label et hl ignorés pour area (écrire avec note)");
       if (kind === "axis") validateAxis(it, D, err, warn);
       else AXIS_KEYS.forEach((k) => { if (it[k] != null) err(D + ` : ${k} seulement pour axis`); });
     });
     if (f.caption != null && (typeof f.caption !== "string" || f.caption.length > 80)) err(F + " : caption doit être un texte court (80 caractères max)");
+    if (f.legend != null) validateLegend(f.legend, F, err);
     if (f.alt != null && typeof f.alt !== "string") err(F + " : alt doit être un texte");
     if (!isStr(f.alt)) warn(F + " : ajoute alt (description de la figure pour les lecteurs d'écran)");
+  }
+
+  /** Legend under a figure: 8 lines at most, each { label } + one key (fill, line, arrow or symbol).
+      @param {any} legend @param {string} F @param {PackReport} err */
+  function validateLegend(legend, F, err) {
+    if (!isArr(legend) || !legend.length || legend.length > 8) return err(F + " : legend doit être une liste de 1 à 8 lignes");
+    legend.forEach(/** @param {any} it @param {number} i */ (it, i) => {
+      const D = `${F} legend[${i}]`;
+      if (!it || typeof it !== "object" || isArr(it)) return err(D + " : objet attendu ({ fill | line | arrow | symbol, label })");
+      unknownKeys(it, LEGEND_KEYS.concat(["label"])).forEach((k) => err(D + ` : champ "${k}" inconnu`));
+      if (!isStr(it.label) || it.label.length > 40) err(D + " : label (40 caractères max) attendu");
+      const keys = LEGEND_KEYS.filter((k) => it[k] != null);
+      if (keys.length !== 1) return err(D + ` : une seule clé parmi ${LEGEND_KEYS.join(", ")}`);
+      const v = it[keys[0]];
+      if (keys[0] === "fill" && !FIG_FILLS.includes(v)) err(D + ` : fill parmi ${FIG_FILLS.join(", ")}`);
+      if ((keys[0] === "line" || keys[0] === "arrow") && !LEGEND_STYLES.includes(v)) err(D + ` : ${keys[0]} parmi ${LEGEND_STYLES.join(", ")}`);
+      if (keys[0] === "symbol" && !(typeof v === "string" && v.length >= 1 && v.length <= 2)) err(D + " : symbol = 1 ou 2 caractères");
+    });
   }
 
   /** Number line: from < to, step > 0, at most 40 graduations, up to 6 arrows on values of the line.

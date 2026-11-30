@@ -195,10 +195,19 @@ code { background: #F3E8FF; padding: 1px 6px; border-radius: 6px; }
 .lesson-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .lesson-points li { background: #FAF6FF; border-radius: 14px; padding: 10px 12px 10px 38px; position: relative; font-size: 1.05rem; }
 .lesson-points li::before { content: "✦"; position: absolute; left: 14px; top: 10px; color: var(--c); }
-/* geometry figures (js/exercises/figures.js): drawn in grid units, 1 unit ≈ 32 px at most */
+/* figures (js/exercises/figures.js): drawn in grid units (48 px each at most), as wide as the card; under a
+   question, the height is capped so the answers stay on screen (the 🔍 button shows the figure full screen) */
 .fig { margin: 0 auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.fig-svg { display: block; width: 100%; height: auto; max-height: 280px; background: #fff; border: 2px solid #EEE7F8; border-radius: 14px; }
+.fig-svg { display: block; width: 100%; height: auto; max-height: min(420px, 45vh); background: #fff; border: 2px solid #EEE7F8; border-radius: 14px; }
 .fig figcaption { font-weight: 600; color: var(--ink-soft); font-size: .95rem; text-align: center; }
+/* legend under a figure: a small drawing of each symbol and its words */
+.fig-legend { list-style: none; width: 100%; margin: 6px 0 2px; padding: 0 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 4px 16px; font-size: .9rem; color: var(--ink); }
+.fig-legend li { display: flex; align-items: center; gap: 6px; }
+.fig-legend-key { width: 2.4em; height: 1em; flex: none; overflow: visible; }
+.fig-legend-swatch { stroke: var(--ink-soft); stroke-width: .04; }
+.fig-legend-symbol { font-size: 1.5px; }
+.fig-zoom .fig-legend { color: #fff; }
+.fig-zoom .fig-legend-key { background: #fff; border-radius: 4px; }
 .fig-grid { stroke: #DCE8F5; stroke-width: .03; }
 .fig-stroke { stroke: var(--ink); stroke-width: .07; stroke-linecap: round; }
 .fig-hl { stroke: var(--c); stroke-width: .12; }
@@ -207,6 +216,10 @@ code { background: #F3E8FF; padding: 1px 6px; border-radius: 6px; }
 .fig-point { stroke: var(--ink); stroke-width: .07; stroke-linecap: round; }
 .fig-mark { fill: color-mix(in srgb, var(--c) 30%, transparent); stroke: var(--ink); stroke-width: .05; }
 .fig-arc { fill: none; stroke: var(--c); stroke-width: .08; }
+.fig-area { stroke: none; }
+.fig-fill-blue { fill: #CDE9F8; } .fig-fill-green { fill: #CFE3C2; } .fig-fill-sand { fill: #F1E3C4; }
+.fig-fill-brown { fill: #D9C2A5; } .fig-fill-orange { fill: #F8CBA0; } .fig-fill-red { fill: #F4A68C; }
+.fig-fill-grey { fill: #E2E2E6; }
 .fig-tick { stroke: #DC2626; stroke-width: .07; stroke-linecap: round; }
 .fig-axis-tip, .fig-arrow { fill: var(--ink); stroke: none; }
 .fig-arrow.fig-hl { fill: var(--c); }
@@ -219,6 +232,7 @@ code { background: #F3E8FF; padding: 1px 6px; border-radius: 6px; }
 .fig-zoom-btn:hover { background: #F5F0FC; }
 .fig-zoom { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: rgba(30, 10, 50, .75); display: flex; align-items: center; justify-content: center; padding: 12px 8px calc(12px + env(safe-area-inset-bottom)); animation: fade .2s ease; cursor: zoom-out; --room: 32px; }
 .fig-zoom.has-cap { --room: 76px; }
+.fig-zoom.has-legend { --room: 140px; }
 /* --ar = width / height of the figure: the box hugs the drawing, as big as the screen allows */
 .fig-zoom-body { width: min(100%, 1100px, calc((100dvh - var(--room)) * var(--ar, 1.6))); display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
 .fig-zoom .fig-svg-big { width: 100%; max-height: calc(100dvh - var(--room)); cursor: zoom-out; }
@@ -229,10 +243,9 @@ code { background: #F3E8FF; padding: 1px 6px; border-radius: 6px; }
   .fig-zoom-wide .fig-svg-big { max-height: calc(100vw - var(--room)); }
 }
 .fig-zoom-close { position: absolute; z-index: 1; top: 8px; right: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
-.lesson-figs { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-.lesson-figs .fig-svg { max-height: 240px; }
-.lesson-figs:has(> .fig + .fig) .fig-svg { max-height: 150px; }
-.lesson-figs .fig-table { grid-column: 1 / -1; }
+/* in a lesson: one figure per line, the whole width of the card */
+.lesson-figs { margin-top: 14px; display: flex; flex-direction: column; gap: 14px; }
+.lesson-figs .fig-svg { max-height: min(520px, 70vh); }
 /* tables (conversion tables…): drawn from pack data by js/exercises/figures.js (buildTable) */
 .conv-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; border: 2px solid var(--ink); font-size: .85rem; font-weight: 700; }
 .conv-table th, .conv-table td { border: 1px solid #C9BFDB; padding: 6px 1px; text-align: center; height: 2em; overflow-wrap: anywhere; }

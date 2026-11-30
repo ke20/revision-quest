@@ -112,9 +112,86 @@ test("validateFigure: circle inside the figure, dashed on segment / line / ray /
   assert.deepStrictEqual(check(fig([{ circle: ["O", "A"], dashed: true }, { segment: ["O", "A"], dashed: false }])), { errors: [], warnings: [] });
   assert.match(check(fig([{ circle: ["O", "A"] }], { O: [5, 3], A: [9, 3] })).errors.join(), /sort de la figure/);
   assert.match(check(fig([{ circle: ["O"] }])).errors.join(), /circle attend 2/);
-  assert.match(check(fig([{ rightAngle: ["A", "O", "A"], dashed: true }])).errors.join(), /dashed .* seulement pour segment, line, ray et circle/);
+  assert.match(check(fig([{ rightAngle: ["A", "O", "A"], dashed: true }])).errors.join(), /dashed .* seulement pour segment, line, ray, circle et arrow/);
   assert.match(check(fig([{ segment: ["O", "A"], dashed: "yes" }])).errors.join(), /dashed/);
   assert.match(check(fig([{ circle: ["O", "A"], label: "C" }])).warnings.join(), /label ignoré pour circle/);
+});
+
+/* ---------- arrow and note (cross-sections in sciences) ---------- */
+
+test("layout arrow: shaft from A stops before the filled head at B; label above; dashed and hl", () => {
+  const L = j(F.layout({ w: 10, h: 4, points: { A: [1, 2, "hidden"], B: [9, 2, "hidden"] },
+    draw: [{ arrow: ["A", "B"], label: "divergence", dashed: true, hl: true }] }));
+  const shaft = L.shapes.find((s) => s.kind === "line");
+  assert.deepStrictEqual(shaft, { kind: "line", x1: 1, y1: 2, x2: 8.62, y2: 2, cls: "fig-stroke fig-hl fig-dashed" });
+  const head = L.shapes.find((s) => s.kind === "poly");
+  assert.deepStrictEqual(head, { kind: "poly", points: [[8.62, 1.78], [9, 2], [8.62, 2.22]], cls: "fig-arrow fig-hl" });
+  const lab = L.shapes.find((s) => s.kind === "text");
+  assert.strictEqual(lab.text, "divergence");
+  assert.ok(lab.y < 2, "label above the arrow");
+});
+
+test("layout note: the word centred on its point, no cross for a hidden point; bad notes skipped", () => {
+  const L = j(F.layout({ w: 10, h: 4, points: { L: [5, 1, "hidden"], M: [5, 3, "hidden"] },
+    draw: [{ note: ["L"], label: "Lithosphère océanique", hl: true }, { note: ["L", "M"], label: "x" }, { note: ["Z"], label: "y" }] }));
+  assert.deepStrictEqual(L.shapes, [{ kind: "text", x: 5, y: 1.2, text: "Lithosphère océanique", anchor: "middle", cls: "fig-label fig-name" }]);
+});
+
+test("validateFigure arrow and note: correct items pass; note needs one point and a word of 24 characters max", () => {
+  const fig = (draw) => ({ w: 10, h: 6, alt: "x", points: { A: [1, 3, "hidden"], B: [9, 3, "hidden"] }, draw });
+  assert.deepStrictEqual(check(fig([{ arrow: ["A", "B"], label: "convergence", dashed: true, hl: true },
+    { note: ["A"], label: "Asthénosphère" }])), { errors: [], warnings: [] });
+  assert.match(check(fig([{ note: ["A", "B"], label: "x" }])).errors.join(), /note attend 1/);
+  assert.match(check(fig([{ note: ["A"] }])).errors.join(), /note attend un label/);
+  assert.match(check(fig([{ note: ["A"], label: "x".repeat(25) }])).errors.join(), /24 caractères max/);
+  assert.match(check(fig([{ arrow: ["A", "B"], label: "x".repeat(17) }])).errors.join(), /16 caractères max/);
+  assert.match(check(fig([{ arrow: ["A", "A"] }])).errors.join(), /points identiques/);
+});
+
+test("layout area: a filled polygon drawn before every stroke; unknown colour → grey; too few points skipped", () => {
+  const L = j(F.layout({ w: 10, h: 6, points: { A: [0, 0, "hidden"], B: [10, 0, "hidden"], C: [10, 3, "hidden"], D: [0, 3, "hidden"] },
+    draw: [{ segment: ["A", "B"] }, { area: ["A", "B", "C", "D"], fill: "blue" }, { area: ["A", "B", "C"], fill: "pink" },
+      { area: ["A", "B"], fill: "red" }] }));
+  assert.deepStrictEqual(L.shapes.slice(0, 2), [
+    { kind: "poly", points: [[0, 0], [10, 0], [10, 3], [0, 3]], cls: "fig-area fig-fill-blue" },
+    { kind: "poly", points: [[0, 0], [10, 0], [10, 3]], cls: "fig-area fig-fill-grey" }]);
+  assert.strictEqual(L.shapes[2].kind, "line", "strokes after the areas");
+  assert.strictEqual(L.shapes.filter((s) => s.cls.includes("fig-area")).length, 2);
+});
+
+test("validateFigure area: 3 to 20 points and a fill of the palette; fill only on an area", () => {
+  const fig = (draw) => ({ w: 10, h: 6, alt: "x", points: { A: [0, 0], B: [10, 0], C: [10, 3] }, draw });
+  assert.deepStrictEqual(check(fig([{ area: ["A", "B", "C"], fill: "sand" }])), { errors: [], warnings: [] });
+  assert.match(check(fig([{ area: ["A", "B"], fill: "sand" }])).errors.join(), /area attend 3 à 20/);
+  assert.match(check(fig([{ area: ["A", "B", "C"] }])).errors.join(), /area attend fill/);
+  assert.match(check(fig([{ area: ["A", "B", "C"], fill: "pink" }])).errors.join(), /area attend fill/);
+  assert.match(check(fig([{ segment: ["A", "B"], fill: "blue" }])).errors.join(), /fill seulement pour area/);
+  assert.match(check(fig([{ area: ["A", "B", "C"], fill: "blue", label: "x" }])).warnings.join(), /ignorés pour area/);
+});
+
+test("layout legend: checked lines { key, value, label }; bad lines skipped, 8 at most", () => {
+  const L = j(F.layout({ w: 4, h: 4, points: { A: [1, 1] }, draw: [], legend: [
+    { fill: "red", label: "chambre magmatique" }, { arrow: "dashed", label: "remontée du magma" },
+    { symbol: "✱", label: "foyer de séisme" }, { line: "hl", label: "base de la lithosphère" },
+    { fill: "pink", label: "x" }, { line: "bold", label: "x" }, { symbol: "abc", label: "x" }, { arrow: "plain" },
+    { fill: "red", line: "hl", label: "x" }, "x"] }));
+  assert.deepStrictEqual(L.legend, [
+    { key: "fill", value: "red", label: "chambre magmatique" }, { key: "arrow", value: "dashed", label: "remontée du magma" },
+    { key: "symbol", value: "✱", label: "foyer de séisme" }, { key: "line", value: "hl", label: "base de la lithosphère" }]);
+  assert.deepStrictEqual(j(F.layout({ w: 4, h: 4, points: {}, draw: [] })).legend, []);
+});
+
+test("validateFigure legend: 1 to 8 lines, one key each, known colours and styles, short labels", () => {
+  const fig = (legend) => ({ w: 4, h: 4, alt: "x", points: { A: [1, 1] }, draw: [], legend });
+  assert.deepStrictEqual(check(fig([{ fill: "red", label: "magma" }, { arrow: "hl", label: "mouvement" },
+    { line: "dashed", label: "faille" }, { symbol: "✱", label: "séisme" }])), { errors: [], warnings: [] });
+  assert.match(check(fig([])).errors.join(), /1 à 8 lignes/);
+  assert.match(check(fig([{ fill: "pink", label: "x" }])).errors.join(), /fill parmi/);
+  assert.match(check(fig([{ arrow: "bold", label: "x" }])).errors.join(), /arrow parmi/);
+  assert.match(check(fig([{ symbol: "abc", label: "x" }])).errors.join(), /symbol = 1 ou 2/);
+  assert.match(check(fig([{ fill: "red", line: "hl", label: "x" }])).errors.join(), /une seule clé/);
+  assert.match(check(fig([{ fill: "red" }])).errors.join(), /label/);
+  assert.match(check(fig([{ fill: "red", label: "x", color: 1 }])).errors.join(), /"color" inconnu/);
 });
 
 /* ---------- number line (axis) ---------- */

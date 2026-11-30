@@ -28,10 +28,14 @@ interface Figure {
   h: number;
   grid?: boolean;
   points?: Record<string, FigurePoint>;
-  /** segment / line / ray / circle (centre, point du cercle) / rightAngle / angle / ticks / axis; dashed on the first four. */
+  /** segment / line / ray / circle (centre, point du cercle) / rightAngle / angle / ticks / axis / arrow (A → B) / note
+      (a word at one point, in label) / area (3 to 20 points, filled with `fill`); dashed on segment, line, ray, circle
+      and arrow. */
   draw?: Array<Record<string, unknown>>;
   alt?: string;
   caption?: string;
+  /** Under the drawing: { fill | line | arrow | symbol, label }; line and arrow: "plain" | "hl" | "dashed". */
+  legend?: Array<{ fill?: string; line?: string; arrow?: string; symbol?: string; label: string }>;
 }
 
 type TableCell = string | { text: string; span?: number; hl?: boolean };
