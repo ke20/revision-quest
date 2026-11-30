@@ -1,13 +1,13 @@
 # API Révision Quest : FrankenPHP (Caddy + PHP) sert le jeu (fichiers statiques) et Symfony sous /api.
 # Versions épinglées ; une montée de version = une Pull Request.
-FROM dunglas/frankenphp:1.13.5-php8.5-trixie AS base
+FROM dunglas/frankenphp:1.14.0-php8.5-trixie AS base
 
 WORKDIR /app
 
 # Extensions PHP : PostgreSQL, intl (validation), opcache, zip (composer), apcu (cache)
 RUN install-php-extensions pdo_pgsql intl opcache zip apcu
 
-COPY --from=composer:2.9 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.10 /usr/bin/composer /usr/local/bin/composer
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
 COPY frankenphp/Caddyfile /etc/caddy/Caddyfile
