@@ -12,7 +12,7 @@ services:
     environment:
       SERVER_NAME: revision-quest.local
       APP_SECRET: ${APP_SECRET:-dev-only-not-a-secret}   # développement seulement ; la production a son propre secret
-      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:-app-dev-only}@database:5432/app?serverVersion=18&charset=utf8
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:-app-dev-only}@database:5432/app?serverVersion=19&charset=utf8
       MAILER_DSN: smtp://mailer:1025
       FRANKENPHP_CONFIG: ""
     volumes:
@@ -39,7 +39,7 @@ services:
     networks: [revision-quest]
 
   database:
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_DB: app
       POSTGRES_USER: app

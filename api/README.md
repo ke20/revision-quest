@@ -11,7 +11,7 @@ Un seul projet Compose (`revision-quest`), un seul réseau (`revision-quest`) :
 | Service | Rôle | Adresse |
 |---|---|---|
 | `php` | FrankenPHP (Caddy + PHP) : le jeu en fichiers statiques et l'API sous `/api` | https://revision-quest.local |
-| `database` | PostgreSQL 18 | interne au réseau Docker |
+| `database` | PostgreSQL 19 | interne au réseau Docker |
 | `mailer` | Mailpit : attrape les e-mails envoyés en local (aucun ne part vraiment) | https://mail.revision-quest.local |
 
 ```bash
