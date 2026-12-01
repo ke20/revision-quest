@@ -4,9 +4,9 @@
 (/** @param {ExercisesParts} X */ function (X) {
   "use strict";
 
-  /** @param {string} key @returns {string} */
-  function T(key) {
-    if (window.I18N) return window.I18N.t.apply(null, /** @type {any} */ (arguments));
+  /** @param {string} key @param {...unknown} args values passed to the text's function @returns {string} */
+  function T(key, ...args) {
+    if (window.I18N) return window.I18N.t(key, ...args);
     return key;
   }
 

@@ -357,11 +357,11 @@
   var lang = "fr";
 
   /** Text for the current exercise language. Extra arguments are passed to function entries. */
-  /** @param {string} key */
-  function t(key) {
+  /** @param {string} key @param {...unknown} args */
+  function t(key, ...args) {
     var dict = I18N[lang] || I18N.fr;
     var v = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : I18N.fr[key];
-    if (typeof v === "function") return v.apply(null, Array.prototype.slice.call(arguments, 1));
+    if (typeof v === "function") return v.apply(null, args);
     return v == null ? key : v;
   }
 

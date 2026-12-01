@@ -7,7 +7,9 @@ export let E = function (t) {
 };
 /** Rich text (see Exercises.rich), or escaped text before it loads. @param {string} t @returns {string} */
 export let R = function (t) { return window.Exercises ? window.Exercises.rich(t) : E(t); };
-export let T = function () { return window.I18N ? window.I18N.t.apply(null, /** @type {any} */ (arguments)) : String(arguments[0]); };
+/** Interface text in the current language (window.I18N), or the key itself before it loads.
+    @param {string} key @param {...unknown} args values passed to the text's function */
+export let T = function (key, ...args) { return window.I18N ? window.I18N.t(key, ...args) : String(key); };
 /** Text of an interface string that holds HTML (« … <small>…</small> »), for an attribute. Parsed in an inert
  * document (no script, no loading), never by a regular expression. @param {string} html @returns {string} */
 export let plainText = function (html) {
