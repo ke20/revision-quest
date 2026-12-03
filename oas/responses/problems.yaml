@@ -1,6 +1,6 @@
 # Réponses d'erreur communes, au format Problem Details (RFC 9457).
 BadRequest:
-  description: Requête invalide (champ manquant, format faux). `violations` liste chaque champ refusé.
+  description: Requête invalide (champ manquant, format faux), type `/problems/validation`. `violations` liste chaque champ refusé.
   content:
     application/problem+json:
       schema:

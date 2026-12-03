@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Functional;
+namespace App\Tests\Functional\Health;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-final class HealthActionTest extends WebTestCase
+final class HealthTest extends WebTestCase
 {
     public function testTheServerAndTheDatabaseAnswer(): void
     {

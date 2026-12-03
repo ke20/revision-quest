@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Account;
 
 use App\Domain\Shared\Email;
+use App\Domain\Shared\TimestampsTrait;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Clock\Clock;
 
@@ -14,14 +15,14 @@ use Symfony\Component\Clock\Clock;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'adult')]
+#[ORM\HasLifecycleCallbacks]
 class Adult
 {
+    use TimestampsTrait;
+
     #[ORM\Id]
     #[ORM\Column(type: 'adult_id')]
     private AdultId $id;
-
-    #[ORM\Column]
-    private \DateTimeImmutable $createdAt;
 
     #[ORM\Column]
     private \DateTimeImmutable $lastLoginAt;
@@ -42,7 +43,7 @@ class Adult
         private Email $email,
     ) {
         $this->id = AdultId::generate();
-        $this->createdAt = Clock::get()->now();
+        $this->stampCreation();
         $this->lastLoginAt = $this->createdAt;
     }
 
@@ -79,11 +80,6 @@ class Adult
         return $this->email;
     }
 
-    public function createdAt(): \DateTimeImmutable
-    {
-        return $this->createdAt;
-    }
-
     public function lastLoginAt(): \DateTimeImmutable
     {
         return $this->lastLoginAt;
@@ -97,6 +93,11 @@ class Adult
     public function privacyAcceptedAt(): ?\DateTimeImmutable
     {
         return $this->privacyAcceptedAt;
+    }
+
+    public function hasAcceptedPrivacy(): bool
+    {
+        return $this->privacyAcceptedAt instanceof \DateTimeImmutable;
     }
 
     public function deletionWarnedAt(): ?\DateTimeImmutable

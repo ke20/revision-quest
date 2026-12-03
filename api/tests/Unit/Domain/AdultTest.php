@@ -20,9 +20,11 @@ final class AdultTest extends TestCase
         $adult = Adult::firstLogin(Email::fromString('parent@example.org'));
 
         self::assertEquals(new \DateTimeImmutable('2026-11-26 10:00:00'), $adult->createdAt());
+        self::assertEquals($adult->createdAt(), $adult->updatedAt());
         self::assertEquals($adult->createdAt(), $adult->lastLoginAt());
         self::assertSame(1, $adult->loginCount());
         self::assertNull($adult->privacyAcceptedAt());
+        self::assertFalse($adult->hasAcceptedPrivacy());
     }
 
     public function testEachLoginIsCounted(): void
@@ -48,5 +50,6 @@ final class AdultTest extends TestCase
         $adult->acceptPrivacy();
 
         self::assertEquals(new \DateTimeImmutable('2026-11-26 10:00:00'), $adult->privacyAcceptedAt());
+        self::assertTrue($adult->hasAcceptedPrivacy());
     }
 }

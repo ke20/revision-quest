@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Infrastructure\Doctrine\Repository;
+
+use App\Domain\Account\AdultId;
+use App\Domain\Family\Child;
+use App\Domain\Family\ChildId;
+use App\Domain\Family\ChildRepository;
+use App\Domain\Family\Exception\ChildNotFoundException;
+use App\Domain\Family\Guardian;
+use Doctrine\ORM\QueryBuilder;
+
+/**
+ * @extends DoctrineRepository<Child>
+ */
+final readonly class DoctrineChildRepository extends DoctrineRepository implements ChildRepository
+{
+    public function getForGuardian(ChildId $id, AdultId $adultId): Child
+    {
+        $child = $this->withGuardiansOf($adultId)
+            ->andWhere('c.id = :id')
+            ->setParameter('id', $id->value)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $child instanceof Child ? $child : throw ChildNotFoundException::withId($id);
+    }
+
+    public function findByGuardian(AdultId $adultId): array
+    {
+        /** @var list<Child> */
+        return $this->withGuardiansOf($adultId)
+            ->orderBy('c.createdAt', 'ASC')
+            ->addOrderBy('c.id', 'ASC')
+            ->addOrderBy('g.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findDeletionsRequestedBefore(\DateTimeImmutable $date): array
+    {
+        /** @var list<Child> */
+        return $this->createQueryBuilder('c')
+            ->where('c.deletionRequestedAt <= :date')
+            ->setParameter('date', $date)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Les enfants de cet adulte, chargés avec tous leurs parents et leurs comptes (une requête, pas une par enfant).
+     */
+    private function withGuardiansOf(AdultId $adultId): QueryBuilder
+    {
+        $mine = $this->entityManager->createQueryBuilder()
+            ->select('1')
+            ->from(Guardian::class, 'mine')
+            ->where('mine.child = c')
+            ->andWhere('mine.adult = :adult');
+
+        return $this->createQueryBuilder('c')
+            ->addSelect('g', 'a')
+            ->join('c.guardians', 'g')
+            ->join('g.adult', 'a')
+            ->where($mine->expr()->exists($mine->getDQL()))
+            ->setParameter('adult', $adultId->value);
+    }
+
+    public function add(Child $child): void
+    {
+        $this->entityManager->persist($child);
+    }
+
+    public function remove(Child $child): void
+    {
+        $this->entityManager->remove($child);
+    }
+
+    protected function entityClass(): string
+    {
+        return Child::class;
+    }
+}

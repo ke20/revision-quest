@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http\Me;
+namespace App\Infrastructure\Http\Me\ExportMe;
 
 use App\Application\Bus\QueryBus;
 use App\Application\Query\Account\Export\ExportInput;
+use App\Application\Query\Family\ChildOutput;
+use App\Infrastructure\Http\Children\ChildJson;
 use App\Infrastructure\Http\JsonDate;
+use App\Infrastructure\Http\Me\AccountJson;
 use App\Infrastructure\Security\AdultUser;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -35,7 +38,8 @@ final readonly class ExportMeAction
             [
                 'exportedAt' => JsonDate::format($export->exportedAt),
                 'adult' => AccountJson::of($export->adult),
-                'children' => $export->children,
+                // sauvegarde et événements : étapes 4c et 4d
+                'children' => array_map(static fn (ChildOutput $child): array => ['child' => ChildJson::of($child), 'save' => null, 'events' => []], $export->children),
                 'classrooms' => $export->classrooms,
             ],
             headers: [

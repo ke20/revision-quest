@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http\Me;
+namespace App\Infrastructure\Http\Me\DeleteMe;
 
 use App\Application\Bus\CommandBus;
 use App\Application\Command\Account\DeleteAccount\DeleteAccountInput;

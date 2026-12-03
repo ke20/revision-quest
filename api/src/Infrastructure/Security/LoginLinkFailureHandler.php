@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Security;
 
 use App\Infrastructure\Http\Problem\Problem;
+use App\Infrastructure\Http\Problem\ProblemType;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
@@ -17,12 +18,6 @@ final readonly class LoginLinkFailureHandler implements AuthenticationFailureHan
 {
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): JsonResponse
     {
-        return Problem::response(
-            400,
-            title: 'Ce lien de connexion ne marche plus.',
-            detail: 'Il a expiré ou a déjà servi. Demandez-en un nouveau.',
-            type: '/problems/invalid-login-link',
-            extra: ['violations' => []],
-        );
+        return Problem::of(ProblemType::InvalidLoginLink, ['violations' => []]);
     }
 }

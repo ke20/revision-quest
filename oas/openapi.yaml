@@ -8,7 +8,7 @@ info:
     Le jeu reste « local d'abord » : il garde sa sauvegarde et synchronise quand le réseau est là.
 
     Conventions (voir `oas/README.md`) :
-    - champs JSON en camelCase, identifiants en UUID, dates en ISO 8601 (UTC) ;
+    - champs JSON en camelCase, identifiants en UUID v4, dates en ISO 8601 (UTC) ;
     - erreurs au format Problem Details (RFC 9457, `application/problem+json`) ;
     - deux façons de s'identifier, par cookie HttpOnly : la session d'un adulte, la clé d'un appareil ;
     - données d'un enfant réduites au minimum : pseudo, niveau scolaire, avatar de la liste du jeu, progression.

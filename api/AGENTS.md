@@ -65,23 +65,42 @@ serveur est donc à jour avant le client qui utilise un changement (il refuse le
 
 `Domain/` (entités, objets valeur, repositories), `Application/` (cas d'usage, bus, ports), `Infrastructure/`
 (HTTP, Doctrine, sécurité). deptrac garde les dépendances entre couches ; seules `symfony/uid` et `symfony/clock`
-sont permises dans le domaine et l'application.
+sont permises dans le domaine et l'application, plus les attributs et les collections de Doctrine dans le domaine.
 
-- **Un dossier par cas d'usage** : `Application/Command/<Thème>/<CasDUsage>/{…Input, …Handler, …Output}.php`, de même
-  sous `Query/`. L'Input déclare son Output en générique PHPStan (`@implements CommandInput<RecordLoginOutput>`).
-  Le handler implémente `CommandHandler` ou `QueryHandler`.
+- **Un dossier par cas d'usage** : `Application/Command/<Contexte>/<CasDUsage>/{…Input, …Handler, …Output}.php`, de
+  même sous `Query/` (contextes : `Account`, `Family`, `Health`). L'Input déclare son Output en générique PHPStan
+  (`@implements CommandInput<RecordLoginOutput>`). Le handler implémente `CommandHandler` ou `QueryHandler`.
+- **Outputs** : en types simples ; un Output de commande peut rendre l'id créé (`CreateChildOutput`), sinon il est vide.
+  Un Output partagé par plusieurs cas d'usage est à la racine du contexte (`Query/Family/ChildOutput.php`).
+- **Noms** : suffixe `Trait` pour un trait (`TimestampsTrait`), comme Symfony ; pas de suffixe `Interface` ni de
+  préfixe `Abstract` (`AdultRepository`, `EntityId`).
 - **Signatures typées** : des interfaces (au besoin marqueurs) et des génériques à la place de `object`. `mixed`
   reste pour des données externes sans type (YAML lu dans `tests/Contract/OpenApiContract.php`).
-- **Objets valeur** : une classe d'id par entité (`AdultId`), `Email` ; les Inputs les portent, les Outputs restent
-  en types simples. Doctrine les convertit par un type (`Infrastructure/Doctrine/Type`), nommé dans l'attribut
-  (`type: 'adult_id'`). Les objets valeur restent à côté de leur entité.
-- **L'entité crée son id et ses dates** : `AdultId::generate()` (UUID v7) et `Clock::get()->now()` dans le
-  constructeur, qui ne les reçoit jamais en paramètre.
+- **Objets valeur** : une classe d'id par entité (`AdultId`), `Email` ; les Inputs les portent. Doctrine les convertit par un type (`Infrastructure/Doctrine/Type`), nommé dans l'attribut
+  (`type: 'adult_id'`), qui relit par `fromDatabase()`, sans revalider. Les objets valeur restent à côté de leur entité.
+- **Validation d'un champ** : un objet valeur implémente `StringValue` (message en français dans `fromString()`) ; le
+  Payload le vérifie par `#[ValueObject(Pseudo::class)]`. PATCH : propriétés non initialisées (absent = inchangé, null
+  refusé).
+- **Repository Doctrine** : implémente le port du domaine et étend `Infrastructure/Doctrine/Repository/DoctrineRepository`
+  (`@extends DoctrineRepository<Child>`) ; l'entité est nommée dans `entityClass()`. `get…()` lève l'exception « non
+  trouvé » du domaine, `find…()` rend null.
+- **Identifiants en UUID v4**, comme dans le contrat : la classe d'id étend `Domain/Shared/EntityId`, son type
+  Doctrine étend `EntityIdType`. Une table de liaison prend pour clé ses deux colonnes (`child_guardian`).
+- **Chaque table a `created_at` et `updated_at`** : l'entité utilise `TimestampsTrait`, porte
+  `#[ORM\HasLifecycleCallbacks]` (vérifié par une règle PHPStan, `tests/PHPStan/`) et appelle `stampCreation()` dans
+  son constructeur ; Doctrine avance `updated_at` à chaque modification enregistrée. Une modification d'une collection
+  (côté inverse) appelle `stampUpdate()`.
+- **L'entité crée son id et ses dates** : `ChildId::generate()` et `Clock::get()->now()` dans le constructeur, qui ne
+  les reçoit jamais en paramètre.
 - **Exceptions du domaine** : dans `Domain/<Contexte>/Exception/`, suffixe `Exception`, constructeur nommé
-  (`AdultNotFoundException::withId()`).
-- **Action** : une classe invocable par endpoint dans `Infrastructure/Http/<Thème>/`, `#[Route]` sous `/api`. Le
-  corps JSON passe par `#[JsonPayload]` dans un Payload validé ; l'Action envoie un Input sur le bus et met l'Output
-  en JSON. Les erreurs sortent en Problem Details (`Infrastructure/Http/Problem`).
+  (`AdultNotFoundException::withId()`). Les bus les relancent telles quelles ; celles que le contrat prévoit
+  deviennent leur réponse dans `ProblemExceptionListener::domainProblem()` (un enfant invisible : 404, comme inconnu).
+  Un type d'erreur propre à l'API est un cas de `ProblemType` (statut, titre, détail), décrit dans `oas/`.
+- **Action** : une classe invocable par endpoint dans `Infrastructure/Http/<Tag OpenAPI>/<OperationId>/` avec son
+  Payload (`Children/CreateChild/{CreateChildAction, CreateChildPayload}.php`), `#[Route]` sous `/api`. La mise en
+  JSON partagée reste dans `<Tag OpenAPI>/` (`ChildJson`). Un id de route arrive typé (`ChildId $childId`, par
+  `EntityIdValueResolver`). Le corps JSON passe par `#[JsonPayload]` dans un Payload validé ; l'Action envoie un Input
+  sur le bus et met l'Output en JSON. Les erreurs sortent en Problem Details (`Infrastructure/Http/Problem`).
 - Rector (`deadCode`) supprime un paramètre d'Action qui sert seulement à valider le corps : il est exclu pour
   `src/Infrastructure/Http`, garder cette exclusion.
 
@@ -89,8 +108,8 @@ sont permises dans le domaine et l'application.
 
 - Domaine (entités, objets valeur) : tests unitaires, `tests/Unit/Domain/`. Dates figées par
   `ClockSensitiveTrait::mockTime()`.
-- Cas d'usage : tests d'intégration, `tests/Integration/<Thème>/`, `KernelTestCase`. Passer par le vrai bus, avec
-  Doctrine et PostgreSQL, puis relire en base après `$entityManager->clear()`.
-- Action : tests fonctionnels HTTP, `tests/Functional/<Thème>/`, par `ApiTestCase::call()`, qui vérifie la réponse
+- Cas d'usage : tests d'intégration, `tests/Integration/<Contexte>/`, qui étendent `IntegrationTestCase`. Passer par le
+  vrai bus, avec Doctrine et PostgreSQL, puis relire en base après `$entityManager->clear()`.
+- Action : tests fonctionnels HTTP, `tests/Functional/<Tag OpenAPI>/`, par `ApiTestCase::call()`, qui vérifie la réponse
   contre `oas/` (statut, Content-Type, schéma). Chaque statut prévu par le contrat a son test.
 - Chaque test tourne dans une transaction annulée (dama/doctrine-test-bundle).

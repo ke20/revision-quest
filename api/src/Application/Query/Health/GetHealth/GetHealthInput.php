@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Query\Health;
+namespace App\Application\Query\Health\GetHealth;
 
 use App\Application\Bus\QueryInput;
 
 /**
- * @implements QueryInput<HealthOutput>
+ * @implements QueryInput<GetHealthOutput>
  */
-final readonly class HealthInput implements QueryInput
+final readonly class GetHealthInput implements QueryInput
 {
 }

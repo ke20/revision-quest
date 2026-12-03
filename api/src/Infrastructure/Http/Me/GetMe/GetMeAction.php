@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http\Me;
+namespace App\Infrastructure\Http\Me\GetMe;
 
 use App\Application\Bus\QueryBus;
 use App\Application\Query\Account\GetAccount\GetAccountInput;
+use App\Infrastructure\Http\Me\AccountJson;
 use App\Infrastructure\Security\AdultUser;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;

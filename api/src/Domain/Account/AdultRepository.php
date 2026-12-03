@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Account;
 
+use App\Domain\Account\Exception\AdultNotFoundException;
 use App\Domain\Shared\Email;
 
 interface AdultRepository
 {
-    public function find(AdultId $id): ?Adult;
+    /**
+     * @throws AdultNotFoundException
+     */
+    public function get(AdultId $id): Adult;
 
     public function findByEmail(Email $email): ?Adult;
 

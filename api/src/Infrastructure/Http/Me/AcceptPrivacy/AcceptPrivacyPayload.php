@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http\Me;
+namespace App\Infrastructure\Http\Me\AcceptPrivacy;
 
 use Symfony\Component\Validator\Constraints as Assert;
 

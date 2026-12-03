@@ -1,8 +1,9 @@
 # Types simples réutilisés partout.
 Uuid:
+  description: UUID v4 (aléatoire), en minuscules. Tous les identifiants en sont, ceux du serveur comme ceux du jeu.
   type: string
   format: uuid
-  pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+  pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
   examples: [0b8c5a1e-3f2d-4c6b-9a7e-1d2c3b4a5f60]
 DateTime:
   type: string
@@ -23,8 +24,8 @@ WorldId:
   pattern: '^[a-z0-9-]{1,40}$'
 Level:
   type: string
-  description: Niveau scolaire, un id de niveau du catalogue du jeu (`cm2`, `6e`, `5e`, `4e`…). Jamais le nom de l'école.
-  pattern: '^[a-z0-9-]{1,20}$'
+  description: Niveau scolaire, un id de niveau du catalogue du jeu (`packs/levels-subjects.json`). Jamais le nom de l'école.
+  enum: [cp, ce1, ce2, cm1, cm2, 6e, 5e, 4e, 3e, 2nde, 1re, terminale]
   examples: [5e]
 Avatar:
   type: string
@@ -32,7 +33,7 @@ Avatar:
   enum: ['🦊', '🐼', '🐯', '🦄', '🐸', '🐙', '🦖', '🐨', '🐱', '🐶', '🚀', '⚽', '🙂']
 Pseudo:
   type: string
-  description: Pseudo de l'enfant (le formulaire conseille un pseudo plutôt que le prénom, jamais le nom de famille).
+  description: Pseudo de l'enfant, sans caractère invisible (le formulaire conseille un pseudo plutôt que le prénom, jamais le nom de famille).
   minLength: 1
   maxLength: 20
   examples: [Léo]

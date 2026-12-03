@@ -7,24 +7,22 @@ namespace App\Infrastructure\Doctrine\Repository;
 use App\Domain\Account\Adult;
 use App\Domain\Account\AdultId;
 use App\Domain\Account\AdultRepository;
+use App\Domain\Account\Exception\AdultNotFoundException;
 use App\Domain\Shared\Email;
-use Doctrine\ORM\EntityManagerInterface;
 
-final readonly class DoctrineAdultRepository implements AdultRepository
+/**
+ * @extends DoctrineRepository<Adult>
+ */
+final readonly class DoctrineAdultRepository extends DoctrineRepository implements AdultRepository
 {
-    public function __construct(
-        private EntityManagerInterface $entityManager,
-    ) {
-    }
-
-    public function find(AdultId $id): ?Adult
+    public function get(AdultId $id): Adult
     {
-        return $this->entityManager->find(Adult::class, $id->value);
+        return $this->findEntity($id->value) ?? throw AdultNotFoundException::withId($id);
     }
 
     public function findByEmail(Email $email): ?Adult
     {
-        return $this->entityManager->getRepository(Adult::class)->findOneBy(['email' => $email->value]);
+        return $this->repository()->findOneBy(['email' => $email->value]);
     }
 
     public function add(Adult $adult): void
@@ -35,5 +33,10 @@ final readonly class DoctrineAdultRepository implements AdultRepository
     public function remove(Adult $adult): void
     {
         $this->entityManager->remove($adult);
+    }
+
+    protected function entityClass(): string
+    {
+        return Adult::class;
     }
 }

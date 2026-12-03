@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http\Auth;
+namespace App\Infrastructure\Http\Auth\RequestLoginLink;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-final readonly class LoginLinkPayload
+final readonly class RequestLoginLinkPayload
 {
     public function __construct(
         #[Assert\NotBlank]

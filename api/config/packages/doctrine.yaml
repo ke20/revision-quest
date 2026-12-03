@@ -5,7 +5,10 @@ doctrine:
         # objets valeur du domaine (le domaine nomme le type, l'infrastructure le convertit)
         types:
             adult_id: App\Infrastructure\Doctrine\Type\AdultIdType
+            avatar: App\Infrastructure\Doctrine\Type\AvatarType
+            child_id: App\Infrastructure\Doctrine\Type\ChildIdType
             email: App\Infrastructure\Doctrine\Type\EmailType
+            pseudo: App\Infrastructure\Doctrine\Type\PseudoType
     orm:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore

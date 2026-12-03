@@ -27,6 +27,16 @@ final readonly class Email implements \Stringable
         return new self($value);
     }
 
+    /**
+     * Valeur relue en base, sans revalidation (règle changée depuis, retour arrière).
+     *
+     * @internal types Doctrine seulement
+     */
+    public static function fromDatabase(string $value): self
+    {
+        return new self($value);
+    }
+
     public function equals(self $other): bool
     {
         return $this->value === $other->value;

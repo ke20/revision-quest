@@ -8,7 +8,7 @@ Le contrat OpenAPI 3.1 de l'API, écrit avant le code : `api/` est testé contre
 - Adresses sous `/api/…`, même domaine que le jeu, sans numéro de version : l'API sert seulement le jeu et son
   front. Un changement reste compatible avec la version précédente (voir « Déploiement sans interruption » dans
   `../api/AGENTS.md`).
-- Champs JSON en camelCase, identifiants en UUID, dates en ISO 8601 UTC (la sauvegarde garde les millisecondes du
+- Champs JSON en camelCase, identifiants en UUID v4, dates en ISO 8601 UTC (la sauvegarde garde les millisecondes du
   jeu).
 - Erreurs en Problem Details (RFC 9457, `application/problem+json`), avec `violations` pour la validation.
 - Deux identifications par cookie HttpOnly : `rq_session` (adulte, lien e-mail) et `rq_device` (appareil relié). Les

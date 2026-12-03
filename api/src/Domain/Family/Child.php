@@ -1,0 +1,217 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Family;
+
+use App\Domain\Account\Adult;
+use App\Domain\Account\AdultId;
+use App\Domain\Family\Exception\LastGuardianException;
+use App\Domain\Family\Exception\PrivacyNotAcceptedException;
+use App\Domain\Shared\TimestampsTrait;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Clock\Clock;
+
+/**
+ * Le profil d'un enfant : pseudo, niveau, avatar. Il n'a pas de compte ; ses parents le gèrent, tous avec les mêmes
+ * droits. La progression lui appartient, quel que soit l'appareil ou le parent.
+ */
+#[ORM\Entity]
+#[ORM\Table(name: 'child')]
+#[ORM\HasLifecycleCallbacks]
+class Child
+{
+    use TimestampsTrait;
+
+    #[ORM\Id]
+    #[ORM\Column(type: 'child_id')]
+    private ChildId $id;
+
+    /** @var Collection<int, Guardian> */
+    #[ORM\OneToMany(targetEntity: Guardian::class, mappedBy: 'child', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OrderBy(['createdAt' => 'ASC'])]
+    private Collection $guardians;
+
+    /** La demande de suppression en cours (DeletionRequest), en deux colonnes : toutes deux null sans demande. */
+    #[ORM\Column(type: 'adult_id', nullable: true)]
+    private ?AdultId $deletionRequestedBy = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $deletionRequestedAt = null;
+
+    private function __construct(
+        #[ORM\Column(type: 'pseudo', length: Pseudo::MAX_LENGTH)]
+        private Pseudo $pseudo,
+        #[ORM\Column(length: Level::MAX_LENGTH, enumType: Level::class)]
+        private Level $level,
+        #[ORM\Column(type: 'avatar', length: Avatar::MAX_LENGTH)]
+        private Avatar $avatar,
+    ) {
+        $this->id = ChildId::generate();
+        $this->guardians = new ArrayCollection();
+        $this->stampCreation();
+    }
+
+    /**
+     * Le parent qui crée le profil en est le premier parent.
+     *
+     * @throws PrivacyNotAcceptedException
+     */
+    public static function create(Adult $creator, Pseudo $pseudo, Level $level, Avatar $avatar): self
+    {
+        $child = new self($pseudo, $level, $avatar);
+        $child->addGuardian($creator);
+
+        return $child;
+    }
+
+    /**
+     * Rattache un parent (déjà rattaché : rien ne change). Il doit avoir accepté la politique de confidentialité.
+     *
+     * @throws PrivacyNotAcceptedException
+     */
+    public function addGuardian(Adult $adult): void
+    {
+        if (!$adult->hasAcceptedPrivacy()) {
+            throw PrivacyNotAcceptedException::forAdult($adult->id());
+        }
+        if (!$this->isGuardian($adult->id())) {
+            $this->guardians->add(new Guardian($this, $adult));
+            // côté inverse de la relation : Doctrine ne voit pas ce changement sans un champ de Child modifié
+            $this->stampUpdate();
+        }
+    }
+
+    /**
+     * Un parent se retire lui-même. Sa demande de suppression en cours tombe avec lui.
+     *
+     * @throws LastGuardianException s'il est le seul parent (il supprime alors le profil)
+     */
+    public function removeGuardian(AdultId $adultId): void
+    {
+        if ($this->isOnlyGuardian($adultId)) {
+            throw LastGuardianException::of($this->id);
+        }
+        $guardian = $this->guardian($adultId);
+        if ($guardian instanceof Guardian) {
+            $this->guardians->removeElement($guardian);
+            $this->stampUpdate();
+        }
+        if ($this->pendingDeletion()?->requestedBy->equals($adultId)) {
+            $this->cancelDeletion();
+        }
+    }
+
+    public function isGuardian(AdultId $adultId): bool
+    {
+        return $this->guardian($adultId) instanceof Guardian;
+    }
+
+    /**
+     * Cet adulte est le seul parent : une suppression qu'il demande se fait tout de suite.
+     */
+    public function isOnlyGuardian(AdultId $adultId): bool
+    {
+        return 1 === $this->guardians->count() && $this->isGuardian($adultId);
+    }
+
+    /**
+     * Change les champs donnés (null : inchangé).
+     */
+    public function change(?Pseudo $pseudo = null, ?Level $level = null, ?Avatar $avatar = null): void
+    {
+        // même valeur : on garde l'objet, sinon Doctrine (qui compare les objets par identité) y voit un changement
+        if ($pseudo instanceof Pseudo && $pseudo->value !== $this->pseudo->value) {
+            $this->pseudo = $pseudo;
+        }
+        $this->level = $level ?? $this->level;
+        if ($avatar instanceof Avatar && $avatar->value !== $this->avatar->value) {
+            $this->avatar = $avatar;
+        }
+    }
+
+    /**
+     * Un parent demande la suppression : tout de suite s'il est le seul parent, sinon après DeletionRequest::DELAY.
+     */
+    public function requestDeletion(AdultId $by): DeletionOutcome
+    {
+        if (!$this->isGuardian($by)) {
+            throw new \LogicException('Only a guardian can request the deletion of a child.');
+        }
+        if ($this->isOnlyGuardian($by)) {
+            return DeletionOutcome::Immediate;
+        }
+        if ($this->pendingDeletion() instanceof DeletionRequest) {
+            return DeletionOutcome::AlreadyRequested;
+        }
+        $this->deletionRequestedBy = $by;
+        $this->deletionRequestedAt = Clock::get()->now();
+
+        return DeletionOutcome::Requested;
+    }
+
+    public function cancelDeletion(): void
+    {
+        $this->deletionRequestedBy = null;
+        $this->deletionRequestedAt = null;
+    }
+
+    public function id(): ChildId
+    {
+        return $this->id;
+    }
+
+    public function pseudo(): Pseudo
+    {
+        return $this->pseudo;
+    }
+
+    public function level(): Level
+    {
+        return $this->level;
+    }
+
+    public function avatar(): Avatar
+    {
+        return $this->avatar;
+    }
+
+    /**
+     * @return list<Guardian> par date d'arrivée
+     */
+    public function guardians(): array
+    {
+        return array_values($this->guardians->toArray());
+    }
+
+    /**
+     * @return list<Adult> les parents autres que cet adulte, par date d'arrivée
+     */
+    public function otherGuardians(AdultId $adultId): array
+    {
+        $others = [];
+        foreach ($this->guardians as $guardian) {
+            if (!$guardian->adult()->id()->equals($adultId)) {
+                $others[] = $guardian->adult();
+            }
+        }
+
+        return $others;
+    }
+
+    public function pendingDeletion(): ?DeletionRequest
+    {
+        if (!$this->deletionRequestedBy instanceof AdultId || !$this->deletionRequestedAt instanceof \DateTimeImmutable) {
+            return null;
+        }
+
+        return new DeletionRequest($this->deletionRequestedBy, $this->deletionRequestedAt);
+    }
+
+    private function guardian(AdultId $adultId): ?Guardian
+    {
+        return $this->guardians->findFirst(static fn (int $key, Guardian $guardian): bool => $guardian->adult()->id()->equals($adultId));
+    }
+}

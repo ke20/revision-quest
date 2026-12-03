@@ -19,6 +19,10 @@ services:
             - '../src/Application/**/*Input.php'
             - '../src/Application/**/*Output.php'
 
+    # avant RequestAttributeValueResolver (priorité 100), qui passerait la chaîne telle quelle
+    App\Infrastructure\Http\EntityIdValueResolver:
+        tags: [{ name: controller.argument_value_resolver, priority: 150 }]
+
     App\Infrastructure\Messenger\MessengerCommandBus:
         arguments: ['@command.bus']
     App\Infrastructure\Messenger\MessengerQueryBus:

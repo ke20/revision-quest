@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http\Auth;
+namespace App\Infrastructure\Http\Auth\RequestLoginLink;
 
 use App\Application\Bus\CommandBus;
 use App\Application\Command\Account\RequestLoginLink\RequestLoginLinkInput;
@@ -34,7 +34,7 @@ final readonly class RequestLoginLinkAction
     #[Route('/auth/link', name: 'auth_link', methods: ['POST'])]
     public function __invoke(
         Request $request,
-        #[JsonPayload] LoginLinkPayload $payload,
+        #[JsonPayload] RequestLoginLinkPayload $payload,
     ): Response {
         // l'e-mail n'est jamais gardé en clair, même dans le cache des compteurs
         $email = Email::fromString($payload->email);

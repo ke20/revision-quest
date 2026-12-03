@@ -6,24 +6,37 @@ namespace App\Application\Command\Account\DeleteAccount;
 
 use App\Application\Bus\CommandHandler;
 use App\Domain\Account\AdultRepository;
-use App\Domain\Account\Exception\AdultNotFoundException;
+use App\Domain\Family\ChildRepository;
 
 /**
- * Supprime le compte. Les enfants, les appareils et les classes arrivent à l'étape 4 : leur sort (gardés s'ils ont un
- * autre parent, supprimés sinon) s'ajoutera ici.
+ * Supprime le compte. Un enfant dont cet adulte était le seul parent est supprimé avec lui ; un enfant qui a un autre
+ * parent reste, sans cet adulte. Les appareils et les classes s'ajouteront ici (étapes 4b et 8).
  */
 final readonly class DeleteAccountHandler implements CommandHandler
 {
     public function __construct(
         private AdultRepository $adults,
+        private ChildRepository $children,
     ) {
     }
 
     public function __invoke(DeleteAccountInput $input): DeleteAccountOutput
     {
-        $adult = $this->adults->find($input->adultId) ?? throw AdultNotFoundException::withId($input->adultId);
+        $adult = $this->adults->get($input->adultId);
+
+        $deleted = [];
+        $kept = [];
+        foreach ($this->children->findByGuardian($adult->id()) as $child) {
+            if ($child->isOnlyGuardian($adult->id())) {
+                $this->children->remove($child);
+                $deleted[] = $child->id()->value;
+            } else {
+                $child->removeGuardian($adult->id());
+                $kept[] = $child->id()->value;
+            }
+        }
         $this->adults->remove($adult);
 
-        return new DeleteAccountOutput(deletedChildren: [], keptChildren: []);
+        return new DeleteAccountOutput(deletedChildren: $deleted, keptChildren: $kept);
     }
 }

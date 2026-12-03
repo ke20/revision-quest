@@ -1,5 +1,5 @@
-# Hexagonal simple : le domaine ne dépend que de lui-même (et des attributs Doctrine, de symfony/uid et symfony/clock), l'application du domaine,
-# l'infrastructure de tout le reste. Symfony et Doctrine (hors attributs) seulement dans l'infrastructure.
+# Hexagonal simple : le domaine ne dépend que de lui-même (et des attributs et collections Doctrine, de symfony/uid et symfony/clock), l'application du domaine,
+# l'infrastructure de tout le reste. Symfony et Doctrine (hors attributs et collections) seulement dans l'infrastructure.
 deptrac:
   paths:
     - ./src
@@ -13,9 +13,10 @@ deptrac:
     - name: Infrastructure
       collectors:
         - { type: classNameRegex, value: '#^App\\Infrastructure\\#' }
+    # attributs de mapping et collections (les relations d'une entité, comme les parents d'un enfant)
     - name: DoctrineMapping
       collectors:
-        - { type: classNameRegex, value: '#^Doctrine\\ORM\\Mapping\\#' }
+        - { type: classNameRegex, value: '#^Doctrine\\(ORM\\Mapping|Common\\Collections)\\#' }
     # petites bibliothèques permises dans le domaine et l'application : UUID (symfony/uid), heure (symfony/clock,
     # Clock::get()->now(), figée en test par une MockClock)
     - name: Toolkit
@@ -23,7 +24,7 @@ deptrac:
         - { type: classNameRegex, value: '#^Symfony\\Component\\(Uid|Clock)\\#' }
     - name: Framework
       collectors:
-        - { type: classNameRegex, value: '#^(Symfony\\(?!Component\\(Uid|Clock)\\)|Doctrine\\(?!ORM\\Mapping\\))#' }
+        - { type: classNameRegex, value: '#^(Symfony\\(?!Component\\(Uid|Clock)\\)|Doctrine\\(?!ORM\\Mapping\\|Common\\Collections\\))#' }
   ruleset:
     Domain: [DoctrineMapping, Toolkit]
     Application: [Domain, Toolkit]

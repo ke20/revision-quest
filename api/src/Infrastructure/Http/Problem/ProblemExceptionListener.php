@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Problem;
 
 use App\Domain\Account\Exception\AdultNotFoundException;
+use App\Domain\Family\Exception\ChildNotFoundException;
+use App\Domain\Family\Exception\LastGuardianException;
+use App\Domain\Family\Exception\PrivacyNotAcceptedException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -32,9 +36,9 @@ final readonly class ProblemExceptionListener
 
         $exception = $event->getThrowable();
 
-        if ($exception instanceof AdultNotFoundException) {
-            // le compte a été supprimé pendant que la session était ouverte
-            $event->setResponse(Problem::response(401));
+        $domainProblem = $this->domainProblem($exception);
+        if ($domainProblem instanceof JsonResponse) {
+            $event->setResponse($domainProblem);
 
             return;
         }
@@ -52,13 +56,29 @@ final readonly class ProblemExceptionListener
 
         $validation = $exception->getPrevious();
         if ($validation instanceof ValidationFailedException) {
-            $event->setResponse(Problem::response(400, type: '/problems/validation', extra: ['violations' => $this->violations($validation)], headers: $headers));
+            $event->setResponse(Problem::of(ProblemType::Validation, ['violations' => $this->violations($validation)], $headers));
 
             return;
         }
 
         // 422 : le contrat n'en a pas, une donnée refusée est un 400
-        $event->setResponse(Problem::response(422 === $status ? 400 : $status, headers: $headers));
+        $event->setResponse(Problem::response(422 === $status ? 400 : $status, $headers));
+    }
+
+    /**
+     * Les règles du domaine refusées, en réponses prévues par le contrat.
+     */
+    private function domainProblem(\Throwable $exception): ?JsonResponse
+    {
+        return match (true) {
+            // le compte a été supprimé pendant que la session était ouverte
+            $exception instanceof AdultNotFoundException => Problem::response(401),
+            // l'enfant n'existe pas ou n'est pas visible pour cet adulte : on ne révèle pas qu'il existe
+            $exception instanceof ChildNotFoundException => Problem::response(404),
+            $exception instanceof PrivacyNotAcceptedException => Problem::of(ProblemType::PrivacyNotAccepted),
+            $exception instanceof LastGuardianException => Problem::of(ProblemType::LastGuardian),
+            default => null,
+        };
     }
 
     /**

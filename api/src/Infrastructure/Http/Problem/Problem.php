@@ -29,12 +29,33 @@ final class Problem
     ];
 
     /**
+     * Une erreur HTTP simple (type `about:blank`).
+     *
+     * @param array<string, string> $headers
+     */
+    public static function response(int $status, array $headers = []): JsonResponse
+    {
+        return self::build($status, 'about:blank', self::title($status), null, [], $headers);
+    }
+
+    /**
+     * Une erreur propre à l'API, décrite dans le contrat.
+     *
      * @param array<string, mixed> $extra membres en plus (violations…)
      * @param array<string, string> $headers
      */
-    public static function response(int $status, ?string $title = null, ?string $detail = null, string $type = 'about:blank', array $extra = [], array $headers = []): JsonResponse
+    public static function of(ProblemType $type, array $extra = [], array $headers = []): JsonResponse
     {
-        $body = ['type' => $type, 'title' => $title ?? self::title($status), 'status' => $status];
+        return self::build($type->status(), $type->value, $type->title(), $type->detail(), $extra, $headers);
+    }
+
+    /**
+     * @param array<string, mixed> $extra
+     * @param array<string, string> $headers
+     */
+    private static function build(int $status, string $type, string $title, ?string $detail, array $extra, array $headers): JsonResponse
+    {
+        $body = ['type' => $type, 'title' => $title, 'status' => $status];
         if (null !== $detail) {
             $body['detail'] = $detail;
         }
