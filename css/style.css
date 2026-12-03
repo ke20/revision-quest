@@ -220,6 +220,10 @@ code { background: #F3E8FF; padding: 1px 6px; border-radius: 6px; }
 .fig-fill-blue { fill: #CDE9F8; } .fig-fill-green { fill: #CFE3C2; } .fig-fill-sand { fill: #F1E3C4; }
 .fig-fill-brown { fill: #D9C2A5; } .fig-fill-orange { fill: #F8CBA0; } .fig-fill-red { fill: #F4A68C; }
 .fig-fill-grey { fill: #E2E2E6; }
+/* map figures (figure.map): sea, land with thin coasts, a frame; the pack draws on top (always on the white card) */
+.fig-sea { fill: #DCEEF8; stroke: none; }
+.fig-land { fill: #FBF8F1; fill-rule: evenodd; stroke: #8F9AA6; stroke-width: .035; stroke-linejoin: round; }
+.fig-map-frame { fill: none; stroke: #8FB3CC; stroke-width: .06; }
 .fig-tick { stroke: #DC2626; stroke-width: .07; stroke-linecap: round; }
 .fig-axis-tip, .fig-arrow { fill: var(--ink); stroke: none; }
 .fig-arrow.fig-hl { fill: var(--c); }

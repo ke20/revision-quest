@@ -18,6 +18,8 @@ interface Window {
   Packs: PacksApi;
   I18N: I18nApi;
   Figures: FiguresApi;
+  /** js/exercises/world-map.js: land outlines, one flat [lon, lat, …] array per ring, in tenths of a degree */
+  WorldMap?: { land: number[][] };
   qrcodegen: any;
   webkitAudioContext?: typeof AudioContext;
   /** js/core/engine/engine.js */

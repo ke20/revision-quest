@@ -56,6 +56,6 @@ export function lessonForm(root, wi) {
     help: LIST_HELP, multiline: true, placeholder: "La Révolution commence en **1789**.", onChange: edited });
   textList(box, { label: "Exemples", f: "l.examples", list: L.examples, max: 6, addLabel: "＋ Ajouter un exemple", check: "exemple",
     help: LIST_HELP, multiline: true, onChange: edited });
-  if (Array.isArray(L.figures) && L.figures.length) keptNote(root, L.figures.length + " figure(s) de géométrie");
+  if (Array.isArray(L.figures) && L.figures.length) keptNote(root, L.figures.length + " figure(s) (géométrie, schéma ou carte)");
   if (Array.isArray(L.tables) && L.tables.length) keptNote(root, L.tables.length + " tableau(x)");
 }

@@ -407,6 +407,42 @@ deux points d'appui sont `"hidden"`. Laisser assez de place entre deux nombres �
 chiffre (avec `every` pour n'en écrire qu'une partie), et 1,5 carreau de marge à gauche et à droite. Pour un nombre
 à trouver, mettre `label: "?"` (sinon la flèche affiche la réponse).
 
+**Carte du monde** (`map`) : quand la position compte (où sont les séismes et les volcans, d'où part un flux de
+migrants ou de touristes, le commerce triangulaire, un zoom sur les Caraïbes). Le jeu dessine la mer et les terres,
+puis la figure par-dessus. Les points s'écrivent `[longitude, latitude]` en degrés : est et nord positifs, ouest et sud
+négatifs (Paris : `[2.35, 48.85]`).
+
+```js
+figure: {
+  map: "world",                    // fond de carte : les terres du monde, sans l'Antarctique
+  view: [-110, -40, 30, 70],       // optionnel : [lonMin, latMin, lonMax, latMax] ; sans view, le monde entier
+  w: 12,                           // largeur en carreaux ; la hauteur se calcule (ni h ni grid sur une carte)
+  points: {
+    Isl: [-19, 64.5, "hidden"],    // [longitude, latitude] : l'Islande
+    Mex: [-99.1, 19.4, "s"],       // un point visible : croix et nom (Mexico)
+    Sen: [-15, 14.5, "hidden"],
+    Esp: [-3.7, 40.4, "hidden"]
+  },
+  draw: [
+    { note: ["Isl"], label: "✱" },                 // un séisme : un signe sur un point caché
+    { arrow: ["Sen", "Esp"], hl: true }            // un flux de migrants
+  ],
+  legend: [{ symbol: "✱", label: "séisme" }, { arrow: "hl", label: "flux de migrants" }],
+  alt: "Atlantique : un séisme en Islande, un flux de migrants du Sénégal vers l'Espagne."
+}
+```
+
+- Tous les tracés marchent sur une carte (`segment`, `arrow`, `area`, `note`, `circle`, `line`…). Le fond ne compte
+  pas dans les 128 points ni les 60 tracés.
+- Le validateur vérifie les longitudes (−180 à 180), les latitudes (−90 à 90) et que chaque point est dans `view`
+  (sans `view` : latitudes de −58 à 84).
+- Hauteur : monde en `w: 24` → 9,7 carreaux ; `view` de l'exemple en `w: 12` → 9,8 ; Caraïbes `[-90, 8, -58, 28]` en
+  `w: 15` → 9,9. Au-delà de 10, le validateur conseille de réduire `w`.
+- Projection équirectangulaire : méridiens et parallèles droits, formes justes au milieu de `view`, étirées vers les
+  pôles. Pas de carte centrée sur le Pacifique (`view` reste entre −180 et 180).
+- Côtes simplifiées ([Natural Earth](https://www.naturalearthdata.com/) au 1:110 000 000, domaine public) : les
+  petites îles manquent (Petites Antilles, La Réunion, Mayotte, Tahiti…) ; les placer avec un point ou une `note`.
+
 ### Les tableaux (conversions, numération…)
 
 Une leçon peut montrer jusqu'à 3 tableaux (`lesson.tables: [...]`) et tout exercice peut en afficher un sous sa

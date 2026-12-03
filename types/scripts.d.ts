@@ -41,6 +41,14 @@ interface FiguresApi {
   MAX_ROWS: number;
   MAX_COLS: number;
   MAX_CELL: number;
+  /** Frame of a map figure (view, size, projection of [lon, lat] to grid units), null when fig is not a map. */
+  mapFrame(fig: Figure): FigMap | null;
+  /** Part of a polygon inside the box [0, w] × [0, h]. */
+  clipPolygon(pts: number[][], w: number, h: number): number[][];
+  /** Known values of figure.map. */
+  MAPS: string[];
+  /** Default view of a world map: [lonMin, latMin, lonMax, latMax]. */
+  WORLD_VIEW: number[];
 }
 
 /* ---------- js/core/packs.js ---------- */

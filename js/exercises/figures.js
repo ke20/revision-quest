@@ -4,6 +4,8 @@
    edges of a solid, construction lines). An arrow shows a movement; a note writes a word at a point (a layer of a
    cross-section, a legend); an area fills a polygon with a colour of FILLS, behind everything else.
    A legend (list under the drawing) explains the symbols: a colour, a line, an arrow or a sign, each with its words.
+   A map figure (map: "world") draws the sea and the land (js/exercises/world-map.js) under everything else; its points
+   are [longitude, latitude] in degrees, projected by mapFrame(), and `view` crops the world.
    layout(fig) is pure (unit-tested) and turns the data into shapes; build(fig) turns the shapes into a <figure><svg>.
    Bad data never throws: unknown items, unknown points and non-finite numbers are skipped.
    Format: see packs/README.md § « Les figures ». Exposes window.Figures. */
@@ -19,6 +21,7 @@
  */
 /** @typedef {{ key: string, value: string, label: string }} FigLegend One legend line: key fill | line | arrow | symbol. */
 /** @typedef {{ w: number, h: number, pad: number, grid: boolean, alt: string, caption: string, shapes: FigShape[], legend: FigLegend[] }} FigLayout */
+/** @typedef {{ map: string, view: number[], w: number, h: number, project: (lon: number, lat: number) => FigVec }} FigMap The frame of a map figure. */
 /** @typedef {{ text: string, span: number, hl: boolean, th: boolean, col: number, groupStart: boolean }} FigCell A laid-out table cell. */
 (function () {
   "use strict";
@@ -34,6 +37,8 @@
   var MAX_AXIS_TICKS = 40, MAX_AXIS_MARKS = 6;
   var MAX_UNIT_PX = 48;
   var MAX_LEGEND = 8, LEGEND_KEYS = ["fill", "line", "arrow", "symbol"], LEGEND_STYLES = ["plain", "hl", "dashed"];
+  // maps: the land data goes from Cape Horn (56° S) to the north of Greenland (84° N), Antarctica left out
+  var MAPS = ["world"], WORLD_VIEW = [-180, -58, 180, 84];
 
   /** Legend lines of a figure, checked: { key, value, label }; bad lines are skipped. @param {unknown} src @returns {FigLegend[]} */
   function readLegend(src) {
@@ -79,9 +84,11 @@
 
   /**
    * Points of a figure: { name: {x, y, dir, hidden} }; names are short texts ("A", "J", "D'").
-   * @param {Figure} fig @param {number} w @param {number} h @returns {Record<string, FigPoint>}
+   * On a map, [lon, lat] goes through project() first.
+   * @param {Figure} fig @param {number} w @param {number} h @param {((lon: number, lat: number) => FigVec) | null} project
+   * @returns {Record<string, FigPoint>}
    */
-  function readPoints(fig, w, h) {
+  function readPoints(fig, w, h, project) {
     var out = /** @type {Record<string, FigPoint>} */ ({}), src = fig && fig.points, count = 0;
     if (!src || typeof src !== "object" || Array.isArray(src)) return out;
     Object.keys(src).forEach(function (name) {
@@ -90,9 +97,72 @@
       if (count >= MAX_POINTS || !Array.isArray(p) || typeof p[0] !== "number" || typeof p[1] !== "number") return;
       if (!isFinite(p[0]) || !isFinite(p[1]) || name.length > 4) return;
       count++;
-      out[name] = { x: num(p[0], 0, w, 0), y: num(p[1], 0, h, 0), dir: DIRS[p[2]] ? p[2] : "ne", hidden: p[2] === "hidden" };
+      var xy = project ? project(p[0], p[1]) : [p[0], p[1]];
+      out[name] = { x: num(xy[0], 0, w, 0), y: num(xy[1], 0, h, 0), dir: DIRS[p[2]] ? p[2] : "ne", hidden: p[2] === "hidden" };
     });
     return out;
+  }
+
+  /* ---------- maps (figure.map) ---------- */
+
+  /** A crop window [lonMin, latMin, lonMax, latMax] in degrees, inside the world, min < max. @param {unknown} v @returns {boolean} */
+  function goodView(v) {
+    return Array.isArray(v) && v.length === 4 && v.every(function (x) { return typeof x === "number" && isFinite(x); }) &&
+      v[0] >= -180 && v[2] <= 180 && v[1] >= -90 && v[3] <= 90 && v[0] < v[2] && v[1] < v[3];
+  }
+
+  /**
+   * The frame of a map figure, or null when fig is not a map. Equirectangular projection with true shapes along the
+   * middle parallel of the view: 1° of longitude is cos(middle latitude) times as long as 1° of latitude. The width w
+   * is given, the height h follows from the view (kept within 1 to 24 units: the validator refuses other sizes).
+   * project(lon, lat) gives [x, y] in grid units, [0, 0] at the top left corner (lonMin, latMax).
+   * @param {Figure} fig @returns {FigMap | null}
+   */
+  function mapFrame(fig) {
+    if (!fig || typeof fig !== "object" || MAPS.indexOf(/** @type {string} */ (fig.map)) < 0) return null;
+    var v = goodView(fig.view) ? /** @type {number[]} */ (fig.view).slice() : WORLD_VIEW.slice();
+    var w = num(fig.w, 1, MAX_SIZE, MAX_SIZE);
+    var h = round(num(w * (v[3] - v[1]) / ((v[2] - v[0]) * Math.cos((v[1] + v[3]) / 2 * Math.PI / 180)), 1, MAX_SIZE, MAX_SIZE));
+    return { map: String(fig.map), view: v, w: w, h: h, project: function (lon, lat) {
+      return [(lon - v[0]) / (v[2] - v[0]) * w, (v[3] - lat) / (v[3] - v[1]) * h];
+    } };
+  }
+
+  /**
+   * Part of a polygon inside the box [0, w] × [0, h] (Sutherland–Hodgman); [] when it is all outside.
+   * @param {FigVec[]} pts @param {number} w @param {number} h @returns {FigVec[]}
+   */
+  function clipPolygon(pts, w, h) {
+    // each side of the box: [axis, sign, limit]; a point is inside when sign × (p[axis] − limit) ≤ 0
+    [[0, -1, 0], [0, 1, w], [1, -1, 0], [1, 1, h]].forEach(function (side) {
+      var ax = side[0], s = side[1], lim = side[2], out = /** @type {FigVec[]} */ ([]);
+      pts.forEach(function (a, i) {
+        var b = pts[(i + 1) % pts.length], inA = s * (a[ax] - lim) <= 0, inB = s * (b[ax] - lim) <= 0;
+        if (inA) out.push(a);
+        if (inA !== inB) out.push(add(a, mul(sub(b, a), (lim - a[ax]) / (b[ax] - a[ax]))));
+      });
+      pts = out;
+    });
+    return pts;
+  }
+
+  /**
+   * The land seen in a map frame, as one SVG path: a closed outline per continent or island, cut at the frame.
+   * Empty when the land data (js/exercises/world-map.js) is not loaded.
+   * @param {FigMap} m @returns {string}
+   */
+  function landPath(m) {
+    var data = window.WorldMap, land = data && Array.isArray(data.land) ? data.land : [], d = "";
+    /** @param {number} n */
+    function r2(n) { return Math.round(n * 100) / 100; }
+    land.forEach(function (ring) {
+      if (!Array.isArray(ring)) return;
+      var pts = /** @type {FigVec[]} */ ([]);
+      for (var i = 0; i + 1 < ring.length; i += 2) pts.push(m.project(ring[i] / 10, ring[i + 1] / 10)); // tenths of a degree
+      pts = clipPolygon(pts, m.w, m.h);
+      if (pts.length >= 3) d += "M" + pts.map(function (p) { return r2(p[0]) + " " + r2(p[1]); }).join("L") + "Z";
+    });
+    return d;
   }
 
   /**
@@ -121,10 +191,18 @@
    */
   function layout(fig) {
     fig = fig && typeof fig === "object" ? fig : /** @type {Figure} */ ({});
-    var w = num(fig.w, 1, MAX_SIZE, 10), h = num(fig.h, 1, MAX_SIZE, 6);
-    var pts = readPoints(fig, w, h);
+    var m = mapFrame(fig);
+    var w = m ? m.w : num(fig.w, 1, MAX_SIZE, 10), h = m ? m.h : num(fig.h, 1, MAX_SIZE, 6);
+    var pts = readPoints(fig, w, h, m && m.project);
     var shapes = /** @type {FigShape[]} */ ([]), marks = /** @type {FigShape[]} */ ([]), labels = /** @type {FigShape[]} */ ([]);
     var fills = /** @type {FigShape[]} */ ([]); // areas, drawn first
+    var base = /** @type {FigShape[]} */ ([]); // a map: sea, land and frame, under everything the pack draws
+    if (m) {
+      var frame = "M0 0H" + w + "V" + h + "H0Z", land = landPath(m);
+      base.push({ kind: "path", d: frame, cls: "fig-sea" });
+      if (land) base.push({ kind: "path", d: land, cls: "fig-land" });
+      base.push({ kind: "path", d: frame, cls: "fig-map-frame" });
+    }
     /** @param {unknown} name @returns {FigVec | null} */
     function P(name) { var p = typeof name === "string" && Object.prototype.hasOwnProperty.call(pts, name) ? pts[name] : null; return p && [p.x, p.y]; }
     /** @param {FigVec} a @param {FigVec} b @param {string} cls */
@@ -247,9 +325,9 @@
     });
 
     return {
-      w: w, h: h, pad: PAD, grid: fig.grid === true,
+      w: w, h: h, pad: PAD, grid: fig.grid === true && !m,
       alt: text(fig.alt, 300), caption: text(fig.caption, 80),
-      shapes: fills.concat(shapes, marks, labels), legend: readLegend(fig.legend)
+      shapes: base.concat(fills, shapes, marks, labels), legend: readLegend(fig.legend)
     };
   }
 
@@ -476,5 +554,6 @@
   }
 
   window.Figures = { layout: layout, build: build, clip: clip, frNumber: frNumber, MAX_AXIS_TICKS: MAX_AXIS_TICKS, MAX_AXIS_MARKS: MAX_AXIS_MARKS, tableLayout: tableLayout, buildTable: buildTable, KINDS: KINDS, FILLS: FILLS, DIRS: Object.keys(DIRS),
-                     MAX_SIZE: MAX_SIZE, MAX_POINTS: MAX_POINTS, MAX_ITEMS: MAX_ITEMS, MAX_ROWS: MAX_ROWS, MAX_COLS: MAX_COLS, MAX_CELL: MAX_CELL };
+                     MAX_SIZE: MAX_SIZE, MAX_POINTS: MAX_POINTS, MAX_ITEMS: MAX_ITEMS, MAX_ROWS: MAX_ROWS, MAX_COLS: MAX_COLS, MAX_CELL: MAX_CELL,
+                     mapFrame: mapFrame, clipPolygon: clipPolygon, MAPS: MAPS, WORLD_VIEW: WORLD_VIEW };
 })();

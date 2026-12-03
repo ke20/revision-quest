@@ -71,8 +71,39 @@
   const FIG_ITEM_KEYS = FIG_KIND_NAMES.concat(["label", "labelAt", "n", "hl", "dashed", "from", "to", "step", "every", "marks", "fill"]);
   const AXIS_KEYS = ["from", "to", "step", "every", "marks"], AXIS_MARK_KEYS = ["at", "label", "hl"];
   const MAX_AXIS_TICKS = 40, MAX_AXIS_MARKS = 6;
-  const FIG_KEYS = ["w", "h", "grid", "points", "draw", "alt", "caption", "legend"];
+  const FIG_KEYS = ["w", "h", "grid", "points", "draw", "alt", "caption", "legend", "map", "view"];
   const LEGEND_KEYS = ["fill", "line", "arrow", "symbol"], LEGEND_STYLES = ["plain", "hl", "dashed"];
+  const FIG_MAPS = ["world"], WORLD_VIEW = [-180, -58, 180, 84]; // the default view of a map (land from 56° S to 84° N)
+
+  /** Height of a map figure in grid units, for its width w and its view [lonMin, latMin, lonMax, latMax]: same
+      projection as js/exercises/figures.js (mapFrame), true shapes along the middle parallel of the view.
+      @param {number[]} v @param {number} w @returns {number} */
+  const mapHeight = (v, w) => w * (v[3] - v[1]) / ((v[2] - v[0]) * Math.cos((v[1] + v[3]) / 2 * Math.PI / 180));
+  /** @param {number} n */
+  const round1 = (n) => Math.round(n * 10) / 10;
+
+  /** The map part of a figure (map, view, w; h is computed). Returns the view to use, or null when the map is unusable.
+      @param {any} f @param {string} F @param {PackReport} err @param {PackReport} warn @returns {number[] | null} */
+  function validateMap(f, F, err, warn) {
+    if (!FIG_MAPS.includes(f.map)) { err(F + ` : map ${json(f.map)} inconnue (${FIG_MAPS.join(", ")})`); return null; }
+    if (f.h != null) err(F + " : h se calcule sur une carte (donne seulement w, la largeur)");
+    if (f.grid != null) err(F + " : grid n'existe pas sur une carte");
+    let view = WORLD_VIEW;
+    if (f.view != null) {
+      const v = f.view;
+      if (!isArr(v) || v.length !== 4 || !v.every((x) => typeof x === "number" && isFinite(x))) { err(F + " : view attend [lonMin, latMin, lonMax, latMax] (4 nombres, en degrés)"); return null; }
+      if (v[0] < -180 || v[2] > 180 || v[1] < -90 || v[3] > 90 || v[0] >= v[2] || v[1] >= v[3]) {
+        err(F + ` : view ${json(v)} invalide (longitudes de -180 à 180, latitudes de -90 à 90, lonMin < lonMax et latMin < latMax)`);
+        return null;
+      }
+      view = v;
+    }
+    if (typeof f.w !== "number" || !(f.w >= 1 && f.w <= 24)) { err(F + " : w (largeur de la carte en carreaux) doit être un nombre de 1 à 24"); return null; }
+    const h = mapHeight(view, f.w);
+    if (!(h >= 1 && h <= 24)) { err(F + ` : carte de ${f.w} × ${round1(h)} carreaux, sa hauteur doit aller de 1 à 24 (change w ou view)`); return null; }
+    if (h > 10) warn(F + ` : carte haute (${f.w} × ${round1(h)} carreaux) : réduis w pour garder une hauteur de 10 au plus sur téléphone`);
+    return view;
+  }
 
   /** @param {any} f figure not checked yet @param {string} where @param {PackReport} err @param {PackReport} warn */
   function validateFigure(f, where, err, warn) {
@@ -81,16 +112,33 @@
     unknownKeys(f, FIG_KEYS).forEach((k) => err(F + ` : champ "${k}" inconnu (${FIG_KEYS.join(", ")})`));
     /** @param {unknown} v */
     const size = (v) => typeof v === "number" && v >= 1 && v <= 24;
-    if (!size(f.w) || !size(f.h)) return err(F + " : w et h (taille en carreaux) doivent être des nombres de 1 à 24");
-    if (f.grid != null && typeof f.grid !== "boolean") err(F + " : grid doit être true ou false");
-    if (!f.points || typeof f.points !== "object" || isArr(f.points) || !Object.keys(f.points).length) return err(F + " : points manquant ({ A: [x, y], … })");
+    // a map: points in [longitude, latitude], projected like the game does (xy) for the checks made in grid units
+    const view = f.map != null ? validateMap(f, F, err, warn) : null;
+    if (f.map != null && !view) return;
+    const w = f.w, h = view ? mapHeight(view, f.w) : f.h;
+    /** @param {number[]} p @returns {number[]} */
+    const xy = (p) => (view ? [(p[0] - view[0]) / (view[2] - view[0]) * w, (view[3] - p[1]) / (view[3] - view[1]) * h] : p);
+    if (!view) {
+      if (f.view != null) err(F + ' : view seulement sur une carte (map: "world")');
+      if (!size(f.w) || !size(f.h)) return err(F + " : w et h (taille en carreaux) doivent être des nombres de 1 à 24");
+      if (f.grid != null && typeof f.grid !== "boolean") err(F + " : grid doit être true ou false");
+    }
+    if (!f.points || typeof f.points !== "object" || isArr(f.points) || !Object.keys(f.points).length) return err(F + (view ? " : points manquant ({ A: [longitude, latitude], … })" : " : points manquant ({ A: [x, y], … })"));
     const names = Object.keys(f.points);
     if (names.length > 128) err(F + " : 128 points maximum");
     names.forEach((n) => {
       const p = f.points[n], P = `${F} point ${n}`;
       if (!FIG_POINT_RE.test(n)) err(P + " : nom invalide (une lettre puis 3 lettres, chiffres ou ' au plus)");
-      if (!isArr(p) || p.length < 2 || p.length > 3 || typeof p[0] !== "number" || typeof p[1] !== "number" || !isFinite(p[0]) || !isFinite(p[1])) return err(P + " : attendu [x, y] ou [x, y, position]");
-      if (p[0] < 0 || p[0] > f.w || p[1] < 0 || p[1] > f.h) err(P + ` : [${p[0]}, ${p[1]}] hors de la figure (0 à ${f.w}, 0 à ${f.h})`);
+      if (!isArr(p) || p.length < 2 || p.length > 3 || typeof p[0] !== "number" || typeof p[1] !== "number" || !isFinite(p[0]) || !isFinite(p[1])) {
+        return err(P + (view ? " : attendu [longitude, latitude] ou [longitude, latitude, position]" : " : attendu [x, y] ou [x, y, position]"));
+      }
+      if (!view) {
+        if (p[0] < 0 || p[0] > f.w || p[1] < 0 || p[1] > f.h) err(P + ` : [${p[0]}, ${p[1]}] hors de la figure (0 à ${f.w}, 0 à ${f.h})`);
+      } else if (p[0] < -180 || p[0] > 180) err(P + ` : longitude ${p[0]} hors de -180 à 180 (est positif, ouest négatif ; l'ordre est [longitude, latitude])`);
+      else if (p[1] < -90 || p[1] > 90) err(P + ` : latitude ${p[1]} hors de -90 à 90 (nord positif, sud négatif ; l'ordre est [longitude, latitude])`);
+      else if (p[0] < view[0] || p[0] > view[2] || p[1] < view[1] || p[1] > view[3]) {
+        err(P + ` : [${p[0]}, ${p[1]}] hors de la carte (longitudes de ${view[0]} à ${view[2]}, latitudes de ${view[1]} à ${view[3]})`);
+      }
       if (p.length === 3 && !FIG_DIRS.includes(p[2])) err(P + ` : position "${p[2]}" inconnue (${FIG_DIRS.join(", ")})`);
     });
     if (!isArr(f.draw)) return err(F + " : draw doit être un tableau (peut être vide)");
@@ -119,9 +167,11 @@
       if (it.label != null && (kind === "rightAngle" || kind === "angle" || kind === "ticks" || kind === "circle")) warn(D + ` : label ignoré pour ${kind}`);
       if (it.dashed != null && (typeof it.dashed !== "boolean" || !["segment", "line", "ray", "circle", "arrow"].includes(kind))) err(D + " : dashed (true ou false) seulement pour segment, line, ray, circle et arrow");
       if (kind === "circle" && refs.every((r) => isArr(f.points[r]))) { // circle of centre refs[0] through refs[1]: inside the figure
-        const [o, p] = refs.map((r) => f.points[r]);
+        const [o, p] = refs.map((r) => xy(f.points[r]));
         const r = Math.hypot(p[0] - o[0], p[1] - o[1]);
-        if (o[0] - r < -1e-9 || o[0] + r > f.w + 1e-9 || o[1] - r < -1e-9 || o[1] + r > f.h + 1e-9) err(D + ` : le cercle (centre ${refs[0]}, rayon ${Math.round(r * 100) / 100}) sort de la figure (0 à ${f.w}, 0 à ${f.h})`);
+        if (o[0] - r < -1e-9 || o[0] + r > w + 1e-9 || o[1] - r < -1e-9 || o[1] + r > h + 1e-9) {
+          err(D + ` : le cercle (centre ${refs[0]}, rayon ${Math.round(r * 100) / 100}) sort de ` + (view ? "la carte" : `la figure (0 à ${w}, 0 à ${h})`));
+        }
       }
       if (it.labelAt != null && (it.labelAt !== "start" && it.labelAt !== "end" || (kind !== "line" && kind !== "ray"))) err(D + ' : labelAt ("start" ou "end") seulement pour line et ray');
       if (it.n != null && (kind !== "ticks" || !Number.isInteger(it.n) || it.n < 1 || it.n > 3)) err(D + " : n (1 à 3 traits) seulement pour ticks");
@@ -622,7 +672,7 @@
     isStr, plain, checkMarkup,
     checkPath, checkLang, validateMeta, catalogEntry, bossOf, LICENSES,
     validateContent, validateLesson, validateExercise, bossVocabulary,
-    validateFigure, validateTable, inlineList
+    validateFigure, validateTable, inlineList, mapHeight, WORLD_VIEW
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.PackRules = api;

@@ -22,10 +22,16 @@ interface PackDocument {
   screen?: boolean;
 }
 
+/** [x, y] in grid units, or [longitude, latitude] in degrees on a map; then an optional name position or "hidden". */
 type FigurePoint = [number, number] | [number, number, string];
 interface Figure {
   w: number;
-  h: number;
+  /** Required, except on a map (computed from w and the view). */
+  h?: number;
+  /** "world": the land of the world drawn under the figure; points are then [longitude, latitude]. */
+  map?: string;
+  /** On a map: the part of the world shown, [lonMin, latMin, lonMax, latMax] in degrees (default: the whole world). */
+  view?: number[];
   grid?: boolean;
   points?: Record<string, FigurePoint>;
   /** segment / line / ray / circle (centre, point du cercle) / rightAngle / angle / ticks / axis / arrow (A → B) / note

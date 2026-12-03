@@ -53,7 +53,7 @@ export function exerciseForm(root, wi, ei) {
       } });
   }
   if (ex.letterId != null) keptNote(box, "Lettre liée (letterId)");
-  if (ex.figure) keptNote(box, "Figure de géométrie");
+  if (ex.figure) keptNote(box, ex.figure.map ? "Carte du monde" : "Figure de géométrie");
   if (ex.table) keptNote(box, "Tableau");
 
   var typeBox = el("div", "ed-grid ed-type");

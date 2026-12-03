@@ -1,12 +1,13 @@
 // Unit tests for js/exercises/figures.js (pure layout of geometry figures) and the figure checks of tools/validate-pack.js.
-// The SVG itself (build) is covered by the e2e specs.
+// The SVG itself (build) is covered by the e2e specs; the map layer of build() also here, with a tiny fake DOM.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert");
 const { load } = require("./helpers/env");
 const { validateFigure, validateTable } = require("../../tools/validate-pack");
+const Rules = require("../../js/core/pack-rules.js");
 
-const F = load({ scripts: ["js/exercises/figures.js"] }).window.Figures;
+const F = load({ scripts: ["js/exercises/world-map.js", "js/exercises/figures.js"] }).window.Figures;
 const j = (x) => JSON.parse(JSON.stringify(x)); // objects from the vm realm → plain objects
 
 function check(fig) {
@@ -244,6 +245,169 @@ test("validateFigure axis: correct line passes; reports bad bounds, step, marks 
   assert.match(errs({ marks: Array(7).fill({ at: 1200 }) }), /6 flèches/);
   assert.match(check({ ...BASE, draw: [{ segment: ["A", "B"], step: 2 }] }).errors.join(), /step seulement pour axis/);
   assert.strictEqual(check({ ...AXIS, draw: [{ ...AXIS.draw[0], label: "x" }] }).warnings.length, 1);
+});
+
+/* ---------- maps (figure.map: "world") ---------- */
+
+/** Polygons of an SVG path "M x yL x y…Z…" (the land layer). */
+const polygons = (d) => d.split("Z").filter(Boolean).map((s) => s.slice(1).split("L").map((p) => p.split(" ").map(Number)));
+/** Even-odd rule, like the land layer (the Caspian Sea is a hole in Eurasia). */
+function onLand(pt, polys) {
+  let n = 0;
+  for (const poly of polys) {
+    for (let i = 0, k = poly.length - 1; i < poly.length; k = i++) {
+      const [xi, yi] = poly[i], [xk, yk] = poly[k];
+      if ((yi > pt[1]) !== (yk > pt[1]) && pt[0] < (xk - xi) * (pt[1] - yi) / (yk - yi) + xi) n++;
+    }
+  }
+  return n % 2 === 1;
+}
+const CARIBBEAN = [-90, 8, -58, 28];
+
+test("mapFrame: the world by default, h computed from w and the view, [lon, lat] projected to grid units", () => {
+  const m = F.mapFrame({ map: "world", w: 24 });
+  assert.deepStrictEqual([j(m.view), m.w, m.h], [[-180, -58, 180, 84], 24, 9.716]);
+  assert.deepStrictEqual(j(m.project(-180, 84)), [0, 0], "top left corner: lonMin, latMax");
+  assert.deepStrictEqual(j(m.project(180, -58)), [24, 9.716]);
+  const mid = m.project(0, 13); // 13° N is halfway between 84° N and 58° S
+  assert.ok(mid[0] === 12 && Math.abs(mid[1] - 9.716 / 2) < 1e-9);
+  const c = F.mapFrame({ map: "world", w: 15, view: CARIBBEAN });
+  assert.strictEqual(c.h, 9.857);
+  const [cx, cy] = c.project(-74, 18);
+  assert.ok(cx === 7.5 && Math.abs(cy - 9.857 / 2) < 1e-9, "18° N is halfway between 8° N and 28° N");
+  // true shapes on the middle parallel: 1° of longitude = cos(middle latitude) × 1° of latitude
+  const e = F.mapFrame({ map: "world", w: 11, view: [-25, 34, 45, 72] });
+  assert.ok(Math.abs((e.w / 70) / (e.h / 38) - Math.cos(53 * Math.PI / 180)) < 1e-3);
+});
+
+test("mapFrame: null for a figure that is not a map; a bad view gives the world; the height stays within 1 to 24", () => {
+  assert.strictEqual(F.mapFrame({ w: 10, h: 6 }), null);
+  assert.strictEqual(F.mapFrame({ map: "moon", w: 10 }), null);
+  for (const view of [[10, 0, -10, 20], [-200, 0, 0, 10], [0, 0, 10], ["a", 0, 10, 10], "x"]) {
+    assert.deepStrictEqual(j(F.mapFrame({ map: "world", w: 24, view }).view), j(F.WORLD_VIEW), JSON.stringify(view));
+  }
+  assert.strictEqual(F.mapFrame({ map: "world", w: 24, view: [-10, 30, 10, 70] }).h, 24, "too tall: clamped (the validator refuses it)");
+  assert.strictEqual(F.mapFrame({ map: "world", w: 1, view: [-180, 0, 180, 1] }).h, 1);
+});
+
+test("mapFrame and the validator compute the same height (js/core/pack-rules.js mapHeight)", () => {
+  assert.deepStrictEqual(Rules.WORLD_VIEW, j(F.WORLD_VIEW));
+  for (const [view, w] of [[Rules.WORLD_VIEW, 24], [CARIBBEAN, 15], [[-100, -40, 30, 65], 12], [[-25, 34, 45, 72], 11], [[100, -50, 180, 10], 7]]) {
+    assert.ok(Math.abs(Rules.mapHeight(view, w) - F.mapFrame({ map: "world", w, view }).h) < 1e-3, JSON.stringify(view));
+  }
+});
+
+const MAP = { map: "world", w: 24, alt: "Carte", points: { Isl: [-19, 65, "n"], A: [-30, 30, "hidden"], B: [-10, 30, "hidden"], C: [-20, 20, "hidden"] },
+  draw: [{ arrow: ["A", "B"], label: "flux" }, { area: ["A", "B", "C"], fill: "red" }, { note: ["C"], label: "✱" }] };
+
+test("layout map: sea, land and frame first, then the pack's drawings; a point lands where it is projected", () => {
+  const L = j(F.layout({ ...MAP, grid: true }));
+  assert.deepStrictEqual([L.w, L.h, L.grid], [24, 9.716, false], "no grid on a map");
+  assert.deepStrictEqual(L.shapes.slice(0, 4).map((s) => s.cls), ["fig-sea", "fig-land", "fig-map-frame", "fig-area fig-fill-red"]);
+  assert.strictEqual(L.shapes[0].d, "M0 0H24V9.716H0Z");
+  const [ix, iy] = F.mapFrame(MAP).project(-19, 65);
+  const cross = L.shapes.find((s) => s.cls === "fig-point");
+  assert.ok(Math.abs((cross.x1 + cross.x2) / 2 - ix) < 1e-3 && Math.abs((cross.y1 + cross.y2) / 2 - iy) < 1e-3, "the × of Isl");
+  const name = L.shapes.find((s) => s.text === "Isl");
+  assert.ok(Math.abs(name.x - ix) < 1e-3 && name.y < iy, "name above (n)");
+  assert.ok(onLand([ix, iy], polygons(L.shapes[1].d)), "Iceland is on the land layer");
+  const shaft = L.shapes.find((s) => s.cls === "fig-stroke");
+  assert.deepStrictEqual([shaft.x1, shaft.y1], j(F.mapFrame(MAP).project(-30, 30)).map((n) => Math.round(n * 1000) / 1000), "the arrow starts at A");
+  assert.ok(L.shapes.some((s) => s.text === "✱"));
+});
+
+test("layout map: the land is where places are (islands on land, oceans and the Caspian Sea at sea), also in a zoom", () => {
+  const world = F.mapFrame({ map: "world", w: 24 }), worldD = F.layout({ map: "world", w: 24 }).shapes[1].d, land = polygons(worldD);
+  const at = (m, polys, lon, lat) => onLand(m.project(lon, lat), polys);
+  for (const [lon, lat, where] of [[-19, 64.8, "Islande"], [138, 36, "Japon"], [46.5, -19, "Madagascar"], [2.35, 48.85, "Paris"], [-155.5, 19.6, "Hawaï"]]) {
+    assert.ok(at(world, land, lon, lat), where + " on land");
+  }
+  for (const [lon, lat, where] of [[-30, 30, "Atlantique"], [-150, 0, "Pacifique"], [80, -30, "océan Indien"], [51, 42, "mer Caspienne"]]) {
+    assert.ok(!at(world, land, lon, lat), where + " at sea");
+  }
+  const zoom = F.mapFrame({ map: "world", w: 15, view: CARIBBEAN }), d = F.layout({ map: "world", w: 15, view: CARIBBEAN }).shapes[1].d;
+  const caribbean = polygons(d);
+  for (const [lon, lat, where] of [[-72.3, 19, "Haïti"], [-79, 21.8, "Cuba"], [-77.3, 18.1, "Jamaïque"]]) assert.ok(at(zoom, caribbean, lon, lat), where);
+  assert.ok(!at(zoom, caribbean, -75, 15), "mer des Caraïbes");
+  const e = 0.005; // the path is written with 2 decimals
+  assert.ok(caribbean.flat().every(([x, y]) => x >= -e && x <= 15 + e && y >= -e && y <= 9.857 + e), "the land is cut at the frame");
+  assert.ok(d.length < worldD.length / 5, "only the land seen in the view is drawn");
+});
+
+test("layout map: without the land data, sea and frame only; bad map data never throws; points outside stay in the frame", () => {
+  const bare = load({ scripts: ["js/exercises/figures.js"] }).window.Figures;
+  assert.deepStrictEqual(j(bare.layout(MAP)).shapes.slice(0, 3).map((s) => s.cls), ["fig-sea", "fig-map-frame", "fig-area fig-fill-red"]);
+  for (const bad of [{ map: "world" }, { map: "world", w: "x", view: "y", points: { A: ["a", 1] }, draw: 3 }, { map: 3, w: 4, h: 4 }]) {
+    assert.doesNotThrow(() => F.layout(bad));
+  }
+  const L = j(F.layout({ map: "world", w: 24, points: { Z: [999, -999] }, draw: [] }));
+  const cross = L.shapes.find((s) => s.cls === "fig-point");
+  assert.ok(Math.abs((cross.x1 + cross.x2) / 2 - 24) < 1e-9 && Math.abs((cross.y1 + cross.y2) / 2 - 9.716) < 1e-9, "clamped to the corner");
+});
+
+test("clipPolygon: keeps the part of a polygon inside the box, nothing when it is outside", () => {
+  assert.deepStrictEqual(j(F.clipPolygon([[-1, 1], [2, 1], [2, 3], [-1, 3]], 4, 2)), [[0, 1], [2, 1], [2, 2], [0, 2]]);
+  assert.deepStrictEqual(j(F.clipPolygon([[5, 5], [6, 5], [6, 6]], 4, 2)), []);
+  const all = j(F.clipPolygon([[-1, -1], [5, -1], [5, 3], [-1, 3]], 4, 2)).map(String).sort();
+  assert.deepStrictEqual(all, ["0,0", "0,2", "4,0", "4,2"], "a land around the whole view fills it");
+});
+
+/** Just enough DOM for build(): elements with attributes and children. */
+function fakeDoc() {
+  const make = (tag) => ({ tag, attrs: {}, children: [], style: {}, className: "", textContent: "",
+    setAttribute(k, v) { this.attrs[k] = String(v); }, appendChild(c) { this.children.push(c); return c; }, addEventListener() {} });
+  return { createElement: make, createElementNS: (_ns, tag) => make(tag) };
+}
+
+test("build map: the SVG draws the sea, the land and the frame before the pack's drawings", () => {
+  const figure = F.build({ ...MAP, legend: [{ symbol: "✱", label: "séisme" }] }, fakeDoc());
+  const svg = figure.children[0].children[0];
+  assert.strictEqual(svg.tag, "svg");
+  assert.strictEqual(svg.attrs.viewBox, "-0.8 -0.8 25.6 11.316");
+  assert.deepStrictEqual(svg.children.slice(0, 4).map((n) => [n.tag, n.attrs.class]),
+    [["path", "fig-sea"], ["path", "fig-land"], ["path", "fig-map-frame"], ["polyline", "fig-area fig-fill-red"]]);
+  assert.ok(svg.children[1].attrs.d.length > 10000, "the land outlines");
+  assert.ok(!svg.children.some((n) => n.attrs.class === "fig-grid"));
+  assert.strictEqual(figure.children[1].className, "fig-legend");
+});
+
+function mapErrors(fig) { return check(fig).errors.join(" | "); }
+
+test("validateFigure map: correct maps pass (world, zoom); the land does not count in the 128 points and 60 items", () => {
+  const good = { map: "world", w: 24, alt: "Carte", points: { Isl: [-19, 64.5, "hidden"], P: [-14, 64.5, "hidden"], Sen: [-15, 14.5, "hidden"],
+    Esp: [-3.7, 40.4, "hidden"], Mex: [-99.1, 19.4, "s"] },
+  draw: [{ note: ["Isl"], label: "✱" }, { arrow: ["Sen", "Esp"], hl: true, label: "migrants" }, { circle: ["Isl", "P"], dashed: true },
+    { area: ["Mex", "Sen", "Esp"], fill: "orange" }],
+  legend: [{ symbol: "✱", label: "séisme" }, { arrow: "hl", label: "flux de migrants" }] };
+  assert.deepStrictEqual(check(good), { errors: [], warnings: [] });
+  assert.deepStrictEqual(check({ map: "world", w: 15, view: CARIBBEAN, alt: "Caraïbes", points: { PaP: [-72.3, 18.5, "s"] }, draw: [] }),
+    { errors: [], warnings: [] });
+  const pts = Object.fromEntries(Array.from({ length: 128 }, (_, i) => ["P" + i, [-170 + i * 2.5, (i % 50) - 20, "hidden"]]));
+  const draw = Array.from({ length: 60 }, (_, i) => ({ segment: ["P" + i, "P" + (i + 1)] }));
+  assert.deepStrictEqual(check({ map: "world", w: 24, alt: "x", points: pts, draw }), { errors: [], warnings: [] });
+});
+
+test("validateFigure map: reports a bad map, view, size, coordinates and fields", () => {
+  const base = { map: "world", w: 24, alt: "x", points: { A: [2, 48] }, draw: [] };
+  assert.match(mapErrors({ ...base, map: "moon" }), /map "moon" inconnue \(world\)/);
+  assert.match(mapErrors({ ...base, h: 10 }), /h se calcule sur une carte/);
+  assert.match(mapErrors({ ...base, grid: true }), /grid n'existe pas sur une carte/);
+  assert.match(mapErrors({ ...base, view: [1, 2, 3] }), /view attend \[lonMin, latMin, lonMax, latMax\]/);
+  assert.match(mapErrors({ ...base, view: [10, 0, -10, 20] }), /view \[10,0,-10,20\] invalide/);
+  assert.match(mapErrors({ ...base, view: [-200, 0, 0, 10] }), /invalide \(longitudes de -180 à 180/);
+  assert.match(mapErrors({ ...BASE, view: [0, 0, 10, 10] }), /view seulement sur une carte/);
+  assert.match(mapErrors({ ...base, w: 0 }), /w \(largeur de la carte en carreaux\)/);
+  assert.match(mapErrors({ ...base, w: undefined }), /w \(largeur de la carte/);
+  assert.match(mapErrors({ ...base, view: [-10, 30, 10, 70] }), /carte de 24 × 74.7 carreaux, sa hauteur doit aller de 1 à 24/);
+  assert.match(mapErrors({ ...base, points: { A: [200, 48] } }), /point A : longitude 200 hors de -180 à 180/);
+  assert.match(mapErrors({ ...base, points: { A: [2, -95] } }), /point A : latitude -95 hors de -90 à 90/);
+  assert.match(mapErrors({ ...base, view: CARIBBEAN, points: { A: [2.35, 48.85] } }), /\[2.35, 48.85\] hors de la carte \(longitudes de -90 à -58, latitudes de 8 à 28\)/);
+  assert.match(mapErrors({ ...base, points: { A: [0, -70] } }), /hors de la carte \(longitudes de -180 à 180, latitudes de -58 à 84\)/);
+  assert.match(mapErrors({ ...base, points: { A: "Paris" } }), /attendu \[longitude, latitude\]/);
+  assert.match(mapErrors({ ...base, points: { A: [2, 48], B: [2, 48] }, draw: [{ segment: ["A", "B"] }] }), /même endroit/);
+  assert.match(mapErrors({ ...base, points: { O: [0, 0], A: [100, 0] }, draw: [{ circle: ["O", "A"] }] }), /le cercle \(centre O, rayon 6.67\) sort de la carte/);
+  assert.match(mapErrors({ ...base, scale: 2 }), /champ "scale" inconnu/);
+  assert.match(check({ ...base, w: 12, view: [-30, 30, 40, 70], points: { A: [2, 48] } }).warnings.join(), /carte haute \(12 × 10.7 carreaux\)/);
 });
 
 /* ---------- tables ---------- */

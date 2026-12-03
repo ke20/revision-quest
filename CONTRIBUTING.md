@@ -35,6 +35,7 @@ revision-quest/
 │   │   ├── common/         briques partagées : texte enrichi, corrections, cadre, bulles, voix, documents
 │   │   ├── types/          un fichier par type d'exercice : mcq, sort, match, order, fill, spot, question
 │   │   ├── exercises.js    aiguillage et objet public window.Exercises (chargé en dernier)
+│   │   ├── world-map.js    fond des cartes du monde (Natural Earth, domaine public)
 │   │   └── figures.js      figures de géométrie en SVG, tableaux
 │   ├── app/                le jeu (modules ES)
 │   │   ├── main.js         démarrage
