@@ -6,7 +6,7 @@
 	}
 }
 
-{$SERVER_NAME:revision-quest.local} {
+{$SERVER_NAME:revision-quest.localhost} {
 	# local : autorité de certification de Caddy (« tls internal ») ; production : CADDY_TLS = l'e-mail pour Let's Encrypt
 	tls {$CADDY_TLS:internal}
 	encode zstd gzip

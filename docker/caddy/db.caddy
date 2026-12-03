@@ -1,0 +1,5 @@
+# Développement : AdminNeo
+{$DB_SERVER_NAME:db.revision-quest.localhost} {
+	tls internal
+	reverse_proxy adminneo:8080
+}

@@ -152,7 +152,7 @@ DEV_MODE=true mise run dev         # idem, avec le bouton 👻 (mode fantôme) s
                                    # (ou DEV_MODE=true dans .env.local, hors git : réglages par défaut dans .env)
 mise run qa:front                  # lint, types, validation des packs, tests unitaires (le jeu)
 mise run qa                        # jeu et API, sans les tests de bout en bout (lancés par la CI)
-mise run up                        # (en cours) serveur local en Docker : jeu + API sur https://revision-quest.local, voir api/README.md
+mise run up                        # (en cours) serveur local en Docker : jeu + API sur https://revision-quest.localhost, voir api/README.md
 ```
 
 La CI GitHub Actions lance les mêmes contrôles à chaque push et publie le jeu sur GitHub Pages depuis `main`.

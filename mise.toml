@@ -12,6 +12,8 @@ node = "26.13.1"
 
 [env]
 PORT = "4173"
+# variables de cette machine, hors git (POSTGRES_PASSWORD)
+_.file = { path = ".env.local", redact = true }
 
 [tasks.install]
 description = "Install the test tooling (npm ci + Playwright Chromium; system deps too on CI)"
@@ -115,10 +117,28 @@ run = [
   { task = "test:e2e" },
 ]
 
-# ---------- serveur local (Docker : FrankenPHP + PostgreSQL + Mailpit, voir api/README.md) ----------
+# ---------- serveur local (Docker, voir api/README.md) ----------
 [tasks.up]
-description = "Start the local server in Docker (game + API on https://revision-quest.local, Mailpit on https://mail.revision-quest.local)"
-run = ["node tools/catalog.js", "docker compose up -d --build"]
+description = "Start the local server in Docker and print its addresses"
+run = [
+  "node tools/catalog.js",
+  "docker compose up -d --build",
+  { task = "dev:trust" },
+  { task = "links" },
+]
+
+[tasks.links]
+description = "Print the local server addresses"
+quiet = true
+run = '''
+printf '%s\n' '' 'Serveur local démarré :' \
+  '  Jeu                https://revision-quest.localhost' \
+  '  Éditeur de cours   https://revision-quest.localhost/editeur.html' \
+  '  API (santé)        https://revision-quest.localhost/api/health' \
+  '  E-mails (Mailpit)  https://mail.revision-quest.localhost' \
+  '  Base (AdminNeo)    https://db.revision-quest.localhost' \
+  '' 'Journaux : mise run logs ; arrêt : mise run down'
+'''
 
 [tasks.down]
 description = "Stop the local Docker containers (the database volume is kept)"
@@ -128,17 +148,10 @@ run = "docker compose down"
 description = "Follow the logs of the local containers"
 run = "docker compose logs -f"
 
-[tasks."dev:hosts"]
-description = "Once: add revision-quest.local and mail.revision-quest.local to /etc/hosts (asks for your password)"
-run = "grep -q 'revision-quest.local' /etc/hosts && echo 'Déjà dans /etc/hosts' || echo '127.0.0.1 revision-quest.local mail.revision-quest.local' | sudo tee -a /etc/hosts"
-
 [tasks."dev:trust"]
-description = "Once (macOS): trust the local HTTPS authority of Caddy, so the browser accepts https://revision-quest.local (asks for your password)"
-run = [
-  "docker compose cp php:/data/caddy/pki/authorities/local/root.crt ./var-caddy-root.crt",
-  "sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ./var-caddy-root.crt",
-  "rm ./var-caddy-root.crt",
-]
+description = "macOS: trust the local HTTPS authority of Caddy in the login keychain, if needed"
+raw = true
+run = "bash tools/dev-trust.sh"
 
 [tasks."api:qa"]
 description = "API quality: style, Rector, config lint, PHPStan, deptrac, dependency audit, schema vs migrations, PHPUnit (in the php container)"

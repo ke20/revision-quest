@@ -4,7 +4,7 @@ framework:
 
     # Le lien de connexion est construit avec le nom d'hôte de la requête : un en-tête Host piégé enverrait sinon un lien
     # vers un autre domaine. Seuls ces noms sont acceptés (la production a le sien, étape 10).
-    trusted_hosts: ['^localhost$', '^revision-quest\.local$']
+    trusted_hosts: ['^localhost$', '^revision-quest\.localhost$']
 
     # Session d'un adulte (démarrée seulement à la connexion) : cookie HttpOnly, Secure en HTTPS, SameSite=Lax.
     session:
