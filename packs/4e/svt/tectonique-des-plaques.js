@@ -4,13 +4,16 @@
    coussins, âge des roches), fosses et subduction (foyers des séismes), conséquences et formation de l'Himalaya.
    Valeurs du graphique des ondes arrondies d'après le doc 2 ; âges des basaltes simplifiés. La date de la
    collision Inde-Asie n'est pas donnée (le cours dit 10 Ma ; elle a commencé il y a environ 50 Ma).
+   Monde « Le moteur des plaques » : fiche sur la chaleur interne (environ 5 000 °C au centre de la Terre,
+   conduction, convection, cellules de convection). « Arrivées à la surface » est précisé : les roches
+   refroidissent en haut de l'asthénosphère, sous les plaques.
    Format : voir packs/README.md */
 window.registerPack({
   "path": "4e/svt/tectonique-des-plaques",
   "lang": "fr",
   "meta": {
     "title": "Des plaques en mouvement",
-    "description": "Lithosphère et asthénosphère, ondes sismiques, dorsales, subduction, collision : la tectonique des plaques, avec des graphiques et des coupes à analyser.",
+    "description": "Lithosphère et asthénosphère, ondes sismiques, dorsales, subduction, collision, convection : la tectonique des plaques et son moteur, avec des graphiques et des coupes à analyser.",
     "icon": "🌋",
     "color": "#EA580C"
   },
@@ -10031,6 +10034,1343 @@ window.registerPack({
       ]
     },
     {
+      "id": "convection",
+      "title": "Le moteur des plaques",
+      "subtitle": "La chaleur interne et la convection",
+      "icon": "🔥",
+      "color": "#C2410C",
+      "lesson": {
+        "title": "La chaleur interne, moteur des plaques",
+        "points": [
+          "Au centre de la Terre, il fait environ **5 000 °C**. Depuis sa formation, la Terre **se refroidit** : sa chaleur interne s'évacue vers la surface.",
+          "La chaleur passe de deux façons :\n- par **conduction** dans les roches **très rigides** (la lithosphère) : **sans déplacement** de matière ;\n- par **convection** dans les roches **moins rigides** (l'asthénosphère) : la **matière se déplace**, même à l'état **solide**.",
+          "Le cycle de la convection :\n1. la chaleur interne chauffe les roches profondes ;\n2. chaudes, donc **moins denses** (plus légères), elles **remontent** ;\n3. en haut, sous les plaques, elles **refroidissent** ;\n4. elles deviennent **plus denses** ;\n5. elles partent sur les côtés en **entraînant les plaques** ;\n6. elles **redescendent**.\nCes boucles sont des **cellules de convection**.",
+          "C'est donc la **chaleur interne** de la Terre qui est le **moteur** du déplacement des plaques."
+        ],
+        "examples": [
+          "Comme une soupe qui chauffe dans une casserole : le chaud monte, refroidit en haut, puis redescend. Mais l'asthénosphère, elle, reste **solide** !"
+        ],
+        "figures": [
+          {
+            "w": 16,
+            "h": 9.6,
+            "points": {
+              "P0": [
+                0,
+                1,
+                "hidden"
+              ],
+              "P1": [
+                16,
+                1,
+                "hidden"
+              ],
+              "P2": [
+                16,
+                2.4,
+                "hidden"
+              ],
+              "P3": [
+                0,
+                2.4,
+                "hidden"
+              ],
+              "P4": [
+                16,
+                8.4,
+                "hidden"
+              ],
+              "P5": [
+                0,
+                8.4,
+                "hidden"
+              ],
+              "P6": [
+                16,
+                9.6,
+                "hidden"
+              ],
+              "P7": [
+                0,
+                9.6,
+                "hidden"
+              ],
+              "P8": [
+                8,
+                1,
+                "hidden"
+              ],
+              "P9": [
+                8,
+                2.4,
+                "hidden"
+              ],
+              "P10": [
+                7.2,
+                7.6,
+                "hidden"
+              ],
+              "P11": [
+                7.2,
+                3.3,
+                "hidden"
+              ],
+              "P12": [
+                6.9,
+                3,
+                "hidden"
+              ],
+              "P13": [
+                1.6,
+                3,
+                "hidden"
+              ],
+              "P14": [
+                1.2,
+                3.3,
+                "hidden"
+              ],
+              "P15": [
+                1.2,
+                7.6,
+                "hidden"
+              ],
+              "P16": [
+                1.5,
+                7.9,
+                "hidden"
+              ],
+              "P17": [
+                6.9,
+                7.9,
+                "hidden"
+              ],
+              "P18": [
+                7.3,
+                0.5,
+                "hidden"
+              ],
+              "P19": [
+                4.3,
+                0.5,
+                "hidden"
+              ],
+              "P20": [
+                8.8,
+                7.6,
+                "hidden"
+              ],
+              "P21": [
+                8.8,
+                3.3,
+                "hidden"
+              ],
+              "P22": [
+                9.1,
+                3,
+                "hidden"
+              ],
+              "P23": [
+                14.4,
+                3,
+                "hidden"
+              ],
+              "P24": [
+                14.8,
+                3.3,
+                "hidden"
+              ],
+              "P25": [
+                14.8,
+                7.6,
+                "hidden"
+              ],
+              "P26": [
+                14.5,
+                7.9,
+                "hidden"
+              ],
+              "P27": [
+                9.1,
+                7.9,
+                "hidden"
+              ],
+              "P28": [
+                8.7,
+                0.5,
+                "hidden"
+              ],
+              "P29": [
+                11.7,
+                0.5,
+                "hidden"
+              ],
+              "P30": [
+                8,
+                9.15,
+                "hidden"
+              ],
+              "P31": [
+                3,
+                1.85,
+                "hidden"
+              ],
+              "P32": [
+                13,
+                1.85,
+                "hidden"
+              ],
+              "P33": [
+                4.2,
+                5.4,
+                "hidden"
+              ],
+              "P34": [
+                11.8,
+                5.1,
+                "hidden"
+              ],
+              "P35": [
+                11.8,
+                5.8,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P3",
+                  "P2",
+                  "P4",
+                  "P5"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P5",
+                  "P4",
+                  "P6",
+                  "P7"
+                ],
+                "fill": "red"
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P1"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P9"
+                ]
+              },
+              {
+                "arrow": [
+                  "P10",
+                  "P11"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P12",
+                  "P13"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P14",
+                  "P15"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P16",
+                  "P17"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P18",
+                  "P19"
+                ]
+              },
+              {
+                "arrow": [
+                  "P20",
+                  "P21"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P22",
+                  "P23"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P24",
+                  "P25"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P26",
+                  "P27"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P28",
+                  "P29"
+                ]
+              },
+              {
+                "note": [
+                  "P30"
+                ],
+                "label": "Chaleur venue du centre"
+              },
+              {
+                "note": [
+                  "P31"
+                ],
+                "label": "Lithosphère"
+              },
+              {
+                "note": [
+                  "P32"
+                ],
+                "label": "Lithosphère"
+              },
+              {
+                "note": [
+                  "P33"
+                ],
+                "label": "Asthénosphère"
+              },
+              {
+                "note": [
+                  "P34"
+                ],
+                "label": "Cellule de"
+              },
+              {
+                "note": [
+                  "P35"
+                ],
+                "label": "convection"
+              }
+            ],
+            "legend": [
+              {
+                "arrow": "hl",
+                "label": "roches chaudes, moins denses"
+              },
+              {
+                "arrow": "dashed",
+                "label": "roches refroidies, plus denses"
+              },
+              {
+                "arrow": "plain",
+                "label": "déplacement des plaques"
+              }
+            ],
+            "alt": "Coupe : en haut, la lithosphère, découpée en deux plaques ; dessous, l'asthénosphère ; tout en bas, la chaleur venue du centre de la Terre. Dans l'asthénosphère, deux boucles de flèches : les roches chaudes montent au milieu et partent sur les côtés, les roches refroidies descendent sur les bords et reviennent en bas. Au-dessus, les deux plaques s'écartent.",
+            "caption": "Les cellules de convection (schéma non à l'échelle)"
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "abe0943a-dba7-481e-b730-eb312e588cbf",
+          "type": "sort",
+          "prompt": "Conduction ou convection ?",
+          "categories": [
+            {
+              "id": "conduction",
+              "label": "🧱 Conduction"
+            },
+            {
+              "id": "convection",
+              "label": "🔄 Convection"
+            }
+          ],
+          "items": [
+            {
+              "text": "Roches très rigides",
+              "cat": "conduction"
+            },
+            {
+              "text": "Sans déplacement de matière",
+              "cat": "conduction"
+            },
+            {
+              "text": "Dans la lithosphère",
+              "cat": "conduction"
+            },
+            {
+              "text": "Roches moins rigides",
+              "cat": "convection"
+            },
+            {
+              "text": "La matière se déplace",
+              "cat": "convection"
+            },
+            {
+              "text": "Dans l'asthénosphère",
+              "cat": "convection"
+            },
+            {
+              "text": "Roches chaudes qui remontent",
+              "cat": "convection"
+            }
+          ],
+          "explanation": "✅ Roches très rigides : la chaleur passe sans que la matière bouge (**conduction**). Roches moins rigides : la matière se déplace (**convection**)."
+        },
+        {
+          "id": "b732a4b4-2ea7-4f56-baf1-2c1d8bfd3155",
+          "type": "order",
+          "prompt": "Remets dans l'ordre le cycle de la convection.",
+          "words": [
+            "La chaleur interne chauffe les roches profondes",
+            "Moins denses, les roches chaudes remontent",
+            "Sous les plaques, elles refroidissent",
+            "Elles deviennent plus denses",
+            "Elles partent sur les côtés en entraînant les plaques",
+            "Elles redescendent"
+          ],
+          "explanation": "✅ Chaudes, les roches montent ; refroidies, elles redescendent : elles tournent en boucle et entraînent les plaques.",
+          "translation": "Les roches chaudes montent, les roches refroidies descendent : ces boucles sont les cellules de convection."
+        },
+        {
+          "id": "0bc6003a-40cc-461e-8af2-90c54ef08fac",
+          "type": "fill",
+          "prompt": "Complète.",
+          "sentence": "Dans l'asthénosphère s'installent des cellules de ___.",
+          "answers": [
+            "convection"
+          ],
+          "explanation": "✅ Les **cellules de convection** : des boucles de roches qui montent et descendent."
+        },
+        {
+          "id": "a8ac02fc-c9d4-43ba-a8a2-1bc0b4d7b271",
+          "type": "spot",
+          "prompt": "Touche le mot faux.",
+          "tokens": [
+            "Les",
+            "roches",
+            "chaudes",
+            ",",
+            "plus",
+            "denses",
+            ",",
+            "remontent",
+            "vers",
+            "les",
+            "plaques",
+            "."
+          ],
+          "wrongIndex": 4,
+          "correction": "moins",
+          "explanation": "✅ Les roches chaudes sont **moins denses** (plus légères) : c'est pour cela qu'elles remontent."
+        },
+        {
+          "id": "57afd7ed-80a8-41a5-ad66-9be46aff7584",
+          "type": "match",
+          "prompt": "Légende la coupe : relie chaque numéro à son nom.",
+          "figure": {
+            "w": 16,
+            "h": 9.6,
+            "points": {
+              "P0": [
+                0,
+                1,
+                "hidden"
+              ],
+              "P1": [
+                16,
+                1,
+                "hidden"
+              ],
+              "P2": [
+                16,
+                2.4,
+                "hidden"
+              ],
+              "P3": [
+                0,
+                2.4,
+                "hidden"
+              ],
+              "P4": [
+                16,
+                8.4,
+                "hidden"
+              ],
+              "P5": [
+                0,
+                8.4,
+                "hidden"
+              ],
+              "P6": [
+                16,
+                9.6,
+                "hidden"
+              ],
+              "P7": [
+                0,
+                9.6,
+                "hidden"
+              ],
+              "P8": [
+                8,
+                1,
+                "hidden"
+              ],
+              "P9": [
+                8,
+                2.4,
+                "hidden"
+              ],
+              "P10": [
+                7.2,
+                7.6,
+                "hidden"
+              ],
+              "P11": [
+                7.2,
+                3.3,
+                "hidden"
+              ],
+              "P12": [
+                6.9,
+                3,
+                "hidden"
+              ],
+              "P13": [
+                1.6,
+                3,
+                "hidden"
+              ],
+              "P14": [
+                1.2,
+                3.3,
+                "hidden"
+              ],
+              "P15": [
+                1.2,
+                7.6,
+                "hidden"
+              ],
+              "P16": [
+                1.5,
+                7.9,
+                "hidden"
+              ],
+              "P17": [
+                6.9,
+                7.9,
+                "hidden"
+              ],
+              "P18": [
+                7.3,
+                0.5,
+                "hidden"
+              ],
+              "P19": [
+                4.3,
+                0.5,
+                "hidden"
+              ],
+              "P20": [
+                8.8,
+                7.6,
+                "hidden"
+              ],
+              "P21": [
+                8.8,
+                3.3,
+                "hidden"
+              ],
+              "P22": [
+                9.1,
+                3,
+                "hidden"
+              ],
+              "P23": [
+                14.4,
+                3,
+                "hidden"
+              ],
+              "P24": [
+                14.8,
+                3.3,
+                "hidden"
+              ],
+              "P25": [
+                14.8,
+                7.6,
+                "hidden"
+              ],
+              "P26": [
+                14.5,
+                7.9,
+                "hidden"
+              ],
+              "P27": [
+                9.1,
+                7.9,
+                "hidden"
+              ],
+              "P28": [
+                8.7,
+                0.5,
+                "hidden"
+              ],
+              "P29": [
+                11.7,
+                0.5,
+                "hidden"
+              ],
+              "P30": [
+                8,
+                9.15,
+                "hidden"
+              ],
+              "P31": [
+                3,
+                1.85,
+                "hidden"
+              ],
+              "P32": [
+                4.2,
+                5.4,
+                "hidden"
+              ],
+              "P33": [
+                9.3,
+                5.4,
+                "hidden"
+              ],
+              "P34": [
+                14.25,
+                5.4,
+                "hidden"
+              ],
+              "P35": [
+                10.2,
+                0.15,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P3",
+                  "P2",
+                  "P4",
+                  "P5"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P5",
+                  "P4",
+                  "P6",
+                  "P7"
+                ],
+                "fill": "red"
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P1"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P9"
+                ]
+              },
+              {
+                "arrow": [
+                  "P10",
+                  "P11"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P12",
+                  "P13"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P14",
+                  "P15"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P16",
+                  "P17"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P18",
+                  "P19"
+                ]
+              },
+              {
+                "arrow": [
+                  "P20",
+                  "P21"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P22",
+                  "P23"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P24",
+                  "P25"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P26",
+                  "P27"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P28",
+                  "P29"
+                ]
+              },
+              {
+                "note": [
+                  "P30"
+                ],
+                "label": "Chaleur venue du centre"
+              },
+              {
+                "note": [
+                  "P31"
+                ],
+                "label": "1",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P32"
+                ],
+                "label": "2",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P33"
+                ],
+                "label": "3",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P34"
+                ],
+                "label": "4",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P35"
+                ],
+                "label": "5",
+                "hl": true
+              }
+            ],
+            "alt": "Coupe à légender : 1 la couche du haut, découpée au milieu ; 2 la couche du dessous ; 3 les flèches qui montent au milieu ; 4 les flèches qui descendent sur les bords ; 5 les flèches du haut, qui s'écartent du milieu. En bas, la chaleur venue du centre de la Terre.",
+            "caption": "Légende la coupe"
+          },
+          "pairs": [
+            {
+              "left": "1",
+              "right": "lithosphère"
+            },
+            {
+              "left": "2",
+              "right": "asthénosphère"
+            },
+            {
+              "left": "3",
+              "right": "montée de roches chaudes"
+            },
+            {
+              "left": "4",
+              "right": "descente de roches refroidies"
+            },
+            {
+              "left": "5",
+              "right": "déplacement des plaques"
+            }
+          ],
+          "explanation": "✅ Dans l'asthénosphère (2), les roches chaudes montent (3) et les roches refroidies descendent (4) ; en haut, elles entraînent les plaques de lithosphère (1), qui se déplacent (5)."
+        },
+        {
+          "id": "8a2ab5d0-cb90-47e2-8df9-b83c4c7b4a92",
+          "type": "match",
+          "prompt": "Légende le bloc-diagramme (le même modèle que la coupe de la leçon) : relie chaque numéro à son nom.",
+          "figure": {
+            "w": 17.6,
+            "h": 10.6,
+            "points": {
+              "P0": [
+                0.3,
+                2.6,
+                "hidden"
+              ],
+              "P1": [
+                14.6,
+                2.6,
+                "hidden"
+              ],
+              "P2": [
+                17.2,
+                0.6,
+                "hidden"
+              ],
+              "P3": [
+                2.9,
+                0.6,
+                "hidden"
+              ],
+              "P4": [
+                17.2,
+                1.8,
+                "hidden"
+              ],
+              "P5": [
+                14.6,
+                3.8,
+                "hidden"
+              ],
+              "P6": [
+                17.2,
+                8.4,
+                "hidden"
+              ],
+              "P7": [
+                14.6,
+                10.4,
+                "hidden"
+              ],
+              "P8": [
+                0.3,
+                3.8,
+                "hidden"
+              ],
+              "P9": [
+                0.3,
+                10.4,
+                "hidden"
+              ],
+              "P10": [
+                7.45,
+                2.6,
+                "hidden"
+              ],
+              "P11": [
+                7.45,
+                3.8,
+                "hidden"
+              ],
+              "P12": [
+                10.05,
+                0.6,
+                "hidden"
+              ],
+              "P13": [
+                6.75,
+                9.6,
+                "hidden"
+              ],
+              "P14": [
+                6.75,
+                4.5,
+                "hidden"
+              ],
+              "P15": [
+                6.45,
+                4.2,
+                "hidden"
+              ],
+              "P16": [
+                1.3,
+                4.2,
+                "hidden"
+              ],
+              "P17": [
+                0.95,
+                4.5,
+                "hidden"
+              ],
+              "P18": [
+                0.95,
+                9.6,
+                "hidden"
+              ],
+              "P19": [
+                1.25,
+                9.9,
+                "hidden"
+              ],
+              "P20": [
+                6.45,
+                9.9,
+                "hidden"
+              ],
+              "P21": [
+                8.15,
+                9.6,
+                "hidden"
+              ],
+              "P22": [
+                8.15,
+                4.5,
+                "hidden"
+              ],
+              "P23": [
+                8.45,
+                4.2,
+                "hidden"
+              ],
+              "P24": [
+                13.6,
+                4.2,
+                "hidden"
+              ],
+              "P25": [
+                13.95,
+                4.5,
+                "hidden"
+              ],
+              "P26": [
+                13.95,
+                9.6,
+                "hidden"
+              ],
+              "P27": [
+                13.65,
+                9.9,
+                "hidden"
+              ],
+              "P28": [
+                8.45,
+                9.9,
+                "hidden"
+              ],
+              "P29": [
+                7.61,
+                1.9,
+                "hidden"
+              ],
+              "P30": [
+                4.81,
+                1.9,
+                "hidden"
+              ],
+              "P31": [
+                9.11,
+                1.9,
+                "hidden"
+              ],
+              "P32": [
+                11.91,
+                1.9,
+                "hidden"
+              ],
+              "P33": [
+                3.6,
+                3.4,
+                "hidden"
+              ],
+              "P34": [
+                15.9,
+                5.6,
+                "hidden"
+              ],
+              "P35": [
+                11,
+                7.3,
+                "hidden"
+              ],
+              "P36": [
+                10.26,
+                1.05,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "P1",
+                  "P2",
+                  "P4",
+                  "P5"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P5",
+                  "P4",
+                  "P6",
+                  "P7"
+                ],
+                "fill": "orange"
+              },
+              {
+                "area": [
+                  "P0",
+                  "P1",
+                  "P5",
+                  "P8"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "P8",
+                  "P5",
+                  "P7",
+                  "P9"
+                ],
+                "fill": "orange"
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P1"
+                ]
+              },
+              {
+                "segment": [
+                  "P1",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P7",
+                  "P9"
+                ]
+              },
+              {
+                "segment": [
+                  "P9",
+                  "P0"
+                ]
+              },
+              {
+                "segment": [
+                  "P0",
+                  "P3"
+                ]
+              },
+              {
+                "segment": [
+                  "P3",
+                  "P2"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P1"
+                ]
+              },
+              {
+                "segment": [
+                  "P2",
+                  "P6"
+                ]
+              },
+              {
+                "segment": [
+                  "P6",
+                  "P7"
+                ]
+              },
+              {
+                "segment": [
+                  "P8",
+                  "P5"
+                ]
+              },
+              {
+                "segment": [
+                  "P5",
+                  "P4"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P11"
+                ]
+              },
+              {
+                "segment": [
+                  "P10",
+                  "P12"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P13",
+                  "P14"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P15",
+                  "P16"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P17",
+                  "P18"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P19",
+                  "P20"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P21",
+                  "P22"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P23",
+                  "P24"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "P25",
+                  "P26"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P27",
+                  "P28"
+                ],
+                "dashed": true
+              },
+              {
+                "arrow": [
+                  "P29",
+                  "P30"
+                ]
+              },
+              {
+                "arrow": [
+                  "P31",
+                  "P32"
+                ]
+              },
+              {
+                "note": [
+                  "P33"
+                ],
+                "label": "1",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P34"
+                ],
+                "label": "2",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P35"
+                ],
+                "label": "3",
+                "hl": true
+              },
+              {
+                "note": [
+                  "P36"
+                ],
+                "label": "4",
+                "hl": true
+              }
+            ],
+            "legend": [
+              {
+                "fill": "blue",
+                "label": "océan"
+              },
+              {
+                "arrow": "hl",
+                "label": "roches chaudes, moins denses"
+              },
+              {
+                "arrow": "dashed",
+                "label": "roches refroidies, plus denses"
+              },
+              {
+                "arrow": "plain",
+                "label": "déplacement des plaques"
+              }
+            ],
+            "alt": "Bloc-diagramme à légender. Le dessus est le fond de l'océan ; 4 : un trait au milieu du dessus, de part et d'autre duquel deux flèches s'écartent. Face avant : 1 la couche du haut, rigide ; 2 la couche du dessous, aussi visible sur la face de droite ; 3 une boucle de flèches dans cette couche (montée au milieu, descente sur le bord).",
+            "caption": "Bloc-diagramme à légender"
+          },
+          "pairs": [
+            {
+              "left": "1",
+              "right": "lithosphère"
+            },
+            {
+              "left": "2",
+              "right": "asthénosphère"
+            },
+            {
+              "left": "3",
+              "right": "cellule de convection"
+            },
+            {
+              "left": "4",
+              "right": "dorsale"
+            }
+          ],
+          "explanation": "✅ Même modèle qu'en coupe : une cellule de convection (3) tourne dans l'asthénosphère (2), sous la lithosphère (1) ; là où les plaques s'écartent se trouve une dorsale (4)."
+        },
+        {
+          "id": "846c0732-b816-4f7c-9ef1-20cece811786",
+          "type": "mcq",
+          "prompt": "Quelle est la température au centre de la Terre ?",
+          "options": [
+            "environ 500 °C",
+            "environ 50 000 °C",
+            "environ 50 °C",
+            "environ 5 000 °C"
+          ],
+          "answer": 3,
+          "explanation": "✅ Environ **5 000 °C** au centre : la Terre est très chaude à l'intérieur et se refroidit lentement."
+        },
+        {
+          "id": "01cf4a05-c03b-46fb-9bfb-733a7025f1e8",
+          "type": "mcq",
+          "prompt": "Pourquoi les roches chaudes de l'asthénosphère remontent-elles ?",
+          "options": [
+            "Les plaques les aspirent",
+            "Elles sont moins denses, donc plus légères",
+            "Elles sont plus denses",
+            "Elles sont devenues liquides"
+          ],
+          "answer": 1,
+          "explanation": "✅ Chauffées, les roches sont **moins denses** : elles remontent, tout en restant **solides**."
+        },
+        {
+          "id": "b04a1394-2013-4e73-b542-5f2371f2a7e7",
+          "type": "mcq",
+          "prompt": "Quel est le moteur du déplacement des plaques ?",
+          "options": [
+            "Les séismes",
+            "La rotation de la Terre",
+            "L'attraction de la Lune",
+            "La chaleur interne de la Terre"
+          ],
+          "answer": 3,
+          "explanation": "✅ La **chaleur interne** fait tourner les cellules de convection, qui entraînent les plaques."
+        }
+      ]
+    },
+    {
       "id": 7,
       "title": "Analyser des documents",
       "subtitle": "Observer, déduire, légender",
@@ -14169,7 +15509,7 @@ window.registerPack({
             "du basalte",
             "le basalte"
           ],
-          "explanation": "✅ La **formation de basalte**, à l'axe de la dorsale (monde 7).",
+          "explanation": "✅ La **formation de basalte**, à l'axe de la dorsale (monde 8).",
           "figure": {
             "w": 21,
             "h": 12.3,
@@ -14936,6 +16276,54 @@ window.registerPack({
             "non"
           ],
           "explanation": "✅ **Non** : des séismes, mais pas de volcanisme (monde 6)."
+        },
+        {
+          "id": "ae863328-d5ce-40eb-992d-dbea97e148f8",
+          "type": "question",
+          "prompt": "Quel est le moteur du déplacement des plaques ?",
+          "answers": [
+            "la chaleur interne de la Terre",
+            "chaleur interne de la Terre",
+            "la chaleur interne",
+            "chaleur interne",
+            "la chaleur de la Terre",
+            "chaleur de la Terre"
+          ],
+          "explanation": "✅ La **chaleur interne** de la Terre (monde 7)."
+        },
+        {
+          "id": "8a0fa583-9c57-4fb2-911d-6436f94f74c3",
+          "type": "question",
+          "prompt": "Comment s'appelle le transport de la chaleur avec déplacement de matière, dans l'asthénosphère ?",
+          "answers": [
+            "convection",
+            "la convection"
+          ],
+          "explanation": "✅ La **convection** (monde 7)."
+        },
+        {
+          "id": "24fee7de-949a-4b8a-ac90-71322db8a4e4",
+          "type": "question",
+          "prompt": "Comment s'appelle le transport de la chaleur sans déplacement de matière, dans les roches très rigides ?",
+          "answers": [
+            "conduction",
+            "la conduction"
+          ],
+          "explanation": "✅ La **conduction** (monde 7)."
+        },
+        {
+          "id": "7a7d3c5b-b144-41a0-9c61-62205714c2a0",
+          "type": "question",
+          "prompt": "Quelle est la température au centre de la Terre, en °C ?",
+          "answers": [
+            "5 000",
+            "5 000 °C",
+            "environ 5 000",
+            "environ 5 000 °C",
+            "5 000 degrés",
+            "environ 5 000 degrés"
+          ],
+          "explanation": "✅ Environ **5 000 °C** (monde 7)."
         }
       ]
     }

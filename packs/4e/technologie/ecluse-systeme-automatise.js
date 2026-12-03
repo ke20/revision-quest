@@ -4,13 +4,17 @@
    écluse ? » (activités 1 à 3 : fonction d'usage, schéma portes, vannes, amont, aval, phases de passage), complétées
    avec le programme de technologie du cycle 4 (BO n° 9 du 29 février 2024, repères de 4e : constituants des chaînes
    d'information et d'énergie, capteurs, IHM, algorithme en langage naturel, événement, condition, boucle, variable)
-   et la séquence « Écluse » des ressources éduscol STI. Textes reformulés. */
+   et la séquence « Écluse » des ressources éduscol STI ; conversion d'énergie des actionneurs (moteur électrique :
+   énergie mécanique de rotation ; vérin hydraulique ou pneumatique : énergie mécanique de translation) et monde
+   « L'algorigramme » d'après le cours de technologie 4e « Initiation aux algorigrammes » (ovale, losange, rectangle ;
+   algorigrammes des crêpes et d'une porte automatique, redessinés avec les bonnes formes : actions dans des
+   rectangles, test dans un losange à deux sorties oui / non, « Début »). Textes reformulés. */
 window.registerPack({
   "path": "4e/technologie/ecluse-systeme-automatise",
   "lang": "fr",
   "meta": {
     "title": "L'écluse, un système automatisé",
-    "description": "Comment fonctionne une écluse : amont, aval, portes, vannes, étapes de passage, capteurs, actionneurs et algorithme de l'automate.",
+    "description": "Comment fonctionne une écluse : amont, aval, portes, vannes, étapes de passage, capteurs, actionneurs, algorithme et algorigramme de l'automate.",
     "icon": "🚢",
     "color": "#0369A1"
   },
@@ -2319,12 +2323,12 @@ window.registerPack({
         "points": [
           "Un **système automatisé** fait ses actions tout seul. Son **automate** (un [[microcontrôleur|petit ordinateur qui exécute un programme]]) suit un **programme**.",
           "Les **capteurs** donnent des informations à l'automate :\n- détecteur de **présence** du bateau\n- capteur de **niveau** d'eau\n- capteur de **fin de course** : porte ouverte ou fermée",
-          "Les **actionneurs** font les mouvements :\n- **vérin** ou **moteur électrique** qui ouvre les portes\n- moteur qui ouvre les vannes\nIls transforment l'énergie électrique en mouvement.",
+          "Les **actionneurs** ouvrent et ferment les portes et les vannes. Ils transforment une énergie en une autre :\n- **moteur électrique** : énergie électrique → énergie **mécanique** de **rotation** (il tourne)\n- **vérin hydraulique** (ou pneumatique) : énergie hydraulique (huile) → énergie **mécanique** de **translation** (sa tige pousse en ligne droite)",
           "L'**interface** humain-machine (IHM) permet de dialoguer avec le système :\n- bouton d'appel\n- bouton d'arrêt d'urgence\n- feux et écran"
         ],
         "examples": [
           "La **chaîne d'information** : capteurs → automate → ordres.",
-          "La **chaîne d'énergie** : énergie électrique → moteur ou vérin → la porte bouge."
+          "La **chaîne d'énergie** : énergie électrique ou hydraulique → moteur ou vérin → la porte bouge."
         ]
       },
       "exercises": [
@@ -2468,13 +2472,13 @@ window.registerPack({
           "type": "mcq",
           "prompt": "Que transforme le moteur électrique qui ouvre une porte ?",
           "options": [
-            "L'énergie électrique en mouvement",
-            "Le mouvement en énergie électrique",
-            "La lumière en électricité",
-            "L'eau en énergie électrique"
+            "L'énergie électrique en énergie mécanique de rotation",
+            "L'énergie mécanique en énergie électrique",
+            "L'énergie électrique en énergie mécanique de translation",
+            "L'énergie hydraulique en énergie électrique"
           ],
           "answer": 0,
-          "explanation": "Le moteur (comme le vérin électrique) **convertit** l'énergie électrique en énergie de mouvement."
+          "explanation": "Le moteur électrique **convertit** l'énergie électrique en énergie **mécanique** : il tourne, c'est une **rotation**. Le vérin, lui, pousse en ligne droite : une translation."
         },
         {
           "id": "2cd98d86-94ef-458f-bb11-65b83b60aae0",
@@ -2716,6 +2720,2231 @@ window.registerPack({
       ]
     },
     {
+      "id": "algorigramme",
+      "title": "L'algorigramme",
+      "subtitle": "Ovale, losange, rectangle",
+      "icon": "🔷",
+      "color": "#4338CA",
+      "lesson": {
+        "title": "Dessiner le fonctionnement",
+        "points": [
+          "Un **algorigramme** (on dit aussi organigramme) représente le fonctionnement d'un système automatisé avec des formes reliées par des flèches. On le lit de haut en bas.",
+          "Trois formes :\n- **ovale** : le **début** ou la **fin**\n- **losange** : un **test** (une condition), la réponse est **oui** ou **non**\n- **rectangle** : une **action** à réaliser",
+          "Dans un rectangle, l'action s'écrit avec un verbe à l'**infinitif** : « Ouvrir la vanne amont », « Attendre 5 s ».",
+          "Une flèche qui remonte fait une **boucle** : le programme recommence une partie. Avec « Sas plein ? », la sortie **non** revient au test : le programme attend."
+        ],
+        "figures": [
+          {
+            "w": 15,
+            "h": 4.6,
+            "points": {
+              "p1": [
+                4.3,
+                1.7,
+                "hidden"
+              ],
+              "p2": [
+                4.15,
+                2.03,
+                "hidden"
+              ],
+              "p3": [
+                3.71,
+                2.3,
+                "hidden"
+              ],
+              "p4": [
+                3.07,
+                2.49,
+                "hidden"
+              ],
+              "p5": [
+                2.3,
+                2.55,
+                "hidden"
+              ],
+              "p6": [
+                1.53,
+                2.49,
+                "hidden"
+              ],
+              "p7": [
+                0.89,
+                2.3,
+                "hidden"
+              ],
+              "p8": [
+                0.45,
+                2.03,
+                "hidden"
+              ],
+              "p9": [
+                0.3,
+                1.7,
+                "hidden"
+              ],
+              "p10": [
+                0.45,
+                1.37,
+                "hidden"
+              ],
+              "p11": [
+                0.89,
+                1.1,
+                "hidden"
+              ],
+              "p12": [
+                1.53,
+                0.91,
+                "hidden"
+              ],
+              "p13": [
+                2.3,
+                0.85,
+                "hidden"
+              ],
+              "p14": [
+                3.07,
+                0.91,
+                "hidden"
+              ],
+              "p15": [
+                3.71,
+                1.1,
+                "hidden"
+              ],
+              "p16": [
+                4.15,
+                1.37,
+                "hidden"
+              ],
+              "p17": [
+                7.1,
+                0.4,
+                "hidden"
+              ],
+              "p18": [
+                9,
+                1.7,
+                "hidden"
+              ],
+              "p19": [
+                7.1,
+                3,
+                "hidden"
+              ],
+              "p20": [
+                5.2,
+                1.7,
+                "hidden"
+              ],
+              "p21": [
+                10,
+                1,
+                "hidden"
+              ],
+              "p22": [
+                13.4,
+                1,
+                "hidden"
+              ],
+              "p23": [
+                13.4,
+                2.4,
+                "hidden"
+              ],
+              "p24": [
+                10,
+                2.4,
+                "hidden"
+              ],
+              "p25": [
+                2.3,
+                1.7,
+                "hidden"
+              ],
+              "p26": [
+                7.1,
+                1.7,
+                "hidden"
+              ],
+              "p27": [
+                11.7,
+                1.7,
+                "hidden"
+              ],
+              "p28": [
+                2.3,
+                3.8,
+                "hidden"
+              ],
+              "p29": [
+                7.1,
+                3.8,
+                "hidden"
+              ],
+              "p30": [
+                11.7,
+                3.8,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "p1",
+                  "p2",
+                  "p3",
+                  "p4",
+                  "p5",
+                  "p6",
+                  "p7",
+                  "p8",
+                  "p9",
+                  "p10",
+                  "p11",
+                  "p12",
+                  "p13",
+                  "p14",
+                  "p15",
+                  "p16"
+                ],
+                "fill": "green"
+              },
+              {
+                "segment": [
+                  "p1",
+                  "p2"
+                ]
+              },
+              {
+                "segment": [
+                  "p2",
+                  "p3"
+                ]
+              },
+              {
+                "segment": [
+                  "p3",
+                  "p4"
+                ]
+              },
+              {
+                "segment": [
+                  "p4",
+                  "p5"
+                ]
+              },
+              {
+                "segment": [
+                  "p5",
+                  "p6"
+                ]
+              },
+              {
+                "segment": [
+                  "p6",
+                  "p7"
+                ]
+              },
+              {
+                "segment": [
+                  "p7",
+                  "p8"
+                ]
+              },
+              {
+                "segment": [
+                  "p8",
+                  "p9"
+                ]
+              },
+              {
+                "segment": [
+                  "p9",
+                  "p10"
+                ]
+              },
+              {
+                "segment": [
+                  "p10",
+                  "p11"
+                ]
+              },
+              {
+                "segment": [
+                  "p11",
+                  "p12"
+                ]
+              },
+              {
+                "segment": [
+                  "p12",
+                  "p13"
+                ]
+              },
+              {
+                "segment": [
+                  "p13",
+                  "p14"
+                ]
+              },
+              {
+                "segment": [
+                  "p14",
+                  "p15"
+                ]
+              },
+              {
+                "segment": [
+                  "p15",
+                  "p16"
+                ]
+              },
+              {
+                "segment": [
+                  "p16",
+                  "p1"
+                ]
+              },
+              {
+                "area": [
+                  "p17",
+                  "p18",
+                  "p19",
+                  "p20"
+                ],
+                "fill": "orange"
+              },
+              {
+                "segment": [
+                  "p17",
+                  "p18"
+                ]
+              },
+              {
+                "segment": [
+                  "p18",
+                  "p19"
+                ]
+              },
+              {
+                "segment": [
+                  "p19",
+                  "p20"
+                ]
+              },
+              {
+                "segment": [
+                  "p20",
+                  "p17"
+                ]
+              },
+              {
+                "area": [
+                  "p21",
+                  "p22",
+                  "p23",
+                  "p24"
+                ],
+                "fill": "blue"
+              },
+              {
+                "segment": [
+                  "p21",
+                  "p22"
+                ]
+              },
+              {
+                "segment": [
+                  "p22",
+                  "p23"
+                ]
+              },
+              {
+                "segment": [
+                  "p23",
+                  "p24"
+                ]
+              },
+              {
+                "segment": [
+                  "p24",
+                  "p21"
+                ]
+              },
+              {
+                "note": [
+                  "p25"
+                ],
+                "label": "Début"
+              },
+              {
+                "note": [
+                  "p26"
+                ],
+                "label": "Test ?"
+              },
+              {
+                "note": [
+                  "p27"
+                ],
+                "label": "Action"
+              },
+              {
+                "note": [
+                  "p28"
+                ],
+                "label": "ovale",
+                "hl": true
+              },
+              {
+                "note": [
+                  "p29"
+                ],
+                "label": "losange",
+                "hl": true
+              },
+              {
+                "note": [
+                  "p30"
+                ],
+                "label": "rectangle",
+                "hl": true
+              }
+            ],
+            "alt": "Les trois formes d'un algorigramme : l'ovale (début ou fin), le losange (un test) et le rectangle (une action)."
+          },
+          {
+            "w": 13,
+            "h": 7.2,
+            "points": {
+              "p1": [
+                1,
+                0.2,
+                "hidden"
+              ],
+              "p2": [
+                9.5,
+                0.2,
+                "hidden"
+              ],
+              "p3": [
+                9.5,
+                1.4,
+                "hidden"
+              ],
+              "p4": [
+                1,
+                1.4,
+                "hidden"
+              ],
+              "p5": [
+                5.25,
+                0.8,
+                "hidden"
+              ],
+              "p6": [
+                5.25,
+                1.4,
+                "hidden"
+              ],
+              "p7": [
+                5.25,
+                2.4,
+                "hidden"
+              ],
+              "p8": [
+                5.25,
+                2.4,
+                "hidden"
+              ],
+              "p9": [
+                7.95,
+                3.5,
+                "hidden"
+              ],
+              "p10": [
+                5.25,
+                4.6,
+                "hidden"
+              ],
+              "p11": [
+                2.55,
+                3.5,
+                "hidden"
+              ],
+              "p12": [
+                5.25,
+                3.5,
+                "hidden"
+              ],
+              "p13": [
+                5.25,
+                4.6,
+                "hidden"
+              ],
+              "p14": [
+                5.25,
+                5.8,
+                "hidden"
+              ],
+              "p15": [
+                6,
+                5.2,
+                "hidden"
+              ],
+              "p16": [
+                1,
+                5.8,
+                "hidden"
+              ],
+              "p17": [
+                9.5,
+                5.8,
+                "hidden"
+              ],
+              "p18": [
+                9.5,
+                7,
+                "hidden"
+              ],
+              "p19": [
+                1,
+                7,
+                "hidden"
+              ],
+              "p20": [
+                5.25,
+                6.4,
+                "hidden"
+              ],
+              "p21": [
+                7.95,
+                3.5,
+                "hidden"
+              ],
+              "p22": [
+                11.5,
+                3.5,
+                "hidden"
+              ],
+              "p23": [
+                11.5,
+                3.5,
+                "hidden"
+              ],
+              "p24": [
+                11.5,
+                1.9,
+                "hidden"
+              ],
+              "p25": [
+                11.5,
+                1.9,
+                "hidden"
+              ],
+              "p26": [
+                5.25,
+                1.9,
+                "hidden"
+              ],
+              "p27": [
+                10,
+                3.05,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "p1",
+                  "p2",
+                  "p3",
+                  "p4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "segment": [
+                  "p1",
+                  "p2"
+                ]
+              },
+              {
+                "segment": [
+                  "p2",
+                  "p3"
+                ]
+              },
+              {
+                "segment": [
+                  "p3",
+                  "p4"
+                ]
+              },
+              {
+                "segment": [
+                  "p4",
+                  "p1"
+                ]
+              },
+              {
+                "note": [
+                  "p5"
+                ],
+                "label": "Ouvrir la vanne amont"
+              },
+              {
+                "arrow": [
+                  "p6",
+                  "p7"
+                ]
+              },
+              {
+                "area": [
+                  "p8",
+                  "p9",
+                  "p10",
+                  "p11"
+                ],
+                "fill": "orange"
+              },
+              {
+                "segment": [
+                  "p8",
+                  "p9"
+                ]
+              },
+              {
+                "segment": [
+                  "p9",
+                  "p10"
+                ]
+              },
+              {
+                "segment": [
+                  "p10",
+                  "p11"
+                ]
+              },
+              {
+                "segment": [
+                  "p11",
+                  "p8"
+                ]
+              },
+              {
+                "note": [
+                  "p12"
+                ],
+                "label": "Sas plein ?"
+              },
+              {
+                "arrow": [
+                  "p13",
+                  "p14"
+                ]
+              },
+              {
+                "note": [
+                  "p15"
+                ],
+                "label": "oui",
+                "hl": true
+              },
+              {
+                "area": [
+                  "p16",
+                  "p17",
+                  "p18",
+                  "p19"
+                ],
+                "fill": "blue"
+              },
+              {
+                "segment": [
+                  "p16",
+                  "p17"
+                ]
+              },
+              {
+                "segment": [
+                  "p17",
+                  "p18"
+                ]
+              },
+              {
+                "segment": [
+                  "p18",
+                  "p19"
+                ]
+              },
+              {
+                "segment": [
+                  "p19",
+                  "p16"
+                ]
+              },
+              {
+                "note": [
+                  "p20"
+                ],
+                "label": "Fermer la vanne amont"
+              },
+              {
+                "segment": [
+                  "p21",
+                  "p22"
+                ]
+              },
+              {
+                "segment": [
+                  "p23",
+                  "p24"
+                ]
+              },
+              {
+                "arrow": [
+                  "p25",
+                  "p26"
+                ]
+              },
+              {
+                "note": [
+                  "p27"
+                ],
+                "label": "non",
+                "hl": true
+              }
+            ],
+            "alt": "Morceau d'algorigramme : « Ouvrir la vanne amont », puis le test « Sas plein ? ». Si oui : « Fermer la vanne amont ». Si non : une flèche revient au-dessus du test."
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "8579d15f-a4c1-49d6-be2b-f0a05ce90990",
+          "type": "mcq",
+          "prompt": "Qu'est-ce qu'un algorigramme ?",
+          "options": [
+            "Un schéma du fonctionnement d'un système, avec des formes reliées par des flèches",
+            "Un capteur qui mesure le niveau de l'eau",
+            "La liste des pièces d'une écluse",
+            "Un moteur commandé par ordinateur"
+          ],
+          "answer": 0,
+          "explanation": "Un **algorigramme** dessine le fonctionnement : chaque forme a un rôle, les flèches donnent l'ordre."
+        },
+        {
+          "id": "8270424d-dc23-4387-8dd6-dab27a5d2aa0",
+          "type": "match",
+          "prompt": "Relie chaque forme du schéma à son rôle.",
+          "figure": {
+            "w": 15,
+            "h": 4.0,
+            "points": {
+              "p1": [
+                4.3,
+                1.7,
+                "hidden"
+              ],
+              "p2": [
+                4.15,
+                2.03,
+                "hidden"
+              ],
+              "p3": [
+                3.71,
+                2.3,
+                "hidden"
+              ],
+              "p4": [
+                3.07,
+                2.49,
+                "hidden"
+              ],
+              "p5": [
+                2.3,
+                2.55,
+                "hidden"
+              ],
+              "p6": [
+                1.53,
+                2.49,
+                "hidden"
+              ],
+              "p7": [
+                0.89,
+                2.3,
+                "hidden"
+              ],
+              "p8": [
+                0.45,
+                2.03,
+                "hidden"
+              ],
+              "p9": [
+                0.3,
+                1.7,
+                "hidden"
+              ],
+              "p10": [
+                0.45,
+                1.37,
+                "hidden"
+              ],
+              "p11": [
+                0.89,
+                1.1,
+                "hidden"
+              ],
+              "p12": [
+                1.53,
+                0.91,
+                "hidden"
+              ],
+              "p13": [
+                2.3,
+                0.85,
+                "hidden"
+              ],
+              "p14": [
+                3.07,
+                0.91,
+                "hidden"
+              ],
+              "p15": [
+                3.71,
+                1.1,
+                "hidden"
+              ],
+              "p16": [
+                4.15,
+                1.37,
+                "hidden"
+              ],
+              "p17": [
+                7.1,
+                0.4,
+                "hidden"
+              ],
+              "p18": [
+                9,
+                1.7,
+                "hidden"
+              ],
+              "p19": [
+                7.1,
+                3,
+                "hidden"
+              ],
+              "p20": [
+                5.2,
+                1.7,
+                "hidden"
+              ],
+              "p21": [
+                10,
+                1,
+                "hidden"
+              ],
+              "p22": [
+                13.4,
+                1,
+                "hidden"
+              ],
+              "p23": [
+                13.4,
+                2.4,
+                "hidden"
+              ],
+              "p24": [
+                10,
+                2.4,
+                "hidden"
+              ],
+              "p25": [
+                2.3,
+                1.7,
+                "hidden"
+              ],
+              "p26": [
+                7.1,
+                1.7,
+                "hidden"
+              ],
+              "p27": [
+                11.7,
+                1.7,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "p1",
+                  "p2",
+                  "p3",
+                  "p4",
+                  "p5",
+                  "p6",
+                  "p7",
+                  "p8",
+                  "p9",
+                  "p10",
+                  "p11",
+                  "p12",
+                  "p13",
+                  "p14",
+                  "p15",
+                  "p16"
+                ],
+                "fill": "green"
+              },
+              {
+                "segment": [
+                  "p1",
+                  "p2"
+                ]
+              },
+              {
+                "segment": [
+                  "p2",
+                  "p3"
+                ]
+              },
+              {
+                "segment": [
+                  "p3",
+                  "p4"
+                ]
+              },
+              {
+                "segment": [
+                  "p4",
+                  "p5"
+                ]
+              },
+              {
+                "segment": [
+                  "p5",
+                  "p6"
+                ]
+              },
+              {
+                "segment": [
+                  "p6",
+                  "p7"
+                ]
+              },
+              {
+                "segment": [
+                  "p7",
+                  "p8"
+                ]
+              },
+              {
+                "segment": [
+                  "p8",
+                  "p9"
+                ]
+              },
+              {
+                "segment": [
+                  "p9",
+                  "p10"
+                ]
+              },
+              {
+                "segment": [
+                  "p10",
+                  "p11"
+                ]
+              },
+              {
+                "segment": [
+                  "p11",
+                  "p12"
+                ]
+              },
+              {
+                "segment": [
+                  "p12",
+                  "p13"
+                ]
+              },
+              {
+                "segment": [
+                  "p13",
+                  "p14"
+                ]
+              },
+              {
+                "segment": [
+                  "p14",
+                  "p15"
+                ]
+              },
+              {
+                "segment": [
+                  "p15",
+                  "p16"
+                ]
+              },
+              {
+                "segment": [
+                  "p16",
+                  "p1"
+                ]
+              },
+              {
+                "area": [
+                  "p17",
+                  "p18",
+                  "p19",
+                  "p20"
+                ],
+                "fill": "orange"
+              },
+              {
+                "segment": [
+                  "p17",
+                  "p18"
+                ]
+              },
+              {
+                "segment": [
+                  "p18",
+                  "p19"
+                ]
+              },
+              {
+                "segment": [
+                  "p19",
+                  "p20"
+                ]
+              },
+              {
+                "segment": [
+                  "p20",
+                  "p17"
+                ]
+              },
+              {
+                "area": [
+                  "p21",
+                  "p22",
+                  "p23",
+                  "p24"
+                ],
+                "fill": "blue"
+              },
+              {
+                "segment": [
+                  "p21",
+                  "p22"
+                ]
+              },
+              {
+                "segment": [
+                  "p22",
+                  "p23"
+                ]
+              },
+              {
+                "segment": [
+                  "p23",
+                  "p24"
+                ]
+              },
+              {
+                "segment": [
+                  "p24",
+                  "p21"
+                ]
+              },
+              {
+                "note": [
+                  "p25"
+                ],
+                "label": "1",
+                "hl": true
+              },
+              {
+                "note": [
+                  "p26"
+                ],
+                "label": "2",
+                "hl": true
+              },
+              {
+                "note": [
+                  "p27"
+                ],
+                "label": "3",
+                "hl": true
+              }
+            ],
+            "alt": "Trois formes numérotées : 1, un ovale ; 2, un losange ; 3, un rectangle."
+          },
+          "pairs": [
+            {
+              "left": "forme 1 (ovale)",
+              "right": "le début ou la fin"
+            },
+            {
+              "left": "forme 2 (losange)",
+              "right": "un test : oui ou non"
+            },
+            {
+              "left": "forme 3 (rectangle)",
+              "right": "une action à réaliser"
+            }
+          ],
+          "explanation": "Les trois formes :\n- **ovale** : début ou fin\n- **losange** : test (oui ou non)\n- **rectangle** : action"
+        },
+        {
+          "id": "bab5f76c-f0ac-42ee-8ced-9d4b99a808a0",
+          "type": "sort",
+          "prompt": "Rectangle ou losange ?",
+          "categories": [
+            {
+              "id": "action",
+              "label": "▭ Rectangle : action"
+            },
+            {
+              "id": "test",
+              "label": "◇ Losange : test"
+            }
+          ],
+          "items": [
+            {
+              "text": "Ouvrir la vanne amont",
+              "cat": "action"
+            },
+            {
+              "text": "Allumer le feu vert",
+              "cat": "action"
+            },
+            {
+              "text": "Fermer les portes aval",
+              "cat": "action"
+            },
+            {
+              "text": "Attendre 5 s",
+              "cat": "action"
+            },
+            {
+              "text": "Sas plein ?",
+              "cat": "test"
+            },
+            {
+              "text": "Bateau détecté ?",
+              "cat": "test"
+            },
+            {
+              "text": "Niveau du sas égal au niveau aval ?",
+              "cat": "test"
+            }
+          ],
+          "explanation": "Un **verbe à l'infinitif** : une action, dans un **rectangle**. Une **question** à laquelle on répond oui ou non : un test, dans un **losange**."
+        },
+        {
+          "id": "e7ac63b6-b20d-4109-bb2d-d3310731fcde",
+          "type": "order",
+          "prompt": "Algorigramme des crêpes : remets les étapes dans l'ordre, de haut en bas.",
+          "words": [
+            "Faire fondre le beurre",
+            "Ajouter le lait froid",
+            "Mélanger le beurre et le lait",
+            "Ajouter la farine",
+            "Mélange fluide ?",
+            "Cuire les crêpes"
+          ],
+          "translation": "Début, quatre actions, le test « Mélange fluide ? » (si non, on mélange encore et on reteste), puis « Cuire les crêpes » et Fin.",
+          "explanation": "Le test « Mélange fluide ? » est un **losange** : si **non**, on mélange encore (boucle) ; si **oui**, on cuit les crêpes."
+        },
+        {
+          "id": "9bf53000-d8cf-45c4-b293-50ea9b7327f5",
+          "type": "order",
+          "prompt": "Un bateau arrive en amont : remets l'algorigramme dans l'ordre.",
+          "words": [
+            "Début",
+            "Bateau détecté ?",
+            "Ouvrir la vanne amont",
+            "Sas plein ?",
+            "Fermer la vanne amont",
+            "Ouvrir les portes amont"
+          ],
+          "translation": "Début (ovale), test du bateau (losange), remplir le sas (rectangle), test du niveau (losange), fermer la vanne, ouvrir les portes (rectangles).",
+          "explanation": "Après **Début**, on teste la présence du bateau, on remplit le sas, on **teste** qu'il est plein, puis on ferme la vanne et on ouvre les portes."
+        },
+        {
+          "id": "f1762489-8bb0-4c36-afe5-4ffd882b700c",
+          "type": "mcq",
+          "prompt": "Le sas n'est pas encore plein : la réponse au test est « non ». Que fait le programme ?",
+          "figure": {
+            "w": 13,
+            "h": 7.2,
+            "points": {
+              "p1": [
+                1,
+                0.2,
+                "hidden"
+              ],
+              "p2": [
+                9.5,
+                0.2,
+                "hidden"
+              ],
+              "p3": [
+                9.5,
+                1.4,
+                "hidden"
+              ],
+              "p4": [
+                1,
+                1.4,
+                "hidden"
+              ],
+              "p5": [
+                5.25,
+                0.8,
+                "hidden"
+              ],
+              "p6": [
+                5.25,
+                1.4,
+                "hidden"
+              ],
+              "p7": [
+                5.25,
+                2.4,
+                "hidden"
+              ],
+              "p8": [
+                5.25,
+                2.4,
+                "hidden"
+              ],
+              "p9": [
+                7.95,
+                3.5,
+                "hidden"
+              ],
+              "p10": [
+                5.25,
+                4.6,
+                "hidden"
+              ],
+              "p11": [
+                2.55,
+                3.5,
+                "hidden"
+              ],
+              "p12": [
+                5.25,
+                3.5,
+                "hidden"
+              ],
+              "p13": [
+                5.25,
+                4.6,
+                "hidden"
+              ],
+              "p14": [
+                5.25,
+                5.8,
+                "hidden"
+              ],
+              "p15": [
+                6,
+                5.2,
+                "hidden"
+              ],
+              "p16": [
+                1,
+                5.8,
+                "hidden"
+              ],
+              "p17": [
+                9.5,
+                5.8,
+                "hidden"
+              ],
+              "p18": [
+                9.5,
+                7,
+                "hidden"
+              ],
+              "p19": [
+                1,
+                7,
+                "hidden"
+              ],
+              "p20": [
+                5.25,
+                6.4,
+                "hidden"
+              ],
+              "p21": [
+                7.95,
+                3.5,
+                "hidden"
+              ],
+              "p22": [
+                11.5,
+                3.5,
+                "hidden"
+              ],
+              "p23": [
+                11.5,
+                3.5,
+                "hidden"
+              ],
+              "p24": [
+                11.5,
+                1.9,
+                "hidden"
+              ],
+              "p25": [
+                11.5,
+                1.9,
+                "hidden"
+              ],
+              "p26": [
+                5.25,
+                1.9,
+                "hidden"
+              ],
+              "p27": [
+                10,
+                3.05,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "p1",
+                  "p2",
+                  "p3",
+                  "p4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "segment": [
+                  "p1",
+                  "p2"
+                ]
+              },
+              {
+                "segment": [
+                  "p2",
+                  "p3"
+                ]
+              },
+              {
+                "segment": [
+                  "p3",
+                  "p4"
+                ]
+              },
+              {
+                "segment": [
+                  "p4",
+                  "p1"
+                ]
+              },
+              {
+                "note": [
+                  "p5"
+                ],
+                "label": "Ouvrir la vanne amont"
+              },
+              {
+                "arrow": [
+                  "p6",
+                  "p7"
+                ]
+              },
+              {
+                "area": [
+                  "p8",
+                  "p9",
+                  "p10",
+                  "p11"
+                ],
+                "fill": "orange"
+              },
+              {
+                "segment": [
+                  "p8",
+                  "p9"
+                ]
+              },
+              {
+                "segment": [
+                  "p9",
+                  "p10"
+                ]
+              },
+              {
+                "segment": [
+                  "p10",
+                  "p11"
+                ]
+              },
+              {
+                "segment": [
+                  "p11",
+                  "p8"
+                ]
+              },
+              {
+                "note": [
+                  "p12"
+                ],
+                "label": "Sas plein ?"
+              },
+              {
+                "arrow": [
+                  "p13",
+                  "p14"
+                ]
+              },
+              {
+                "note": [
+                  "p15"
+                ],
+                "label": "oui",
+                "hl": true
+              },
+              {
+                "area": [
+                  "p16",
+                  "p17",
+                  "p18",
+                  "p19"
+                ],
+                "fill": "blue"
+              },
+              {
+                "segment": [
+                  "p16",
+                  "p17"
+                ]
+              },
+              {
+                "segment": [
+                  "p17",
+                  "p18"
+                ]
+              },
+              {
+                "segment": [
+                  "p18",
+                  "p19"
+                ]
+              },
+              {
+                "segment": [
+                  "p19",
+                  "p16"
+                ]
+              },
+              {
+                "note": [
+                  "p20"
+                ],
+                "label": "Fermer la vanne amont"
+              },
+              {
+                "segment": [
+                  "p21",
+                  "p22"
+                ]
+              },
+              {
+                "segment": [
+                  "p23",
+                  "p24"
+                ]
+              },
+              {
+                "arrow": [
+                  "p25",
+                  "p26"
+                ]
+              },
+              {
+                "note": [
+                  "p27"
+                ],
+                "label": "non",
+                "hl": true
+              }
+            ],
+            "alt": "Morceau d'algorigramme : « Ouvrir la vanne amont », puis le test « Sas plein ? ». Si oui : « Fermer la vanne amont ». Si non : une flèche revient au-dessus du test."
+          },
+          "options": [
+            "Il revient au test et attend que le sas soit plein",
+            "Il s'arrête : c'est la fin",
+            "Il ouvre les portes amont",
+            "Il ferme la vanne amont"
+          ],
+          "answer": 0,
+          "explanation": "La sortie **non** remonte au-dessus du losange : c'est une **boucle**. Le programme reteste jusqu'à ce que le sas soit plein."
+        },
+        {
+          "id": "122699b1-4813-4cb5-87a4-8c82096e922d",
+          "type": "mcq",
+          "prompt": "Quelle action est bien écrite pour un rectangle d'algorigramme ?",
+          "options": [
+            "Ouverture de la porte",
+            "La porte s'ouvre",
+            "Ouvrir la porte",
+            "Porte ouverte ?"
+          ],
+          "answer": 2,
+          "explanation": "Une action s'écrit avec un **verbe à l'infinitif** : « **Ouvrir** la porte ». « Porte ouverte ? » serait un test."
+        },
+        {
+          "id": "93fce8ab-9ea6-4ebd-9ebc-f09a9ce08e7b",
+          "type": "mcq",
+          "prompt": "Voici l'algorigramme d'une porte automatique. Après « Fermer la porte », que fait le programme ?",
+          "figure": {
+            "w": 12,
+            "h": 10,
+            "points": {
+              "p1": [
+                7.8,
+                0.7,
+                "hidden"
+              ],
+              "p2": [
+                7.66,
+                0.93,
+                "hidden"
+              ],
+              "p3": [
+                7.27,
+                1.12,
+                "hidden"
+              ],
+              "p4": [
+                6.69,
+                1.25,
+                "hidden"
+              ],
+              "p5": [
+                6,
+                1.3,
+                "hidden"
+              ],
+              "p6": [
+                5.31,
+                1.25,
+                "hidden"
+              ],
+              "p7": [
+                4.73,
+                1.12,
+                "hidden"
+              ],
+              "p8": [
+                4.34,
+                0.93,
+                "hidden"
+              ],
+              "p9": [
+                4.2,
+                0.7,
+                "hidden"
+              ],
+              "p10": [
+                4.34,
+                0.47,
+                "hidden"
+              ],
+              "p11": [
+                4.73,
+                0.28,
+                "hidden"
+              ],
+              "p12": [
+                5.31,
+                0.15,
+                "hidden"
+              ],
+              "p13": [
+                6,
+                0.1,
+                "hidden"
+              ],
+              "p14": [
+                6.69,
+                0.15,
+                "hidden"
+              ],
+              "p15": [
+                7.27,
+                0.28,
+                "hidden"
+              ],
+              "p16": [
+                7.66,
+                0.47,
+                "hidden"
+              ],
+              "p17": [
+                6,
+                0.7,
+                "hidden"
+              ],
+              "p18": [
+                6,
+                1.3,
+                "hidden"
+              ],
+              "p19": [
+                6,
+                2.5,
+                "hidden"
+              ],
+              "p20": [
+                6,
+                2.5,
+                "hidden"
+              ],
+              "p21": [
+                8.8,
+                3.4,
+                "hidden"
+              ],
+              "p22": [
+                6,
+                4.3,
+                "hidden"
+              ],
+              "p23": [
+                3.2,
+                3.4,
+                "hidden"
+              ],
+              "p24": [
+                6,
+                3.4,
+                "hidden"
+              ],
+              "p25": [
+                6,
+                4.3,
+                "hidden"
+              ],
+              "p26": [
+                6,
+                5.1,
+                "hidden"
+              ],
+              "p27": [
+                6.75,
+                4.75,
+                "hidden"
+              ],
+              "p28": [
+                3,
+                5.1,
+                "hidden"
+              ],
+              "p29": [
+                9,
+                5.1,
+                "hidden"
+              ],
+              "p30": [
+                9,
+                6.1,
+                "hidden"
+              ],
+              "p31": [
+                3,
+                6.1,
+                "hidden"
+              ],
+              "p32": [
+                6,
+                5.6,
+                "hidden"
+              ],
+              "p33": [
+                6,
+                6.1,
+                "hidden"
+              ],
+              "p34": [
+                6,
+                6.7,
+                "hidden"
+              ],
+              "p35": [
+                3,
+                6.7,
+                "hidden"
+              ],
+              "p36": [
+                9,
+                6.7,
+                "hidden"
+              ],
+              "p37": [
+                9,
+                7.7,
+                "hidden"
+              ],
+              "p38": [
+                3,
+                7.7,
+                "hidden"
+              ],
+              "p39": [
+                6,
+                7.2,
+                "hidden"
+              ],
+              "p40": [
+                6,
+                7.7,
+                "hidden"
+              ],
+              "p41": [
+                6,
+                8.3,
+                "hidden"
+              ],
+              "p42": [
+                3,
+                8.3,
+                "hidden"
+              ],
+              "p43": [
+                9,
+                8.3,
+                "hidden"
+              ],
+              "p44": [
+                9,
+                9.3,
+                "hidden"
+              ],
+              "p45": [
+                3,
+                9.3,
+                "hidden"
+              ],
+              "p46": [
+                6,
+                8.8,
+                "hidden"
+              ],
+              "p47": [
+                6,
+                9.3,
+                "hidden"
+              ],
+              "p48": [
+                6,
+                9.7,
+                "hidden"
+              ],
+              "p49": [
+                6,
+                9.7,
+                "hidden"
+              ],
+              "p50": [
+                1,
+                9.7,
+                "hidden"
+              ],
+              "p51": [
+                1,
+                9.7,
+                "hidden"
+              ],
+              "p52": [
+                1,
+                1.65,
+                "hidden"
+              ],
+              "p53": [
+                1,
+                1.65,
+                "hidden"
+              ],
+              "p54": [
+                6,
+                1.65,
+                "hidden"
+              ],
+              "p55": [
+                8.8,
+                3.4,
+                "hidden"
+              ],
+              "p56": [
+                11,
+                3.4,
+                "hidden"
+              ],
+              "p57": [
+                11,
+                3.4,
+                "hidden"
+              ],
+              "p58": [
+                11,
+                2.15,
+                "hidden"
+              ],
+              "p59": [
+                11,
+                2.15,
+                "hidden"
+              ],
+              "p60": [
+                6,
+                2.15,
+                "hidden"
+              ],
+              "p61": [
+                9.9,
+                3,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "p1",
+                  "p2",
+                  "p3",
+                  "p4",
+                  "p5",
+                  "p6",
+                  "p7",
+                  "p8",
+                  "p9",
+                  "p10",
+                  "p11",
+                  "p12",
+                  "p13",
+                  "p14",
+                  "p15",
+                  "p16"
+                ],
+                "fill": "green"
+              },
+              {
+                "segment": [
+                  "p1",
+                  "p2"
+                ]
+              },
+              {
+                "segment": [
+                  "p2",
+                  "p3"
+                ]
+              },
+              {
+                "segment": [
+                  "p3",
+                  "p4"
+                ]
+              },
+              {
+                "segment": [
+                  "p4",
+                  "p5"
+                ]
+              },
+              {
+                "segment": [
+                  "p5",
+                  "p6"
+                ]
+              },
+              {
+                "segment": [
+                  "p6",
+                  "p7"
+                ]
+              },
+              {
+                "segment": [
+                  "p7",
+                  "p8"
+                ]
+              },
+              {
+                "segment": [
+                  "p8",
+                  "p9"
+                ]
+              },
+              {
+                "segment": [
+                  "p9",
+                  "p10"
+                ]
+              },
+              {
+                "segment": [
+                  "p10",
+                  "p11"
+                ]
+              },
+              {
+                "segment": [
+                  "p11",
+                  "p12"
+                ]
+              },
+              {
+                "segment": [
+                  "p12",
+                  "p13"
+                ]
+              },
+              {
+                "segment": [
+                  "p13",
+                  "p14"
+                ]
+              },
+              {
+                "segment": [
+                  "p14",
+                  "p15"
+                ]
+              },
+              {
+                "segment": [
+                  "p15",
+                  "p16"
+                ]
+              },
+              {
+                "segment": [
+                  "p16",
+                  "p1"
+                ]
+              },
+              {
+                "note": [
+                  "p17"
+                ],
+                "label": "Début"
+              },
+              {
+                "arrow": [
+                  "p18",
+                  "p19"
+                ]
+              },
+              {
+                "area": [
+                  "p20",
+                  "p21",
+                  "p22",
+                  "p23"
+                ],
+                "fill": "orange"
+              },
+              {
+                "segment": [
+                  "p20",
+                  "p21"
+                ]
+              },
+              {
+                "segment": [
+                  "p21",
+                  "p22"
+                ]
+              },
+              {
+                "segment": [
+                  "p22",
+                  "p23"
+                ]
+              },
+              {
+                "segment": [
+                  "p23",
+                  "p20"
+                ]
+              },
+              {
+                "note": [
+                  "p24"
+                ],
+                "label": "Présence ?"
+              },
+              {
+                "arrow": [
+                  "p25",
+                  "p26"
+                ]
+              },
+              {
+                "note": [
+                  "p27"
+                ],
+                "label": "oui",
+                "hl": true
+              },
+              {
+                "area": [
+                  "p28",
+                  "p29",
+                  "p30",
+                  "p31"
+                ],
+                "fill": "blue"
+              },
+              {
+                "segment": [
+                  "p28",
+                  "p29"
+                ]
+              },
+              {
+                "segment": [
+                  "p29",
+                  "p30"
+                ]
+              },
+              {
+                "segment": [
+                  "p30",
+                  "p31"
+                ]
+              },
+              {
+                "segment": [
+                  "p31",
+                  "p28"
+                ]
+              },
+              {
+                "note": [
+                  "p32"
+                ],
+                "label": "Ouvrir la porte"
+              },
+              {
+                "arrow": [
+                  "p33",
+                  "p34"
+                ]
+              },
+              {
+                "area": [
+                  "p35",
+                  "p36",
+                  "p37",
+                  "p38"
+                ],
+                "fill": "blue"
+              },
+              {
+                "segment": [
+                  "p35",
+                  "p36"
+                ]
+              },
+              {
+                "segment": [
+                  "p36",
+                  "p37"
+                ]
+              },
+              {
+                "segment": [
+                  "p37",
+                  "p38"
+                ]
+              },
+              {
+                "segment": [
+                  "p38",
+                  "p35"
+                ]
+              },
+              {
+                "note": [
+                  "p39"
+                ],
+                "label": "Attendre 5 s"
+              },
+              {
+                "arrow": [
+                  "p40",
+                  "p41"
+                ]
+              },
+              {
+                "area": [
+                  "p42",
+                  "p43",
+                  "p44",
+                  "p45"
+                ],
+                "fill": "blue"
+              },
+              {
+                "segment": [
+                  "p42",
+                  "p43"
+                ]
+              },
+              {
+                "segment": [
+                  "p43",
+                  "p44"
+                ]
+              },
+              {
+                "segment": [
+                  "p44",
+                  "p45"
+                ]
+              },
+              {
+                "segment": [
+                  "p45",
+                  "p42"
+                ]
+              },
+              {
+                "note": [
+                  "p46"
+                ],
+                "label": "Fermer la porte"
+              },
+              {
+                "segment": [
+                  "p47",
+                  "p48"
+                ]
+              },
+              {
+                "segment": [
+                  "p49",
+                  "p50"
+                ]
+              },
+              {
+                "segment": [
+                  "p51",
+                  "p52"
+                ]
+              },
+              {
+                "arrow": [
+                  "p53",
+                  "p54"
+                ]
+              },
+              {
+                "segment": [
+                  "p55",
+                  "p56"
+                ]
+              },
+              {
+                "segment": [
+                  "p57",
+                  "p58"
+                ]
+              },
+              {
+                "arrow": [
+                  "p59",
+                  "p60"
+                ]
+              },
+              {
+                "note": [
+                  "p61"
+                ],
+                "label": "non",
+                "hl": true
+              }
+            ],
+            "alt": "Algorigramme de la porte automatique : Début ; test « Présence ? » (si non, on revient au test) ; si oui : « Ouvrir la porte », « Attendre 5 s », « Fermer la porte », puis une flèche remonte au test."
+          },
+          "options": [
+            "Il rouvre la porte tout de suite",
+            "Il revient au test « Présence ? »",
+            "Il s'arrête : c'est la fin",
+            "Il attend 5 s puis s'éteint"
+          ],
+          "answer": 1,
+          "explanation": "La flèche remonte au test : c'est une **boucle**. La porte attend la personne suivante."
+        },
+        {
+          "id": "04076110-54e8-4f3f-be40-288790d1d6ed",
+          "type": "mcq",
+          "prompt": "Dans l'algorigramme de la porte automatique, « Attendre 5 s » est…",
+          "options": [
+            "le début : on l'écrit dans un ovale",
+            "un test : on l'écrit dans un losange",
+            "une action : on l'écrit dans un rectangle"
+          ],
+          "answer": 2,
+          "explanation": "« **Attendre** » est un verbe à l'infinitif : c'est une **action**, donc un **rectangle**."
+        },
+        {
+          "id": "045dc63f-dda5-4a22-a824-12fcf6d5c4a3",
+          "type": "fill",
+          "prompt": "Complète.",
+          "sentence": "Dans un rectangle d'algorigramme, l'action s'écrit avec un verbe à l'___.",
+          "answers": [
+            "infinitif"
+          ],
+          "explanation": "Un verbe à l'**infinitif**, comme « **Ouvrir** la vanne » ou « **Attendre** 5 s ».",
+          "hint": "La forme du verbe qu'on trouve dans le dictionnaire."
+        },
+        {
+          "id": "ad92cc66-1151-4108-a180-be5166bcde7e",
+          "type": "spot",
+          "prompt": "Touche le mot faux.",
+          "tokens": [
+            "Dans",
+            "un",
+            "algorigramme",
+            ",",
+            "le",
+            "losange",
+            "contient",
+            "une",
+            "action",
+            "à",
+            "réaliser",
+            "."
+          ],
+          "wrongIndex": 5,
+          "correction": "rectangle",
+          "explanation": "L'action est dans un **rectangle**. Le losange contient un **test** (oui ou non)."
+        }
+      ]
+    },
+    {
       "id": "controle",
       "title": "Le contrôle",
       "subtitle": "Toute l'écluse, sans indice",
@@ -2725,7 +4954,7 @@ window.registerPack({
         "title": "Prêt pour le contrôle ?",
         "points": [
           "Avec ce que tu as appris, réponds correctement aux questions ci-dessous.",
-          "À revoir :\n- amont, aval, sas, portes, vannes, feux\n- les étapes pour monter et pour descendre\n- capteurs, actionneurs, interface\n- algorithme, événement, condition, boucle, variable"
+          "À revoir :\n- amont, aval, sas, portes, vannes, feux\n- les étapes pour monter et pour descendre\n- capteurs, actionneurs, interface\n- algorithme, événement, condition, boucle, variable\n- algorigramme : ovale, losange, rectangle"
         ]
       },
       "draw": 12,
@@ -2939,12 +5168,12 @@ window.registerPack({
             "un moteur électrique",
             "vérin hydraulique",
             "un vérin hydraulique",
-            "vérin électrique",
-            "un vérin électrique",
+            "vérin pneumatique",
+            "un vérin pneumatique",
             "servomoteur",
             "un servomoteur"
           ],
-          "explanation": "Un **vérin** ou un **moteur électrique** peut ouvrir une porte."
+          "explanation": "Un **vérin** (hydraulique ou pneumatique) ou un **moteur électrique** peut ouvrir une porte."
         },
         {
           "id": "b538c075-a269-408a-af11-ab0638539fc9",
@@ -2981,19 +5210,21 @@ window.registerPack({
         {
           "id": "7be49e78-e90c-497e-becb-be5723f035db",
           "type": "question",
-          "prompt": "Le moteur d'une porte transforme l'énergie électrique en quoi ?",
+          "prompt": "Le moteur électrique d'une porte transforme l'énergie électrique en énergie… ?",
           "answers": [
-            "mouvement",
-            "en mouvement",
-            "un mouvement",
+            "mécanique",
             "énergie mécanique",
             "en énergie mécanique",
+            "mécanique de rotation",
+            "énergie mécanique de rotation",
+            "mouvement",
+            "en mouvement",
             "énergie de mouvement",
             "en énergie de mouvement",
             "énergie cinétique",
             "en énergie cinétique"
           ],
-          "explanation": "Le moteur transforme l'énergie électrique en **mouvement**."
+          "explanation": "Le moteur transforme l'énergie électrique en énergie **mécanique** (rotation)."
         },
         {
           "id": "db359335-8606-48de-a7c7-5e2041364b0e",
@@ -3071,6 +5302,48 @@ window.registerPack({
             "une entrée"
           ],
           "explanation": "Les capteurs donnent des informations au programme : ce sont des **entrées**."
+        },
+        {
+          "id": "b91157dc-af22-4b9d-877d-9c962d9f4f77",
+          "type": "question",
+          "prompt": "Dans un algorigramme, quelle forme contient un test dont la réponse est oui ou non ?",
+          "answers": [
+            "losange",
+            "le losange",
+            "un losange"
+          ],
+          "explanation": "Le **losange** contient un test : oui ou non."
+        },
+        {
+          "id": "f92afdbb-d687-47a9-afe4-f6cf8f4bc634",
+          "type": "question",
+          "prompt": "Dans un algorigramme, quelle forme indique le début ou la fin ?",
+          "answers": [
+            "ovale",
+            "l'ovale",
+            "un ovale"
+          ],
+          "explanation": "L'**ovale** : Début ou Fin."
+        },
+        {
+          "id": "fdea5a26-6fd3-499e-940c-6a762284ba12",
+          "type": "question",
+          "prompt": "Dans le rectangle d'un algorigramme, l'action s'écrit avec un verbe à l'… ?",
+          "answers": [
+            "infinitif",
+            "l'infinitif",
+            "à l'infinitif"
+          ],
+          "explanation": "Un verbe à l'**infinitif** : « Ouvrir la vanne »."
+        },
+        {
+          "id": "43284884-81e4-46b6-86e7-aab1d1d776e9",
+          "type": "question",
+          "prompt": "Le losange « Sas plein ? » a deux sorties. L'une est « oui ». Quelle est l'autre ?",
+          "answers": [
+            "non"
+          ],
+          "explanation": "Un test a deux sorties : **oui** et **non**."
         }
       ]
     }

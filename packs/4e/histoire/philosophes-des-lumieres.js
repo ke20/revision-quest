@@ -1,9 +1,12 @@
 /* Pack « Les philosophes des Lumières » — histoire 4e (path: 4e/histoire/philosophes-des-lumieres).
    Format : voir packs/README.md
    Source : cours de 4e « Chapitre II : les philosophes des Lumières et l'état du royaume de France au XVIIIe siècle »
-   (séances 1 à 4, questionnaire, étude de Voltaire, textes des philosophes). Faits complétés et vérifiés avec Wikipédia
-   (affaire Calas, Encyclopédie, café Procope). Le contrôle porte sur la diffusion des idées des Lumières et la marche
-   vers la Révolution française : mondes 6 et 7 plus fournis, et le boss y revient. */
+   (séances 1 à 4, questionnaire, étude de Voltaire, textes des philosophes, « De l'horrible danger de la lecture »
+   de Voltaire, 1765, texte de Wikisource). Faits complétés et vérifiés avec Wikipédia (affaire Calas, Encyclopédie,
+   café Procope, Louis XIV roi de 1643 à 1715 et seul au pouvoir dès 1661, Voltaire à la Bastille en 1717-1718 et
+   1726 puis en Angleterre de 1726 à 1728). Parts des ordres : chiffres du cours, estimations actuelles en
+   explication. Le contrôle porte sur la diffusion des idées des Lumières et la marche vers la Révolution française :
+   mondes 6 et 7 plus fournis, et le boss y revient. */
 window.registerPack({
   "path": "4e/histoire/philosophes-des-lumieres",
   "lang": "fr",
@@ -33,6 +36,12 @@ window.registerPack({
       "id": "voltaire",
       "title": "Voltaire, Traité sur la tolérance (1763)",
       "text": "« Ce n'est donc plus aux hommes que je m'adresse, c'est à toi, Dieu de tous les êtres, de tous les mondes et de tous les temps… Tu ne nous as point donné un cœur pour nous haïr et des mains pour nous égorger… Puissent tous les hommes se souvenir qu'ils sont frères ! »"
+    },
+    {
+      "id": "lecture",
+      "title": "Voltaire, De l'horrible danger de la lecture (1765)",
+      "screen": true,
+      "text": "Voltaire fait parler un [[mufti|chef religieux musulman]] de l'Empire ottoman, qui interdit l'imprimerie.\n\n« Comme […] un petit État nommé [[Frankrom|la France]] […] a rapporté parmi nous le [[pernicieux|dangereux]] usage de l'imprimerie, […] il a semblé bon […] de condamner […] ladite infernale invention de l'imprimerie, pour les causes ci-dessous énoncées.\n\n1° Cette facilité de communiquer ses pensées tend évidemment à dissiper l'ignorance, qui est la gardienne et la sauvegarde des [[États bien policés|États bien contrôlés par le pouvoir en place]]. […]\n\n4° Il se pourrait, dans la suite des temps, que de misérables philosophes, sous le prétexte […] d'éclairer les hommes et de les rendre meilleurs, viendraient nous enseigner des vertus dangereuses dont le peuple ne doit jamais avoir de connaissance.\n\nÀ ces causes et autres, pour l'édification des fidèles et pour le bien de leurs âmes, nous leur défendons de jamais lire aucun livre […]. Et, de peur que la tentation diabolique ne leur prenne de s'instruire, nous défendons aux pères et aux mères d'enseigner à lire à leurs enfants. Et, pour prévenir toute contravention à notre ordonnance, nous leur défendons expressément de penser […]. »"
     }
   ],
   "worlds": [
@@ -45,7 +54,7 @@ window.registerPack({
       "lesson": {
         "title": "Le royaume de France au XVIIIe siècle",
         "points": [
-          "Depuis **Louis XIV** (règne de **1661 à 1715**), la France est une [[monarchie absolue|le roi gouverne seul, avec tous les pouvoirs]].",
+          "Depuis **Louis XIV** (roi de **1643 à 1715**, il gouverne seul à partir de **1661**), la France est une [[monarchie absolue|le roi gouverne seul, avec tous les pouvoirs]].",
           "Elle est **de droit divin** : le roi dit recevoir son pouvoir **de Dieu**.",
           "Le roi a tous les pouvoirs, décide seul et a toute autorité sur ses **sujets**."
         ],
@@ -65,7 +74,7 @@ window.registerPack({
             "François Ier"
           ],
           "answer": 0,
-          "explanation": "**Louis XIV** règne de 1661 à 1715 en monarque absolu."
+          "explanation": "**Louis XIV**, roi de 1643 à 1715, gouverne seul à partir de 1661 en monarque absolu."
         },
         {
           "id": "5bc64668-b8b8-455e-af3d-17e074dbe6ba",
@@ -84,12 +93,23 @@ window.registerPack({
           "id": "50856b6b-f4c0-4785-bc40-2fb8173f048c",
           "type": "fill",
           "prompt": "Complète avec la bonne date.",
-          "sentence": "Louis XIV règne de 1661 à ___.",
+          "sentence": "Louis XIV est roi de 1643 à ___.",
           "answers": [
             "1715"
           ],
-          "explanation": "Louis XIV règne de 1661 à **1715**.",
+          "explanation": "Louis XIV est roi de 1643 à **1715** ; il gouverne seul à partir de **1661**.",
           "hint": "Au début du XVIIIe siècle."
+        },
+        {
+          "id": "b4b0ed7a-f70e-4e51-bde2-2afc0c76f8ea",
+          "type": "fill",
+          "prompt": "Complète avec l'année où Louis XIV décide de gouverner seul.",
+          "sentence": "Louis XIV gouverne seul, sans Premier ministre, à partir de ___.",
+          "answers": [
+            "1661"
+          ],
+          "explanation": "En **1661**, à la mort du ministre Mazarin, Louis XIV décide de gouverner **seul** : son règne personnel dure jusqu'à sa mort, en 1715.",
+          "hint": "Dix-huit ans après le début de son règne (1643)."
         },
         {
           "id": "e1978856-1912-4334-9c9b-3f8df34b50c6",
@@ -185,7 +205,7 @@ window.registerPack({
               "right": "97 %"
             }
           ],
-          "explanation": "Le **Tiers état** est presque toute la population : **97 %**."
+          "explanation": "Le **Tiers état** est presque toute la population : **97 %** selon le cours. Les historiens estiment aujourd'hui le clergé à environ **0,5 %** et la noblesse à environ **1,5 %** de la population."
         },
         {
           "id": "8ae9390a-c93f-4484-a491-db94cbfd8dd0",
@@ -417,11 +437,12 @@ window.registerPack({
         "points": [
           "De son vrai nom **François-Marie Arouet**, Voltaire critique l'Église catholique, qu'il juge **intolérante** et **fanatique**.",
           "Il **dénonce** :\n- la société d'ordres\n- le pouvoir trop [[arbitraire|qui dépend du seul caprice du roi]] du roi (les **lettres de cachet**)\nIl **défend** l'**égalité fiscale** (tout le monde paie l'impôt).",
-          "Exilé en **Angleterre**, il est influencé par **John Locke**. Ses idées l'envoient plusieurs mois à la **Bastille**.",
+          "Il est enfermé deux fois à la **Bastille** (1717-1718 et 1726), puis exilé en **Angleterre** (1726-1728), où il est influencé par **John Locke**.",
           "**Affaire Calas** : en 1762, à Toulouse, le protestant **Jean Calas**, accusé à tort d'avoir tué son fils, est exécuté par le **supplice de la roue**. Voltaire défend la **tolérance**."
         ],
         "examples": [
-          "🧠 Astuce : Calas est réhabilité (déclaré innocent) en **1765**, grâce à Voltaire et à son **Traité sur la tolérance** (1763)."
+          "🧠 Astuce : Calas est réhabilité (déclaré innocent) en **1765**, grâce à Voltaire et à son **Traité sur la tolérance** (1763).",
+          "📜 En **1765**, dans *De l'horrible danger de la lecture*, Voltaire se moque de la **censure** : il fait semblant de l'approuver (**ironie**)."
         ]
       },
       "exercises": [
@@ -531,6 +552,63 @@ window.registerPack({
           "wrongIndex": 2,
           "correction": "Angleterre",
           "explanation": "Voltaire est exilé en **Angleterre**, où il découvre les idées de John Locke."
+        },
+        {
+          "id": "a26ac7c2-cecc-484d-a941-b5937b0af88e",
+          "type": "mcq",
+          "prompt": "Lis le texte de Voltaire. De quelle nature est-il ?",
+          "docId": "lecture",
+          "options": [
+            "Un traité de sciences",
+            "Un article de presse",
+            "Un vrai décret du roi de France",
+            "Un pamphlet satirique : un texte court qui se moque pour critiquer"
+          ],
+          "answer": 3,
+          "explanation": "C'est un **pamphlet satirique** : Voltaire imite un décret qui interdit de lire pour se moquer de la **censure**."
+        },
+        {
+          "id": "696b2648-4784-4f8b-8d9b-9928f737e61a",
+          "type": "fill",
+          "prompt": "Lis le texte. Complète avec la bonne date.",
+          "docId": "lecture",
+          "sentence": "Voltaire publie ce pamphlet en ___, sous le règne de Louis XV.",
+          "answers": [
+            "1765"
+          ],
+          "explanation": "En **1765**, **Louis XV** règne en monarque absolu : la **censure** du roi et de l'Église interdit les livres qui les critiquent."
+        },
+        {
+          "id": "4b510826-a89b-4f50-aa90-542ed017a3fd",
+          "type": "mcq",
+          "prompt": "Lis le texte. Quelles libertés Voltaire défend-il ?",
+          "docId": "lecture",
+          "options": [
+            "La liberté de lire et de s'instruire",
+            "La liberté de la presse",
+            "Le droit de chasse des nobles",
+            "La liberté d'expression"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ],
+          "explanation": "Voltaire défend la liberté de **penser**, de **s'exprimer**, d'**imprimer** et de **lire** : tout ce que le texte fait semblant d'interdire."
+        },
+        {
+          "id": "98ed47b5-7631-4b63-97a5-97fc6eb900c0",
+          "type": "mcq",
+          "prompt": "Lis le texte. Comment Voltaire critique-t-il la censure sans la nommer ?",
+          "docId": "lecture",
+          "options": [
+            "Avec l'ironie : il fait semblant d'approuver la censure, et « Frankrom » désigne la France",
+            "Il demande la permission de l'Église",
+            "Il écrit directement au roi Louis XV",
+            "Il signe un article dans un journal de Paris"
+          ],
+          "answer": 0,
+          "explanation": "Voltaire fait semblant d'approuver la censure : c'est de l'**ironie**. Il place l'histoire dans l'Empire ottoman, mais tout le monde reconnaît la **France** (« Frankrom »)."
         }
       ]
     },
@@ -1051,13 +1129,13 @@ window.registerPack({
         {
           "id": "10bbc33a-aa19-4d22-ac39-79fe93458da5",
           "type": "question",
-          "prompt": "Quel roi installe la monarchie absolue en France (règne de 1661 à 1715) ?",
+          "prompt": "Quel roi installe la monarchie absolue en France (il gouverne seul de 1661 à 1715) ?",
           "answers": [
             "Louis XIV",
             "Louis 14",
             "Louis quatorze"
           ],
-          "explanation": "**Louis XIV** règne de 1661 à 1715 en monarque absolu de droit divin."
+          "explanation": "**Louis XIV**, roi de 1643 à 1715, gouverne seul à partir de 1661 en monarque absolu de droit divin."
         },
         {
           "id": "72fb4ff7-eeec-497b-8d59-47f43869a41f",
@@ -1261,7 +1339,7 @@ window.registerPack({
             "les nobles",
             "nobles"
           ],
-          "explanation": "La **noblesse** (1 %) a des privilèges :\n- pas d'impôts\n- droit de chasse et de colombier\n- port des armes"
+          "explanation": "La **noblesse** (1 % selon le cours, environ 1,5 % selon les historiens) a des privilèges :\n- pas d'impôts\n- droit de chasse et de colombier\n- port des armes"
         },
         {
           "id": "cdf50a39-2ebf-4cd6-b9a9-5d737da09d80",
@@ -1276,13 +1354,13 @@ window.registerPack({
         {
           "id": "ce0c3aed-a124-44a9-b5ff-8ad79885ad77",
           "type": "question",
-          "prompt": "Dans quelle prison Voltaire est-il enfermé plusieurs mois à cause de ses idées ?",
+          "prompt": "Dans quelle prison Voltaire est-il enfermé deux fois, en 1717 et en 1726 ?",
           "answers": [
             "la Bastille",
             "Bastille",
             "à la Bastille"
           ],
-          "explanation": "Ses idées dérangent : Voltaire passe plusieurs mois à la **Bastille**."
+          "explanation": "Voltaire est enfermé à la **Bastille** en 1717-1718, puis en 1726, juste avant son exil en Angleterre."
         },
         {
           "id": "0e576401-f9d6-46d9-9527-463ba5d8320f",
@@ -1365,6 +1443,32 @@ window.registerPack({
           ],
           "docId": "voltaire",
           "explanation": "« Puissent tous les hommes se souvenir qu'ils sont **frères** ! » : c'est un appel à la **tolérance**."
+        },
+        {
+          "id": "ae8744d8-06b3-4e6f-bfde-17375eebb29a",
+          "type": "question",
+          "prompt": "De quelle nature est le texte de Voltaire « De l'horrible danger de la lecture » (1765) ?",
+          "answers": [
+            "un pamphlet satirique",
+            "pamphlet satirique",
+            "un pamphlet",
+            "pamphlet",
+            "une satire",
+            "satire",
+            "un texte satirique",
+            "texte satirique"
+          ],
+          "explanation": "C'est un **pamphlet satirique** : Voltaire imite un décret qui interdit de lire pour se moquer de la **censure**."
+        },
+        {
+          "id": "3e1dbb66-fb24-474a-b180-c5cc66d8c9db",
+          "type": "question",
+          "prompt": "Dans « De l'horrible danger de la lecture », Voltaire fait semblant d'approuver la censure pour s'en moquer. Comment s'appelle ce procédé ?",
+          "answers": [
+            "l'ironie",
+            "ironie"
+          ],
+          "explanation": "C'est l'**ironie** : dire le contraire de ce qu'on pense pour le dénoncer. « Frankrom » désigne la France."
         }
       ]
     }
