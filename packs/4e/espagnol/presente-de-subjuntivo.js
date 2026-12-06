@@ -2,7 +2,9 @@
    Format : voir packs/README.md.
    Source : fiche « El presente de subjuntivo » (structures querer que, gustar que, permite que, hace que, es
    importante que, puede que ; cantar, comer, vivir ; verbes à diphtongue ; irréguliers tener, hacer, decir, salir,
-   ver, poner, venir, conocer, ser, ir, saber). Phrases d'exemple de la fiche et du thème du sport. */
+   ver, poner, venir, conocer, ser, ir, saber). Phrases d'exemple de la fiche et du thème du sport.
+   Fiche « ¿Qué quiere Alberto? ¿Qué espera? » : esperar que, no le importa que, lo más importante es que ;
+   perder, estar, dar. */
 window.registerPack({
   "path": "4e/espagnol/presente-de-subjuntivo",
   "lang": "es",
@@ -24,8 +26,9 @@ window.registerPack({
         "title": "[[El presente de subjuntivo|Le subjonctif présent]]",
         "points": [
           "Comme en français, le subjonctif vient après certaines structures avec **que** :\n- Tu viens. → [[Quiero que **vengas**.|Je veux que tu viennes.]]",
-          "Les structures de la fiche :\n- [[**querer que**|vouloir que]]\n- [[**(no) gustar que**|(ne pas) aimer que]]\n- [[**permitir que**|permettre que]]\n- [[**hacer que**|faire que]]\n- [[**es importante que**|il est important que]]\n- [[**puede que**|il se peut que]] (= es posible que)",
-          "⚠️ **la gente** (les gens) est au singulier en espagnol : [[la gente se **respete**|les gens se respectent]]."
+          "Les structures à connaître :\n- [[**querer que**|vouloir que]]\n- [[**esperar que**|espérer que]]\n- [[**(no) gustar que**|(ne pas) aimer que]]\n- [[**permitir que**|permettre que]]\n- [[**hacer que**|faire que]]\n- [[**es importante que**|il est important que]]\n- [[**puede que**|il se peut que]] (= es posible que)\n- [[**no le importa que**|ça lui est égal que]]\n- [[**lo más importante es que**|le plus important, c'est que]]",
+          "⚠️ **la gente** (les gens) est au singulier en espagnol : [[la gente se **respete**|les gens se respectent]].",
+          "⚠️ **esperar que** prend le subjonctif, alors qu'en français *espérer que* prend l'indicatif : [[Espero que **vengas**.|J'espère que tu viendras.]]"
         ],
         "examples": [
           "[[Quiere que **hagas** un esfuerzo.|Il veut que tu fasses un effort.]]",
@@ -199,6 +202,35 @@ window.registerPack({
           ],
           "translation": "Le sport permet que nous connaissions nos talents.",
           "explanation": "✅ **permitir que** + subjonctif : **conozcamos** (conocer)."
+        },
+        {
+          "id": "6c66ee65-a6cf-4c77-a4ca-995668f38c4b",
+          "type": "mcq",
+          "prompt": "Traduis : « J'espère que tu viendras. »",
+          "options": [
+            "Espero que vendrás.",
+            "Espero que vengas.",
+            "Espero que vienes."
+          ],
+          "answer": 1,
+          "explanation": "✅ **esperar que** + subjonctif : **vengas** (le futur du français ne passe pas en espagnol)."
+        },
+        {
+          "id": "ca78172f-560e-4298-89f4-008fe51934a2",
+          "type": "order",
+          "prompt": "Remets les mots dans l'ordre.",
+          "words": [
+            "Lo",
+            "más",
+            "importante",
+            "es",
+            "que",
+            "lo",
+            "intentes",
+            "."
+          ],
+          "translation": "Le plus important, c'est que tu essaies.",
+          "explanation": "✅ **lo más importante es que** + subjonctif ; intentar**lo** → **lo intentes** (le pronom passe devant)."
         }
       ]
     },
@@ -468,14 +500,15 @@ window.registerPack({
     {
       "id": "diptongo",
       "title": "Verbos con diptongo",
-      "subtitle": "poder, querer",
+      "subtitle": "poder, querer, perder",
       "subtitleFr": "Les verbes à diphtongue",
       "icon": "🔀",
       "color": "#B45309",
       "lesson": {
         "title": "[[Los verbos con diptongo|Les verbes à diphtongue]]",
         "points": [
-          "**poder** (o → ue) et **querer** (e → ie) gardent leur diphtongue, **sauf** avec nosotros et vosotros :\n- p**ue**da, p**ue**das, p**ue**da, **podamos**, **podáis**, p**ue**dan\n- qu**ie**ra, qu**ie**ras, qu**ie**ra, **queramos**, **queráis**, qu**ie**ran"
+          "**poder** (o → ue) et **querer** (e → ie) gardent leur diphtongue, **sauf** avec nosotros et vosotros :\n- p**ue**da, p**ue**das, p**ue**da, **podamos**, **podáis**, p**ue**dan\n- qu**ie**ra, qu**ie**ras, qu**ie**ra, **queramos**, **queráis**, qu**ie**ran",
+          "Même chose pour [[perder|perdre]] (e → ie) :\n- p**ie**rda, p**ie**rdas, p**ie**rda, **perdamos**, **perdáis**, p**ie**rdan"
         ],
         "examples": [
           "[[Practicar un deporte hace que **podamos** aprender juntos.|Pratiquer un sport fait que nous pouvons apprendre ensemble.]]"
@@ -597,6 +630,16 @@ window.registerPack({
           "wrongIndex": 2,
           "correction": "podamos",
           "explanation": "✅ Avec nosotros, pas de diphtongue : **podamos**."
+        },
+        {
+          "id": "eb86f039-7bcc-4b72-a810-02a9e561e3f6",
+          "type": "fill",
+          "prompt": "Conjugue « perder » au subjonctif présent (él).",
+          "sentence": "No le importa que ___.",
+          "answers": [
+            "pierda"
+          ],
+          "explanation": "✅ perder → **pierda** (e → ie). [[No le importa que pierda.|Ça lui est égal qu'il perde.]]"
         }
       ]
     },
@@ -748,14 +791,15 @@ window.registerPack({
     {
       "id": "irregulares-2",
       "title": "Irregulares (2)",
-      "subtitle": "ser, ir, saber",
-      "subtitleFr": "Trois irréguliers à apprendre par cœur",
+      "subtitle": "ser, ir, saber, estar, dar",
+      "subtitleFr": "Cinq irréguliers à apprendre par cœur",
       "icon": "⭐",
       "color": "#16A34A",
       "lesson": {
         "title": "[[Los irregulares (2)|Les irréguliers (2)]]",
         "points": [
-          "Trois verbes à apprendre par cœur :\n- ser → **sea**, seas, sea, seamos, seáis, sean\n- ir → **vaya**, vayas, vaya, vayamos, vayáis, vayan\n- saber → **sepa**, sepas, sepa, sepamos, sepáis, sepan"
+          "Cinq verbes à apprendre par cœur :\n- ser → **sea**, seas, sea, seamos, seáis, sean\n- ir → **vaya**, vayas, vaya, vayamos, vayáis, vayan\n- saber → **sepa**, sepas, sepa, sepamos, sepáis, sepan\n- estar → **esté**, estés, esté, estemos, estéis, estén\n- dar → **dé**, des, dé, demos, deis, den",
+          "⚠️ **esté** et **dé** prennent un accent :\n- *este* sans accent veut dire « ce »\n- *de* sans accent veut dire « de »"
         ],
         "examples": [
           "[[Puede que no **sea** verdad.|Il se peut que ce ne soit pas vrai.]]",
@@ -779,9 +823,17 @@ window.registerPack({
             {
               "left": "saber",
               "right": "sepa"
+            },
+            {
+              "left": "estar",
+              "right": "esté"
+            },
+            {
+              "left": "dar",
+              "right": "dé"
             }
           ],
-          "explanation": "✅ Trois formes à retenir :\n- **sea**\n- **vaya**\n- **sepa**"
+          "explanation": "✅ Cinq formes à retenir :\n- **sea**\n- **vaya**\n- **sepa**\n- **esté**\n- **dé**"
         },
         {
           "id": "0509ccc6-1c59-49ec-952d-9d60957039bc",
@@ -860,6 +912,26 @@ window.registerPack({
             "venga"
           ],
           "explanation": "✅ vengo → **venga**. [[mañana|demain]]"
+        },
+        {
+          "id": "97ef45d5-ad2a-42f0-ab54-f3daff956bc3",
+          "type": "fill",
+          "prompt": "Conjugue « estar » au subjonctif présent (ella).",
+          "sentence": "Quiere que su hija ___ orgullosa de él.",
+          "answers": [
+            "esté"
+          ],
+          "explanation": "✅ estar → **esté**, avec un accent. [[orgullosa de él|fière de lui]]"
+        },
+        {
+          "id": "51c4e587-f875-4f61-a60d-ac1367816ff4",
+          "type": "fill",
+          "prompt": "Conjugue « dar » au subjonctif présent (él).",
+          "sentence": "Su hija no quiere que su padre se ___ por vencido.",
+          "answers": [
+            "dé"
+          ],
+          "explanation": "✅ dar → **dé**, avec un accent. [[darse por vencido|s'avouer vaincu]]"
         }
       ]
     },
@@ -875,7 +947,8 @@ window.registerPack({
         "points": [
           "Les mots des phrases :\n- un effort = **un esfuerzo**\n- la vérité = **la verdad**\n- ensemble = **juntos**\n- les autres = **los demás**\n- le match = **el partido**\n- demain = **mañana**",
           "les gens = **la gente**, au singulier : la gente se **respete**.",
-          "il se peut que = **puede que** (pas *se puede que*) ; punir = **castigar** (castigue)."
+          "il se peut que = **puede que** (pas *se puede que*) ; punir = **castigar** (castigue).",
+          "Avec Alberto Abarza et sa fille :\n- être fier de = **estar orgulloso de**\n- s'avouer vaincu = **darse por vencido**\n- le père = **el padre**\n- la fille = **la hija**"
         ],
         "examples": [
           "[[Es importante que la gente se respete.|Il est important que les gens se respectent.]]"
@@ -1001,6 +1074,26 @@ window.registerPack({
             "luchar"
           ],
           "explanation": "✅ **luchar** → que luche."
+        },
+        {
+          "id": "23a01796-5b67-4913-b795-04726cec5d2f",
+          "type": "question",
+          "prompt": "Comment dit-on « être fier de » en espagnol ?",
+          "answers": [
+            "estar orgulloso de",
+            "estar orgullosa de"
+          ],
+          "explanation": "✅ **estar orgulloso de**, avec estar."
+        },
+        {
+          "id": "b4f83d80-a844-47de-a3f9-fb6e341f902e",
+          "type": "question",
+          "prompt": "Comment dit-on « s'avouer vaincu » en espagnol ?",
+          "answers": [
+            "darse por vencido",
+            "darse por vencida"
+          ],
+          "explanation": "✅ **darse por vencido** → que se **dé** por vencido."
         }
       ]
     },
@@ -1015,7 +1108,7 @@ window.registerPack({
         "title": "[[¡Traduce!|Traduis !]]",
         "points": [
           "Avec ce que tu as appris, traduis correctement les phrases ci-dessous en espagnol. Une seule chance par phrase, et les **accents** comptent !",
-          "Le subjonctif :\n- -AR → **e** : cante\n- -ER / -IR → **a** : coma, viva\n- irréguliers : tenga, haga, diga, salga, ponga, venga, conozca, vea, sea, vaya, sepa"
+          "Le subjonctif :\n- -AR → **e** : cante\n- -ER / -IR → **a** : coma, viva\n- irréguliers : tenga, haga, diga, salga, ponga, venga, conozca, vea, sea, vaya, sepa, esté, dé"
         ]
       },
       "exercises": [
@@ -1281,6 +1374,53 @@ window.registerPack({
             "Es importante que aprendas de tus errores."
           ],
           "explanation": "✅ aprender → **aprendas** (monde 3)."
+        },
+        {
+          "id": "d21bfde1-34d4-4f12-83a0-e3a427f0832a",
+          "type": "question",
+          "prompt": "Traduis : « J'espère que tu viendras. »",
+          "answers": [
+            "Espero que vengas."
+          ],
+          "explanation": "✅ esperar que + **vengas** (monde 1)."
+        },
+        {
+          "id": "c7639d3f-9b0f-441b-a785-61131c399ba5",
+          "type": "question",
+          "prompt": "Traduis : « Le plus important, c'est que tu essaies. »",
+          "answers": [
+            "Lo más importante es que lo intentes."
+          ],
+          "explanation": "✅ que **lo intentes** (monde 1)."
+        },
+        {
+          "id": "201fa9ba-d117-4c18-8155-e1b76fe36e3e",
+          "type": "question",
+          "prompt": "Traduis : « Ça lui est égal qu'il perde. »",
+          "answers": [
+            "No le importa que pierda.",
+            "A él no le importa que pierda.",
+            "A ella no le importa que pierda."
+          ],
+          "explanation": "✅ perder → **pierda** (monde 4)."
+        },
+        {
+          "id": "26cb3dfb-7728-4876-8acf-1b5608077f9d",
+          "type": "question",
+          "prompt": "Traduis : « Il veut que sa fille soit fière de lui. »",
+          "answers": [
+            "Quiere que su hija esté orgullosa de él."
+          ],
+          "explanation": "✅ estar → **esté** (monde 6)."
+        },
+        {
+          "id": "734ebc11-8dcd-4a90-81b0-25a55b542043",
+          "type": "question",
+          "prompt": "Traduis : « Sa fille ne veut pas que son père s'avoue vaincu. »",
+          "answers": [
+            "Su hija no quiere que su padre se dé por vencido."
+          ],
+          "explanation": "✅ dar → se **dé** (monde 6)."
         }
       ],
       "draw": 12

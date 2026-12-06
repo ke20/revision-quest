@@ -2,13 +2,15 @@
    Format : voir packs/README.md.
    Source : texte « El deporte tiene el poder de cambiar el mundo » et son vocabulaire, atelier oral « lo que
    aporta / permite el deporte », et le portrait « Conoce la historia de Alberto Abarza » (nageur paralympique
-   chilien), résumé et reformulé. Le subjonctif (permite que…) est dans 4e/espagnol/presente-de-subjuntivo. */
+   chilien), résumé et reformulé ; la fiche « ¿Qué quiere Alberto? ¿Qué espera? » (souhaits d'Alberto et de sa
+   fille, querer que / esperar que + subjonctif), monde « Alberto y su hija ». Les formes du subjonctif sont dans
+   4e/espagnol/presente-de-subjuntivo. */
 window.registerPack({
   "path": "4e/espagnol/el-deporte-cambia-el-mundo",
   "lang": "es",
   "meta": {
     "title": "El deporte cambia el mundo",
-    "description": "Le vocabulaire du sport et de ses valeurs (respeto, esfuerzo, superarse…), dire ce que le sport nous permet, et l'histoire du nageur paralympique Alberto Abarza.",
+    "description": "Le vocabulaire du sport et de ses valeurs (respeto, esfuerzo, superarse…), dire ce que le sport nous permet, et l'histoire du nageur paralympique Alberto Abarza et de sa fille.",
     "icon": "⚽",
     "color": "#16A34A"
   },
@@ -18,6 +20,12 @@ window.registerPack({
       "title": "Alberto Abarza",
       "screen": true,
       "text": "**Alberto Abarza** es un [[nadador|nageur]] **chileno**. Tiene una [[discapacidad|un handicap]] : una [[enfermedad|maladie]] que se llama Charcot-Marie-Tooth. Cuando era niño, podía caminar y correr. Hoy anda en [[silla de ruedas|fauteuil roulant]].\n\nEn la [[natación|natation]], una milésima es tu vida. Para él, el tiempo es el [[regalo|cadeau]] más lindo. En el agua, siente que no tiene una discapacidad, porque no [[depende de nadie|dépend de personne]].\n\nEs **campeón mundial paralímpico de natación**. Para él, cada día es un día ganado, un día feliz."
+    },
+    {
+      "id": "abarza-hija",
+      "title": "Alberto y su hija",
+      "screen": true,
+      "text": "Alberto Abarza tiene una **hija**.\n\nPara Alberto, la natación es una [[ayuda|aide]]: le da [[fuerzas|des forces]] y, en el agua, se siente **como los demás**. Sueña también con ver a su hija [[orgullosa de él|fière de lui]] y con [[compartir|partager]] momentos de alegría con ella.\n\nPara su hija, su padre es un campeón. Ella lo [[anima|encourage]] a **superar las dificultades**, a ir a **competiciones internacionales**, a **luchar** y a **ganar medallas**. Ganar o [[perder|perdre]] no le importa: para ella, **lo más importante es intentarlo**. ¡[[Darse por vencido|S'avouer vaincu]] o [[abandonar|abandonner]], nunca!"
     }
   ],
   "worlds": [
@@ -875,6 +883,228 @@ window.registerPack({
       ]
     },
     {
+      "id": "deseos",
+      "title": "Alberto y su hija",
+      "subtitle": "Querer que, esperar que…",
+      "subtitleFr": "Vouloir que, espérer que… + subjonctif",
+      "icon": "💬",
+      "color": "#4F46E5",
+      "lesson": {
+        "title": "[[Querer que, esperar que…|Vouloir que, espérer que…]] + subjonctif",
+        "points": [
+          "Pour dire ce qu'on veut ou ce qu'on espère pour quelqu'un, le verbe après **que** est au **subjonctif** :\n- [[**querer que**|vouloir que]]\n- [[**esperar que**|espérer que]]\n- [[**no querer que**|ne pas vouloir que]]\n- [[**no le importa que**|ça lui est égal que]]\n- [[**lo más importante es que**|le plus important, c'est que]]",
+          "⚠️ En français, *espérer que* prend l'indicatif ; en espagnol, **esperar que** prend le subjonctif : [[Espera que su padre **gane**.|Elle espère que son père gagnera.]]",
+          "Les verbes du texte au subjonctif :\n- superar → supere\n- luchar → luche\n- ganar → gane\n- compartir → comparta\n- perder → **pierda** (e → ie)\n- hacer → **haga**\n- ir → **vaya**\n- estar → **esté** (accent)\n- darse → se **dé** (accent)",
+          "Le pronom passe devant le verbe : intentar**lo** → que **lo intente**."
+        ],
+        "examples": [
+          "[[Alberto quiere que su hija **esté** orgullosa de él.|Alberto veut que sa fille soit fière de lui.]]",
+          "[[Su hija no quiere que su padre **se dé** por vencido.|Sa fille ne veut pas que son père s'avoue vaincu.]]"
+        ]
+      },
+      "exercises": [
+        {
+          "id": "faa976b5-dbd7-49d8-ade7-b4043a097dd6",
+          "type": "match",
+          "prompt": "Relie chaque structure à sa traduction.",
+          "pairs": [
+            {
+              "left": "querer que",
+              "right": "vouloir que"
+            },
+            {
+              "left": "esperar que",
+              "right": "espérer que"
+            },
+            {
+              "left": "no querer que",
+              "right": "ne pas vouloir que"
+            },
+            {
+              "left": "no le importa que",
+              "right": "ça lui est égal que"
+            },
+            {
+              "left": "lo más importante es que",
+              "right": "le plus important, c'est que"
+            }
+          ],
+          "explanation": "✅ Après ces structures, le verbe qui suit **que** est au subjonctif."
+        },
+        {
+          "id": "d067fbd4-8c9b-4521-9974-0422e34b7bb8",
+          "type": "sort",
+          "prompt": "Lis le texte. Qui veut quoi ?",
+          "docId": "abarza-hija",
+          "categories": [
+            {
+              "id": "alberto",
+              "label": "Alberto quiere…"
+            },
+            {
+              "id": "hija",
+              "label": "Su hija quiere…"
+            }
+          ],
+          "items": [
+            {
+              "text": "que la natación le dé fuerzas",
+              "cat": "alberto"
+            },
+            {
+              "text": "que su hija esté orgullosa de él",
+              "cat": "alberto"
+            },
+            {
+              "text": "que su hija comparta momentos de alegría con él",
+              "cat": "alberto"
+            },
+            {
+              "text": "que su padre supere las dificultades",
+              "cat": "hija"
+            },
+            {
+              "text": "que su padre gane medallas",
+              "cat": "hija"
+            },
+            {
+              "text": "que su padre vaya a competiciones internacionales",
+              "cat": "hija"
+            }
+          ],
+          "explanation": "✅ Alberto pense à la natation et à sa fille ; sa fille pense aux courses de son père."
+        },
+        {
+          "id": "e55145bd-bbed-4b2f-9f32-b4439e2629e6",
+          "type": "mcq",
+          "prompt": "Para su hija, ¿qué es lo más importante?",
+          "options": [
+            "que su padre lo intente",
+            "que su padre gane siempre",
+            "que su padre no pierda nunca"
+          ],
+          "answer": 0,
+          "explanation": "✅ « Lo más importante es intentarlo » → lo más importante es que **lo intente**.",
+          "docId": "abarza-hija"
+        },
+        {
+          "id": "9235d34f-3b8d-4351-a9c5-d22741589c6a",
+          "type": "mcq",
+          "prompt": "¿Qué no quiere su hija?",
+          "options": [
+            "que su padre se dé por vencido",
+            "que su padre vaya a competiciones",
+            "que su padre luche"
+          ],
+          "answer": 0,
+          "explanation": "✅ « ¡Darse por vencido o abandonar, nunca! » → no quiere que **se dé** por vencido.",
+          "docId": "abarza-hija"
+        },
+        {
+          "id": "8601193a-8c54-4493-a144-a371967b5548",
+          "type": "fill",
+          "prompt": "Conjugue « ganar » au subjonctif présent.",
+          "sentence": "Su hija espera que su padre ___ medallas.",
+          "answers": [
+            "gane"
+          ],
+          "explanation": "✅ ganar → **gane** : **esperar que** + subjonctif (en français : qu'il gagnera)."
+        },
+        {
+          "id": "101ac795-9f6c-4c0f-9751-9a7e86bf1d0f",
+          "type": "fill",
+          "prompt": "Conjugue « ir » au subjonctif présent.",
+          "sentence": "Su hija espera que su padre ___ a competiciones internacionales.",
+          "answers": [
+            "vaya"
+          ],
+          "explanation": "✅ ir → **vaya** (irrégulier)."
+        },
+        {
+          "id": "0d9e1197-eb96-44fe-8372-a0459a4b4a18",
+          "type": "fill",
+          "prompt": "Conjugue « estar » au subjonctif présent.",
+          "sentence": "Alberto quiere que su hija ___ orgullosa de él.",
+          "answers": [
+            "esté"
+          ],
+          "explanation": "✅ estar → **esté**, avec un accent (*está* est l'indicatif). [[estar orgulloso de|être fier de]]"
+        },
+        {
+          "id": "e5e62dd6-04ca-4ec5-82c3-2338b04d763a",
+          "type": "fill",
+          "prompt": "Conjugue « perder » au subjonctif présent.",
+          "sentence": "A su hija no le importa que su padre ___.",
+          "answers": [
+            "pierda"
+          ],
+          "explanation": "✅ perder → **pierda** (e → ie). [[no le importa que|ça lui est égal que]]"
+        },
+        {
+          "id": "5965843a-b1e1-47f6-ba7f-9d9b210ff627",
+          "type": "mcq",
+          "prompt": "Complète : « Su hija no quiere que su padre se ___ por vencido. »",
+          "options": [
+            "dé",
+            "da",
+            "de"
+          ],
+          "answer": 0,
+          "explanation": "✅ darse → se **dé** : subjonctif, avec un accent (*de* sans accent veut dire « de »)."
+        },
+        {
+          "id": "7dc0be2c-c60b-4f79-b649-87989fb06e88",
+          "type": "order",
+          "prompt": "Remets les mots dans l'ordre.",
+          "words": [
+            "Lo",
+            "más",
+            "importante",
+            "es",
+            "que",
+            "lo",
+            "intente",
+            "."
+          ],
+          "translation": "Le plus important, c'est qu'il essaie.",
+          "explanation": "✅ intentar**lo** → que **lo intente** : le pronom passe devant le verbe."
+        },
+        {
+          "id": "18f39944-58ae-4be4-8234-1f3f1489db1f",
+          "type": "spot",
+          "prompt": "Touche le verbe faux.",
+          "tokens": [
+            "Alberto",
+            "espera",
+            "que",
+            "la",
+            "natación",
+            "le",
+            "hagan",
+            "sentirse",
+            "como",
+            "los",
+            "demás",
+            "."
+          ],
+          "wrongIndex": 6,
+          "correction": "haga",
+          "explanation": "✅ **la natación** est au singulier : que la natación le **haga** sentirse como los demás."
+        },
+        {
+          "id": "d8806f9e-c7e4-42e1-915f-fd0b5bedefa4",
+          "type": "question",
+          "prompt": "Traduis : « Sa fille ne veut pas qu'il abandonne. »",
+          "answers": [
+            "Su hija no quiere que abandone.",
+            "Su hija no quiere que su padre abandone.",
+            "Su hija no quiere que él abandone."
+          ],
+          "explanation": "✅ **no querer que** + subjonctif : abandonar → **abandone**."
+        }
+      ]
+    },
+    {
       "id": "words",
       "title": "Palabras para recordar",
       "subtitle": "Palabras trampa",
@@ -886,7 +1116,8 @@ window.registerPack({
         "points": [
           "Des tournures qui ne se traduisent pas mot à mot :\n- réussir à = **lograr** / **conseguir** + infinitif\n- profiter de = **disfrutar de**\n- être en forme = **estar en buena forma**\n- s'avouer vaincu = **darse por vencido**",
           "Après **nos permite**, pas de *de* : nos permite **estar** unidos. Après **nos anima** et **nos enseña**, **a** : nos anima **a** aceptar.",
-          "rester au lit = **quedarse en la cama** ; le travail d'équipe = **el trabajo en equipo**."
+          "rester au lit = **quedarse en la cama** ; le travail d'équipe = **el trabajo en equipo**.",
+          "Avec Alberto et sa fille :\n- être fier de = **estar orgulloso de**\n- gagner des médailles = **ganar medallas**\n- espérer que = **esperar que** + subjonctif : espera que **gane** (pas *ganará*)"
         ],
         "examples": [
           "[[El deporte nos permite estar en buena forma.|Le sport nous permet d'être en forme.]]"
@@ -1001,6 +1232,37 @@ window.registerPack({
             "soñar"
           ],
           "explanation": "✅ **soñar**, avec un ñ."
+        },
+        {
+          "id": "84a187c8-987d-4f34-bb71-f4989bcac116",
+          "type": "question",
+          "prompt": "Comment dit-on « être fier de » en espagnol ?",
+          "answers": [
+            "estar orgulloso de",
+            "estar orgullosa de"
+          ],
+          "explanation": "✅ **estar orgulloso de**, avec estar."
+        },
+        {
+          "id": "2ba4b0db-6ece-4594-8cf9-05605a00ab70",
+          "type": "question",
+          "prompt": "Comment dit-on « gagner des médailles » en espagnol ?",
+          "answers": [
+            "ganar medallas"
+          ],
+          "explanation": "✅ **ganar medallas**, sans article."
+        },
+        {
+          "id": "96574138-a8a0-4596-926b-caafd8c5a721",
+          "type": "mcq",
+          "prompt": "Traduis : « Elle espère qu'il gagnera. »",
+          "options": [
+            "Espera que ganará.",
+            "Espera que gane.",
+            "Espera que gana."
+          ],
+          "answer": 1,
+          "explanation": "✅ **esperar que** + subjonctif : **gane** (le futur du français ne passe pas en espagnol)."
         }
       ]
     },
@@ -1015,7 +1277,7 @@ window.registerPack({
         "title": "[[¡Traduce!|Traduis !]]",
         "points": [
           "Avec ce que tu as appris, traduis correctement les phrases ci-dessous en espagnol. Une seule chance par phrase, et les **accents** comptent !",
-          "Les structures :\n- El deporte significa / nos enseña + **nom**\n- El deporte nos permite + **infinitif**\n- El deporte nos anima **a** / nos enseña **a** + **infinitif**"
+          "Les structures :\n- El deporte significa / nos enseña + **nom**\n- El deporte nos permite + **infinitif**\n- El deporte nos anima **a** / nos enseña **a** + **infinitif**\n- quiere que / espera que + **subjonctif** : quiere que su hija **esté**…"
         ]
       },
       "exercises": [
@@ -1275,6 +1537,55 @@ window.registerPack({
             "Conseguimos ganar."
           ],
           "explanation": "✅ lograr + infinitif (monde 1)."
+        },
+        {
+          "id": "227c35d2-3fd6-4af1-93db-85bd59d0ba86",
+          "type": "question",
+          "prompt": "Traduis : « Alberto veut que sa fille soit fière de lui. »",
+          "answers": [
+            "Alberto quiere que su hija esté orgullosa de él."
+          ],
+          "explanation": "✅ querer que + **esté** (monde 7)."
+        },
+        {
+          "id": "e5d2ca7b-cf77-49ab-94f9-ca0543b33927",
+          "type": "question",
+          "prompt": "Traduis : « Sa fille espère qu'il gagnera des médailles. »",
+          "answers": [
+            "Su hija espera que gane medallas.",
+            "Su hija espera que su padre gane medallas.",
+            "Su hija espera que él gane medallas."
+          ],
+          "explanation": "✅ esperar que + subjonctif : **gane** (monde 7)."
+        },
+        {
+          "id": "5b0c0a69-b5c0-41ad-8175-e2c5d405a3e9",
+          "type": "question",
+          "prompt": "Traduis : « Sa fille ne veut pas que son père s'avoue vaincu. »",
+          "answers": [
+            "Su hija no quiere que su padre se dé por vencido."
+          ],
+          "explanation": "✅ no querer que + **se dé** (monde 7)."
+        },
+        {
+          "id": "37f528ed-f315-46ab-8fd6-763b4c8d65bf",
+          "type": "question",
+          "prompt": "Traduis : « Ça lui est égal que son père perde. »",
+          "answers": [
+            "No le importa que su padre pierda.",
+            "A su hija no le importa que su padre pierda.",
+            "A ella no le importa que su padre pierda."
+          ],
+          "explanation": "✅ no le importa que + **pierda** (monde 7)."
+        },
+        {
+          "id": "7e0984a4-b13a-4950-9854-11345670c72f",
+          "type": "question",
+          "prompt": "Traduis : « Le plus important, c'est qu'il essaie. »",
+          "answers": [
+            "Lo más importante es que lo intente."
+          ],
+          "explanation": "✅ que **lo intente** (monde 7)."
         }
       ],
       "draw": 12
