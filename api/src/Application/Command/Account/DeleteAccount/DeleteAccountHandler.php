@@ -10,7 +10,8 @@ use App\Domain\Family\ChildRepository;
 
 /**
  * Supprime le compte. Un enfant dont cet adulte était le seul parent est supprimé avec lui ; un enfant qui a un autre
- * parent reste, sans cet adulte. Les appareils et les classes s'ajouteront ici (étapes 4b et 8).
+ * parent reste, sans cet adulte. Supprimer un enfant supprime ses liens avec les appareils, sa carte et ses codes (clés
+ * étrangères en cascade). Les classes s'ajouteront ici (étape 8).
  */
 final readonly class DeleteAccountHandler implements CommandHandler
 {

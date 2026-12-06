@@ -7,7 +7,10 @@ doctrine:
             adult_id: App\Infrastructure\Doctrine\Type\AdultIdType
             avatar: App\Infrastructure\Doctrine\Type\AvatarType
             child_id: App\Infrastructure\Doctrine\Type\ChildIdType
+            device_id: App\Infrastructure\Doctrine\Type\DeviceIdType
+            device_label: App\Infrastructure\Doctrine\Type\DeviceLabelType
             email: App\Infrastructure\Doctrine\Type\EmailType
+            pairing_code_id: App\Infrastructure\Doctrine\Type\PairingCodeIdType
             pseudo: App\Infrastructure\Doctrine\Type\PseudoType
     orm:
         validate_xml_mapping: true

@@ -5,8 +5,15 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Problem;
 
 use App\Domain\Account\Exception\AdultNotFoundException;
+use App\Domain\Device\Exception\ChildNotLinkedException;
+use App\Domain\Device\Exception\DeviceActionRefusedException;
+use App\Domain\Device\Exception\DeviceNotFoundException;
+use App\Domain\Device\Exception\PairingNotFoundException;
+use App\Domain\Device\Exception\UnknownDeviceException;
 use App\Domain\Family\Exception\ChildNotFoundException;
+use App\Domain\Family\Exception\InvalidPinException;
 use App\Domain\Family\Exception\LastGuardianException;
+use App\Domain\Family\Exception\PinNotSetException;
 use App\Domain\Family\Exception\PrivacyNotAcceptedException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -75,6 +82,19 @@ final readonly class ProblemExceptionListener
             $exception instanceof AdultNotFoundException => Problem::response(401),
             // l'enfant n'existe pas ou n'est pas visible pour cet adulte : on ne révèle pas qu'il existe
             $exception instanceof ChildNotFoundException => Problem::response(404),
+            // pas de clé d'appareil, ou une clé inconnue
+            $exception instanceof UnknownDeviceException => Problem::response(401),
+            // appareil reconnu, mais pas relié à cet enfant
+            $exception instanceof ChildNotLinkedException => Problem::response(403),
+            // l'appareil n'existe pas ou n'est relié à aucun enfant de cet adulte
+            $exception instanceof DeviceNotFoundException => Problem::response(404),
+            // code ou carte inconnu, expiré ou déjà utilisé : même réponse dans tous les cas
+            $exception instanceof PairingNotFoundException => Problem::response(404),
+            // action refusée par le mode de l'appareil, ou enfant verrouillé sur un poste partagé
+            $exception instanceof DeviceActionRefusedException => Problem::response(403),
+            $exception instanceof PinNotSetException => Problem::of(ProblemType::PinNotSet),
+            // un code qui ne suit pas les règles de son type : refusé comme un champ invalide
+            $exception instanceof InvalidPinException => Problem::of(ProblemType::Validation, ['violations' => [['field' => 'pin', 'message' => $exception->getMessage()]]]),
             $exception instanceof PrivacyNotAcceptedException => Problem::of(ProblemType::PrivacyNotAccepted),
             $exception instanceof LastGuardianException => Problem::of(ProblemType::LastGuardian),
             default => null,

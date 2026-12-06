@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Me\ExportMe;
 
 use App\Application\Bus\QueryBus;
+use App\Application\Query\Account\Export\ExportedChildOutput;
 use App\Application\Query\Account\Export\ExportInput;
-use App\Application\Query\Family\ChildOutput;
 use App\Infrastructure\Http\Children\ChildJson;
+use App\Infrastructure\Http\Devices\DeviceJson;
 use App\Infrastructure\Http\JsonDate;
 use App\Infrastructure\Http\Me\AccountJson;
 use App\Infrastructure\Security\AdultUser;
@@ -39,7 +40,12 @@ final readonly class ExportMeAction
                 'exportedAt' => JsonDate::format($export->exportedAt),
                 'adult' => AccountJson::of($export->adult),
                 // sauvegarde et événements : étapes 4c et 4d
-                'children' => array_map(static fn (ChildOutput $child): array => ['child' => ChildJson::of($child), 'save' => null, 'events' => []], $export->children),
+                'children' => array_map(static fn (ExportedChildOutput $exported): array => [
+                    'child' => ChildJson::of($exported->child),
+                    'save' => null,
+                    'events' => [],
+                    'devices' => array_map(DeviceJson::device(...), $exported->devices),
+                ], $export->children),
                 'classrooms' => $export->classrooms,
             ],
             headers: [

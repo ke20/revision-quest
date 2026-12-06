@@ -32,7 +32,11 @@ tags:
   - name: classrooms
     description: Les classes des enseignants ; un parent y rattache son enfant.
   - name: devices
-    description: Relier un appareil à un enfant (code d'un parent ou carte de connexion de l'enfant).
+    description: |
+      Relier un appareil à un enfant (code d'un parent, ou carte de connexion de l'enfant avec son code). Un appareil
+      familial ne porte qu'une famille ; un poste partagé (école, CDI) en porte plusieurs. Le code de l'enfant est
+      demandé sur un poste partagé, sur un appareil familial qui porte plusieurs enfants, et une fois pour un enfant
+      resté seul après le départ d'un autre.
   - name: sync
     description: Sauvegarde versionnée d'un profil ; la fusion se fait dans le jeu.
   - name: events
@@ -59,6 +63,8 @@ paths:
     $ref: paths/children.yaml#/deletionCancel
   /children/{childId}/guardians/me:
     $ref: paths/children.yaml#/leave
+  /children/{childId}/pin:
+    $ref: paths/children.yaml#/pin
   /children/{childId}/pairing-codes:
     $ref: paths/children.yaml#/pairingCodes
   /children/{childId}/login-card:
@@ -83,8 +89,16 @@ paths:
     $ref: paths/classrooms.yaml#/progress
   /devices/pairings:
     $ref: paths/devices.yaml#/pairings
+  /devices/me:
+    $ref: paths/devices.yaml#/me
+  /devices/me/lock:
+    $ref: paths/devices.yaml#/lock
   /devices/me/children:
     $ref: paths/devices.yaml#/myChildren
+  /devices/me/children/{childId}:
+    $ref: paths/devices.yaml#/myChild
+  /devices/me/children/{childId}/unlock:
+    $ref: paths/devices.yaml#/unlock
   /devices/{deviceId}:
     $ref: paths/devices.yaml#/device
   /sync/{childId}:

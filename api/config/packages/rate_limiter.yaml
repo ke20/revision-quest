@@ -1,5 +1,8 @@
 # Limites de débit (RateLimiter). La demande de lien envoie un e-mail : limitée par adresse IP et par adresse e-mail
-# (clé = empreinte de l'e-mail, jamais l'e-mail en clair).
+# (clé = empreinte de l'e-mail, jamais l'e-mail en clair). Relier un appareil : essais de codes et de cartes limités
+# par adresse IP, assez large pour une classe entière derrière la même adresse ; codes de liaison créés limités par
+# adulte. Codes enfant : 5 essais faux de suite par profil et par appareil (DeviceChild), plus une limite par IP et par
+# appareil. Clé IP : l'IPv4, ou le préfixe /64 d'une IPv6 (RateLimit::clientKey()).
 framework:
     rate_limiter:
         login_link_ip:
@@ -11,4 +14,25 @@ framework:
             policy: sliding_window
             limit: 3
             interval: '15 minutes'
+            cache_pool: rate_limiter.cache
+        device_pairing_ip:
+            policy: sliding_window
+            limit: 60
+            interval: '15 minutes'
+            cache_pool: rate_limiter.cache
+        device_unlock_ip:
+            policy: sliding_window
+            limit: 300
+            interval: '15 minutes'
+            cache_pool: rate_limiter.cache
+        # un poste de classe : une trentaine d'élèves, quelques déverrouillages chacun
+        device_unlock_device:
+            policy: sliding_window
+            limit: 100
+            interval: '15 minutes'
+            cache_pool: rate_limiter.cache
+        pairing_code_adult:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
             cache_pool: rate_limiter.cache

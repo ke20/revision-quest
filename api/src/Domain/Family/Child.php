@@ -41,6 +41,13 @@ class Child
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $deletionRequestedAt = null;
 
+    /** Empreinte du code de l'enfant (PinHasher) ; null tant qu'un parent ne le lui a pas fait choisir. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $pinHash = null;
+
+    #[ORM\Column(length: PinKind::MAX_LENGTH, nullable: true, enumType: PinKind::class)]
+    private ?PinKind $pinKind = null;
+
     private function __construct(
         #[ORM\Column(type: 'pseudo', length: Pseudo::MAX_LENGTH)]
         private Pseudo $pseudo,
@@ -110,6 +117,20 @@ class Child
     }
 
     /**
+     * Les deux enfants ont au moins un parent en commun : une même famille (une fratrie).
+     */
+    public function sharesGuardianWith(self $other): bool
+    {
+        foreach ($this->guardians as $guardian) {
+            if ($other->isGuardian($guardian->adult()->id())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Cet adulte est le seul parent : une suppression qu'il demande se fait tout de suite.
      */
     public function isOnlyGuardian(AdultId $adultId): bool
@@ -150,6 +171,33 @@ class Child
         $this->deletionRequestedAt = Clock::get()->now();
 
         return DeletionOutcome::Requested;
+    }
+
+    /**
+     * Le code choisi avec un parent (ou un nouveau, code oublié).
+     */
+    public function changePin(string $pinHash, PinKind $kind): void
+    {
+        $this->pinHash = $pinHash;
+        $this->pinKind = $kind;
+    }
+
+    public function hasPin(): bool
+    {
+        return null !== $this->pinHash;
+    }
+
+    public function pinHash(): ?string
+    {
+        return $this->pinHash;
+    }
+
+    /**
+     * Le type du code de l'enfant ; sans code, celui qu'il choisira à son niveau.
+     */
+    public function pinKind(): PinKind
+    {
+        return $this->pinKind ?? PinKind::forLevel($this->level);
     }
 
     public function cancelDeletion(): void

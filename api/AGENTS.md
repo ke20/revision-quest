@@ -68,9 +68,11 @@ serveur est donc à jour avant le client qui utilise un changement (il refuse le
 sont permises dans le domaine et l'application, plus les attributs et les collections de Doctrine dans le domaine.
 
 - **Un dossier par cas d'usage** : `Application/Command/<Contexte>/<CasDUsage>/{…Input, …Handler, …Output}.php`, de
-  même sous `Query/` (contextes : `Account`, `Family`, `Health`). L'Input déclare son Output en générique PHPStan
-  (`@implements CommandInput<RecordLoginOutput>`). Le handler implémente `CommandHandler` ou `QueryHandler`.
-- **Outputs** : en types simples ; un Output de commande peut rendre l'id créé (`CreateChildOutput`), sinon il est vide.
+  même sous `Query/` (contextes : `Account`, `Device`, `Family`, `Health`). L'Input déclare son Output en générique
+  PHPStan (`@implements CommandInput<RecordLoginOutput>`). Le handler implémente `CommandHandler` ou `QueryHandler`.
+- **Outputs** : en types simples ; un Output de commande peut rendre l'id créé (`CreateChildOutput`), un secret montré
+  une seule fois (`CreateLoginCardOutput`) ou le résultat d'un essai compté (`UnlockDeviceChildOutput`), sinon il est
+  vide. Un essai faux (code faux) n'est pas une exception : l'exception annulerait la transaction et l'essai compté.
   Un Output partagé par plusieurs cas d'usage est à la racine du contexte (`Query/Family/ChildOutput.php`).
 - **Noms** : suffixe `Trait` pour un trait (`TimestampsTrait`), comme Symfony ; pas de suffixe `Interface` ni de
   préfixe `Abstract` (`AdultRepository`, `EntityId`).
@@ -81,6 +83,14 @@ sont permises dans le domaine et l'application, plus les attributs et les collec
 - **Validation d'un champ** : un objet valeur implémente `StringValue` (message en français dans `fromString()`) ; le
   Payload le vérifie par `#[ValueObject(Pseudo::class)]`. PATCH : propriétés non initialisées (absent = inchangé, null
   refusé).
+- **Services applicatifs** : une logique partagée par plusieurs cas d'usage (`Application/Service`, par exemple
+  `DeviceLocator`, `ChildPinVerifier`).
+- **Événements** : une conséquence qui ne doit pas annuler la commande (un e-mail) est un événement du domaine
+  (`Domain/<Contexte>/Event`, `DomainEvent`), publié par `EventBus` et traité après la transaction par un
+  `EventHandler` (`Application/EventHandler/<Contexte>/`). La classe d'un événement est un contrat de message.
+- **Commandes exclusives** : un Input qui ne doit jamais tourner deux fois en même temps pour la même ressource
+  (essais comptés, code à usage unique) implémente `ExclusiveInput` ; `ExclusiveInputMiddleware` prend son verrou
+  (`lockKey()`, sans secret en clair) avant la transaction.
 - **Repository Doctrine** : implémente le port du domaine et étend `Infrastructure/Doctrine/Repository/DoctrineRepository`
   (`@extends DoctrineRepository<Child>`) ; l'entité est nommée dans `entityClass()`. `get…()` lève l'exception « non
   trouvé » du domaine, `find…()` rend null.

@@ -8,11 +8,11 @@ use App\Application\Bus\CommandBus;
 use App\Application\Command\Account\RequestLoginLink\RequestLoginLinkInput;
 use App\Domain\Shared\Email;
 use App\Infrastructure\Http\JsonPayload;
+use App\Infrastructure\Http\RateLimit;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -39,12 +39,7 @@ final readonly class RequestLoginLinkAction
         // l'e-mail n'est jamais gardé en clair, même dans le cache des compteurs
         $email = Email::fromString($payload->email);
         $emailKey = hash('sha256', $email->value);
-        foreach ([$this->ipLimiter->create($request->getClientIp()), $this->emailLimiter->create($emailKey)] as $limiter) {
-            $limit = $limiter->consume();
-            if (!$limit->isAccepted()) {
-                throw new TooManyRequestsHttpException(max(1, $limit->getRetryAfter()->getTimestamp() - time()));
-            }
-        }
+        RateLimit::consume($this->ipLimiter->create(RateLimit::clientKey($request)), $this->emailLimiter->create($emailKey));
 
         $this->commandBus->dispatch(new RequestLoginLinkInput($email));
 

@@ -1,0 +1,6 @@
+# Verrous des commandes ExclusiveInput (ExclusiveInputMiddleware) : verrous consultatifs de PostgreSQL, sur la
+# connexion Doctrine (rien de plus à exploiter ; valables entre processus et conteneurs). Store et LockFactory sont
+# déclarés dans services.yaml : la configuration framework.lock ne sait pas construire ce store depuis une connexion.
+framework:
+    lock:
+        enabled: false

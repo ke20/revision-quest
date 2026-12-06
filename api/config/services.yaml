@@ -11,6 +11,8 @@ services:
             tags: [{ name: messenger.message_handler, bus: command.bus }]
         App\Application\Bus\QueryHandler:
             tags: [{ name: messenger.message_handler, bus: query.bus }]
+        App\Application\Bus\EventHandler:
+            tags: [{ name: messenger.message_handler, bus: event.bus }]
 
     App\:
         resource: '../src/'
@@ -27,3 +29,21 @@ services:
         arguments: ['@command.bus']
     App\Infrastructure\Messenger\MessengerQueryBus:
         arguments: ['@query.bus']
+    App\Infrastructure\Messenger\MessengerEventBus:
+        arguments: ['@event.bus']
+    # verrous consultatifs de PostgreSQL sur la connexion Doctrine (voir packages/lock.yaml)
+    app.lock.store:
+        class: Symfony\Component\Lock\Store\DoctrineDbalPostgreSqlStore
+        arguments: ['@doctrine.dbal.default_connection']
+    App\Infrastructure\Messenger\ExclusiveInputMiddleware:
+        arguments: ['@app.lock.factory']
+    app.lock.factory:
+        class: Symfony\Component\Lock\LockFactory
+        arguments: ['@app.lock.store']
+
+when@test:
+    services:
+        # empreintes des codes enfant rapides en test (le coût réel reste celui par défaut de PHP)
+        App\Infrastructure\Security\NativePinHasher:
+            arguments:
+                $options: { memory_cost: 1024, time_cost: 1, threads: 1 }

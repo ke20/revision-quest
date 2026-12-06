@@ -1,13 +1,19 @@
-# CQRS léger : un bus de commandes (écritures, dans une transaction) et un bus de requêtes (lectures), synchrones.
-# Les handlers implémentent App\Application\Bus\CommandHandler ou QueryHandler (voir services.yaml) : l'Application ne
-# dépend pas de Symfony.
+# CQRS léger : un bus de commandes (écritures, dans une transaction), un bus de requêtes (lectures) et un bus
+# d'événements (traités après la commande qui les publie), synchrones. Les handlers implémentent
+# App\Application\Bus\CommandHandler, QueryHandler ou EventHandler (voir services.yaml) : l'Application ne dépend pas de
+# Symfony. Une commande ExclusiveInput prend son verrou avant la transaction.
 framework:
     messenger:
         default_bus: command.bus
         buses:
             command.bus:
                 middleware:
+                    - App\Infrastructure\Messenger\ExclusiveInputMiddleware
                     - doctrine_transaction
             query.bus: ~
+            event.bus:
+                default_middleware:
+                    enabled: true
+                    allow_no_handlers: true
         transports:
             sync: 'sync://'

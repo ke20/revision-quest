@@ -28,6 +28,11 @@ final readonly class DoctrineChildRepository extends DoctrineRepository implemen
         return $child instanceof Child ? $child : throw ChildNotFoundException::withId($id);
     }
 
+    public function find(ChildId $id): ?Child
+    {
+        return $this->findEntity($id->value);
+    }
+
     public function findByGuardian(AdultId $adultId): array
     {
         /** @var list<Child> */

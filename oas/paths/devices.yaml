@@ -4,8 +4,17 @@ pairings:
     operationId: pairDevice
     summary: Relier cet appareil à un enfant
     description: |
-      Avec le code d'un parent ou la carte de connexion de l'enfant. Pose (ou complète) le cookie d'appareil : un même
-      appareil peut porter plusieurs enfants (fratrie). Limite de débit forte sur les essais.
+      Avec le code d'un parent, ou la carte de connexion de l'enfant ET son code (une carte perdue ne suffit pas). Pose
+      (ou repose) le cookie d'appareil.
+
+      - Appareil familial (par défaut) : il ne porte qu'une famille (des enfants qui ont un parent en commun, une
+        fratrie). Un enfant d'une autre famille repart d'un nouvel appareil, avec une nouvelle clé : l'ancien
+        appareil est supprimé.
+      - Poste partagé (`shared: true` à la première liaison) : plusieurs familles.
+
+      L'enfant relié est déverrouillé. Un enfant déjà relié à cet appareil le reste (201 aussi). Après 5 codes faux
+      de suite avec la même carte, la carte est désactivée et les parents sont prévenus par e-mail. Limite de débit
+      sur les essais (par adresse IP).
     security: []
     requestBody:
       required: true
@@ -26,24 +35,69 @@ pairings:
               $ref: ../schemas/device.yaml#/PairingResult
       '400':
         $ref: ../responses/problems.yaml#/BadRequest
+      '403':
+        description: Carte juste mais code de l'enfant faux, type `/problems/wrong-pin` (`attemptsLeft` ; 0 = carte désactivée).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/device.yaml#/WrongPinProblem
       '404':
-        description: Code ou carte inconnu, expiré ou déjà utilisé (même réponse dans tous les cas).
+        description: Code ou carte inconnu, expiré, déjà utilisé ou désactivé (même réponse dans tous les cas).
         content:
           application/problem+json:
             schema:
               $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
       '429':
         $ref: ../responses/problems.yaml#/TooManyRequests
+me:
+  delete:
+    tags: [devices]
+    operationId: forgetDevice
+    summary: Oublier cet appareil (appareil familial)
+    description: |
+      Délie tous les enfants de cet appareil familial, le supprime et efface le cookie. Refusé sur un poste partagé
+      (403) : chaque enfant y retire son profil.
+    security:
+      - deviceKey: []
+    responses:
+      '204':
+        description: Appareil oublié (cookie effacé).
+        headers:
+          Set-Cookie:
+            schema:
+              type: string
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        $ref: ../responses/problems.yaml#/Forbidden
+lock:
+  post:
+    tags: [devices]
+    operationId: lockDevice
+    summary: Terminer la session
+    description: Verrouille l'enfant déverrouillé. Sur un appareil familial qui ne porte qu'un enfant, rien ne change.
+    security:
+      - deviceKey: []
+    responses:
+      '204':
+        description: Verrouillé.
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
 myChildren:
   get:
     tags: [devices]
     operationId: listDeviceChildren
     summary: Les enfants reliés à cet appareil
+    description: |
+      Du plus anciennement relié au plus récent. Là où le code est demandé (poste partagé, tablette d'une fratrie),
+      c'est l'écran de choix du profil : chaque enfant se déverrouille avec son code.
     security:
       - deviceKey: []
     responses:
       '200':
-        description: La liste (vide si l'appareil a été retiré par un parent).
+        description: La liste (vide si les parents ont retiré l'appareil, ou si chaque profil en a été retiré).
         content:
           application/json:
             schema:
@@ -52,6 +106,75 @@ myChildren:
                 $ref: ../schemas/device.yaml#/DeviceChild
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
+myChild:
+  parameters:
+    - $ref: parameters.yaml#/childId
+  delete:
+    tags: [devices]
+    operationId: removeDeviceChild
+    summary: Retirer son profil de cet appareil
+    description: |
+      Là où le code est demandé, seulement l'enfant déverrouillé (403 sinon). Les enfants qui restent devront taper
+      leur code. Enfant pas relié : 204, rien ne change.
+    security:
+      - deviceKey: []
+    responses:
+      '204':
+        description: Profil retiré de cet appareil.
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        $ref: ../responses/problems.yaml#/Forbidden
+unlock:
+  parameters:
+    - $ref: parameters.yaml#/childId
+  post:
+    tags: [devices]
+    operationId: unlockDeviceChild
+    summary: Se déverrouiller avec son code
+    description: |
+      Là où le code est demandé (poste partagé, appareil familial à plusieurs enfants, enfant resté seul après le départ
+      d'un autre) : déverrouille cet enfant pour 10 minutes ; l'enfant déverrouillé avant lui est verrouillé. Après 5
+      codes faux de suite sur cet appareil, le profil en est retiré : l'enfant se relie de nouveau (carte et code, ou
+      code d'un parent). Code pas demandé : déjà déverrouillé (200). Les essais sur un même appareil passent l'un
+      après l'autre.
+    security:
+      - deviceKey: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device.yaml#/PinRequest
+    responses:
+      '200':
+        description: Déverrouillé.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/device.yaml#/DeviceChild
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        description: |
+          Code faux, type `/problems/wrong-pin` (`attemptsLeft` : essais restants, 0 = profil retiré) ; ou enfant pas
+          relié à cet appareil (type `about:blank`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/device.yaml#/WrongPinProblem
+      '409':
+        description: 'L''enfant n''a pas encore de code, type `/problems/pin-not-set` : un parent le lui fait choisir.'
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests
 device:
   parameters:
     - $ref: parameters.yaml#/deviceId
@@ -59,6 +182,7 @@ device:
     tags: [devices]
     operationId: renameDevice
     summary: Renommer un appareil (parent)
+    description: Un appareil est visible par les parents des enfants qui y sont reliés.
     security:
       - adultSession: []
     requestBody:
@@ -80,11 +204,15 @@ device:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
   delete:
     tags: [devices]
     operationId: revokeDevice
     summary: Retirer un appareil (parent)
-    description: L'appareil ne peut plus lire ni écrire la progression de cet enfant ; le jeu y reste jouable hors synchro.
+    description: |
+      Délie l'appareil des enfants de ce parent : il ne peut plus lire ni écrire leur progression ; le jeu y reste
+      jouable hors synchro. Les enfants d'autres familles reliés au même appareil le restent.
     security:
       - adultSession: []
     responses:

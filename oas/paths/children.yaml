@@ -163,6 +163,36 @@ leave:
           application/problem+json:
             schema:
               $ref: ../schemas/problem.yaml#/Problem
+pin:
+  parameters:
+    - $ref: parameters.yaml#/childId
+  put:
+    tags: [children]
+    operationId: setChildPin
+    summary: Choisir le code de l'enfant (avec lui)
+    description: |
+      Le code que l'enfant tape avec sa carte pour relier un appareil, et pour se déverrouiller sur un appareil qui
+      porte plusieurs enfants (poste partagé, tablette d'une fratrie). Le même à la maison et à l'école. Son type
+      dépend du niveau de l'enfant (`PinKind`) ; il remplace le code d'avant (code oublié).
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device.yaml#/PinRequest
+    responses:
+      '204':
+        description: Code enregistré.
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
 pairingCodes:
   parameters:
     - $ref: parameters.yaml#/childId
@@ -192,7 +222,9 @@ loginCard:
     tags: [devices]
     operationId: createLoginCard
     summary: Créer (ou régénérer) la carte de connexion de l'enfant
-    description: L'ancienne carte cesse de marcher ; les appareils déjà reliés le restent (on les retire un par un).
+    description: |
+      L'ancienne carte cesse de marcher ; les appareils déjà reliés le restent (on les retire un par un). L'enfant doit
+      d'abord avoir un code (`PUT /children/{childId}/pin`) : la carte ne sert qu'avec lui.
     security:
       - adultSession: []
     responses:
@@ -206,6 +238,12 @@ loginCard:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        description: 'Pas encore de code, type `/problems/pin-not-set` : le choisir d''abord.'
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
   delete:
     tags: [devices]
     operationId: revokeLoginCard

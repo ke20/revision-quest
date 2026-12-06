@@ -1,17 +1,22 @@
 Device:
   description: Un appareil relié à un ou plusieurs enfants (tablette chez un parent, téléphone…).
   type: object
-  required: [id, label, createdAt, lastSyncAt]
+  required: [id, label, shared, createdAt, lastSyncAt]
   properties:
     id:
       $ref: common.yaml#/Uuid
+    shared:
+      description: Poste partagé (école, CDI) ; sinon appareil familial (une seule famille).
+      type: boolean
     label:
       description: Nom donné par un parent (« Tablette chez papa »), modifiable.
       type: string
+      minLength: 1
       maxLength: 40
     createdAt:
       $ref: common.yaml#/DateTime
     lastSyncAt:
+      description: Dernière synchronisation de cet appareil (null tant qu'il n'a rien synchronisé).
       oneOf:
         - $ref: common.yaml#/DateTime
         - type: 'null'
@@ -22,16 +27,16 @@ PairingCode:
   properties:
     code:
       type: string
-      description: 8 caractères faciles à lire (sans 0 / O, 1 / I / l).
+      description: 8 caractères faciles à lire (sans 0 / O, 1 / I), à afficher en deux groupes de 4 (K7MP-4QXR).
       pattern: '^[A-HJ-NP-Z2-9]{8}$'
       examples: [K7MP4QXR]
     expiresAt:
       $ref: common.yaml#/DateTime
 LoginCard:
   description: |
-    Carte de connexion de l'enfant, à imprimer ou afficher : flashée (QR) ou tapée (code court), elle relie
-    n'importe quel appareil sans parent à côté. Une seule carte active ; en créer une nouvelle désactive l'ancienne.
-    Le secret n'est renvoyé qu'à la création.
+    Carte de connexion de l'enfant, à imprimer ou afficher : flashée (QR code, téléphone ou tablette) ou tapée (code
+    court, ordinateur), avec le code de l'enfant, elle relie n'importe quel appareil sans parent à côté. Une seule
+    carte active ; en créer une nouvelle désactive l'ancienne. Le secret et le code ne sont renvoyés qu'à la création.
   type: object
   required: [secret, code, createdAt]
   properties:
@@ -41,34 +46,53 @@ LoginCard:
       pattern: '^[A-Za-z0-9_-]{32,64}$'
     code:
       type: string
-      description: Version courte à taper à la main (12 caractères).
-      pattern: '^[A-HJ-NP-Z2-9]{12}$'
+      description: Version courte à taper (8 caractères sans 0 / O, 1 / I), à afficher en deux groupes de 4 (B4WT-9KHE).
+      pattern: '^[A-HJ-NP-Z2-9]{8}$'
+      examples: [B4WT9KHE]
     createdAt:
       $ref: common.yaml#/DateTime
 PairingRequest:
-  description: Relier cet appareil, avec le code d'un parent OU la carte de l'enfant (secret du QR ou code court).
+  description: Relier cet appareil, avec le code d'un parent OU la carte de l'enfant (secret du QR ou code court) et son code.
   type: object
   additionalProperties: false
   oneOf:
     - required: [pairingCode]
-    - required: [card]
+      not:
+        required: [pin]
+    - required: [card, pin]
   properties:
     pairingCode:
       type: string
-      pattern: '^[A-HJ-NP-Z2-9]{8}$'
+      description: Tel que tapé, en majuscules ou en minuscules, avec ou sans tiret ou espace au milieu (k7mp-4qxr).
+      pattern: '^[A-HJ-NP-Za-hj-np-z2-9]{4}[ -]?[A-HJ-NP-Za-hj-np-z2-9]{4}$'
     card:
       type: string
-      description: Secret du QR code, ou code court de la carte.
-      pattern: '^([A-Za-z0-9_-]{32,64}|[A-HJ-NP-Z2-9]{12})$'
-    label:
+      description: Secret du QR code, ou code court de la carte tel que tapé (comme `pairingCode`).
+      pattern: '^([A-Za-z0-9_-]{32,64}|[A-HJ-NP-Za-hj-np-z2-9]{4}[ -]?[A-HJ-NP-Za-hj-np-z2-9]{4})$'
+    pin:
+      description: Le code de l'enfant, avec la carte seulement (voir `PinRequest`).
       type: string
+      minLength: 1
       maxLength: 40
+    label:
+      description: Nom de l'appareil s'il n'est pas encore relié (par défaut « Appareil du JJ/MM/AAAA ») ; ignoré sinon.
+      type: string
+      minLength: 1
+      maxLength: 40
+    shared:
+      description: |
+        Poste partagé (école, CDI) : plusieurs familles, chaque enfant s'y déverrouille avec son code, verrouillage
+        10 minutes après le déverrouillage. Choisi à la création de l'appareil (false par défaut), ignoré ensuite.
+      type: boolean
+      default: false
 PairingResult:
   type: object
-  required: [deviceId, child, save]
+  required: [deviceId, shared, child, save]
   properties:
     deviceId:
       $ref: common.yaml#/Uuid
+    shared:
+      type: boolean
     child:
       $ref: '#/DeviceChild'
     save:
@@ -79,8 +103,18 @@ PairingResult:
 DeviceChild:
   description: Ce qu'un appareil sait d'un enfant relié (pas les parents, pas les classes).
   type: object
-  required: [id, pseudo, level, avatar]
+  required: [id, pseudo, level, avatar, unlocked, hasPin, pinKind]
   properties:
+    unlocked:
+      description: |
+        Peut jouer et synchroniser. Toujours vrai si le code n'est pas demandé (seul enfant d'un appareil familial) ;
+        sinon, déverrouillé avec son code il y a moins de 10 minutes.
+      type: boolean
+    hasPin:
+      description: L'enfant a un code (sinon un parent le lui fait choisir).
+      type: boolean
+    pinKind:
+      $ref: '#/PinKind'
     id:
       $ref: common.yaml#/Uuid
     pseudo:
@@ -96,4 +130,42 @@ DeviceUpdate:
   properties:
     label:
       type: string
+      minLength: 1
       maxLength: 40
+PinKind:
+  description: |
+    Le type du code d'un enfant (le même à la maison et à l'école), selon son niveau au moment où il le choisit avec
+    un parent :
+    - `emoji2` (CP) : 2 images parmi `PinEmoji`, à la suite ;
+    - `emoji3` (CE1) : 3 images parmi `PinEmoji` ;
+    - `digits` (CE2 au CM2) : 4 à 6 chiffres ;
+    - `mixed` (6e et après) : 4 à 20 lettres et chiffres, au moins une lettre et un chiffre, sans distinction entre
+      majuscules et minuscules.
+    Un code fait d'un seul symbole répété, ou une suite de chiffres (1234, 9876), est refusé. Pour un enfant sans
+    code, le type du code qu'il choisira. Le type reste celui du code choisi quand l'enfant change de niveau.
+  type: string
+  enum: [emoji2, emoji3, digits, mixed]
+PinEmoji:
+  description: Les images d'un code `emoji2` ou `emoji3` (animaux et objets faciles à reconnaître), en grille de 5 × 5.
+  type: string
+  enum: ['🐶', '🐱', '🐰', '🐻', '🐼', '🐸', '🦁', '🐷', '🐵', '🐮', '🐔', '🐟', '🦋', '🍎', '🍌', '🍓', '🍉', '⚽', '🚗', '🚲', '🏠', '🌟', '🌈', '🎈', '🚀']
+PinRequest:
+  type: object
+  additionalProperties: false
+  required: [pin]
+  properties:
+    pin:
+      description: Le code, tel que tapé (pour `emoji2` et `emoji3`, les images à la suite).
+      type: string
+      minLength: 1
+      maxLength: 40
+WrongPinProblem:
+  description: Code de l'enfant faux (`/problems/wrong-pin`) ou autre refus ; `attemptsLeft` seulement pour un code faux.
+  allOf:
+    - $ref: problem.yaml#/Problem
+    - type: object
+      properties:
+        attemptsLeft:
+          type: integer
+          minimum: 0
+          maximum: 4

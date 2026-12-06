@@ -17,6 +17,11 @@ interface ChildRepository
     public function getForGuardian(ChildId $id, AdultId $adultId): Child;
 
     /**
+     * L'enfant, sans contrôle d'accès (traitements internes : événements, tâches planifiées).
+     */
+    public function find(ChildId $id): ?Child;
+
+    /**
      * @return list<Child> les enfants de cet adulte, du plus ancien au plus récent
      */
     public function findByGuardian(AdultId $adultId): array;

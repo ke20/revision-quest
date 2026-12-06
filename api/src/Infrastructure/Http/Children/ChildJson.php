@@ -15,7 +15,7 @@ use App\Infrastructure\Http\JsonDate;
 final class ChildJson
 {
     /**
-     * @return array{id: string, pseudo: string, level: string, avatar: string, createdAt: string, guardians: list<array{adultId: string, email: string, since: string}>, classrooms: list<never>, pendingDeletion: ?array{requestedBy: string, requestedAt: string, deleteAt: string}}
+     * @return array{id: string, pseudo: string, level: string, avatar: string, hasPin: bool, pinKind: string, createdAt: string, guardians: list<array{adultId: string, email: string, since: string}>, classrooms: list<never>, pendingDeletion: ?array{requestedBy: string, requestedAt: string, deleteAt: string}}
      */
     public static function of(ChildOutput $child): array
     {
@@ -26,6 +26,8 @@ final class ChildJson
             'pseudo' => $child->pseudo,
             'level' => $child->level,
             'avatar' => $child->avatar,
+            'hasPin' => $child->hasPin,
+            'pinKind' => $child->pinKind,
             'createdAt' => JsonDate::format($child->createdAt),
             'guardians' => array_map(static fn (GuardianOutput $guardian): array => [
                 'adultId' => $guardian->adultId,

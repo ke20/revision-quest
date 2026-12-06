@@ -1,7 +1,7 @@
 Child:
   description: Le profil d'un enfant. La progression lui appartient, quel que soit l'appareil, le parent ou la classe.
   type: object
-  required: [id, pseudo, level, avatar, createdAt, guardians, classrooms, pendingDeletion]
+  required: [id, pseudo, level, avatar, hasPin, pinKind, createdAt, guardians, classrooms, pendingDeletion]
   properties:
     id:
       $ref: common.yaml#/Uuid
@@ -11,6 +11,11 @@ Child:
       $ref: common.yaml#/Level
     avatar:
       $ref: common.yaml#/Avatar
+    hasPin:
+      description: L'enfant a un code (jamais montré) ; sans code, pas de carte de connexion.
+      type: boolean
+    pinKind:
+      $ref: device.yaml#/PinKind
     createdAt:
       $ref: common.yaml#/DateTime
     guardians:

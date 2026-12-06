@@ -4,6 +4,9 @@ Le serveur qui synchronise la progression des enfants et permet le suivi par les
 contrat est dans [`../oas/`](../oas/README.md) : on le change d'abord, le code suit. Plan complet :
 `specs/serveur/PLAN.md` (hors git).
 
+> **En construction** : l'API n'est pas déployée. Le jeu publié ne l'utilise pas encore ; tout ce qui suit ne tourne
+> qu'en local (Docker) et dans la CI.
+
 ## Lancer en local (Docker)
 
 Un seul projet Compose (`revision-quest`), un seul réseau (`revision-quest`) :
@@ -36,7 +39,7 @@ Hexagonale simple : `src/Domain/` (le métier), `src/Application/` (un dossier p
 commandes ou de requêtes), `src/Infrastructure/` (HTTP, Doctrine, sécurité). Une Action par endpoint, sous `/api`.
 Les erreurs sortent en Problem Details (RFC 9457).
 
-## Connexion des adultes
+## Connexion des adultes (en construction)
 
 - `POST /api/auth/link` envoie un lien (`login_link` de Symfony, 10 min) ; toujours `202`, compte ou pas. Limites
   de débit par IP (10 / 15 min) et par e-mail (3 / 15 min, clé = empreinte de l'e-mail).
@@ -45,6 +48,21 @@ Les erreurs sortent en Problem Details (RFC 9457).
 - Le lien est construit sur le nom d'hôte de la requête : `framework.trusted_hosts` limite les noms acceptés.
 - Une requête qui modifie (POST, PUT, PATCH, DELETE) doit porter l'en-tête `Origin` du site (contre le CSRF).
 - En local, les e-mails arrivent dans Mailpit : https://mail.revision-quest.localhost
+
+## Appareils des enfants (en construction)
+
+- **Code de l'enfant** : choisi avec un parent, le même à la maison et à l'école. Selon le niveau : 2 images au CP,
+  3 au CE1, 4 à 6 chiffres du CE2 au CM2, lettres et chiffres ensuite.
+- **Relier un appareil** : avec un code de parent (8 caractères, 10 min, une seule fois), ou avec la carte de
+  connexion de l'enfant (QR code, ou code de 8 caractères à taper) et son code. 5 codes faux de suite avec la carte la
+  désactivent et préviennent les parents par e-mail.
+- **Appareil familial** (par défaut) : une seule famille. **Poste partagé** (école, CDI) : plusieurs familles.
+- **Code demandé** sur un poste partagé, sur un appareil familial à plusieurs enfants, et une fois pour un enfant resté
+  seul après le départ d'un autre. Un enfant déverrouillé à la fois, pour 10 min ; 5 codes faux de suite retirent son
+  profil de l'appareil.
+- Un parent qui retire un appareil le délie de ses enfants seulement.
+- Clés, codes et cartes sont gardés en empreinte (HMAC avec `APP_SECRET`) : changer `APP_SECRET` oblige à relier de
+  nouveau les appareils et à refaire les cartes.
 
 ## Contribuer
 
