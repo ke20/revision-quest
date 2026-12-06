@@ -401,7 +401,8 @@ window.registerPack({
               }
             ],
             "alt": "Coupe du sous-sol lors d'un séisme. Une faille inclinée descend de la surface. En profondeur, sur la faille, le foyer (✱) ; des cercles autour de lui : les ondes sismiques. À la surface, juste au-dessus du foyer : l'épicentre. Des flèches de chaque côté : les forces qui s'exercent sur les roches.",
-            "caption": "Le séisme vu en coupe"
+            "caption": "Le séisme vu en coupe",
+            "sketch": true
           }
         ]
       },
@@ -750,7 +751,8 @@ window.registerPack({
               }
             ],
             "alt": "Coupe d'un séisme à légender : 1 sur la faille en profondeur, au centre des cercles ; 2 à la surface, juste au-dessus ; 3 sur le trait incliné qui descend de la surface ; 4 sur les cercles.",
-            "caption": "Légende la coupe du séisme"
+            "caption": "Légende la coupe du séisme",
+            "sketch": true
           },
           "pairs": [
             {
@@ -1281,7 +1283,8 @@ window.registerPack({
               }
             ],
             "alt": "Coupe d'un séisme numérotée de 1 à 7 : 1 les flèches des forces de chaque côté ; 2 la faille sous le foyer ; 3 le foyer ; 4 les cercles des ondes ; 5 l'épicentre ; 6 la maison la plus proche ; 7 une flèche le long de la surface, qui part de l'épicentre vers le loin.",
-            "caption": "L'origine d'un séisme, étape par étape"
+            "caption": "L'origine d'un séisme, étape par étape",
+            "sketch": true
           }
         ]
       },
@@ -1713,7 +1716,8 @@ window.registerPack({
               }
             ],
             "alt": "Coupe d'un séisme numérotée de 1 à 7 : 1 les flèches des forces de chaque côté ; 2 la faille sous le foyer ; 3 le foyer ; 4 les cercles des ondes ; 5 l'épicentre ; 6 la maison la plus proche ; 7 une flèche le long de la surface, qui part de l'épicentre vers le loin.",
-            "caption": "L'origine d'un séisme, étape par étape"
+            "caption": "L'origine d'un séisme, étape par étape",
+            "sketch": true
           },
           "options": [
             "L'intensité qui diminue en s'éloignant de l'épicentre",
@@ -2123,7 +2127,8 @@ window.registerPack({
               }
             ],
             "alt": "Bloc-diagramme d'un séisme : la face avant est une coupe du sous-sol, le dessus est la surface du sol avec des maisons. 1 : au centre des cercles, sur le trait incliné ; 2 : à la surface, juste au-dessus ; 3 : le trait incliné qui coupe le bloc ; 4 : les cercles ; 5 : les flèches de chaque côté.",
-            "caption": "Bloc-diagramme d'un séisme à légender"
+            "caption": "Bloc-diagramme d'un séisme à légender",
+            "sketch": true
           },
           "pairs": [
             {
@@ -2548,7 +2553,8 @@ window.registerPack({
               }
             ],
             "alt": "Bloc-diagramme d'un séisme : la face avant est une coupe du sous-sol, le dessus est la surface du sol avec des maisons. 1 : au centre des cercles, sur le trait incliné ; 2 : à la surface, juste au-dessus ; 3 : le trait incliné qui coupe le bloc ; 4 : les cercles ; 5 : les flèches de chaque côté.",
-            "caption": "Bloc-diagramme d'un séisme à légender"
+            "caption": "Bloc-diagramme d'un séisme à légender",
+            "sketch": true
           },
           "options": [
             "Une coupe du sous-sol, comme le schéma de la leçon",
@@ -3078,7 +3084,8 @@ window.registerPack({
               }
             ],
             "alt": "Deux volcans. A : un volcan large et aplati ; de la lave rouge s'écoule en longues coulées sur ses deux pentes. B : un volcan pentu ; au sommet, une bosse de lave bouche le cratère, et un nuage de cendres et de gaz très chauds dévale la pente.",
-            "caption": "Deux volcans, deux types d'éruptions"
+            "caption": "Deux volcans, deux types d'éruptions",
+            "sketch": true
           },
           "options": [
             "Le volcan A",
@@ -3410,7 +3417,8 @@ window.registerPack({
               }
             ],
             "alt": "Deux volcans. A : un volcan large et aplati ; de la lave rouge s'écoule en longues coulées sur ses deux pentes. B : un volcan pentu ; au sommet, une bosse de lave bouche le cratère, et un nuage de cendres et de gaz très chauds dévale la pente.",
-            "caption": "Deux volcans, deux types d'éruptions"
+            "caption": "Deux volcans, deux types d'éruptions",
+            "sketch": true
           },
           "options": [
             "En nuée ardente",
@@ -4173,7 +4181,8 @@ window.registerPack({
               }
             ],
             "alt": "Coupe sous un volcan : en bas, la zone de fusion partielle (70 à 200 km de profondeur), où se forment des gouttes de magma ; des failles les font remonter jusqu'à la chambre magmatique (5 à 10 km) ; de là, le magma monte par la cheminée jusqu'au cratère de l'édifice volcanique.",
-            "caption": "D'où vient la lave ? (schéma non à l'échelle)"
+            "caption": "D'où vient la lave ? (schéma non à l'échelle)",
+            "sketch": true
           }
         ]
       },
@@ -4788,7 +4797,8 @@ window.registerPack({
               }
             ],
             "alt": "Coupe sous un volcan à légender : 1 le relief du volcan ; 2 le conduit étroit qui monte jusqu'au cratère ; 3 la poche de magma ; 4 les cassures sous la poche ; 5 la couche profonde où se forment des gouttes de magma.",
-            "caption": "Légende la coupe du volcan (non à l'échelle)"
+            "caption": "Légende la coupe du volcan (non à l'échelle)",
+            "sketch": true
           },
           "pairs": [
             {
@@ -5448,7 +5458,8 @@ window.registerPack({
               }
             ],
             "alt": "Bloc-diagramme d'un volcan, coupé par le milieu : 1 une poche de magma à quelques kilomètres sous le volcan ; 2 le conduit qui monte de la poche jusqu'au cratère ; 3 le relief du volcan, au-dessus du sol ; 4 la couche profonde où se forment des gouttes de magma.",
-            "caption": "Bloc-diagramme d'un volcan à légender"
+            "caption": "Bloc-diagramme d'un volcan à légender",
+            "sketch": true
           },
           "pairs": [
             {
@@ -6164,7 +6175,8 @@ window.registerPack({
               }
             ],
             "alt": "Bloc-diagramme d'un volcan, coupé par le milieu : 1 une poche de magma à quelques kilomètres sous le volcan ; 2 le conduit qui monte de la poche jusqu'au cratère ; 3 le relief du volcan, au-dessus du sol ; 4 la couche profonde où se forment des gouttes de magma.",
-            "caption": "Bloc-diagramme d'un volcan à légender"
+            "caption": "Bloc-diagramme d'un volcan à légender",
+            "sketch": true
           },
           "options": [
             "Nulle part : elles sont cachées",
@@ -11123,7 +11135,8 @@ window.registerPack({
               }
             ],
             "alt": "Carte mentale du risque : l'aléa (séismes, éruptions, cendres, coulées) et les enjeux (population, cultures, bâtiments, avions) augmentent tous deux le risque. Risque = aléa × enjeux : sans enjeux, pas de risque.",
-            "caption": "Carte mentale du risque"
+            "caption": "Carte mentale du risque",
+            "sketch": true
           }
         ]
       },
@@ -11421,7 +11434,8 @@ window.registerPack({
               }
             ],
             "alt": "Carte mentale du risque : 1 (séismes, éruptions, cendres, coulées) et 2 (population, cultures, bâtiments, avions) mènent tous deux, avec un signe +, à 3.",
-            "caption": "Carte mentale du risque"
+            "caption": "Carte mentale du risque",
+            "sketch": true
           },
           "pairs": [
             {
@@ -12192,7 +12206,8 @@ window.registerPack({
               }
             ],
             "alt": "Carte mentale : l'aléa et les enjeux augmentent le risque (+) ; la prévention le diminue (−). La surveillance (sismomètre, GPS, caméra, gaz, lave) permet la prévision, qui aide la prévention. La prévention regroupe la protection (évacuation, accès interdit) et l'atténuation (parasismique, casque).",
-            "caption": "Réduire le risque"
+            "caption": "Réduire le risque",
+            "sketch": true
           }
         ]
       },
@@ -12836,7 +12851,8 @@ window.registerPack({
               }
             ],
             "alt": "Carte mentale à compléter : l'aléa et les enjeux augmentent le risque (+) ; 2 le diminue (−). La surveillance (sismomètre, GPS, caméra, gaz, lave) mène à 1, qui mène à 2. 3 (évacuation, accès interdit) et 4 (parasismique, casque) mènent aussi à 2.",
-            "caption": "Complète la carte mentale"
+            "caption": "Complète la carte mentale",
+            "sketch": true
           },
           "pairs": [
             {

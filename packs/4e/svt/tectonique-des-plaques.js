@@ -372,7 +372,8 @@ window.registerPack({
                 "line": "hl",
                 "label": "base de la lithosphère"
               }
-            ]
+            ],
+            "sketch": true
           }
         ]
       },
@@ -769,7 +770,8 @@ window.registerPack({
                 "arrow": "plain",
                 "label": "épaisseur de la lithosphère"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -1239,7 +1241,8 @@ window.registerPack({
                 "line": "hl",
                 "label": "base de la lithosphère"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -2955,7 +2958,8 @@ window.registerPack({
                 "line": "dashed",
                 "label": "axe de la dorsale (sous l'eau)"
               }
-            ]
+            ],
+            "sketch": true
           },
           {
             "w": 16,
@@ -6132,7 +6136,8 @@ window.registerPack({
               }
             ],
             "alt": "Coupe d'une dorsale : au milieu, le magma monte de l'asthénosphère et forme du basalte ; de chaque côté, la lithosphère s'écarte (flèches vers l'extérieur).",
-            "caption": "Légende la coupe de la dorsale"
+            "caption": "Légende la coupe de la dorsale",
+            "sketch": true
           }
         },
         {
@@ -6662,7 +6667,8 @@ window.registerPack({
                 "arrow": "hl",
                 "label": "enfoncement de la plaque"
               }
-            ]
+            ],
+            "sketch": true
           }
         ]
       },
@@ -7327,7 +7333,8 @@ window.registerPack({
                 "arrow": "hl",
                 "label": "enfoncement de la plaque"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -7805,7 +7812,8 @@ window.registerPack({
                 "arrow": "hl",
                 "label": "enfoncement de la plaque"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -8494,7 +8502,8 @@ window.registerPack({
                 "arrow": "hl",
                 "label": "enfoncement de la plaque"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -8936,7 +8945,8 @@ window.registerPack({
                 "arrow": "hl",
                 "label": "enfoncement de la plaque"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -9328,7 +9338,8 @@ window.registerPack({
                 "line": "hl",
                 "label": "base de la lithosphère"
               }
-            ]
+            ],
+            "sketch": true
           }
         ]
       },
@@ -9950,7 +9961,8 @@ window.registerPack({
                 "line": "dashed",
                 "label": "faille"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -10402,7 +10414,8 @@ window.registerPack({
               }
             ],
             "alt": "Coupe : en haut, la lithosphère, découpée en deux plaques ; dessous, l'asthénosphère ; tout en bas, la chaleur venue du centre de la Terre. Dans l'asthénosphère, deux boucles de flèches : les roches chaudes montent au milieu et partent sur les côtés, les roches refroidies descendent sur les bords et reviennent en bas. Au-dessus, les deux plaques s'écartent.",
-            "caption": "Les cellules de convection (schéma non à l'échelle)"
+            "caption": "Les cellules de convection (schéma non à l'échelle)",
+            "sketch": true
           }
         ]
       },
@@ -10846,7 +10859,8 @@ window.registerPack({
               }
             ],
             "alt": "Coupe à légender : 1 la couche du haut, découpée au milieu ; 2 la couche du dessous ; 3 les flèches qui montent au milieu ; 4 les flèches qui descendent sur les bords ; 5 les flèches du haut, qui s'écartent du milieu. En bas, la chaleur venue du centre de la Terre.",
-            "caption": "Légende la coupe"
+            "caption": "Légende la coupe",
+            "sketch": true
           },
           "pairs": [
             {
@@ -11307,7 +11321,8 @@ window.registerPack({
               }
             ],
             "alt": "Bloc-diagramme à légender. Le dessus est le fond de l'océan ; 4 : un trait au milieu du dessus, de part et d'autre duquel deux flèches s'écartent. Face avant : 1 la couche du haut, rigide ; 2 la couche du dessous, aussi visible sur la face de droite ; 3 une boucle de flèches dans cette couche (montée au milieu, descente sur le bord).",
-            "caption": "Bloc-diagramme à légender"
+            "caption": "Bloc-diagramme à légender",
+            "sketch": true
           },
           "pairs": [
             {
@@ -11863,7 +11878,8 @@ window.registerPack({
                 "arrow": "hl",
                 "label": "enfoncement de la plaque"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -12588,7 +12604,8 @@ window.registerPack({
               }
             ],
             "alt": "Bloc-diagramme d'une dorsale, entre deux continents : de face, la lithosphère (plus fine sous la dorsale) sur l'asthénosphère ; au milieu, le magma monte d'une poche dans l'asthénosphère jusqu'à l'axe de la dorsale, où il forme du basalte ; de chaque côté, la lithosphère s'écarte.",
-            "caption": "Légende le bloc-diagramme de la dorsale"
+            "caption": "Légende le bloc-diagramme de la dorsale",
+            "sketch": true
           }
         },
         {
@@ -13329,7 +13346,8 @@ window.registerPack({
               }
             ],
             "alt": "Bloc-diagramme d'une dorsale, entre deux continents : de face, la lithosphère (plus fine sous la dorsale) sur l'asthénosphère ; au milieu, le magma monte d'une poche dans l'asthénosphère jusqu'à l'axe de la dorsale, où il forme du basalte ; de chaque côté, la lithosphère s'écarte.",
-            "caption": "Légende le bloc-diagramme de la dorsale"
+            "caption": "Légende le bloc-diagramme de la dorsale",
+            "sketch": true
           }
         },
         {
@@ -14078,7 +14096,8 @@ window.registerPack({
                 "line": "dashed",
                 "label": "axe de la dorsale (sous l'eau)"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -14496,7 +14515,8 @@ window.registerPack({
                 "arrow": "hl",
                 "label": "enfoncement de la plaque"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -15491,7 +15511,8 @@ window.registerPack({
                 "arrow": "hl",
                 "label": "enfoncement de la plaque"
               }
-            ]
+            ],
+            "sketch": true
           }
         },
         {
@@ -16221,7 +16242,8 @@ window.registerPack({
               }
             ],
             "alt": "Bloc-diagramme d'une dorsale, entre deux continents : de face, la lithosphère (plus fine sous la dorsale) sur l'asthénosphère ; au milieu, le magma monte d'une poche dans l'asthénosphère jusqu'à l'axe de la dorsale, où il forme du basalte ; de chaque côté, la lithosphère s'écarte.",
-            "caption": "Légende le bloc-diagramme de la dorsale"
+            "caption": "Légende le bloc-diagramme de la dorsale",
+            "sketch": true
           }
         },
         {
