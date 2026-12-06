@@ -257,304 +257,35 @@ window.registerPack({
         ],
         "figures": [
           {
-            "w": 12,
-            "h": 8,
-            "points": {
-              "p1": [
-                0.5,
-                0.2,
-                "hidden"
+            "chain": {
+              "blocks": [
+                {
+                  "label": "Partie commande",
+                  "detail": "le cerveau : programme",
+                  "icon": "🧠"
+                },
+                {
+                  "label": "Interface programmable",
+                  "detail": "le « traducteur »",
+                  "icon": "🔌"
+                },
+                {
+                  "label": "Partie opérative",
+                  "detail": "capteurs et actionneurs",
+                  "icon": "⚙️"
+                }
               ],
-              "p2": [
-                10.3,
-                0.2,
-                "hidden"
-              ],
-              "p3": [
-                10.3,
-                2,
-                "hidden"
-              ],
-              "p4": [
-                0.5,
-                2,
-                "hidden"
-              ],
-              "p5": [
-                0.5,
-                3.1,
-                "hidden"
-              ],
-              "p6": [
-                10.3,
-                3.1,
-                "hidden"
-              ],
-              "p7": [
-                10.3,
-                4.9,
-                "hidden"
-              ],
-              "p8": [
-                0.5,
-                4.9,
-                "hidden"
-              ],
-              "p9": [
-                0.5,
-                6,
-                "hidden"
-              ],
-              "p10": [
-                10.3,
-                6,
-                "hidden"
-              ],
-              "p11": [
-                10.3,
-                7.8,
-                "hidden"
-              ],
-              "p12": [
-                0.5,
-                7.8,
-                "hidden"
-              ],
-              "p13": [
-                3.9,
-                2,
-                "hidden"
-              ],
-              "p14": [
-                3.9,
-                3.1,
-                "hidden"
-              ],
-              "p15": [
-                6.9,
-                3.1,
-                "hidden"
-              ],
-              "p16": [
-                6.9,
-                2,
-                "hidden"
-              ],
-              "p17": [
-                3.9,
-                4.9,
-                "hidden"
-              ],
-              "p18": [
-                3.9,
-                6,
-                "hidden"
-              ],
-              "p19": [
-                6.9,
-                6,
-                "hidden"
-              ],
-              "p20": [
-                6.9,
-                4.9,
-                "hidden"
-              ],
-              "p21": [
-                5.4,
-                0.75,
-                "hidden"
-              ],
-              "p22": [
-                5.4,
-                1.45,
-                "hidden"
-              ],
-              "p23": [
-                5.4,
-                3.65,
-                "hidden"
-              ],
-              "p24": [
-                5.4,
-                4.35,
-                "hidden"
-              ],
-              "p25": [
-                5.4,
-                6.55,
-                "hidden"
-              ],
-              "p26": [
-                5.4,
-                7.25,
-                "hidden"
+              "links": [
+                {
+                  "down": true,
+                  "up": true
+                },
+                {
+                  "down": true,
+                  "up": true
+                }
               ]
             },
-            "draw": [
-              {
-                "area": [
-                  "p1",
-                  "p2",
-                  "p3",
-                  "p4"
-                ],
-                "fill": "blue"
-              },
-              {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p1"
-                ]
-              },
-              {
-                "area": [
-                  "p5",
-                  "p6",
-                  "p7",
-                  "p8"
-                ],
-                "fill": "sand"
-              },
-              {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
-              },
-              {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p5"
-                ]
-              },
-              {
-                "area": [
-                  "p9",
-                  "p10",
-                  "p11",
-                  "p12"
-                ],
-                "fill": "green"
-              },
-              {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
-              },
-              {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p12"
-                ]
-              },
-              {
-                "segment": [
-                  "p12",
-                  "p9"
-                ]
-              },
-              {
-                "arrow": [
-                  "p13",
-                  "p14"
-                ]
-              },
-              {
-                "arrow": [
-                  "p15",
-                  "p16"
-                ]
-              },
-              {
-                "arrow": [
-                  "p17",
-                  "p18"
-                ]
-              },
-              {
-                "arrow": [
-                  "p19",
-                  "p20"
-                ]
-              },
-              {
-                "note": [
-                  "p21"
-                ],
-                "label": "Partie commande",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p22"
-                ],
-                "label": "le cerveau : programme"
-              },
-              {
-                "note": [
-                  "p23"
-                ],
-                "label": "Interface programmable",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p24"
-                ],
-                "label": "le « traducteur »"
-              },
-              {
-                "note": [
-                  "p25"
-                ],
-                "label": "Partie opérative",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p26"
-                ],
-                "label": "capteurs et actionneurs"
-              }
-            ],
             "alt": "Trois blocs reliés par des flèches dans les deux sens : la partie commande (le cerveau, avec le programme), l'interface programmable (le traducteur), la partie opérative (capteurs et actionneurs)."
           }
         ]
@@ -641,293 +372,31 @@ window.registerPack({
           "type": "mcq",
           "prompt": "Sur le schéma, que représente le bloc 2 ?",
           "figure": {
-            "w": 12,
-            "h": 8,
-            "points": {
-              "p1": [
-                0.5,
-                0.2,
-                "hidden"
+            "chain": {
+              "blocks": [
+                {
+                  "label": "1",
+                  "detail": "programme"
+                },
+                {
+                  "label": "2"
+                },
+                {
+                  "label": "3",
+                  "detail": "capteurs et actionneurs"
+                }
               ],
-              "p2": [
-                10.3,
-                0.2,
-                "hidden"
-              ],
-              "p3": [
-                10.3,
-                2,
-                "hidden"
-              ],
-              "p4": [
-                0.5,
-                2,
-                "hidden"
-              ],
-              "p5": [
-                0.5,
-                3.1,
-                "hidden"
-              ],
-              "p6": [
-                10.3,
-                3.1,
-                "hidden"
-              ],
-              "p7": [
-                10.3,
-                4.9,
-                "hidden"
-              ],
-              "p8": [
-                0.5,
-                4.9,
-                "hidden"
-              ],
-              "p9": [
-                0.5,
-                6,
-                "hidden"
-              ],
-              "p10": [
-                10.3,
-                6,
-                "hidden"
-              ],
-              "p11": [
-                10.3,
-                7.8,
-                "hidden"
-              ],
-              "p12": [
-                0.5,
-                7.8,
-                "hidden"
-              ],
-              "p13": [
-                3.9,
-                2,
-                "hidden"
-              ],
-              "p14": [
-                3.9,
-                3.1,
-                "hidden"
-              ],
-              "p15": [
-                6.9,
-                3.1,
-                "hidden"
-              ],
-              "p16": [
-                6.9,
-                2,
-                "hidden"
-              ],
-              "p17": [
-                3.9,
-                4.9,
-                "hidden"
-              ],
-              "p18": [
-                3.9,
-                6,
-                "hidden"
-              ],
-              "p19": [
-                6.9,
-                6,
-                "hidden"
-              ],
-              "p20": [
-                6.9,
-                4.9,
-                "hidden"
-              ],
-              "p21": [
-                5.4,
-                0.75,
-                "hidden"
-              ],
-              "p22": [
-                5.4,
-                1.45,
-                "hidden"
-              ],
-              "p23": [
-                5.4,
-                4,
-                "hidden"
-              ],
-              "p24": [
-                5.4,
-                6.55,
-                "hidden"
-              ],
-              "p25": [
-                5.4,
-                7.25,
-                "hidden"
+              "links": [
+                {
+                  "down": true,
+                  "up": true
+                },
+                {
+                  "down": true,
+                  "up": true
+                }
               ]
             },
-            "draw": [
-              {
-                "area": [
-                  "p1",
-                  "p2",
-                  "p3",
-                  "p4"
-                ],
-                "fill": "blue"
-              },
-              {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p1"
-                ]
-              },
-              {
-                "area": [
-                  "p5",
-                  "p6",
-                  "p7",
-                  "p8"
-                ],
-                "fill": "sand"
-              },
-              {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
-              },
-              {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p5"
-                ]
-              },
-              {
-                "area": [
-                  "p9",
-                  "p10",
-                  "p11",
-                  "p12"
-                ],
-                "fill": "green"
-              },
-              {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
-              },
-              {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p12"
-                ]
-              },
-              {
-                "segment": [
-                  "p12",
-                  "p9"
-                ]
-              },
-              {
-                "arrow": [
-                  "p13",
-                  "p14"
-                ]
-              },
-              {
-                "arrow": [
-                  "p15",
-                  "p16"
-                ]
-              },
-              {
-                "arrow": [
-                  "p17",
-                  "p18"
-                ]
-              },
-              {
-                "arrow": [
-                  "p19",
-                  "p20"
-                ]
-              },
-              {
-                "note": [
-                  "p21"
-                ],
-                "label": "1",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p22"
-                ],
-                "label": "programme"
-              },
-              {
-                "note": [
-                  "p23"
-                ],
-                "label": "2",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p24"
-                ],
-                "label": "3",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p25"
-                ],
-                "label": "capteurs et actionneurs"
-              }
-            ],
             "alt": "Trois blocs l'un sous l'autre, reliés par des flèches dans les deux sens : le bloc 1 contient le programme, le bloc 3 les capteurs et les actionneurs, le bloc 2 est entre les deux."
           },
           "options": [
@@ -1101,401 +570,362 @@ window.registerPack({
         "figures": [
           {
             "w": 14,
-            "h": 5.6,
+            "h": 5.3,
             "points": {
-              "p1": [
-                0.5,
-                1.5,
+              "e1": [
+                0.6,
+                1.3,
                 "hidden"
               ],
-              "p2": [
-                3.5,
-                1.5,
+              "e2": [
+                3.6,
+                1.3,
                 "hidden"
               ],
-              "p3": [
-                3.5,
-                4.2,
+              "e3": [
+                3.6,
+                3.9,
                 "hidden"
               ],
-              "p4": [
-                0.5,
-                4.2,
+              "e4": [
+                0.6,
+                3.9,
                 "hidden"
               ],
-              "p5": [
-                10.5,
-                1.5,
+              "r1": [
+                10.4,
+                1.3,
                 "hidden"
               ],
-              "p6": [
-                13.5,
-                1.5,
+              "r2": [
+                13.4,
+                1.3,
                 "hidden"
               ],
-              "p7": [
-                13.5,
-                4.2,
+              "r3": [
+                13.4,
+                3.9,
                 "hidden"
               ],
-              "p8": [
-                10.5,
-                4.2,
+              "r4": [
+                10.4,
+                3.9,
                 "hidden"
               ],
-              "p9": [
-                3.5,
-                2.3,
+              "le": [
+                3.6,
+                2.6,
                 "hidden"
               ],
-              "p10": [
-                10.5,
-                2.3,
+              "le2": [
+                3.94,
+                2.6,
                 "hidden"
               ],
-              "p11": [
-                2,
-                0.8,
+              "lr": [
+                10.4,
+                2.6,
                 "hidden"
               ],
-              "p12": [
-                12,
-                0.8,
+              "lr2": [
+                10.74,
+                2.6,
                 "hidden"
               ],
-              "p13": [
+              "b0": [
+                4,
+                2.6,
+                "hidden"
+              ],
+              "b1": [
+                10,
+                2.6,
+                "hidden"
+              ],
+              "te": [
+                2.1,
+                0.55,
+                "hidden"
+              ],
+              "tr": [
+                11.9,
+                0.55,
+                "hidden"
+              ],
+              "tf": [
                 7,
-                1.65,
+                2,
                 "hidden"
               ]
             },
             "draw": [
               {
                 "area": [
-                  "p1",
-                  "p2",
-                  "p3",
-                  "p4"
+                  "e1",
+                  "e2",
+                  "e3",
+                  "e4"
                 ],
-                "fill": "grey"
-              },
-              {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p1"
-                ]
+                "fill": "dark",
+                "round": true
               },
               {
                 "area": [
-                  "p5",
-                  "p6",
-                  "p7",
-                  "p8"
+                  "r1",
+                  "r2",
+                  "r3",
+                  "r4"
                 ],
-                "fill": "grey"
+                "fill": "dark",
+                "round": true
               },
               {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
+                "circle": [
+                  "le",
+                  "le2"
+                ],
+                "fill": "red",
+                "light": true
               },
               {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p5"
-                ]
+                "circle": [
+                  "lr",
+                  "lr2"
+                ],
+                "fill": "yellow",
+                "light": true
               },
               {
                 "arrow": [
-                  "p9",
-                  "p10"
+                  "b0",
+                  "b1"
                 ],
-                "dashed": true,
-                "hl": true
+                "light": true
               },
               {
                 "note": [
-                  "p11"
+                  "te"
                 ],
-                "label": "Émetteur"
+                "label": "Émetteur",
+                "pill": true
               },
               {
                 "note": [
-                  "p12"
+                  "tr"
                 ],
-                "label": "Récepteur"
+                "label": "Récepteur",
+                "pill": true
               },
               {
                 "note": [
-                  "p13"
+                  "tf"
                 ],
                 "label": "faisceau de lumière"
               }
             ],
             "alt": "Cellule photoélectrique : l'émetteur, à gauche, envoie un faisceau de lumière qui arrive au récepteur, à droite.",
-            "caption": "Rien ne coupe le faisceau : pas d'objet."
+            "caption": "Rien ne coupe le faisceau : pas d'objet.",
+            "sketch": true
           },
           {
             "w": 14,
-            "h": 5.6,
+            "h": 5.3,
             "points": {
-              "p1": [
-                0.5,
-                1.5,
+              "e1": [
+                0.6,
+                1.3,
                 "hidden"
               ],
-              "p2": [
-                3.5,
-                1.5,
+              "e2": [
+                3.6,
+                1.3,
                 "hidden"
               ],
-              "p3": [
-                3.5,
-                4.2,
+              "e3": [
+                3.6,
+                3.9,
                 "hidden"
               ],
-              "p4": [
-                0.5,
-                4.2,
+              "e4": [
+                0.6,
+                3.9,
                 "hidden"
               ],
-              "p5": [
-                10.5,
-                1.5,
+              "r1": [
+                10.4,
+                1.3,
                 "hidden"
               ],
-              "p6": [
-                13.5,
-                1.5,
+              "r2": [
+                13.4,
+                1.3,
                 "hidden"
               ],
-              "p7": [
-                13.5,
-                4.2,
+              "r3": [
+                13.4,
+                3.9,
                 "hidden"
               ],
-              "p8": [
-                10.5,
-                4.2,
+              "r4": [
+                10.4,
+                3.9,
                 "hidden"
               ],
-              "p9": [
-                6.6,
-                1.5,
+              "le": [
+                3.6,
+                2.6,
                 "hidden"
               ],
-              "p10": [
-                7.8,
-                1.5,
+              "le2": [
+                3.94,
+                2.6,
                 "hidden"
               ],
-              "p11": [
-                7.8,
-                4.6,
+              "lr": [
+                10.4,
+                2.6,
                 "hidden"
               ],
-              "p12": [
-                6.6,
-                4.6,
+              "lr2": [
+                10.74,
+                2.6,
                 "hidden"
               ],
-              "p13": [
-                3.5,
-                2.3,
+              "b0": [
+                4,
+                2.6,
                 "hidden"
               ],
-              "p14": [
-                6.6,
-                2.3,
+              "b1": [
+                7.15,
+                2.6,
                 "hidden"
               ],
-              "p15": [
-                2,
-                0.8,
-                "hidden"
-              ],
-              "p16": [
-                12,
-                0.8,
-                "hidden"
-              ],
-              "p17": [
-                5.05,
-                1.65,
-                "hidden"
-              ],
-              "p18": [
+              "o1": [
                 7.2,
-                5.15,
+                0.9,
+                "hidden"
+              ],
+              "o2": [
+                8.4,
+                0.9,
+                "hidden"
+              ],
+              "o3": [
+                8.4,
+                4.3,
+                "hidden"
+              ],
+              "o4": [
+                7.2,
+                4.3,
+                "hidden"
+              ],
+              "te": [
+                2.1,
+                0.55,
+                "hidden"
+              ],
+              "tr": [
+                11.9,
+                0.55,
+                "hidden"
+              ],
+              "tf": [
+                5.6,
+                2,
+                "hidden"
+              ],
+              "to": [
+                7.8,
+                4.8,
                 "hidden"
               ]
             },
             "draw": [
               {
                 "area": [
-                  "p1",
-                  "p2",
-                  "p3",
-                  "p4"
+                  "e1",
+                  "e2",
+                  "e3",
+                  "e4"
                 ],
-                "fill": "grey"
-              },
-              {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p1"
-                ]
+                "fill": "dark",
+                "round": true
               },
               {
                 "area": [
-                  "p5",
-                  "p6",
-                  "p7",
-                  "p8"
+                  "r1",
+                  "r2",
+                  "r3",
+                  "r4"
                 ],
-                "fill": "grey"
-              },
-              {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
-              },
-              {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p5"
-                ]
+                "fill": "dark",
+                "round": true
               },
               {
                 "area": [
-                  "p9",
-                  "p10",
-                  "p11",
-                  "p12"
+                  "o1",
+                  "o2",
+                  "o3",
+                  "o4"
                 ],
-                "fill": "brown"
+                "fill": "brown",
+                "round": true
               },
               {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
+                "circle": [
+                  "le",
+                  "le2"
+                ],
+                "fill": "red",
+                "light": true
               },
               {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p12"
-                ]
-              },
-              {
-                "segment": [
-                  "p12",
-                  "p9"
-                ]
+                "circle": [
+                  "lr",
+                  "lr2"
+                ],
+                "fill": "grey"
               },
               {
                 "arrow": [
-                  "p13",
-                  "p14"
+                  "b0",
+                  "b1"
                 ],
-                "dashed": true,
-                "hl": true
+                "light": true
               },
               {
                 "note": [
-                  "p15"
+                  "te"
                 ],
-                "label": "Émetteur"
+                "label": "Émetteur",
+                "pill": true
               },
               {
                 "note": [
-                  "p16"
+                  "tr"
                 ],
-                "label": "Récepteur"
+                "label": "Récepteur",
+                "pill": true
               },
               {
                 "note": [
-                  "p17"
+                  "tf"
                 ],
                 "label": "faisceau"
               },
               {
                 "note": [
-                  "p18"
+                  "to"
                 ],
-                "label": "Objet"
+                "label": "Objet",
+                "pill": true
               }
             ],
             "alt": "Cellule photoélectrique : l'émetteur, à gauche, envoie un faisceau de lumière ; un objet coupe le faisceau, qui n'arrive plus au récepteur, à droite.",
-            "caption": "Un objet coupe le faisceau : il est détecté."
+            "caption": "Un objet coupe le faisceau : il est détecté.",
+            "sketch": true
           }
         ]
       },
@@ -1547,237 +977,203 @@ window.registerPack({
           "prompt": "Relie chaque numéro du schéma à son nom.",
           "figure": {
             "w": 14,
-            "h": 5.6,
+            "h": 5.3,
             "points": {
-              "p1": [
-                0.5,
-                1.5,
+              "e1": [
+                0.6,
+                1.3,
                 "hidden"
               ],
-              "p2": [
-                3.5,
-                1.5,
+              "e2": [
+                3.6,
+                1.3,
                 "hidden"
               ],
-              "p3": [
-                3.5,
-                4.2,
+              "e3": [
+                3.6,
+                3.9,
                 "hidden"
               ],
-              "p4": [
-                0.5,
-                4.2,
+              "e4": [
+                0.6,
+                3.9,
                 "hidden"
               ],
-              "p5": [
-                10.5,
-                1.5,
+              "r1": [
+                10.4,
+                1.3,
                 "hidden"
               ],
-              "p6": [
-                13.5,
-                1.5,
+              "r2": [
+                13.4,
+                1.3,
                 "hidden"
               ],
-              "p7": [
-                13.5,
-                4.2,
+              "r3": [
+                13.4,
+                3.9,
                 "hidden"
               ],
-              "p8": [
-                10.5,
-                4.2,
+              "r4": [
+                10.4,
+                3.9,
                 "hidden"
               ],
-              "p9": [
-                6.6,
-                1.5,
+              "le": [
+                3.6,
+                2.6,
                 "hidden"
               ],
-              "p10": [
-                7.8,
-                1.5,
+              "le2": [
+                3.94,
+                2.6,
                 "hidden"
               ],
-              "p11": [
-                7.8,
-                4.6,
+              "lr": [
+                10.4,
+                2.6,
                 "hidden"
               ],
-              "p12": [
-                6.6,
-                4.6,
+              "lr2": [
+                10.74,
+                2.6,
                 "hidden"
               ],
-              "p13": [
-                3.5,
-                2.3,
+              "b0": [
+                4,
+                2.6,
                 "hidden"
               ],
-              "p14": [
-                6.6,
-                2.3,
+              "b1": [
+                7.15,
+                2.6,
                 "hidden"
               ],
-              "p15": [
-                2,
-                2.9,
-                "hidden"
-              ],
-              "p16": [
-                5.05,
-                1.7,
-                "hidden"
-              ],
-              "p17": [
+              "o1": [
                 7.2,
-                3.3,
+                0.9,
                 "hidden"
               ],
-              "p18": [
-                12,
-                2.9,
+              "o2": [
+                8.4,
+                0.9,
+                "hidden"
+              ],
+              "o3": [
+                8.4,
+                4.3,
+                "hidden"
+              ],
+              "o4": [
+                7.2,
+                4.3,
+                "hidden"
+              ],
+              "n1": [
+                2.1,
+                2.6,
+                "hidden"
+              ],
+              "n2": [
+                5.6,
+                1.95,
+                "hidden"
+              ],
+              "n3": [
+                7.8,
+                2.6,
+                "hidden"
+              ],
+              "n4": [
+                11.9,
+                2.6,
                 "hidden"
               ]
             },
             "draw": [
               {
                 "area": [
-                  "p1",
-                  "p2",
-                  "p3",
-                  "p4"
+                  "e1",
+                  "e2",
+                  "e3",
+                  "e4"
                 ],
-                "fill": "grey"
-              },
-              {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p1"
-                ]
+                "fill": "dark",
+                "round": true
               },
               {
                 "area": [
-                  "p5",
-                  "p6",
-                  "p7",
-                  "p8"
+                  "r1",
+                  "r2",
+                  "r3",
+                  "r4"
                 ],
-                "fill": "grey"
-              },
-              {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
-              },
-              {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p5"
-                ]
+                "fill": "dark",
+                "round": true
               },
               {
                 "area": [
-                  "p9",
-                  "p10",
-                  "p11",
-                  "p12"
+                  "o1",
+                  "o2",
+                  "o3",
+                  "o4"
                 ],
-                "fill": "brown"
+                "fill": "brown",
+                "round": true
               },
               {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
+                "circle": [
+                  "le",
+                  "le2"
+                ],
+                "fill": "red",
+                "light": true
               },
               {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p12"
-                ]
-              },
-              {
-                "segment": [
-                  "p12",
-                  "p9"
-                ]
+                "circle": [
+                  "lr",
+                  "lr2"
+                ],
+                "fill": "grey"
               },
               {
                 "arrow": [
-                  "p13",
-                  "p14"
+                  "b0",
+                  "b1"
                 ],
-                "dashed": true,
-                "hl": true
+                "light": true
               },
               {
                 "note": [
-                  "p15"
+                  "n1"
                 ],
                 "label": "1",
-                "hl": true
+                "pill": true
               },
               {
                 "note": [
-                  "p16"
+                  "n2"
                 ],
                 "label": "2",
-                "hl": true
+                "pill": true
               },
               {
                 "note": [
-                  "p17"
+                  "n3"
                 ],
                 "label": "3",
-                "hl": true
+                "pill": true
               },
               {
                 "note": [
-                  "p18"
+                  "n4"
                 ],
                 "label": "4",
-                "hl": true
+                "pill": true
               }
             ],
-            "alt": "Cellule photoélectrique : à gauche le repère 1, un boîtier ; une flèche en pointillés, repère 2, part vers la droite et s'arrête sur un objet, repère 3 ; à droite le repère 4, un autre boîtier."
+            "alt": "Cellule photoélectrique : à gauche le repère 1, un boîtier ; un rayon de lumière, repère 2, part vers la droite et s'arrête sur un objet, repère 3 ; à droite le repère 4, un autre boîtier.",
+            "sketch": true
           },
           "pairs": [
             {
@@ -1805,233 +1201,202 @@ window.registerPack({
           "prompt": "Un objet coupe le faisceau. Que se passe-t-il ?",
           "figure": {
             "w": 14,
-            "h": 5.6,
+            "h": 5.3,
             "points": {
-              "p1": [
-                0.5,
-                1.5,
+              "e1": [
+                0.6,
+                1.3,
                 "hidden"
               ],
-              "p2": [
-                3.5,
-                1.5,
+              "e2": [
+                3.6,
+                1.3,
                 "hidden"
               ],
-              "p3": [
-                3.5,
-                4.2,
+              "e3": [
+                3.6,
+                3.9,
                 "hidden"
               ],
-              "p4": [
-                0.5,
-                4.2,
+              "e4": [
+                0.6,
+                3.9,
                 "hidden"
               ],
-              "p5": [
-                10.5,
-                1.5,
+              "r1": [
+                10.4,
+                1.3,
                 "hidden"
               ],
-              "p6": [
-                13.5,
-                1.5,
+              "r2": [
+                13.4,
+                1.3,
                 "hidden"
               ],
-              "p7": [
-                13.5,
-                4.2,
+              "r3": [
+                13.4,
+                3.9,
                 "hidden"
               ],
-              "p8": [
-                10.5,
-                4.2,
+              "r4": [
+                10.4,
+                3.9,
                 "hidden"
               ],
-              "p9": [
-                6.6,
-                1.5,
+              "le": [
+                3.6,
+                2.6,
                 "hidden"
               ],
-              "p10": [
-                7.8,
-                1.5,
+              "le2": [
+                3.94,
+                2.6,
                 "hidden"
               ],
-              "p11": [
-                7.8,
-                4.6,
+              "lr": [
+                10.4,
+                2.6,
                 "hidden"
               ],
-              "p12": [
-                6.6,
-                4.6,
+              "lr2": [
+                10.74,
+                2.6,
                 "hidden"
               ],
-              "p13": [
-                3.5,
-                2.3,
+              "b0": [
+                4,
+                2.6,
                 "hidden"
               ],
-              "p14": [
-                6.6,
-                2.3,
+              "b1": [
+                7.15,
+                2.6,
                 "hidden"
               ],
-              "p15": [
-                2,
-                0.8,
-                "hidden"
-              ],
-              "p16": [
-                12,
-                0.8,
-                "hidden"
-              ],
-              "p17": [
-                5.05,
-                1.65,
-                "hidden"
-              ],
-              "p18": [
+              "o1": [
                 7.2,
-                5.15,
+                0.9,
+                "hidden"
+              ],
+              "o2": [
+                8.4,
+                0.9,
+                "hidden"
+              ],
+              "o3": [
+                8.4,
+                4.3,
+                "hidden"
+              ],
+              "o4": [
+                7.2,
+                4.3,
+                "hidden"
+              ],
+              "te": [
+                2.1,
+                0.55,
+                "hidden"
+              ],
+              "tr": [
+                11.9,
+                0.55,
+                "hidden"
+              ],
+              "tf": [
+                5.6,
+                2,
+                "hidden"
+              ],
+              "to": [
+                7.8,
+                4.8,
                 "hidden"
               ]
             },
             "draw": [
               {
                 "area": [
-                  "p1",
-                  "p2",
-                  "p3",
-                  "p4"
+                  "e1",
+                  "e2",
+                  "e3",
+                  "e4"
                 ],
-                "fill": "grey"
-              },
-              {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p1"
-                ]
+                "fill": "dark",
+                "round": true
               },
               {
                 "area": [
-                  "p5",
-                  "p6",
-                  "p7",
-                  "p8"
+                  "r1",
+                  "r2",
+                  "r3",
+                  "r4"
                 ],
-                "fill": "grey"
-              },
-              {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
-              },
-              {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p5"
-                ]
+                "fill": "dark",
+                "round": true
               },
               {
                 "area": [
-                  "p9",
-                  "p10",
-                  "p11",
-                  "p12"
+                  "o1",
+                  "o2",
+                  "o3",
+                  "o4"
                 ],
-                "fill": "brown"
+                "fill": "brown",
+                "round": true
               },
               {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
+                "circle": [
+                  "le",
+                  "le2"
+                ],
+                "fill": "red",
+                "light": true
               },
               {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p12"
-                ]
-              },
-              {
-                "segment": [
-                  "p12",
-                  "p9"
-                ]
+                "circle": [
+                  "lr",
+                  "lr2"
+                ],
+                "fill": "grey"
               },
               {
                 "arrow": [
-                  "p13",
-                  "p14"
+                  "b0",
+                  "b1"
                 ],
-                "dashed": true,
-                "hl": true
+                "light": true
               },
               {
                 "note": [
-                  "p15"
+                  "te"
                 ],
-                "label": "Émetteur"
+                "label": "Émetteur",
+                "pill": true
               },
               {
                 "note": [
-                  "p16"
+                  "tr"
                 ],
-                "label": "Récepteur"
+                "label": "Récepteur",
+                "pill": true
               },
               {
                 "note": [
-                  "p17"
+                  "tf"
                 ],
                 "label": "faisceau"
               },
               {
                 "note": [
-                  "p18"
+                  "to"
                 ],
-                "label": "Objet"
+                "label": "Objet",
+                "pill": true
               }
             ],
-            "alt": "Cellule photoélectrique : l'émetteur, à gauche, envoie un faisceau de lumière ; un objet coupe le faisceau, qui n'arrive plus au récepteur, à droite."
+            "alt": "Cellule photoélectrique : l'émetteur, à gauche, envoie un faisceau de lumière ; un objet coupe le faisceau, qui n'arrive plus au récepteur, à droite.",
+            "sketch": true
           },
           "options": [
             "Le récepteur envoie de la lumière à l'émetteur",
@@ -2416,536 +1781,45 @@ window.registerPack({
         ],
         "figures": [
           {
-            "w": 16,
-            "h": 9.4,
-            "points": {
-              "p1": [
-                3,
-                5,
-                "hidden"
+            "chain": {
+              "blocks": [
+                {
+                  "label": "Opérateur",
+                  "icon": "🧑"
+                },
+                {
+                  "label": "Partie commande",
+                  "icon": "🧠"
+                },
+                {
+                  "label": "Partie opérative",
+                  "parts": [
+                    "Actionneur",
+                    "Capteur"
+                  ],
+                  "icon": "⚙️"
+                },
+                {
+                  "label": "Phénomène physique",
+                  "icon": "✨"
+                }
               ],
-              "p2": [
-                13,
-                5,
-                "hidden"
-              ],
-              "p3": [
-                13,
-                6.8,
-                "hidden"
-              ],
-              "p4": [
-                3,
-                6.8,
-                "hidden"
-              ],
-              "p5": [
-                4.5,
-                0.1,
-                "hidden"
-              ],
-              "p6": [
-                11.5,
-                0.1,
-                "hidden"
-              ],
-              "p7": [
-                11.5,
-                1.3,
-                "hidden"
-              ],
-              "p8": [
-                4.5,
-                1.3,
-                "hidden"
-              ],
-              "p9": [
-                3.5,
-                2.7,
-                "hidden"
-              ],
-              "p10": [
-                12.5,
-                2.7,
-                "hidden"
-              ],
-              "p11": [
-                12.5,
-                3.9,
-                "hidden"
-              ],
-              "p12": [
-                3.5,
-                3.9,
-                "hidden"
-              ],
-              "p13": [
-                3.5,
-                5.3,
-                "hidden"
-              ],
-              "p14": [
-                7.5,
-                5.3,
-                "hidden"
-              ],
-              "p15": [
-                7.5,
-                6.5,
-                "hidden"
-              ],
-              "p16": [
-                3.5,
-                6.5,
-                "hidden"
-              ],
-              "p17": [
-                8.5,
-                5.3,
-                "hidden"
-              ],
-              "p18": [
-                12.5,
-                5.3,
-                "hidden"
-              ],
-              "p19": [
-                12.5,
-                6.5,
-                "hidden"
-              ],
-              "p20": [
-                8.5,
-                6.5,
-                "hidden"
-              ],
-              "p21": [
-                3.5,
-                8,
-                "hidden"
-              ],
-              "p22": [
-                12.5,
-                8,
-                "hidden"
-              ],
-              "p23": [
-                12.5,
-                9.2,
-                "hidden"
-              ],
-              "p24": [
-                3.5,
-                9.2,
-                "hidden"
-              ],
-              "p25": [
-                8,
-                0.7,
-                "hidden"
-              ],
-              "p26": [
-                8,
-                3.3,
-                "hidden"
-              ],
-              "p27": [
-                5.5,
-                5.9,
-                "hidden"
-              ],
-              "p28": [
-                10.5,
-                5.9,
-                "hidden"
-              ],
-              "p29": [
-                8,
-                8.6,
-                "hidden"
-              ],
-              "p30": [
-                5.5,
-                1.3,
-                "hidden"
-              ],
-              "p31": [
-                5.5,
-                2.7,
-                "hidden"
-              ],
-              "p32": [
-                5.5,
-                3.9,
-                "hidden"
-              ],
-              "p33": [
-                5.5,
-                5.3,
-                "hidden"
-              ],
-              "p34": [
-                5.5,
-                6.5,
-                "hidden"
-              ],
-              "p35": [
-                5.5,
-                8,
-                "hidden"
-              ],
-              "p36": [
-                10.5,
-                8,
-                "hidden"
-              ],
-              "p37": [
-                10.5,
-                6.5,
-                "hidden"
-              ],
-              "p38": [
-                10.5,
-                5.3,
-                "hidden"
-              ],
-              "p39": [
-                10.5,
-                3.9,
-                "hidden"
-              ],
-              "p40": [
-                10.5,
-                2.7,
-                "hidden"
-              ],
-              "p41": [
-                10.5,
-                1.3,
-                "hidden"
-              ],
-              "p42": [
-                3.79,
-                2,
-                "hidden"
-              ],
-              "p43": [
-                4.3,
-                4.6,
-                "hidden"
-              ],
-              "p44": [
-                3.45,
-                7.25,
-                "hidden"
-              ],
-              "p45": [
-                11.87,
-                2,
-                "hidden"
-              ],
-              "p46": [
-                12.89,
-                4.6,
-                "hidden"
-              ],
-              "p47": [
-                12.38,
-                7.25,
-                "hidden"
+              "links": [
+                {
+                  "down": "consigne",
+                  "up": "signal"
+                },
+                {
+                  "down": "ordre",
+                  "up": "compte rendu"
+                },
+                {
+                  "down": "production",
+                  "up": "détection"
+                }
               ]
             },
-            "draw": [
-              {
-                "area": [
-                  "p1",
-                  "p2",
-                  "p3",
-                  "p4"
-                ],
-                "fill": "green"
-              },
-              {
-                "area": [
-                  "p5",
-                  "p6",
-                  "p7",
-                  "p8"
-                ],
-                "fill": "sand"
-              },
-              {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
-              },
-              {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p5"
-                ]
-              },
-              {
-                "area": [
-                  "p9",
-                  "p10",
-                  "p11",
-                  "p12"
-                ],
-                "fill": "blue"
-              },
-              {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
-              },
-              {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p12"
-                ]
-              },
-              {
-                "segment": [
-                  "p12",
-                  "p9"
-                ]
-              },
-              {
-                "area": [
-                  "p13",
-                  "p14",
-                  "p15",
-                  "p16"
-                ],
-                "fill": "sand"
-              },
-              {
-                "segment": [
-                  "p13",
-                  "p14"
-                ]
-              },
-              {
-                "segment": [
-                  "p14",
-                  "p15"
-                ]
-              },
-              {
-                "segment": [
-                  "p15",
-                  "p16"
-                ]
-              },
-              {
-                "segment": [
-                  "p16",
-                  "p13"
-                ]
-              },
-              {
-                "area": [
-                  "p17",
-                  "p18",
-                  "p19",
-                  "p20"
-                ],
-                "fill": "sand"
-              },
-              {
-                "segment": [
-                  "p17",
-                  "p18"
-                ]
-              },
-              {
-                "segment": [
-                  "p18",
-                  "p19"
-                ]
-              },
-              {
-                "segment": [
-                  "p19",
-                  "p20"
-                ]
-              },
-              {
-                "segment": [
-                  "p20",
-                  "p17"
-                ]
-              },
-              {
-                "area": [
-                  "p21",
-                  "p22",
-                  "p23",
-                  "p24"
-                ],
-                "fill": "orange"
-              },
-              {
-                "segment": [
-                  "p21",
-                  "p22"
-                ]
-              },
-              {
-                "segment": [
-                  "p22",
-                  "p23"
-                ]
-              },
-              {
-                "segment": [
-                  "p23",
-                  "p24"
-                ]
-              },
-              {
-                "segment": [
-                  "p24",
-                  "p21"
-                ]
-              },
-              {
-                "note": [
-                  "p25"
-                ],
-                "label": "Opérateur"
-              },
-              {
-                "note": [
-                  "p26"
-                ],
-                "label": "Partie commande"
-              },
-              {
-                "note": [
-                  "p27"
-                ],
-                "label": "Actionneur"
-              },
-              {
-                "note": [
-                  "p28"
-                ],
-                "label": "Capteur"
-              },
-              {
-                "note": [
-                  "p29"
-                ],
-                "label": "Phénomène physique"
-              },
-              {
-                "arrow": [
-                  "p30",
-                  "p31"
-                ]
-              },
-              {
-                "arrow": [
-                  "p32",
-                  "p33"
-                ]
-              },
-              {
-                "arrow": [
-                  "p34",
-                  "p35"
-                ]
-              },
-              {
-                "arrow": [
-                  "p36",
-                  "p37"
-                ]
-              },
-              {
-                "arrow": [
-                  "p38",
-                  "p39"
-                ]
-              },
-              {
-                "arrow": [
-                  "p40",
-                  "p41"
-                ]
-              },
-              {
-                "note": [
-                  "p42"
-                ],
-                "label": "consigne",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p43"
-                ],
-                "label": "ordre",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p44"
-                ],
-                "label": "production",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p45"
-                ],
-                "label": "signal",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p46"
-                ],
-                "label": "compte rendu",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p47"
-                ],
-                "label": "détection",
-                "hl": true
-              }
-            ],
-            "alt": "Schéma de principe : l'opérateur donne une consigne à la partie commande, qui envoie un ordre à l'actionneur ; l'actionneur produit un phénomène physique ; le capteur le détecte et envoie un compte rendu à la partie commande, qui envoie un signal à l'opérateur.",
-            "legend": [
-              {
-                "fill": "green",
-                "label": "partie opérative"
-              }
-            ]
+            "alt": "Schéma de principe : l'opérateur donne une consigne à la partie commande, qui envoie un ordre à l'actionneur ; l'actionneur produit un phénomène physique ; le capteur le détecte et envoie un compte rendu à la partie commande, qui envoie un signal à l'opérateur."
           }
         ]
       },
@@ -2955,536 +1829,45 @@ window.registerPack({
           "type": "match",
           "prompt": "Relie chaque numéro du schéma à son nom.",
           "figure": {
-            "w": 16,
-            "h": 9.4,
-            "points": {
-              "p1": [
-                3,
-                5,
-                "hidden"
+            "chain": {
+              "blocks": [
+                {
+                  "label": "Opérateur",
+                  "icon": "🧑"
+                },
+                {
+                  "label": "Partie commande",
+                  "icon": "🧠"
+                },
+                {
+                  "label": "Partie opérative",
+                  "parts": [
+                    "Actionneur",
+                    "Capteur"
+                  ],
+                  "icon": "⚙️"
+                },
+                {
+                  "label": "Phénomène physique",
+                  "icon": "✨"
+                }
               ],
-              "p2": [
-                13,
-                5,
-                "hidden"
-              ],
-              "p3": [
-                13,
-                6.8,
-                "hidden"
-              ],
-              "p4": [
-                3,
-                6.8,
-                "hidden"
-              ],
-              "p5": [
-                4.5,
-                0.1,
-                "hidden"
-              ],
-              "p6": [
-                11.5,
-                0.1,
-                "hidden"
-              ],
-              "p7": [
-                11.5,
-                1.3,
-                "hidden"
-              ],
-              "p8": [
-                4.5,
-                1.3,
-                "hidden"
-              ],
-              "p9": [
-                3.5,
-                2.7,
-                "hidden"
-              ],
-              "p10": [
-                12.5,
-                2.7,
-                "hidden"
-              ],
-              "p11": [
-                12.5,
-                3.9,
-                "hidden"
-              ],
-              "p12": [
-                3.5,
-                3.9,
-                "hidden"
-              ],
-              "p13": [
-                3.5,
-                5.3,
-                "hidden"
-              ],
-              "p14": [
-                7.5,
-                5.3,
-                "hidden"
-              ],
-              "p15": [
-                7.5,
-                6.5,
-                "hidden"
-              ],
-              "p16": [
-                3.5,
-                6.5,
-                "hidden"
-              ],
-              "p17": [
-                8.5,
-                5.3,
-                "hidden"
-              ],
-              "p18": [
-                12.5,
-                5.3,
-                "hidden"
-              ],
-              "p19": [
-                12.5,
-                6.5,
-                "hidden"
-              ],
-              "p20": [
-                8.5,
-                6.5,
-                "hidden"
-              ],
-              "p21": [
-                3.5,
-                8,
-                "hidden"
-              ],
-              "p22": [
-                12.5,
-                8,
-                "hidden"
-              ],
-              "p23": [
-                12.5,
-                9.2,
-                "hidden"
-              ],
-              "p24": [
-                3.5,
-                9.2,
-                "hidden"
-              ],
-              "p25": [
-                8,
-                0.7,
-                "hidden"
-              ],
-              "p26": [
-                8,
-                3.3,
-                "hidden"
-              ],
-              "p27": [
-                5.5,
-                5.9,
-                "hidden"
-              ],
-              "p28": [
-                10.5,
-                5.9,
-                "hidden"
-              ],
-              "p29": [
-                8,
-                8.6,
-                "hidden"
-              ],
-              "p30": [
-                5.5,
-                1.3,
-                "hidden"
-              ],
-              "p31": [
-                5.5,
-                2.7,
-                "hidden"
-              ],
-              "p32": [
-                5.5,
-                3.9,
-                "hidden"
-              ],
-              "p33": [
-                5.5,
-                5.3,
-                "hidden"
-              ],
-              "p34": [
-                5.5,
-                6.5,
-                "hidden"
-              ],
-              "p35": [
-                5.5,
-                8,
-                "hidden"
-              ],
-              "p36": [
-                10.5,
-                8,
-                "hidden"
-              ],
-              "p37": [
-                10.5,
-                6.5,
-                "hidden"
-              ],
-              "p38": [
-                10.5,
-                5.3,
-                "hidden"
-              ],
-              "p39": [
-                10.5,
-                3.9,
-                "hidden"
-              ],
-              "p40": [
-                10.5,
-                2.7,
-                "hidden"
-              ],
-              "p41": [
-                10.5,
-                1.3,
-                "hidden"
-              ],
-              "p42": [
-                4.9,
-                2,
-                "hidden"
-              ],
-              "p43": [
-                4.9,
-                4.6,
-                "hidden"
-              ],
-              "p44": [
-                4.9,
-                7.25,
-                "hidden"
-              ],
-              "p45": [
-                11.1,
-                2,
-                "hidden"
-              ],
-              "p46": [
-                11.1,
-                4.6,
-                "hidden"
-              ],
-              "p47": [
-                11.1,
-                7.25,
-                "hidden"
+              "links": [
+                {
+                  "down": "1",
+                  "up": "6"
+                },
+                {
+                  "down": "2",
+                  "up": "5"
+                },
+                {
+                  "down": "3",
+                  "up": "4"
+                }
               ]
             },
-            "draw": [
-              {
-                "area": [
-                  "p1",
-                  "p2",
-                  "p3",
-                  "p4"
-                ],
-                "fill": "green"
-              },
-              {
-                "area": [
-                  "p5",
-                  "p6",
-                  "p7",
-                  "p8"
-                ],
-                "fill": "sand"
-              },
-              {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
-              },
-              {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p5"
-                ]
-              },
-              {
-                "area": [
-                  "p9",
-                  "p10",
-                  "p11",
-                  "p12"
-                ],
-                "fill": "blue"
-              },
-              {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
-              },
-              {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p12"
-                ]
-              },
-              {
-                "segment": [
-                  "p12",
-                  "p9"
-                ]
-              },
-              {
-                "area": [
-                  "p13",
-                  "p14",
-                  "p15",
-                  "p16"
-                ],
-                "fill": "sand"
-              },
-              {
-                "segment": [
-                  "p13",
-                  "p14"
-                ]
-              },
-              {
-                "segment": [
-                  "p14",
-                  "p15"
-                ]
-              },
-              {
-                "segment": [
-                  "p15",
-                  "p16"
-                ]
-              },
-              {
-                "segment": [
-                  "p16",
-                  "p13"
-                ]
-              },
-              {
-                "area": [
-                  "p17",
-                  "p18",
-                  "p19",
-                  "p20"
-                ],
-                "fill": "sand"
-              },
-              {
-                "segment": [
-                  "p17",
-                  "p18"
-                ]
-              },
-              {
-                "segment": [
-                  "p18",
-                  "p19"
-                ]
-              },
-              {
-                "segment": [
-                  "p19",
-                  "p20"
-                ]
-              },
-              {
-                "segment": [
-                  "p20",
-                  "p17"
-                ]
-              },
-              {
-                "area": [
-                  "p21",
-                  "p22",
-                  "p23",
-                  "p24"
-                ],
-                "fill": "orange"
-              },
-              {
-                "segment": [
-                  "p21",
-                  "p22"
-                ]
-              },
-              {
-                "segment": [
-                  "p22",
-                  "p23"
-                ]
-              },
-              {
-                "segment": [
-                  "p23",
-                  "p24"
-                ]
-              },
-              {
-                "segment": [
-                  "p24",
-                  "p21"
-                ]
-              },
-              {
-                "note": [
-                  "p25"
-                ],
-                "label": "Opérateur"
-              },
-              {
-                "note": [
-                  "p26"
-                ],
-                "label": "Partie commande"
-              },
-              {
-                "note": [
-                  "p27"
-                ],
-                "label": "Actionneur"
-              },
-              {
-                "note": [
-                  "p28"
-                ],
-                "label": "Capteur"
-              },
-              {
-                "note": [
-                  "p29"
-                ],
-                "label": "Phénomène physique"
-              },
-              {
-                "arrow": [
-                  "p30",
-                  "p31"
-                ]
-              },
-              {
-                "arrow": [
-                  "p32",
-                  "p33"
-                ]
-              },
-              {
-                "arrow": [
-                  "p34",
-                  "p35"
-                ]
-              },
-              {
-                "arrow": [
-                  "p36",
-                  "p37"
-                ]
-              },
-              {
-                "arrow": [
-                  "p38",
-                  "p39"
-                ]
-              },
-              {
-                "arrow": [
-                  "p40",
-                  "p41"
-                ]
-              },
-              {
-                "note": [
-                  "p42"
-                ],
-                "label": "1",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p43"
-                ],
-                "label": "2",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p44"
-                ],
-                "label": "3",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p45"
-                ],
-                "label": "6",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p46"
-                ],
-                "label": "5",
-                "hl": true
-              },
-              {
-                "note": [
-                  "p47"
-                ],
-                "label": "4",
-                "hl": true
-              }
-            ],
-            "alt": "Schéma de principe, de haut en bas : opérateur, partie commande, partie opérative (actionneur à gauche, capteur à droite), phénomène physique. Six flèches numérotées : 1, 2, 3 descendent à gauche ; 4, 5, 6 remontent à droite.",
-            "legend": [
-              {
-                "fill": "green",
-                "label": "partie opérative"
-              }
-            ]
+            "alt": "Schéma de principe, de haut en bas : opérateur, partie commande, partie opérative (actionneur à gauche, capteur à droite), phénomène physique. Six flèches numérotées : 1, 2, 3 descendent à gauche ; 4, 5, 6 remontent à droite."
           },
           "pairs": [
             {

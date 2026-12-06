@@ -38,183 +38,739 @@ window.registerPack({
             "w": 16,
             "h": 9,
             "points": {
-              "f0": [
+              "ws1": [
+                5,
+                6,
+                "hidden"
+              ],
+              "ws2": [
+                11,
+                6,
+                "hidden"
+              ],
+              "h1": [
+                0.6,
+                1.55,
+                "hidden"
+              ],
+              "h2": [
+                3.2,
+                1.55,
+                "hidden"
+              ],
+              "h3": [
+                2.85,
+                2.35,
+                "hidden"
+              ],
+              "h4": [
+                0.95,
+                2.35,
+                "hidden"
+              ],
+              "c1": [
+                1.2,
+                0.9,
+                "hidden"
+              ],
+              "c2": [
+                2.2,
+                0.9,
+                "hidden"
+              ],
+              "c3": [
+                2.2,
+                1.55,
+                "hidden"
+              ],
+              "c4": [
+                1.2,
+                1.55,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
+                "hidden"
+              ],
+              "f1a": [
+                4,
+                4.3,
+                "hidden"
+              ],
+              "f1b": [
+                6.3,
+                5.5,
+                "hidden"
+              ],
+              "f2a": [
+                10,
+                7.3,
+                "hidden"
+              ],
+              "f2b": [
+                12.2,
+                7.3,
+                "hidden"
+              ],
+              "g1": [
                 0,
                 5,
                 "hidden"
               ],
-              "f1": [
+              "g2": [
                 5,
                 5,
                 "hidden"
               ],
-              "f2": [
+              "g3": [
                 5,
                 8,
                 "hidden"
               ],
-              "f3": [
+              "g4": [
                 16,
                 8,
                 "hidden"
               ],
-              "pa": [
-                5,
-                1,
+              "g5": [
+                16,
+                9,
                 "hidden"
               ],
-              "pv": [
-                11,
-                1,
+              "g6": [
+                0,
+                9,
                 "hidden"
               ],
-              "pb": [
-                11,
-                8,
-                "hidden"
-              ],
-              "a0": [
+              "wa1": [
                 0,
                 2,
                 "hidden"
               ],
-              "a1": [
+              "wa2": [
                 5,
                 2,
                 "hidden"
               ],
-              "ac": [
-                2.9,
-                2,
-                "hidden"
-              ],
-              "ba0": [
-                0.3,
-                1.4,
-                "hidden"
-              ],
-              "ba1": [
-                2.7,
-                1.4,
-                "hidden"
-              ],
-              "ba2": [
-                2.3,
-                2.3,
-                "hidden"
-              ],
-              "ba3": [
-                0.7,
-                2.3,
-                "hidden"
-              ],
-              "s0": [
+              "wa3": [
                 5,
-                6,
+                5,
                 "hidden"
               ],
-              "s1": [
+              "wa4": [
+                0,
+                5,
+                "hidden"
+              ],
+              "ws3": [
+                11,
+                8,
+                "hidden"
+              ],
+              "ws4": [
+                5,
+                8,
+                "hidden"
+              ],
+              "wv1": [
                 11,
                 6,
                 "hidden"
               ],
-              "v0": [
-                11,
-                6,
-                "hidden"
-              ],
-              "v1": [
+              "wv2": [
                 16,
                 6,
+                "hidden"
+              ],
+              "wv3": [
+                16,
+                8,
+                "hidden"
+              ],
+              "wv4": [
+                11,
+                8,
+                "hidden"
+              ],
+              "na": [
+                2.5,
+                4.1,
+                "hidden"
+              ],
+              "ns": [
+                8,
+                7.35,
+                "hidden"
+              ],
+              "nv": [
+                13.5,
+                7.35,
                 "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
-                  "f0",
-                  "f1"
-                ]
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
+                ],
+                "fill": "brown"
               },
               {
-                "segment": [
-                  "f1",
-                  "f2"
-                ]
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "f2",
-                  "f3"
-                ]
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "a0",
-                  "ac"
-                ]
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "ac",
-                  "a1"
+                "area": [
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h4"
+                ],
+                "fill": "red",
+                "round": true
+              },
+              {
+                "area": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "fill": "yellow",
+                "round": true
+              },
+              {
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "arrow": [
+                  "f1a",
+                  "f1b"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "f2a",
+                  "f2b"
+                ],
+                "hl": true
+              },
+              {
+                "note": [
+                  "na"
                 ],
                 "label": "amont"
               },
               {
-                "segment": [
-                  "ba0",
-                  "ba1"
-                ]
-              },
-              {
-                "segment": [
-                  "ba1",
-                  "ba2"
-                ]
-              },
-              {
-                "segment": [
-                  "ba2",
-                  "ba3"
-                ]
-              },
-              {
-                "segment": [
-                  "ba3",
-                  "ba0"
-                ]
-              },
-              {
-                "segment": [
-                  "s0",
-                  "s1"
+                "note": [
+                  "ns"
                 ],
                 "label": "sas"
               },
               {
-                "segment": [
-                  "v0",
-                  "v1"
+                "note": [
+                  "nv"
                 ],
                 "label": "aval"
-              },
-              {
-                "segment": [
-                  "pa",
-                  "f1"
-                ],
-                "hl": true
-              },
-              {
-                "segment": [
-                  "pv",
-                  "pb"
-                ],
-                "hl": true
               }
             ],
-            "alt": "Écluse vue en coupe : un bateau attend en amont, à gauche ; le sas est au niveau aval."
+            "frames": [
+              {
+                "caption": "Le bateau arrive en amont, le côté haut. Le sas est au niveau de l'aval, le côté bas.",
+                "points": {
+                  "ws1": [
+                    5,
+                    6
+                  ],
+                  "ws2": [
+                    11,
+                    6
+                  ],
+                  "h1": [
+                    0.6,
+                    1.55
+                  ],
+                  "h2": [
+                    3.2,
+                    1.55
+                  ],
+                  "h3": [
+                    2.85,
+                    2.35
+                  ],
+                  "h4": [
+                    0.95,
+                    2.35
+                  ],
+                  "c1": [
+                    1.2,
+                    0.9
+                  ],
+                  "c2": [
+                    2.2,
+                    0.9
+                  ],
+                  "c3": [
+                    2.2,
+                    1.55
+                  ],
+                  "c4": [
+                    1.2,
+                    1.55
+                  ],
+                  "pa1": [
+                    4.8,
+                    1
+                  ],
+                  "pa2": [
+                    5.2,
+                    1
+                  ],
+                  "pa3": [
+                    5.2,
+                    5
+                  ],
+                  "pa4": [
+                    4.8,
+                    5
+                  ],
+                  "pv1": [
+                    10.8,
+                    1
+                  ],
+                  "pv2": [
+                    11.2,
+                    1
+                  ],
+                  "pv3": [
+                    11.2,
+                    8
+                  ],
+                  "pv4": [
+                    10.8,
+                    8
+                  ],
+                  "f1a": [
+                    5,
+                    4.3
+                  ],
+                  "f1b": [
+                    5,
+                    4.3
+                  ],
+                  "f2a": [
+                    11,
+                    7.3
+                  ],
+                  "f2b": [
+                    11,
+                    7.3
+                  ]
+                }
+              },
+              {
+                "caption": "L'eau de l'amont coule toute seule dans le sas, jusqu'au même niveau.",
+                "points": {
+                  "ws1": [
+                    5,
+                    2
+                  ],
+                  "ws2": [
+                    11,
+                    2
+                  ],
+                  "f1a": [
+                    4,
+                    4.3
+                  ],
+                  "f1b": [
+                    6.3,
+                    5.5
+                  ]
+                }
+              },
+              {
+                "caption": "Même niveau des deux côtés : la porte amont peut s'ouvrir.",
+                "points": {
+                  "pa1": [
+                    4.8,
+                    0.1
+                  ],
+                  "pa2": [
+                    5.2,
+                    0.1
+                  ],
+                  "pa3": [
+                    5.2,
+                    0.1
+                  ],
+                  "pa4": [
+                    4.8,
+                    0.1
+                  ],
+                  "f1a": [
+                    5,
+                    4.3
+                  ],
+                  "f1b": [
+                    5,
+                    4.3
+                  ]
+                }
+              },
+              {
+                "caption": "Le bateau entre dans le sas.",
+                "points": {
+                  "h1": [
+                    6.7,
+                    1.55
+                  ],
+                  "h2": [
+                    9.3,
+                    1.55
+                  ],
+                  "h3": [
+                    8.95,
+                    2.35
+                  ],
+                  "h4": [
+                    7.05,
+                    2.35
+                  ],
+                  "c1": [
+                    7.3,
+                    0.9
+                  ],
+                  "c2": [
+                    8.3,
+                    0.9
+                  ],
+                  "c3": [
+                    8.3,
+                    1.55
+                  ],
+                  "c4": [
+                    7.3,
+                    1.55
+                  ]
+                }
+              },
+              {
+                "caption": "La porte amont se ferme derrière lui.",
+                "points": {
+                  "pa1": [
+                    4.8,
+                    1
+                  ],
+                  "pa2": [
+                    5.2,
+                    1
+                  ],
+                  "pa3": [
+                    5.2,
+                    5
+                  ],
+                  "pa4": [
+                    4.8,
+                    5
+                  ]
+                }
+              },
+              {
+                "caption": "L'eau du sas coule toute seule vers l'aval : le bateau descend avec elle.",
+                "points": {
+                  "ws1": [
+                    5,
+                    6
+                  ],
+                  "ws2": [
+                    11,
+                    6
+                  ],
+                  "h1": [
+                    6.7,
+                    5.55
+                  ],
+                  "h2": [
+                    9.3,
+                    5.55
+                  ],
+                  "h3": [
+                    8.95,
+                    6.35
+                  ],
+                  "h4": [
+                    7.05,
+                    6.35
+                  ],
+                  "c1": [
+                    7.3,
+                    4.9
+                  ],
+                  "c2": [
+                    8.3,
+                    4.9
+                  ],
+                  "c3": [
+                    8.3,
+                    5.55
+                  ],
+                  "c4": [
+                    7.3,
+                    5.55
+                  ],
+                  "f2a": [
+                    10,
+                    7.3
+                  ],
+                  "f2b": [
+                    12.2,
+                    7.3
+                  ]
+                }
+              },
+              {
+                "caption": "Même niveau des deux côtés : la porte aval peut s'ouvrir.",
+                "points": {
+                  "pv1": [
+                    10.8,
+                    0.1
+                  ],
+                  "pv2": [
+                    11.2,
+                    0.1
+                  ],
+                  "pv3": [
+                    11.2,
+                    0.1
+                  ],
+                  "pv4": [
+                    10.8,
+                    0.1
+                  ],
+                  "f2a": [
+                    11,
+                    7.3
+                  ],
+                  "f2b": [
+                    11,
+                    7.3
+                  ]
+                }
+              },
+              {
+                "caption": "Le bateau sort vers l'aval : l'eau l'a fait descendre, sans pompe.",
+                "points": {
+                  "h1": [
+                    12.3,
+                    5.55
+                  ],
+                  "h2": [
+                    14.9,
+                    5.55
+                  ],
+                  "h3": [
+                    14.55,
+                    6.35
+                  ],
+                  "h4": [
+                    12.65,
+                    6.35
+                  ],
+                  "c1": [
+                    12.9,
+                    4.9
+                  ],
+                  "c2": [
+                    13.9,
+                    4.9
+                  ],
+                  "c3": [
+                    13.9,
+                    5.55
+                  ],
+                  "c4": [
+                    12.9,
+                    5.55
+                  ]
+                }
+              },
+              {
+                "caption": "La porte aval se ferme, le bateau continue sa route.",
+                "points": {
+                  "h1": [
+                    16,
+                    6
+                  ],
+                  "h2": [
+                    16,
+                    6
+                  ],
+                  "h3": [
+                    16,
+                    6
+                  ],
+                  "h4": [
+                    16,
+                    6
+                  ],
+                  "c1": [
+                    16,
+                    6
+                  ],
+                  "c2": [
+                    16,
+                    6
+                  ],
+                  "c3": [
+                    16,
+                    6
+                  ],
+                  "c4": [
+                    16,
+                    6
+                  ],
+                  "pv1": [
+                    10.8,
+                    1
+                  ],
+                  "pv2": [
+                    11.2,
+                    1
+                  ],
+                  "pv3": [
+                    11.2,
+                    8
+                  ],
+                  "pv4": [
+                    10.8,
+                    8
+                  ]
+                }
+              },
+              {
+                "caption": "L'écluse est prête pour le bateau suivant.",
+                "points": {
+                  "h1": [
+                    0,
+                    2
+                  ],
+                  "h2": [
+                    0,
+                    2
+                  ],
+                  "h3": [
+                    0,
+                    2
+                  ],
+                  "h4": [
+                    0,
+                    2
+                  ],
+                  "c1": [
+                    0,
+                    2
+                  ],
+                  "c2": [
+                    0,
+                    2
+                  ],
+                  "c3": [
+                    0,
+                    2
+                  ],
+                  "c4": [
+                    0,
+                    2
+                  ]
+                }
+              }
+            ],
+            "alt": "Animation d'une écluse vue en coupe : un bateau arrive en amont, le côté haut. L'eau de l'amont coule toute seule dans le sas jusqu'au même niveau, la porte amont s'ouvre et le bateau entre. La porte se ferme, l'eau du sas coule vers l'aval et le bateau descend avec elle ; la porte aval s'ouvre et il sort.",
+            "caption": "Le bateau change de niveau avec l'eau du sas",
+            "sketch": true
           }
         ],
         "examples": [
@@ -281,183 +837,292 @@ window.registerPack({
             "w": 16,
             "h": 9,
             "points": {
-              "f0": [
+              "g1": [
                 0,
                 5,
                 "hidden"
               ],
-              "f1": [
+              "g2": [
                 5,
                 5,
                 "hidden"
               ],
-              "f2": [
+              "g3": [
                 5,
                 8,
                 "hidden"
               ],
-              "f3": [
+              "g4": [
                 16,
                 8,
                 "hidden"
               ],
-              "pa": [
-                5,
-                1,
+              "g5": [
+                16,
+                9,
                 "hidden"
               ],
-              "pv": [
-                11,
-                1,
+              "g6": [
+                0,
+                9,
                 "hidden"
               ],
-              "pb": [
-                11,
-                8,
-                "hidden"
-              ],
-              "a0": [
+              "wa1": [
                 0,
                 2,
                 "hidden"
               ],
-              "a1": [
+              "wa2": [
                 5,
                 2,
                 "hidden"
               ],
-              "ac": [
-                2.9,
-                2,
+              "wa3": [
+                5,
+                5,
                 "hidden"
               ],
-              "ba0": [
-                0.3,
-                1.4,
+              "wa4": [
+                0,
+                5,
                 "hidden"
               ],
-              "ba1": [
-                2.7,
-                1.4,
-                "hidden"
-              ],
-              "ba2": [
-                2.3,
-                2.3,
-                "hidden"
-              ],
-              "ba3": [
-                0.7,
-                2.3,
-                "hidden"
-              ],
-              "s0": [
+              "ws1": [
                 5,
                 6,
                 "hidden"
               ],
-              "s1": [
+              "ws2": [
                 11,
                 6,
                 "hidden"
               ],
-              "v0": [
+              "ws3": [
+                11,
+                8,
+                "hidden"
+              ],
+              "ws4": [
+                5,
+                8,
+                "hidden"
+              ],
+              "wv1": [
                 11,
                 6,
                 "hidden"
               ],
-              "v1": [
+              "wv2": [
                 16,
                 6,
+                "hidden"
+              ],
+              "wv3": [
+                16,
+                8,
+                "hidden"
+              ],
+              "wv4": [
+                11,
+                8,
+                "hidden"
+              ],
+              "h1": [
+                0.5999999999999999,
+                1.55,
+                "hidden"
+              ],
+              "h2": [
+                3.2,
+                1.55,
+                "hidden"
+              ],
+              "h3": [
+                2.8499999999999996,
+                2.35,
+                "hidden"
+              ],
+              "h4": [
+                0.95,
+                2.35,
+                "hidden"
+              ],
+              "c1": [
+                1.2,
+                0.8999999999999999,
+                "hidden"
+              ],
+              "c2": [
+                2.1999999999999997,
+                0.8999999999999999,
+                "hidden"
+              ],
+              "c3": [
+                2.1999999999999997,
+                1.55,
+                "hidden"
+              ],
+              "c4": [
+                1.2,
+                1.55,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
+                "hidden"
+              ],
+              "na": [
+                2.5,
+                4.1,
+                "hidden"
+              ],
+              "ns": [
+                8,
+                7.35,
+                "hidden"
+              ],
+              "nv": [
+                13.5,
+                7.35,
                 "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
-                  "f0",
-                  "f1"
-                ]
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
+                ],
+                "fill": "brown"
               },
               {
-                "segment": [
-                  "f1",
-                  "f2"
-                ]
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "f2",
-                  "f3"
-                ]
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "a0",
-                  "ac"
-                ]
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "ac",
-                  "a1"
+                "area": [
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h4"
+                ],
+                "fill": "red",
+                "round": true
+              },
+              {
+                "area": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "fill": "yellow",
+                "round": true
+              },
+              {
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "note": [
+                  "na"
                 ],
                 "label": "amont"
               },
               {
-                "segment": [
-                  "ba0",
-                  "ba1"
-                ]
-              },
-              {
-                "segment": [
-                  "ba1",
-                  "ba2"
-                ]
-              },
-              {
-                "segment": [
-                  "ba2",
-                  "ba3"
-                ]
-              },
-              {
-                "segment": [
-                  "ba3",
-                  "ba0"
-                ]
-              },
-              {
-                "segment": [
-                  "s0",
-                  "s1"
+                "note": [
+                  "ns"
                 ],
                 "label": "sas"
               },
               {
-                "segment": [
-                  "v0",
-                  "v1"
+                "note": [
+                  "nv"
                 ],
                 "label": "aval"
-              },
-              {
-                "segment": [
-                  "pa",
-                  "f1"
-                ],
-                "hl": true
-              },
-              {
-                "segment": [
-                  "pv",
-                  "pb"
-                ],
-                "hl": true
               }
             ],
-            "alt": "Écluse vue en coupe : un bateau attend en amont, à gauche ; le sas est au niveau aval."
+            "alt": "Écluse vue en coupe : un bateau attend en amont, à gauche ; le sas est au niveau aval.",
+            "sketch": true
           },
           "options": [
             "Au fond du canal",
@@ -589,149 +1254,282 @@ window.registerPack({
             "w": 16,
             "h": 9,
             "points": {
-              "f0": [
+              "g1": [
                 0,
                 5,
                 "hidden"
               ],
-              "f1": [
+              "g2": [
                 5,
                 5,
                 "hidden"
               ],
-              "f2": [
+              "g3": [
                 5,
                 8,
                 "hidden"
               ],
-              "f3": [
+              "g4": [
                 16,
                 8,
                 "hidden"
               ],
-              "pa": [
-                5,
-                1,
+              "g5": [
+                16,
+                9,
                 "hidden"
               ],
-              "pv": [
-                11,
-                1,
+              "g6": [
+                0,
+                9,
                 "hidden"
               ],
-              "pb": [
-                11,
-                8,
-                "hidden"
-              ],
-              "a0": [
+              "wa1": [
                 0,
                 2,
                 "hidden"
               ],
-              "a1": [
+              "wa2": [
                 5,
                 2,
                 "hidden"
               ],
-              "s0": [
+              "wa3": [
+                5,
+                5,
+                "hidden"
+              ],
+              "wa4": [
+                0,
+                5,
+                "hidden"
+              ],
+              "ws1": [
                 5,
                 6,
                 "hidden"
               ],
-              "s1": [
+              "ws2": [
                 11,
                 6,
                 "hidden"
               ],
-              "v0": [
+              "ws3": [
+                11,
+                8,
+                "hidden"
+              ],
+              "ws4": [
+                5,
+                8,
+                "hidden"
+              ],
+              "wv1": [
                 11,
                 6,
+                "hidden"
+              ],
+              "wv2": [
+                16,
+                6,
+                "hidden"
+              ],
+              "wv3": [
+                16,
+                8,
+                "hidden"
+              ],
+              "wv4": [
+                11,
+                8,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
                 "hidden"
               ],
               "v1": [
-                16,
-                6,
+                5,
+                4.3,
                 "hidden"
               ],
-              "P1": [
-                5,
-                1,
-                "nw"
+              "v1r": [
+                5.28,
+                4.3,
+                "hidden"
               ],
-              "P2": [
+              "v2": [
                 11,
-                1,
-                "ne"
+                7.3,
+                "hidden"
               ],
-              "V1": [
+              "v2r": [
+                11.28,
+                7.3,
+                "hidden"
+              ],
+              "tP1": [
                 5,
-                4.4,
-                "e"
+                0.45,
+                "hidden"
               ],
-              "V2": [
+              "tP2": [
                 11,
-                7.4,
-                "e"
+                0.45,
+                "hidden"
+              ],
+              "tV1": [
+                6.1,
+                4.3,
+                "hidden"
+              ],
+              "tV2": [
+                12.1,
+                7.3,
+                "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
-                  "f0",
-                  "f1"
-                ]
-              },
-              {
-                "segment": [
-                  "f1",
-                  "f2"
-                ]
-              },
-              {
-                "segment": [
-                  "f2",
-                  "f3"
-                ]
-              },
-              {
-                "segment": [
-                  "a0",
-                  "a1"
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
                 ],
-                "label": "amont"
+                "fill": "brown"
               },
               {
-                "segment": [
-                  "s0",
-                  "s1"
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
                 ],
-                "label": "sas"
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "v0",
-                  "v1"
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
                 ],
-                "label": "aval"
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "pa",
-                  "f1"
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
                 ],
-                "hl": true
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "pv",
-                  "pb"
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
                 ],
-                "hl": true
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "circle": [
+                  "v1",
+                  "v1r"
+                ],
+                "fill": "orange"
+              },
+              {
+                "circle": [
+                  "v2",
+                  "v2r"
+                ],
+                "fill": "orange"
+              },
+              {
+                "note": [
+                  "tP1"
+                ],
+                "label": "P1",
+                "pill": true
+              },
+              {
+                "note": [
+                  "tP2"
+                ],
+                "label": "P2",
+                "pill": true
+              },
+              {
+                "note": [
+                  "tV1"
+                ],
+                "label": "V1",
+                "pill": true
+              },
+              {
+                "note": [
+                  "tV2"
+                ],
+                "label": "V2",
+                "pill": true
               }
             ],
             "alt": "Écluse vue en coupe : à gauche l'amont, plus haut ; au milieu le sas ; à droite l'aval, plus bas. P1 et P2 sont les portes, V1 et V2 les vannes.",
-            "caption": "P1 : portes amont · P2 : portes aval · V1 : vanne amont · V2 : vanne aval"
+            "caption": "P1 : portes amont · P2 : portes aval · V1 : vanne amont · V2 : vanne aval",
+            "sketch": true
           }
         ]
       },
@@ -768,148 +1566,281 @@ window.registerPack({
             "w": 16,
             "h": 9,
             "points": {
-              "f0": [
+              "g1": [
                 0,
                 5,
                 "hidden"
               ],
-              "f1": [
+              "g2": [
                 5,
                 5,
                 "hidden"
               ],
-              "f2": [
+              "g3": [
                 5,
                 8,
                 "hidden"
               ],
-              "f3": [
+              "g4": [
                 16,
                 8,
                 "hidden"
               ],
-              "pa": [
-                5,
-                1,
+              "g5": [
+                16,
+                9,
                 "hidden"
               ],
-              "pv": [
-                11,
-                1,
+              "g6": [
+                0,
+                9,
                 "hidden"
               ],
-              "pb": [
-                11,
-                8,
-                "hidden"
-              ],
-              "a0": [
+              "wa1": [
                 0,
                 2,
                 "hidden"
               ],
-              "a1": [
+              "wa2": [
                 5,
                 2,
                 "hidden"
               ],
-              "s0": [
+              "wa3": [
+                5,
+                5,
+                "hidden"
+              ],
+              "wa4": [
+                0,
+                5,
+                "hidden"
+              ],
+              "ws1": [
                 5,
                 6,
                 "hidden"
               ],
-              "s1": [
+              "ws2": [
                 11,
                 6,
                 "hidden"
               ],
-              "v0": [
+              "ws3": [
+                11,
+                8,
+                "hidden"
+              ],
+              "ws4": [
+                5,
+                8,
+                "hidden"
+              ],
+              "wv1": [
                 11,
                 6,
+                "hidden"
+              ],
+              "wv2": [
+                16,
+                6,
+                "hidden"
+              ],
+              "wv3": [
+                16,
+                8,
+                "hidden"
+              ],
+              "wv4": [
+                11,
+                8,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
                 "hidden"
               ],
               "v1": [
-                16,
-                6,
+                5,
+                4.3,
                 "hidden"
               ],
-              "P1": [
-                5,
-                1,
-                "nw"
+              "v1r": [
+                5.28,
+                4.3,
+                "hidden"
               ],
-              "P2": [
+              "v2": [
                 11,
-                1,
-                "ne"
+                7.3,
+                "hidden"
               ],
-              "V1": [
+              "v2r": [
+                11.28,
+                7.3,
+                "hidden"
+              ],
+              "tP1": [
                 5,
-                4.4,
-                "e"
+                0.45,
+                "hidden"
               ],
-              "V2": [
+              "tP2": [
                 11,
-                7.4,
-                "e"
+                0.45,
+                "hidden"
+              ],
+              "tV1": [
+                6.1,
+                4.3,
+                "hidden"
+              ],
+              "tV2": [
+                12.1,
+                7.3,
+                "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
-                  "f0",
-                  "f1"
-                ]
-              },
-              {
-                "segment": [
-                  "f1",
-                  "f2"
-                ]
-              },
-              {
-                "segment": [
-                  "f2",
-                  "f3"
-                ]
-              },
-              {
-                "segment": [
-                  "a0",
-                  "a1"
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
                 ],
-                "label": "amont"
+                "fill": "brown"
               },
               {
-                "segment": [
-                  "s0",
-                  "s1"
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
                 ],
-                "label": "sas"
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "v0",
-                  "v1"
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
                 ],
-                "label": "aval"
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "pa",
-                  "f1"
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
                 ],
-                "hl": true
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "pv",
-                  "pb"
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
                 ],
-                "hl": true
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "circle": [
+                  "v1",
+                  "v1r"
+                ],
+                "fill": "orange"
+              },
+              {
+                "circle": [
+                  "v2",
+                  "v2r"
+                ],
+                "fill": "orange"
+              },
+              {
+                "note": [
+                  "tP1"
+                ],
+                "label": "P1",
+                "pill": true
+              },
+              {
+                "note": [
+                  "tP2"
+                ],
+                "label": "P2",
+                "pill": true
+              },
+              {
+                "note": [
+                  "tV1"
+                ],
+                "label": "V1",
+                "pill": true
+              },
+              {
+                "note": [
+                  "tV2"
+                ],
+                "label": "V2",
+                "pill": true
               }
             ],
-            "alt": "Écluse vue en coupe avec les repères P1, P2 (portes) et V1, V2 (vannes)."
+            "alt": "Écluse vue en coupe avec les repères P1, P2 (portes) et V1, V2 (vannes).",
+            "sketch": true
           },
           "options": [
             "La vanne aval",
@@ -928,148 +1859,281 @@ window.registerPack({
             "w": 16,
             "h": 9,
             "points": {
-              "f0": [
+              "g1": [
                 0,
                 5,
                 "hidden"
               ],
-              "f1": [
+              "g2": [
                 5,
                 5,
                 "hidden"
               ],
-              "f2": [
+              "g3": [
                 5,
                 8,
                 "hidden"
               ],
-              "f3": [
+              "g4": [
                 16,
                 8,
                 "hidden"
               ],
-              "pa": [
-                5,
-                1,
+              "g5": [
+                16,
+                9,
                 "hidden"
               ],
-              "pv": [
-                11,
-                1,
+              "g6": [
+                0,
+                9,
                 "hidden"
               ],
-              "pb": [
-                11,
-                8,
-                "hidden"
-              ],
-              "a0": [
+              "wa1": [
                 0,
                 2,
                 "hidden"
               ],
-              "a1": [
+              "wa2": [
                 5,
                 2,
                 "hidden"
               ],
-              "s0": [
+              "wa3": [
+                5,
+                5,
+                "hidden"
+              ],
+              "wa4": [
+                0,
+                5,
+                "hidden"
+              ],
+              "ws1": [
                 5,
                 6,
                 "hidden"
               ],
-              "s1": [
+              "ws2": [
                 11,
                 6,
                 "hidden"
               ],
-              "v0": [
+              "ws3": [
+                11,
+                8,
+                "hidden"
+              ],
+              "ws4": [
+                5,
+                8,
+                "hidden"
+              ],
+              "wv1": [
                 11,
                 6,
+                "hidden"
+              ],
+              "wv2": [
+                16,
+                6,
+                "hidden"
+              ],
+              "wv3": [
+                16,
+                8,
+                "hidden"
+              ],
+              "wv4": [
+                11,
+                8,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
                 "hidden"
               ],
               "v1": [
-                16,
-                6,
+                5,
+                4.3,
                 "hidden"
               ],
-              "P1": [
-                5,
-                1,
-                "nw"
+              "v1r": [
+                5.28,
+                4.3,
+                "hidden"
               ],
-              "P2": [
+              "v2": [
                 11,
-                1,
-                "ne"
+                7.3,
+                "hidden"
               ],
-              "V1": [
+              "v2r": [
+                11.28,
+                7.3,
+                "hidden"
+              ],
+              "tP1": [
                 5,
-                4.4,
-                "e"
+                0.45,
+                "hidden"
               ],
-              "V2": [
+              "tP2": [
                 11,
-                7.4,
-                "e"
+                0.45,
+                "hidden"
+              ],
+              "tV1": [
+                6.1,
+                4.3,
+                "hidden"
+              ],
+              "tV2": [
+                12.1,
+                7.3,
+                "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
-                  "f0",
-                  "f1"
-                ]
-              },
-              {
-                "segment": [
-                  "f1",
-                  "f2"
-                ]
-              },
-              {
-                "segment": [
-                  "f2",
-                  "f3"
-                ]
-              },
-              {
-                "segment": [
-                  "a0",
-                  "a1"
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
                 ],
-                "label": "amont"
+                "fill": "brown"
               },
               {
-                "segment": [
-                  "s0",
-                  "s1"
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
                 ],
-                "label": "sas"
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "v0",
-                  "v1"
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
                 ],
-                "label": "aval"
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "pa",
-                  "f1"
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
                 ],
-                "hl": true
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "pv",
-                  "pb"
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
                 ],
-                "hl": true
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "circle": [
+                  "v1",
+                  "v1r"
+                ],
+                "fill": "orange"
+              },
+              {
+                "circle": [
+                  "v2",
+                  "v2r"
+                ],
+                "fill": "orange"
+              },
+              {
+                "note": [
+                  "tP1"
+                ],
+                "label": "P1",
+                "pill": true
+              },
+              {
+                "note": [
+                  "tP2"
+                ],
+                "label": "P2",
+                "pill": true
+              },
+              {
+                "note": [
+                  "tV1"
+                ],
+                "label": "V1",
+                "pill": true
+              },
+              {
+                "note": [
+                  "tV2"
+                ],
+                "label": "V2",
+                "pill": true
               }
             ],
-            "alt": "Écluse vue en coupe avec les repères P1, P2 (portes) et V1, V2 (vannes)."
+            "alt": "Écluse vue en coupe avec les repères P1, P2 (portes) et V1, V2 (vannes).",
+            "sketch": true
           },
           "options": [
             "La vanne aval",
@@ -1128,183 +2192,292 @@ window.registerPack({
             "w": 16,
             "h": 9,
             "points": {
-              "f0": [
+              "g1": [
                 0,
                 5,
                 "hidden"
               ],
-              "f1": [
+              "g2": [
                 5,
                 5,
                 "hidden"
               ],
-              "f2": [
+              "g3": [
                 5,
                 8,
                 "hidden"
               ],
-              "f3": [
+              "g4": [
                 16,
                 8,
                 "hidden"
               ],
-              "pa": [
-                5,
-                1,
+              "g5": [
+                16,
+                9,
                 "hidden"
               ],
-              "pv": [
-                11,
-                1,
+              "g6": [
+                0,
+                9,
                 "hidden"
               ],
-              "pb": [
-                11,
-                8,
-                "hidden"
-              ],
-              "a0": [
+              "wa1": [
                 0,
                 2,
                 "hidden"
               ],
-              "a1": [
+              "wa2": [
                 5,
                 2,
                 "hidden"
               ],
-              "ac": [
-                2.9,
-                2,
+              "wa3": [
+                5,
+                5,
                 "hidden"
               ],
-              "ba0": [
-                0.3,
-                1.4,
+              "wa4": [
+                0,
+                5,
                 "hidden"
               ],
-              "ba1": [
-                2.7,
-                1.4,
-                "hidden"
-              ],
-              "ba2": [
-                2.3,
-                2.3,
-                "hidden"
-              ],
-              "ba3": [
-                0.7,
-                2.3,
-                "hidden"
-              ],
-              "s0": [
+              "ws1": [
                 5,
                 6,
                 "hidden"
               ],
-              "s1": [
+              "ws2": [
                 11,
                 6,
                 "hidden"
               ],
-              "v0": [
+              "ws3": [
+                11,
+                8,
+                "hidden"
+              ],
+              "ws4": [
+                5,
+                8,
+                "hidden"
+              ],
+              "wv1": [
                 11,
                 6,
                 "hidden"
               ],
-              "v1": [
+              "wv2": [
                 16,
                 6,
+                "hidden"
+              ],
+              "wv3": [
+                16,
+                8,
+                "hidden"
+              ],
+              "wv4": [
+                11,
+                8,
+                "hidden"
+              ],
+              "h1": [
+                0.5999999999999999,
+                1.55,
+                "hidden"
+              ],
+              "h2": [
+                3.2,
+                1.55,
+                "hidden"
+              ],
+              "h3": [
+                2.8499999999999996,
+                2.35,
+                "hidden"
+              ],
+              "h4": [
+                0.95,
+                2.35,
+                "hidden"
+              ],
+              "c1": [
+                1.2,
+                0.8999999999999999,
+                "hidden"
+              ],
+              "c2": [
+                2.1999999999999997,
+                0.8999999999999999,
+                "hidden"
+              ],
+              "c3": [
+                2.1999999999999997,
+                1.55,
+                "hidden"
+              ],
+              "c4": [
+                1.2,
+                1.55,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
+                "hidden"
+              ],
+              "na": [
+                2.5,
+                4.1,
+                "hidden"
+              ],
+              "ns": [
+                8,
+                7.35,
+                "hidden"
+              ],
+              "nv": [
+                13.5,
+                7.35,
                 "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
-                  "f0",
-                  "f1"
-                ]
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
+                ],
+                "fill": "brown"
               },
               {
-                "segment": [
-                  "f1",
-                  "f2"
-                ]
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "f2",
-                  "f3"
-                ]
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "a0",
-                  "ac"
-                ]
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "ac",
-                  "a1"
+                "area": [
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h4"
+                ],
+                "fill": "red",
+                "round": true
+              },
+              {
+                "area": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "fill": "yellow",
+                "round": true
+              },
+              {
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "note": [
+                  "na"
                 ],
                 "label": "amont"
               },
               {
-                "segment": [
-                  "ba0",
-                  "ba1"
-                ]
-              },
-              {
-                "segment": [
-                  "ba1",
-                  "ba2"
-                ]
-              },
-              {
-                "segment": [
-                  "ba2",
-                  "ba3"
-                ]
-              },
-              {
-                "segment": [
-                  "ba3",
-                  "ba0"
-                ]
-              },
-              {
-                "segment": [
-                  "s0",
-                  "s1"
+                "note": [
+                  "ns"
                 ],
                 "label": "sas"
               },
               {
-                "segment": [
-                  "v0",
-                  "v1"
+                "note": [
+                  "nv"
                 ],
                 "label": "aval"
-              },
-              {
-                "segment": [
-                  "pa",
-                  "f1"
-                ],
-                "hl": true
-              },
-              {
-                "segment": [
-                  "pv",
-                  "pb"
-                ],
-                "hl": true
               }
             ],
-            "alt": "Écluse vue en coupe : un bateau attend en amont, à gauche ; le sas est au niveau aval."
+            "alt": "Écluse vue en coupe : un bateau attend en amont, à gauche ; le sas est au niveau aval.",
+            "sketch": true
           },
           "options": [
             "Le bateau est trop lourd",
@@ -1407,6 +2580,1137 @@ window.registerPack({
           "Pour **descendre** (de l'amont vers l'aval) :\n1. Ouvrir la vanne amont : le sas se remplit\n2. Ouvrir les portes amont, feu vert : le bateau entre\n3. Fermer les portes amont et la vanne amont\n4. Ouvrir la vanne aval : le sas se vide\n5. Ouvrir les portes aval, feu vert : le bateau sort",
           "Pour **monter** (de l'aval vers l'amont), c'est l'inverse :\n1. Ouvrir la vanne aval : le sas se vide\n2. Ouvrir les portes aval, feu vert : le bateau entre\n3. Fermer les portes aval et la vanne aval\n4. Ouvrir la vanne amont : le sas se remplit\n5. Ouvrir les portes amont, feu vert : le bateau sort",
           "Sécurité : jamais les deux vannes ouvertes en même temps, jamais les portes amont et aval ouvertes ensemble."
+        ],
+        "figures": [
+          {
+            "w": 16,
+            "h": 9,
+            "points": {
+              "ws1": [
+                5,
+                6,
+                "hidden"
+              ],
+              "ws2": [
+                11,
+                6,
+                "hidden"
+              ],
+              "h1": [
+                0.5999999999999999,
+                1.55,
+                "hidden"
+              ],
+              "h2": [
+                3.2,
+                1.55,
+                "hidden"
+              ],
+              "h3": [
+                2.8499999999999996,
+                2.35,
+                "hidden"
+              ],
+              "h4": [
+                0.95,
+                2.35,
+                "hidden"
+              ],
+              "c1": [
+                1.2,
+                0.8999999999999999,
+                "hidden"
+              ],
+              "c2": [
+                2.1999999999999997,
+                0.8999999999999999,
+                "hidden"
+              ],
+              "c3": [
+                2.1999999999999997,
+                1.55,
+                "hidden"
+              ],
+              "c4": [
+                1.2,
+                1.55,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
+                "hidden"
+              ],
+              "v1r": [
+                5.28,
+                4.3,
+                "hidden"
+              ],
+              "f1a": [
+                4,
+                4.3,
+                "hidden"
+              ],
+              "f1b": [
+                6.3,
+                5.5,
+                "hidden"
+              ],
+              "v2r": [
+                11.28,
+                7.3,
+                "hidden"
+              ],
+              "f2a": [
+                10,
+                7.3,
+                "hidden"
+              ],
+              "f2b": [
+                12.2,
+                7.3,
+                "hidden"
+              ],
+              "far2": [
+                4.1,
+                0.4,
+                "hidden"
+              ],
+              "fag2": [
+                4.1,
+                0.4,
+                "hidden"
+              ],
+              "fvr2": [
+                12.299999999999999,
+                0.4,
+                "hidden"
+              ],
+              "fvg2": [
+                12.299999999999999,
+                0.4,
+                "hidden"
+              ],
+              "g1": [
+                0,
+                5,
+                "hidden"
+              ],
+              "g2": [
+                5,
+                5,
+                "hidden"
+              ],
+              "g3": [
+                5,
+                8,
+                "hidden"
+              ],
+              "g4": [
+                16,
+                8,
+                "hidden"
+              ],
+              "g5": [
+                16,
+                9,
+                "hidden"
+              ],
+              "g6": [
+                0,
+                9,
+                "hidden"
+              ],
+              "wa1": [
+                0,
+                2,
+                "hidden"
+              ],
+              "wa2": [
+                5,
+                2,
+                "hidden"
+              ],
+              "wa3": [
+                5,
+                5,
+                "hidden"
+              ],
+              "wa4": [
+                0,
+                5,
+                "hidden"
+              ],
+              "ws3": [
+                11,
+                8,
+                "hidden"
+              ],
+              "ws4": [
+                5,
+                8,
+                "hidden"
+              ],
+              "wv1": [
+                11,
+                6,
+                "hidden"
+              ],
+              "wv2": [
+                16,
+                6,
+                "hidden"
+              ],
+              "wv3": [
+                16,
+                8,
+                "hidden"
+              ],
+              "wv4": [
+                11,
+                8,
+                "hidden"
+              ],
+              "ha1": [
+                3.66,
+                0.05,
+                "hidden"
+              ],
+              "ha2": [
+                4.14,
+                0.05,
+                "hidden"
+              ],
+              "ha3": [
+                4.14,
+                0.75,
+                "hidden"
+              ],
+              "ha4": [
+                3.66,
+                0.75,
+                "hidden"
+              ],
+              "hv1": [
+                11.86,
+                0.05,
+                "hidden"
+              ],
+              "hv2": [
+                12.34,
+                0.05,
+                "hidden"
+              ],
+              "hv3": [
+                12.34,
+                0.75,
+                "hidden"
+              ],
+              "hv4": [
+                11.86,
+                0.75,
+                "hidden"
+              ],
+              "v1": [
+                5,
+                4.3,
+                "hidden"
+              ],
+              "v2": [
+                11,
+                7.3,
+                "hidden"
+              ],
+              "fa": [
+                3.9,
+                0.4,
+                "hidden"
+              ],
+              "fac": [
+                3.9,
+                0.4,
+                "hidden"
+              ],
+              "fv": [
+                12.1,
+                0.4,
+                "hidden"
+              ],
+              "fvc": [
+                12.1,
+                0.4,
+                "hidden"
+              ],
+              "na": [
+                2.5,
+                4.1,
+                "hidden"
+              ],
+              "ns": [
+                8,
+                7.35,
+                "hidden"
+              ],
+              "nv": [
+                13.5,
+                7.35,
+                "hidden"
+              ]
+            },
+            "draw": [
+              {
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
+                ],
+                "fill": "brown"
+              },
+              {
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h4"
+                ],
+                "fill": "red",
+                "round": true
+              },
+              {
+                "area": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "fill": "yellow",
+                "round": true
+              },
+              {
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "ha1",
+                  "ha2",
+                  "ha3",
+                  "ha4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "hv1",
+                  "hv2",
+                  "hv3",
+                  "hv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "circle": [
+                  "v1",
+                  "v1r"
+                ],
+                "fill": "orange"
+              },
+              {
+                "circle": [
+                  "v2",
+                  "v2r"
+                ],
+                "fill": "orange"
+              },
+              {
+                "arrow": [
+                  "f1a",
+                  "f1b"
+                ],
+                "hl": true
+              },
+              {
+                "arrow": [
+                  "f2a",
+                  "f2b"
+                ],
+                "hl": true
+              },
+              {
+                "circle": [
+                  "fa",
+                  "far2"
+                ],
+                "fill": "red",
+                "light": true
+              },
+              {
+                "circle": [
+                  "fac",
+                  "fag2"
+                ],
+                "fill": "green",
+                "light": true
+              },
+              {
+                "circle": [
+                  "fv",
+                  "fvr2"
+                ],
+                "fill": "red",
+                "light": true
+              },
+              {
+                "circle": [
+                  "fvc",
+                  "fvg2"
+                ],
+                "fill": "green",
+                "light": true
+              },
+              {
+                "note": [
+                  "na"
+                ],
+                "label": "amont"
+              },
+              {
+                "note": [
+                  "ns"
+                ],
+                "label": "sas"
+              },
+              {
+                "note": [
+                  "nv"
+                ],
+                "label": "aval"
+              }
+            ],
+            "frames": [
+              {
+                "caption": "Descente : le bateau arrive en amont. Le sas est au niveau aval, feu rouge.",
+                "points": {
+                  "ws1": [
+                    5,
+                    6
+                  ],
+                  "ws2": [
+                    11,
+                    6
+                  ],
+                  "h1": [
+                    0.6,
+                    1.55
+                  ],
+                  "h2": [
+                    3.2,
+                    1.55
+                  ],
+                  "h3": [
+                    2.85,
+                    2.35
+                  ],
+                  "h4": [
+                    0.95,
+                    2.35
+                  ],
+                  "c1": [
+                    1.2,
+                    0.9
+                  ],
+                  "c2": [
+                    2.2,
+                    0.9
+                  ],
+                  "c3": [
+                    2.2,
+                    1.55
+                  ],
+                  "c4": [
+                    1.2,
+                    1.55
+                  ],
+                  "pa1": [
+                    4.8,
+                    1
+                  ],
+                  "pa2": [
+                    5.2,
+                    1
+                  ],
+                  "pa3": [
+                    5.2,
+                    5
+                  ],
+                  "pa4": [
+                    4.8,
+                    5
+                  ],
+                  "pv1": [
+                    10.8,
+                    1
+                  ],
+                  "pv2": [
+                    11.2,
+                    1
+                  ],
+                  "pv3": [
+                    11.2,
+                    8
+                  ],
+                  "pv4": [
+                    10.8,
+                    8
+                  ],
+                  "v1r": [
+                    5.28,
+                    4.3
+                  ],
+                  "f1a": [
+                    5,
+                    4.3
+                  ],
+                  "f1b": [
+                    5,
+                    4.3
+                  ],
+                  "v2r": [
+                    11.28,
+                    7.3
+                  ],
+                  "f2a": [
+                    11,
+                    7.3
+                  ],
+                  "f2b": [
+                    11,
+                    7.3
+                  ],
+                  "far2": [
+                    4.1,
+                    0.4
+                  ],
+                  "fag2": [
+                    3.9,
+                    0.4
+                  ],
+                  "fvr2": [
+                    12.3,
+                    0.4
+                  ],
+                  "fvg2": [
+                    12.1,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "caption": "On ouvre la vanne amont : le sas se remplit.",
+                "points": {
+                  "ws1": [
+                    5,
+                    2
+                  ],
+                  "ws2": [
+                    11,
+                    2
+                  ],
+                  "f1a": [
+                    4,
+                    4.3
+                  ],
+                  "f1b": [
+                    6.3,
+                    5.5
+                  ]
+                }
+              },
+              {
+                "caption": "Même niveau des deux côtés : on ouvre les portes amont, feu vert.",
+                "points": {
+                  "pa1": [
+                    4.8,
+                    0.1
+                  ],
+                  "pa2": [
+                    5.2,
+                    0.1
+                  ],
+                  "pa3": [
+                    5.2,
+                    0.1
+                  ],
+                  "pa4": [
+                    4.8,
+                    0.1
+                  ],
+                  "v1r": [
+                    5,
+                    4.3
+                  ],
+                  "far2": [
+                    3.9,
+                    0.4
+                  ],
+                  "fag2": [
+                    4.1,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "caption": "Le bateau entre dans le sas.",
+                "points": {
+                  "h1": [
+                    6.7,
+                    1.55
+                  ],
+                  "h2": [
+                    9.3,
+                    1.55
+                  ],
+                  "h3": [
+                    8.95,
+                    2.35
+                  ],
+                  "h4": [
+                    7.05,
+                    2.35
+                  ],
+                  "c1": [
+                    7.3,
+                    0.9
+                  ],
+                  "c2": [
+                    8.3,
+                    0.9
+                  ],
+                  "c3": [
+                    8.3,
+                    1.55
+                  ],
+                  "c4": [
+                    7.3,
+                    1.55
+                  ]
+                }
+              },
+              {
+                "caption": "On ferme les portes amont et la vanne amont.",
+                "points": {
+                  "pa1": [
+                    4.8,
+                    1
+                  ],
+                  "pa2": [
+                    5.2,
+                    1
+                  ],
+                  "pa3": [
+                    5.2,
+                    5
+                  ],
+                  "pa4": [
+                    4.8,
+                    5
+                  ],
+                  "v1r": [
+                    5.28,
+                    4.3
+                  ],
+                  "f1a": [
+                    5,
+                    4.3
+                  ],
+                  "f1b": [
+                    5,
+                    4.3
+                  ],
+                  "far2": [
+                    4.1,
+                    0.4
+                  ],
+                  "fag2": [
+                    3.9,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "caption": "On ouvre la vanne aval : le sas se vide, le bateau descend.",
+                "points": {
+                  "ws1": [
+                    5,
+                    6
+                  ],
+                  "ws2": [
+                    11,
+                    6
+                  ],
+                  "h1": [
+                    6.7,
+                    5.55
+                  ],
+                  "h2": [
+                    9.3,
+                    5.55
+                  ],
+                  "h3": [
+                    8.95,
+                    6.35
+                  ],
+                  "h4": [
+                    7.05,
+                    6.35
+                  ],
+                  "c1": [
+                    7.3,
+                    4.9
+                  ],
+                  "c2": [
+                    8.3,
+                    4.9
+                  ],
+                  "c3": [
+                    8.3,
+                    5.55
+                  ],
+                  "c4": [
+                    7.3,
+                    5.55
+                  ],
+                  "f2a": [
+                    10,
+                    7.3
+                  ],
+                  "f2b": [
+                    12.2,
+                    7.3
+                  ]
+                }
+              },
+              {
+                "caption": "Même niveau : on ouvre les portes aval, feu vert.",
+                "points": {
+                  "pv1": [
+                    10.8,
+                    0.1
+                  ],
+                  "pv2": [
+                    11.2,
+                    0.1
+                  ],
+                  "pv3": [
+                    11.2,
+                    0.1
+                  ],
+                  "pv4": [
+                    10.8,
+                    0.1
+                  ],
+                  "v2r": [
+                    11,
+                    7.3
+                  ],
+                  "fvr2": [
+                    12.1,
+                    0.4
+                  ],
+                  "fvg2": [
+                    12.3,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "caption": "Le bateau sort vers l'aval.",
+                "points": {
+                  "h1": [
+                    12.3,
+                    5.55
+                  ],
+                  "h2": [
+                    14.9,
+                    5.55
+                  ],
+                  "h3": [
+                    14.55,
+                    6.35
+                  ],
+                  "h4": [
+                    12.65,
+                    6.35
+                  ],
+                  "c1": [
+                    12.9,
+                    4.9
+                  ],
+                  "c2": [
+                    13.9,
+                    4.9
+                  ],
+                  "c3": [
+                    13.9,
+                    5.55
+                  ],
+                  "c4": [
+                    12.9,
+                    5.55
+                  ]
+                }
+              },
+              {
+                "caption": "Remontée : le sas est au niveau aval, portes ouvertes : le bateau entre.",
+                "points": {
+                  "h1": [
+                    6.7,
+                    5.55
+                  ],
+                  "h2": [
+                    9.3,
+                    5.55
+                  ],
+                  "h3": [
+                    8.95,
+                    6.35
+                  ],
+                  "h4": [
+                    7.05,
+                    6.35
+                  ],
+                  "c1": [
+                    7.3,
+                    4.9
+                  ],
+                  "c2": [
+                    8.3,
+                    4.9
+                  ],
+                  "c3": [
+                    8.3,
+                    5.55
+                  ],
+                  "c4": [
+                    7.3,
+                    5.55
+                  ]
+                }
+              },
+              {
+                "caption": "On ferme les portes aval et la vanne aval.",
+                "points": {
+                  "pv1": [
+                    10.8,
+                    1
+                  ],
+                  "pv2": [
+                    11.2,
+                    1
+                  ],
+                  "pv3": [
+                    11.2,
+                    8
+                  ],
+                  "pv4": [
+                    10.8,
+                    8
+                  ],
+                  "v2r": [
+                    11.28,
+                    7.3
+                  ],
+                  "f2a": [
+                    11,
+                    7.3
+                  ],
+                  "f2b": [
+                    11,
+                    7.3
+                  ],
+                  "fvr2": [
+                    12.3,
+                    0.4
+                  ],
+                  "fvg2": [
+                    12.1,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "caption": "On ouvre la vanne amont : le sas se remplit, le bateau monte.",
+                "points": {
+                  "ws1": [
+                    5,
+                    2
+                  ],
+                  "ws2": [
+                    11,
+                    2
+                  ],
+                  "h1": [
+                    6.7,
+                    1.55
+                  ],
+                  "h2": [
+                    9.3,
+                    1.55
+                  ],
+                  "h3": [
+                    8.95,
+                    2.35
+                  ],
+                  "h4": [
+                    7.05,
+                    2.35
+                  ],
+                  "c1": [
+                    7.3,
+                    0.9
+                  ],
+                  "c2": [
+                    8.3,
+                    0.9
+                  ],
+                  "c3": [
+                    8.3,
+                    1.55
+                  ],
+                  "c4": [
+                    7.3,
+                    1.55
+                  ],
+                  "f1a": [
+                    4,
+                    4.3
+                  ],
+                  "f1b": [
+                    6.3,
+                    5.5
+                  ]
+                }
+              },
+              {
+                "caption": "Même niveau : on ouvre les portes amont, feu vert.",
+                "points": {
+                  "pa1": [
+                    4.8,
+                    0.1
+                  ],
+                  "pa2": [
+                    5.2,
+                    0.1
+                  ],
+                  "pa3": [
+                    5.2,
+                    0.1
+                  ],
+                  "pa4": [
+                    4.8,
+                    0.1
+                  ],
+                  "v1r": [
+                    5,
+                    4.3
+                  ],
+                  "far2": [
+                    3.9,
+                    0.4
+                  ],
+                  "fag2": [
+                    4.1,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "caption": "Le bateau sort vers l'amont.",
+                "points": {
+                  "h1": [
+                    0.6,
+                    1.55
+                  ],
+                  "h2": [
+                    3.2,
+                    1.55
+                  ],
+                  "h3": [
+                    2.85,
+                    2.35
+                  ],
+                  "h4": [
+                    0.95,
+                    2.35
+                  ],
+                  "c1": [
+                    1.2,
+                    0.9
+                  ],
+                  "c2": [
+                    2.2,
+                    0.9
+                  ],
+                  "c3": [
+                    2.2,
+                    1.55
+                  ],
+                  "c4": [
+                    1.2,
+                    1.55
+                  ]
+                }
+              },
+              {
+                "caption": "On ferme les portes amont et la vanne amont.",
+                "points": {
+                  "pa1": [
+                    4.8,
+                    1
+                  ],
+                  "pa2": [
+                    5.2,
+                    1
+                  ],
+                  "pa3": [
+                    5.2,
+                    5
+                  ],
+                  "pa4": [
+                    4.8,
+                    5
+                  ],
+                  "v1r": [
+                    5.28,
+                    4.3
+                  ],
+                  "f1a": [
+                    5,
+                    4.3
+                  ],
+                  "f1b": [
+                    5,
+                    4.3
+                  ],
+                  "far2": [
+                    4.1,
+                    0.4
+                  ],
+                  "fag2": [
+                    3.9,
+                    0.4
+                  ]
+                }
+              },
+              {
+                "caption": "La vanne aval vide le sas : l'écluse est prête pour le bateau suivant.",
+                "points": {
+                  "ws1": [
+                    5,
+                    6
+                  ],
+                  "ws2": [
+                    11,
+                    6
+                  ],
+                  "f2a": [
+                    10,
+                    7.3
+                  ],
+                  "f2b": [
+                    12.2,
+                    7.3
+                  ]
+                }
+              }
+            ],
+            "alt": "Animation d'une écluse vue en coupe : un bateau descend de l'amont vers l'aval, puis remonte. Le sas se remplit par la vanne amont et se vide par la vanne aval ; les portes s'ouvrent seulement quand le niveau est le même des deux côtés, et le feu passe alors au vert.",
+            "caption": "Le passage d'un bateau, dans les deux sens",
+            "sketch": true
+          }
         ]
       },
       "exercises": [
@@ -1446,183 +3750,292 @@ window.registerPack({
             "w": 16,
             "h": 9,
             "points": {
-              "f0": [
+              "g1": [
                 0,
                 5,
                 "hidden"
               ],
-              "f1": [
+              "g2": [
                 5,
                 5,
                 "hidden"
               ],
-              "f2": [
+              "g3": [
                 5,
                 8,
                 "hidden"
               ],
-              "f3": [
+              "g4": [
                 16,
                 8,
                 "hidden"
               ],
-              "pa": [
-                5,
-                1,
+              "g5": [
+                16,
+                9,
                 "hidden"
               ],
-              "pv": [
-                11,
-                1,
+              "g6": [
+                0,
+                9,
                 "hidden"
               ],
-              "pb": [
-                11,
-                8,
-                "hidden"
-              ],
-              "a0": [
+              "wa1": [
                 0,
                 2,
                 "hidden"
               ],
-              "a1": [
+              "wa2": [
                 5,
                 2,
                 "hidden"
               ],
-              "ac": [
-                2.9,
-                2,
+              "wa3": [
+                5,
+                5,
                 "hidden"
               ],
-              "ba0": [
-                0.3,
-                1.4,
+              "wa4": [
+                0,
+                5,
                 "hidden"
               ],
-              "ba1": [
-                2.7,
-                1.4,
-                "hidden"
-              ],
-              "ba2": [
-                2.3,
-                2.3,
-                "hidden"
-              ],
-              "ba3": [
-                0.7,
-                2.3,
-                "hidden"
-              ],
-              "s0": [
+              "ws1": [
                 5,
                 6,
                 "hidden"
               ],
-              "s1": [
+              "ws2": [
                 11,
                 6,
                 "hidden"
               ],
-              "v0": [
+              "ws3": [
+                11,
+                8,
+                "hidden"
+              ],
+              "ws4": [
+                5,
+                8,
+                "hidden"
+              ],
+              "wv1": [
                 11,
                 6,
                 "hidden"
               ],
-              "v1": [
+              "wv2": [
                 16,
                 6,
+                "hidden"
+              ],
+              "wv3": [
+                16,
+                8,
+                "hidden"
+              ],
+              "wv4": [
+                11,
+                8,
+                "hidden"
+              ],
+              "h1": [
+                0.5999999999999999,
+                1.55,
+                "hidden"
+              ],
+              "h2": [
+                3.2,
+                1.55,
+                "hidden"
+              ],
+              "h3": [
+                2.8499999999999996,
+                2.35,
+                "hidden"
+              ],
+              "h4": [
+                0.95,
+                2.35,
+                "hidden"
+              ],
+              "c1": [
+                1.2,
+                0.8999999999999999,
+                "hidden"
+              ],
+              "c2": [
+                2.1999999999999997,
+                0.8999999999999999,
+                "hidden"
+              ],
+              "c3": [
+                2.1999999999999997,
+                1.55,
+                "hidden"
+              ],
+              "c4": [
+                1.2,
+                1.55,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
+                "hidden"
+              ],
+              "na": [
+                2.5,
+                4.1,
+                "hidden"
+              ],
+              "ns": [
+                8,
+                7.35,
+                "hidden"
+              ],
+              "nv": [
+                13.5,
+                7.35,
                 "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
-                  "f0",
-                  "f1"
-                ]
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
+                ],
+                "fill": "brown"
               },
               {
-                "segment": [
-                  "f1",
-                  "f2"
-                ]
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "f2",
-                  "f3"
-                ]
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "a0",
-                  "ac"
-                ]
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "ac",
-                  "a1"
+                "area": [
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h4"
+                ],
+                "fill": "red",
+                "round": true
+              },
+              {
+                "area": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "fill": "yellow",
+                "round": true
+              },
+              {
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "note": [
+                  "na"
                 ],
                 "label": "amont"
               },
               {
-                "segment": [
-                  "ba0",
-                  "ba1"
-                ]
-              },
-              {
-                "segment": [
-                  "ba1",
-                  "ba2"
-                ]
-              },
-              {
-                "segment": [
-                  "ba2",
-                  "ba3"
-                ]
-              },
-              {
-                "segment": [
-                  "ba3",
-                  "ba0"
-                ]
-              },
-              {
-                "segment": [
-                  "s0",
-                  "s1"
+                "note": [
+                  "ns"
                 ],
                 "label": "sas"
               },
               {
-                "segment": [
-                  "v0",
-                  "v1"
+                "note": [
+                  "nv"
                 ],
                 "label": "aval"
-              },
-              {
-                "segment": [
-                  "pa",
-                  "f1"
-                ],
-                "hl": true
-              },
-              {
-                "segment": [
-                  "pv",
-                  "pb"
-                ],
-                "hl": true
               }
             ],
-            "alt": "Écluse vue en coupe : un bateau attend en amont, à gauche ; le sas est au niveau aval."
+            "alt": "Écluse vue en coupe : un bateau attend en amont, à gauche ; le sas est au niveau aval.",
+            "sketch": true
           },
           "options": [
             "On ouvre la vanne amont pour remplir le sas",
@@ -1641,183 +4054,292 @@ window.registerPack({
             "w": 16,
             "h": 9,
             "points": {
-              "f0": [
+              "g1": [
                 0,
                 5,
                 "hidden"
               ],
-              "f1": [
+              "g2": [
                 5,
                 5,
                 "hidden"
               ],
-              "f2": [
+              "g3": [
                 5,
                 8,
                 "hidden"
               ],
-              "f3": [
+              "g4": [
                 16,
                 8,
                 "hidden"
               ],
-              "pa": [
-                5,
-                1,
+              "g5": [
+                16,
+                9,
                 "hidden"
               ],
-              "pv": [
-                11,
-                1,
+              "g6": [
+                0,
+                9,
                 "hidden"
               ],
-              "pb": [
-                11,
-                8,
-                "hidden"
-              ],
-              "a0": [
+              "wa1": [
                 0,
                 2,
                 "hidden"
               ],
-              "a1": [
+              "wa2": [
                 5,
                 2,
                 "hidden"
               ],
-              "s0": [
+              "wa3": [
+                5,
+                5,
+                "hidden"
+              ],
+              "wa4": [
+                0,
+                5,
+                "hidden"
+              ],
+              "ws1": [
                 5,
                 2,
                 "hidden"
               ],
-              "s1": [
+              "ws2": [
                 11,
                 2,
                 "hidden"
               ],
-              "v0": [
+              "ws3": [
+                11,
+                8,
+                "hidden"
+              ],
+              "ws4": [
+                5,
+                8,
+                "hidden"
+              ],
+              "wv1": [
                 11,
                 6,
                 "hidden"
               ],
-              "v1": [
+              "wv2": [
                 16,
                 6,
                 "hidden"
               ],
-              "vc": [
-                14.1,
-                6,
+              "wv3": [
+                16,
+                8,
                 "hidden"
               ],
-              "bv0": [
-                11.5,
-                5.4,
+              "wv4": [
+                11,
+                8,
                 "hidden"
               ],
-              "bv1": [
+              "h1": [
+                12.299999999999999,
+                5.55,
+                "hidden"
+              ],
+              "h2": [
+                14.9,
+                5.55,
+                "hidden"
+              ],
+              "h3": [
+                14.549999999999999,
+                6.35,
+                "hidden"
+              ],
+              "h4": [
+                12.65,
+                6.35,
+                "hidden"
+              ],
+              "c1": [
+                12.9,
+                4.9,
+                "hidden"
+              ],
+              "c2": [
                 13.9,
-                5.4,
+                4.9,
                 "hidden"
               ],
-              "bv2": [
+              "c3": [
+                13.9,
+                5.55,
+                "hidden"
+              ],
+              "c4": [
+                12.9,
+                5.55,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
+                "hidden"
+              ],
+              "na": [
+                2.5,
+                4.1,
+                "hidden"
+              ],
+              "ns": [
+                8,
+                7.35,
+                "hidden"
+              ],
+              "nv": [
                 13.5,
-                6.3,
-                "hidden"
-              ],
-              "bv3": [
-                11.9,
-                6.3,
+                7.35,
                 "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
-                  "f0",
-                  "f1"
-                ]
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
+                ],
+                "fill": "brown"
               },
               {
-                "segment": [
-                  "f1",
-                  "f2"
-                ]
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "f2",
-                  "f3"
-                ]
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "a0",
-                  "a1"
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h4"
+                ],
+                "fill": "red",
+                "round": true
+              },
+              {
+                "area": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "fill": "yellow",
+                "round": true
+              },
+              {
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "note": [
+                  "na"
                 ],
                 "label": "amont"
               },
               {
-                "segment": [
-                  "s0",
-                  "s1"
+                "note": [
+                  "ns"
                 ],
                 "label": "sas"
               },
               {
-                "segment": [
-                  "v0",
-                  "vc"
-                ]
-              },
-              {
-                "segment": [
-                  "vc",
-                  "v1"
+                "note": [
+                  "nv"
                 ],
                 "label": "aval"
-              },
-              {
-                "segment": [
-                  "bv0",
-                  "bv1"
-                ]
-              },
-              {
-                "segment": [
-                  "bv1",
-                  "bv2"
-                ]
-              },
-              {
-                "segment": [
-                  "bv2",
-                  "bv3"
-                ]
-              },
-              {
-                "segment": [
-                  "bv3",
-                  "bv0"
-                ]
-              },
-              {
-                "segment": [
-                  "pa",
-                  "f1"
-                ],
-                "hl": true
-              },
-              {
-                "segment": [
-                  "pv",
-                  "pb"
-                ],
-                "hl": true
               }
             ],
-            "alt": "Écluse vue en coupe : un bateau attend en aval, à droite ; le sas est plein, au niveau amont."
+            "alt": "Écluse vue en coupe : un bateau attend en aval, à droite ; le sas est plein, au niveau amont.",
+            "sketch": true
           },
           "options": [
             "On ouvre la vanne aval pour vider le sas",
@@ -1836,183 +4358,292 @@ window.registerPack({
             "w": 16,
             "h": 9,
             "points": {
-              "f0": [
+              "g1": [
                 0,
                 5,
                 "hidden"
               ],
-              "f1": [
+              "g2": [
                 5,
                 5,
                 "hidden"
               ],
-              "f2": [
+              "g3": [
                 5,
                 8,
                 "hidden"
               ],
-              "f3": [
+              "g4": [
                 16,
                 8,
                 "hidden"
               ],
-              "pa": [
-                5,
-                1,
+              "g5": [
+                16,
+                9,
                 "hidden"
               ],
-              "pv": [
-                11,
-                1,
+              "g6": [
+                0,
+                9,
                 "hidden"
               ],
-              "pb": [
-                11,
-                8,
-                "hidden"
-              ],
-              "a0": [
+              "wa1": [
                 0,
                 2,
                 "hidden"
               ],
-              "a1": [
+              "wa2": [
                 5,
                 2,
                 "hidden"
               ],
-              "s0": [
+              "wa3": [
+                5,
+                5,
+                "hidden"
+              ],
+              "wa4": [
+                0,
+                5,
+                "hidden"
+              ],
+              "ws1": [
                 5,
                 2,
                 "hidden"
               ],
-              "s1": [
+              "ws2": [
                 11,
                 2,
                 "hidden"
               ],
-              "sc": [
-                8.6,
-                2,
-                "hidden"
-              ],
-              "bs0": [
-                6,
-                1.4,
-                "hidden"
-              ],
-              "bs1": [
-                8.4,
-                1.4,
-                "hidden"
-              ],
-              "bs2": [
+              "ws3": [
+                11,
                 8,
-                2.3,
                 "hidden"
               ],
-              "bs3": [
-                6.4,
-                2.3,
+              "ws4": [
+                5,
+                8,
                 "hidden"
               ],
-              "v0": [
+              "wv1": [
                 11,
                 6,
                 "hidden"
               ],
-              "v1": [
+              "wv2": [
                 16,
                 6,
+                "hidden"
+              ],
+              "wv3": [
+                16,
+                8,
+                "hidden"
+              ],
+              "wv4": [
+                11,
+                8,
+                "hidden"
+              ],
+              "h1": [
+                6.7,
+                1.55,
+                "hidden"
+              ],
+              "h2": [
+                9.3,
+                1.55,
+                "hidden"
+              ],
+              "h3": [
+                8.95,
+                2.35,
+                "hidden"
+              ],
+              "h4": [
+                7.05,
+                2.35,
+                "hidden"
+              ],
+              "c1": [
+                7.3,
+                0.8999999999999999,
+                "hidden"
+              ],
+              "c2": [
+                8.3,
+                0.8999999999999999,
+                "hidden"
+              ],
+              "c3": [
+                8.3,
+                1.55,
+                "hidden"
+              ],
+              "c4": [
+                7.3,
+                1.55,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
+                "hidden"
+              ],
+              "na": [
+                2.5,
+                4.1,
+                "hidden"
+              ],
+              "ns": [
+                8,
+                7.35,
+                "hidden"
+              ],
+              "nv": [
+                13.5,
+                7.35,
                 "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
-                  "f0",
-                  "f1"
-                ]
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
+                ],
+                "fill": "brown"
               },
               {
-                "segment": [
-                  "f1",
-                  "f2"
-                ]
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "f2",
-                  "f3"
-                ]
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "a0",
-                  "a1"
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h4"
+                ],
+                "fill": "red",
+                "round": true
+              },
+              {
+                "area": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "fill": "yellow",
+                "round": true
+              },
+              {
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "note": [
+                  "na"
                 ],
                 "label": "amont"
               },
               {
-                "segment": [
-                  "s0",
-                  "sc"
-                ]
-              },
-              {
-                "segment": [
-                  "sc",
-                  "s1"
+                "note": [
+                  "ns"
                 ],
                 "label": "sas"
               },
               {
-                "segment": [
-                  "bs0",
-                  "bs1"
-                ]
-              },
-              {
-                "segment": [
-                  "bs1",
-                  "bs2"
-                ]
-              },
-              {
-                "segment": [
-                  "bs2",
-                  "bs3"
-                ]
-              },
-              {
-                "segment": [
-                  "bs3",
-                  "bs0"
-                ]
-              },
-              {
-                "segment": [
-                  "v0",
-                  "v1"
+                "note": [
+                  "nv"
                 ],
                 "label": "aval"
-              },
-              {
-                "segment": [
-                  "pa",
-                  "f1"
-                ],
-                "hl": true
-              },
-              {
-                "segment": [
-                  "pv",
-                  "pb"
-                ],
-                "hl": true
               }
             ],
-            "alt": "Écluse vue en coupe : le bateau est dans le sas, qui est plein, au niveau amont. Portes fermées."
+            "alt": "Écluse vue en coupe : le bateau est dans le sas, qui est plein, au niveau amont. Portes fermées.",
+            "sketch": true
           },
           "options": [
             "On ouvre la vanne aval",
@@ -2031,183 +4662,292 @@ window.registerPack({
             "w": 16,
             "h": 9,
             "points": {
-              "f0": [
+              "g1": [
                 0,
                 5,
                 "hidden"
               ],
-              "f1": [
+              "g2": [
                 5,
                 5,
                 "hidden"
               ],
-              "f2": [
+              "g3": [
                 5,
                 8,
                 "hidden"
               ],
-              "f3": [
+              "g4": [
                 16,
                 8,
                 "hidden"
               ],
-              "pa": [
-                5,
-                1,
+              "g5": [
+                16,
+                9,
                 "hidden"
               ],
-              "pv": [
-                11,
-                1,
+              "g6": [
+                0,
+                9,
                 "hidden"
               ],
-              "pb": [
-                11,
-                8,
-                "hidden"
-              ],
-              "a0": [
+              "wa1": [
                 0,
                 2,
                 "hidden"
               ],
-              "a1": [
+              "wa2": [
                 5,
                 2,
                 "hidden"
               ],
-              "s0": [
+              "wa3": [
+                5,
+                5,
+                "hidden"
+              ],
+              "wa4": [
+                0,
+                5,
+                "hidden"
+              ],
+              "ws1": [
                 5,
                 6,
                 "hidden"
               ],
-              "s1": [
+              "ws2": [
                 11,
                 6,
                 "hidden"
               ],
-              "sc": [
-                8.6,
-                6,
-                "hidden"
-              ],
-              "bs0": [
-                6,
-                5.4,
-                "hidden"
-              ],
-              "bs1": [
-                8.4,
-                5.4,
-                "hidden"
-              ],
-              "bs2": [
+              "ws3": [
+                11,
                 8,
-                6.3,
                 "hidden"
               ],
-              "bs3": [
-                6.4,
-                6.3,
+              "ws4": [
+                5,
+                8,
                 "hidden"
               ],
-              "v0": [
+              "wv1": [
                 11,
                 6,
                 "hidden"
               ],
-              "v1": [
+              "wv2": [
                 16,
                 6,
+                "hidden"
+              ],
+              "wv3": [
+                16,
+                8,
+                "hidden"
+              ],
+              "wv4": [
+                11,
+                8,
+                "hidden"
+              ],
+              "h1": [
+                6.7,
+                5.55,
+                "hidden"
+              ],
+              "h2": [
+                9.3,
+                5.55,
+                "hidden"
+              ],
+              "h3": [
+                8.95,
+                6.35,
+                "hidden"
+              ],
+              "h4": [
+                7.05,
+                6.35,
+                "hidden"
+              ],
+              "c1": [
+                7.3,
+                4.9,
+                "hidden"
+              ],
+              "c2": [
+                8.3,
+                4.9,
+                "hidden"
+              ],
+              "c3": [
+                8.3,
+                5.55,
+                "hidden"
+              ],
+              "c4": [
+                7.3,
+                5.55,
+                "hidden"
+              ],
+              "pa1": [
+                4.8,
+                1,
+                "hidden"
+              ],
+              "pa2": [
+                5.2,
+                1,
+                "hidden"
+              ],
+              "pa3": [
+                5.2,
+                5,
+                "hidden"
+              ],
+              "pa4": [
+                4.8,
+                5,
+                "hidden"
+              ],
+              "pv1": [
+                10.8,
+                1,
+                "hidden"
+              ],
+              "pv2": [
+                11.2,
+                1,
+                "hidden"
+              ],
+              "pv3": [
+                11.2,
+                8,
+                "hidden"
+              ],
+              "pv4": [
+                10.8,
+                8,
+                "hidden"
+              ],
+              "na": [
+                2.5,
+                4.1,
+                "hidden"
+              ],
+              "ns": [
+                8,
+                7.35,
+                "hidden"
+              ],
+              "nv": [
+                13.5,
+                7.35,
                 "hidden"
               ]
             },
             "draw": [
               {
-                "segment": [
-                  "f0",
-                  "f1"
-                ]
+                "area": [
+                  "g1",
+                  "g2",
+                  "g3",
+                  "g4",
+                  "g5",
+                  "g6"
+                ],
+                "fill": "brown"
               },
               {
-                "segment": [
-                  "f1",
-                  "f2"
-                ]
+                "area": [
+                  "wa1",
+                  "wa2",
+                  "wa3",
+                  "wa4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "f2",
-                  "f3"
-                ]
+                "area": [
+                  "ws1",
+                  "ws2",
+                  "ws3",
+                  "ws4"
+                ],
+                "fill": "blue"
               },
               {
-                "segment": [
-                  "a0",
-                  "a1"
+                "area": [
+                  "wv1",
+                  "wv2",
+                  "wv3",
+                  "wv4"
+                ],
+                "fill": "blue"
+              },
+              {
+                "area": [
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h4"
+                ],
+                "fill": "red",
+                "round": true
+              },
+              {
+                "area": [
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "fill": "yellow",
+                "round": true
+              },
+              {
+                "area": [
+                  "pa1",
+                  "pa2",
+                  "pa3",
+                  "pa4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "area": [
+                  "pv1",
+                  "pv2",
+                  "pv3",
+                  "pv4"
+                ],
+                "fill": "dark",
+                "round": true
+              },
+              {
+                "note": [
+                  "na"
                 ],
                 "label": "amont"
               },
               {
-                "segment": [
-                  "s0",
-                  "sc"
-                ]
-              },
-              {
-                "segment": [
-                  "sc",
-                  "s1"
+                "note": [
+                  "ns"
                 ],
                 "label": "sas"
               },
               {
-                "segment": [
-                  "bs0",
-                  "bs1"
-                ]
-              },
-              {
-                "segment": [
-                  "bs1",
-                  "bs2"
-                ]
-              },
-              {
-                "segment": [
-                  "bs2",
-                  "bs3"
-                ]
-              },
-              {
-                "segment": [
-                  "bs3",
-                  "bs0"
-                ]
-              },
-              {
-                "segment": [
-                  "v0",
-                  "v1"
+                "note": [
+                  "nv"
                 ],
                 "label": "aval"
-              },
-              {
-                "segment": [
-                  "pa",
-                  "f1"
-                ],
-                "hl": true
-              },
-              {
-                "segment": [
-                  "pv",
-                  "pb"
-                ],
-                "hl": true
               }
             ],
-            "alt": "Écluse vue en coupe : le bateau est dans le sas, au niveau aval. Portes fermées."
+            "alt": "Écluse vue en coupe : le bateau est dans le sas, au niveau aval. Portes fermées.",
+            "sketch": true
           },
           "options": [
             "On allume le feu vert amont",
@@ -2912,102 +5652,6 @@ window.registerPack({
                 "fill": "green"
               },
               {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p5"
-                ]
-              },
-              {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
-              },
-              {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p9"
-                ]
-              },
-              {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
-              },
-              {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p12"
-                ]
-              },
-              {
-                "segment": [
-                  "p12",
-                  "p13"
-                ]
-              },
-              {
-                "segment": [
-                  "p13",
-                  "p14"
-                ]
-              },
-              {
-                "segment": [
-                  "p14",
-                  "p15"
-                ]
-              },
-              {
-                "segment": [
-                  "p15",
-                  "p16"
-                ]
-              },
-              {
-                "segment": [
-                  "p16",
-                  "p1"
-                ]
-              },
-              {
                 "area": [
                   "p17",
                   "p18",
@@ -3017,30 +5661,6 @@ window.registerPack({
                 "fill": "orange"
               },
               {
-                "segment": [
-                  "p17",
-                  "p18"
-                ]
-              },
-              {
-                "segment": [
-                  "p18",
-                  "p19"
-                ]
-              },
-              {
-                "segment": [
-                  "p19",
-                  "p20"
-                ]
-              },
-              {
-                "segment": [
-                  "p20",
-                  "p17"
-                ]
-              },
-              {
                 "area": [
                   "p21",
                   "p22",
@@ -3048,30 +5668,6 @@ window.registerPack({
                   "p24"
                 ],
                 "fill": "blue"
-              },
-              {
-                "segment": [
-                  "p21",
-                  "p22"
-                ]
-              },
-              {
-                "segment": [
-                  "p22",
-                  "p23"
-                ]
-              },
-              {
-                "segment": [
-                  "p23",
-                  "p24"
-                ]
-              },
-              {
-                "segment": [
-                  "p24",
-                  "p21"
-                ]
               },
               {
                 "note": [
@@ -3113,7 +5709,8 @@ window.registerPack({
                 "hl": true
               }
             ],
-            "alt": "Les trois formes d'un algorigramme : l'ovale (début ou fin), le losange (un test) et le rectangle (une action)."
+            "alt": "Les trois formes d'un algorigramme : l'ovale (début ou fin), le losange (un test) et le rectangle (une action).",
+            "sketch": true
           },
           {
             "w": 13,
@@ -3266,30 +5863,6 @@ window.registerPack({
                 "fill": "blue"
               },
               {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p1"
-                ]
-              },
-              {
                 "note": [
                   "p5"
                 ],
@@ -3309,30 +5882,6 @@ window.registerPack({
                   "p11"
                 ],
                 "fill": "orange"
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p9"
-                ]
-              },
-              {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
-              },
-              {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p8"
-                ]
               },
               {
                 "note": [
@@ -3361,30 +5910,6 @@ window.registerPack({
                   "p19"
                 ],
                 "fill": "blue"
-              },
-              {
-                "segment": [
-                  "p16",
-                  "p17"
-                ]
-              },
-              {
-                "segment": [
-                  "p17",
-                  "p18"
-                ]
-              },
-              {
-                "segment": [
-                  "p18",
-                  "p19"
-                ]
-              },
-              {
-                "segment": [
-                  "p19",
-                  "p16"
-                ]
               },
               {
                 "note": [
@@ -3418,7 +5943,8 @@ window.registerPack({
                 "hl": true
               }
             ],
-            "alt": "Morceau d'algorigramme : « Ouvrir la vanne amont », puis le test « Sas plein ? ». Si oui : « Fermer la vanne amont ». Si non : une flèche revient au-dessus du test."
+            "alt": "Morceau d'algorigramme : « Ouvrir la vanne amont », puis le test « Sas plein ? ». Si oui : « Fermer la vanne amont ». Si non : une flèche revient au-dessus du test.",
+            "sketch": true
           }
         ]
       },
@@ -3442,7 +5968,7 @@ window.registerPack({
           "prompt": "Relie chaque forme du schéma à son rôle.",
           "figure": {
             "w": 15,
-            "h": 4.0,
+            "h": 4,
             "points": {
               "p1": [
                 4.3,
@@ -3603,102 +6129,6 @@ window.registerPack({
                 "fill": "green"
               },
               {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p5"
-                ]
-              },
-              {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
-              },
-              {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p9"
-                ]
-              },
-              {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
-              },
-              {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p12"
-                ]
-              },
-              {
-                "segment": [
-                  "p12",
-                  "p13"
-                ]
-              },
-              {
-                "segment": [
-                  "p13",
-                  "p14"
-                ]
-              },
-              {
-                "segment": [
-                  "p14",
-                  "p15"
-                ]
-              },
-              {
-                "segment": [
-                  "p15",
-                  "p16"
-                ]
-              },
-              {
-                "segment": [
-                  "p16",
-                  "p1"
-                ]
-              },
-              {
                 "area": [
                   "p17",
                   "p18",
@@ -3708,30 +6138,6 @@ window.registerPack({
                 "fill": "orange"
               },
               {
-                "segment": [
-                  "p17",
-                  "p18"
-                ]
-              },
-              {
-                "segment": [
-                  "p18",
-                  "p19"
-                ]
-              },
-              {
-                "segment": [
-                  "p19",
-                  "p20"
-                ]
-              },
-              {
-                "segment": [
-                  "p20",
-                  "p17"
-                ]
-              },
-              {
                 "area": [
                   "p21",
                   "p22",
@@ -3739,30 +6145,6 @@ window.registerPack({
                   "p24"
                 ],
                 "fill": "blue"
-              },
-              {
-                "segment": [
-                  "p21",
-                  "p22"
-                ]
-              },
-              {
-                "segment": [
-                  "p22",
-                  "p23"
-                ]
-              },
-              {
-                "segment": [
-                  "p23",
-                  "p24"
-                ]
-              },
-              {
-                "segment": [
-                  "p24",
-                  "p21"
-                ]
               },
               {
                 "note": [
@@ -3786,7 +6168,8 @@ window.registerPack({
                 "hl": true
               }
             ],
-            "alt": "Trois formes numérotées : 1, un ovale ; 2, un losange ; 3, un rectangle."
+            "alt": "Trois formes numérotées : 1, un ovale ; 2, un losange ; 3, un rectangle.",
+            "sketch": true
           },
           "pairs": [
             {
@@ -4035,30 +6418,6 @@ window.registerPack({
                 "fill": "blue"
               },
               {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p1"
-                ]
-              },
-              {
                 "note": [
                   "p5"
                 ],
@@ -4078,30 +6437,6 @@ window.registerPack({
                   "p11"
                 ],
                 "fill": "orange"
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p9"
-                ]
-              },
-              {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
-              },
-              {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p8"
-                ]
               },
               {
                 "note": [
@@ -4130,30 +6465,6 @@ window.registerPack({
                   "p19"
                 ],
                 "fill": "blue"
-              },
-              {
-                "segment": [
-                  "p16",
-                  "p17"
-                ]
-              },
-              {
-                "segment": [
-                  "p17",
-                  "p18"
-                ]
-              },
-              {
-                "segment": [
-                  "p18",
-                  "p19"
-                ]
-              },
-              {
-                "segment": [
-                  "p19",
-                  "p16"
-                ]
               },
               {
                 "note": [
@@ -4187,7 +6498,8 @@ window.registerPack({
                 "hl": true
               }
             ],
-            "alt": "Morceau d'algorigramme : « Ouvrir la vanne amont », puis le test « Sas plein ? ». Si oui : « Fermer la vanne amont ». Si non : une flèche revient au-dessus du test."
+            "alt": "Morceau d'algorigramme : « Ouvrir la vanne amont », puis le test « Sas plein ? ». Si oui : « Fermer la vanne amont ». Si non : une flèche revient au-dessus du test.",
+            "sketch": true
           },
           "options": [
             "Il revient au test et attend que le sas soit plein",
@@ -4548,102 +6860,6 @@ window.registerPack({
                 "fill": "green"
               },
               {
-                "segment": [
-                  "p1",
-                  "p2"
-                ]
-              },
-              {
-                "segment": [
-                  "p2",
-                  "p3"
-                ]
-              },
-              {
-                "segment": [
-                  "p3",
-                  "p4"
-                ]
-              },
-              {
-                "segment": [
-                  "p4",
-                  "p5"
-                ]
-              },
-              {
-                "segment": [
-                  "p5",
-                  "p6"
-                ]
-              },
-              {
-                "segment": [
-                  "p6",
-                  "p7"
-                ]
-              },
-              {
-                "segment": [
-                  "p7",
-                  "p8"
-                ]
-              },
-              {
-                "segment": [
-                  "p8",
-                  "p9"
-                ]
-              },
-              {
-                "segment": [
-                  "p9",
-                  "p10"
-                ]
-              },
-              {
-                "segment": [
-                  "p10",
-                  "p11"
-                ]
-              },
-              {
-                "segment": [
-                  "p11",
-                  "p12"
-                ]
-              },
-              {
-                "segment": [
-                  "p12",
-                  "p13"
-                ]
-              },
-              {
-                "segment": [
-                  "p13",
-                  "p14"
-                ]
-              },
-              {
-                "segment": [
-                  "p14",
-                  "p15"
-                ]
-              },
-              {
-                "segment": [
-                  "p15",
-                  "p16"
-                ]
-              },
-              {
-                "segment": [
-                  "p16",
-                  "p1"
-                ]
-              },
-              {
                 "note": [
                   "p17"
                 ],
@@ -4663,30 +6879,6 @@ window.registerPack({
                   "p23"
                 ],
                 "fill": "orange"
-              },
-              {
-                "segment": [
-                  "p20",
-                  "p21"
-                ]
-              },
-              {
-                "segment": [
-                  "p21",
-                  "p22"
-                ]
-              },
-              {
-                "segment": [
-                  "p22",
-                  "p23"
-                ]
-              },
-              {
-                "segment": [
-                  "p23",
-                  "p20"
-                ]
               },
               {
                 "note": [
@@ -4717,30 +6909,6 @@ window.registerPack({
                 "fill": "blue"
               },
               {
-                "segment": [
-                  "p28",
-                  "p29"
-                ]
-              },
-              {
-                "segment": [
-                  "p29",
-                  "p30"
-                ]
-              },
-              {
-                "segment": [
-                  "p30",
-                  "p31"
-                ]
-              },
-              {
-                "segment": [
-                  "p31",
-                  "p28"
-                ]
-              },
-              {
                 "note": [
                   "p32"
                 ],
@@ -4762,30 +6930,6 @@ window.registerPack({
                 "fill": "blue"
               },
               {
-                "segment": [
-                  "p35",
-                  "p36"
-                ]
-              },
-              {
-                "segment": [
-                  "p36",
-                  "p37"
-                ]
-              },
-              {
-                "segment": [
-                  "p37",
-                  "p38"
-                ]
-              },
-              {
-                "segment": [
-                  "p38",
-                  "p35"
-                ]
-              },
-              {
                 "note": [
                   "p39"
                 ],
@@ -4805,30 +6949,6 @@ window.registerPack({
                   "p45"
                 ],
                 "fill": "blue"
-              },
-              {
-                "segment": [
-                  "p42",
-                  "p43"
-                ]
-              },
-              {
-                "segment": [
-                  "p43",
-                  "p44"
-                ]
-              },
-              {
-                "segment": [
-                  "p44",
-                  "p45"
-                ]
-              },
-              {
-                "segment": [
-                  "p45",
-                  "p42"
-                ]
               },
               {
                 "note": [
@@ -4886,7 +7006,8 @@ window.registerPack({
                 "hl": true
               }
             ],
-            "alt": "Algorigramme de la porte automatique : Début ; test « Présence ? » (si non, on revient au test) ; si oui : « Ouvrir la porte », « Attendre 5 s », « Fermer la porte », puis une flèche remonte au test."
+            "alt": "Algorigramme de la porte automatique : Début ; test « Présence ? » (si non, on revient au test) ; si oui : « Ouvrir la porte », « Attendre 5 s », « Fermer la porte », puis une flèche remonte au test.",
+            "sketch": true
           },
           "options": [
             "Il rouvre la porte tout de suite",
