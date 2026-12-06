@@ -68,8 +68,8 @@
                  today's challenge is not kept: it only lives one day)
       packs = [[packId, lastPlayedSeconds, [[worldId, stars, accuracy%], ...]], ...]
       settings = 5 characters: pauseEvery digit, freeMistakes digit, animations code (n / o / b), difficulty code
-                 (e / n / m / h), playedWorlds code (o / r; O / R = seasonal themes off), then the grade if any, e.g. "41onocm2";
-                 shorter codes of older saves get the defaults
+                 (e / n / m / h; E / N / M / H = figures drawn with a pencil), playedWorlds code (o / r; O / R = seasonal themes off),
+                 then the grade if any, e.g. "41onocm2"; shorter codes of older saves get the defaults
       @param {Profile} p @param {string[]} [packIds] @returns {unknown[]} */
   function compactProfile(p, packIds) {
     var s = p.state;
@@ -87,7 +87,7 @@
   function encodeSettings(st) {
     st = normalizeSettings(st);
     return String(st.pauseEvery) + String(st.freeMistakes) + ANIM_CODES[COMFORT.animations.indexOf(st.animations)] +
-      DIFFICULTY_CODES[COMFORT.difficulty.indexOf(st.difficulty)] +
+      (st.figureStyle === "sketch" ? DIFFICULTY_CODES[COMFORT.difficulty.indexOf(st.difficulty)].toUpperCase() : DIFFICULTY_CODES[COMFORT.difficulty.indexOf(st.difficulty)]) +
       (st.seasonal === "off" ? PLAYED_CODES[COMFORT.playedWorlds.indexOf(st.playedWorlds)].toUpperCase() : PLAYED_CODES[COMFORT.playedWorlds.indexOf(st.playedWorlds)]) +
       st.grade;
   }
@@ -97,7 +97,8 @@
     return normalizeSettings({
       pauseEvery: parseInt(code[0], 10), freeMistakes: parseInt(code[1], 10),
       animations: COMFORT.animations[ANIM_CODES.indexOf(code[2])],
-      difficulty: COMFORT.difficulty[DIFFICULTY_CODES.indexOf(code.charAt(3))],
+      difficulty: COMFORT.difficulty[DIFFICULTY_CODES.indexOf(code.charAt(3).toLowerCase())],
+      figureStyle: /[A-Z]/.test(code.charAt(3)) ? "sketch" : "classic", // upper case = figures with a pencil (older codes: classic)
       playedWorlds: COMFORT.playedWorlds[PLAYED_CODES.indexOf(code.charAt(4).toLowerCase())],
       seasonal: /[A-Z]/.test(code.charAt(4)) ? "off" : "auto", // upper case = seasonal themes off (older codes: auto)
       grade: code.slice(5)

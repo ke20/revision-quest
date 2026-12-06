@@ -47,6 +47,12 @@ Settings:
       enum: [open, replay]
     seasonal:
       enum: [auto, 'off']
+    figureStyle:
+      enum: [classic, sketch]
+      default: classic
+      description: >-
+        Schémas de cours nets (classic) ou dessinés au crayon (sketch). Facultatif : une sauvegarde d'avant ce réglage
+        en est privée et vaut classic.
     grade:
       type: string
       description: Niveau scolaire choisi dans le jeu ("" = pas choisi) ; le jeu le recopie depuis le niveau de l'enfant.

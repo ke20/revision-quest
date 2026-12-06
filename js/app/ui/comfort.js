@@ -12,11 +12,12 @@ export function animSetting() { return window.Engine ? Engine.settings().animati
 export function motionOn() { return animSetting() !== "none" && !reducedMotion(); }
 export function boostOn() { return animSetting() === "boost"; }
 export function scrollBehavior() { return motionOn() ? "smooth" : "auto"; }
-/** body classes anim-none / anim-boost (CSS turns animations off with anim-none). */
+/** body classes anim-none / anim-boost (CSS turns animations off with anim-none); the style of the figures drawn next. */
 export function applyComfort() {
   var a = animSetting();
   document.body.classList.toggle("anim-none", a === "none");
   document.body.classList.toggle("anim-boost", a === "boost");
+  if (window.Figures && window.Engine) Figures.setStyle(Engine.settings().figureStyle);
   applySeason();
 }
 

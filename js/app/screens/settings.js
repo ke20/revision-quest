@@ -18,9 +18,10 @@ export let SETTING_ROWS = [
     values: [["easy", "Facile 2⭐"], ["normal", "Normal 3⭐"], ["medium", "Modéré 4⭐"], ["hard", "Difficile 5⭐"]] },
   { key: "playedWorlds", label: "🔁 Mondes déjà joués sans assez d'étoiles",
     values: [["open", "Restent ouverts"], ["replay", "À rejouer"]] },
-  { key: "seasonal", label: "🎃🎄 Thèmes de saison (Halloween, Noël)", values: [["auto", "Automatiques"], ["off", "Désactivés"]] }
+  { key: "seasonal", label: "🎃🎄 Thèmes de saison (Halloween, Noël)", values: [["auto", "Automatiques"], ["off", "Désactivés"]] },
+  { key: "figureStyle", label: "✏️ Schémas de cours", values: [["classic", "Classiques"], ["sketch", "Dessinés au crayon"]] }
 ];
-export let TEXT_SETTINGS = ["animations", "difficulty", "playedWorlds", "seasonal", "grade"];
+export let TEXT_SETTINGS = ["animations", "difficulty", "playedWorlds", "seasonal", "figureStyle", "grade"];
 
 /** Confirmation that needs a typed phrase (for what cannot be undone). title / text must be trusted or escaped. */
 export let CONFIRM_PHRASE = "Je confirme";

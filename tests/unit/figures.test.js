@@ -7,7 +7,12 @@ const { load } = require("./helpers/env");
 const { validateFigure, validateTable } = require("../../tools/validate-pack");
 const Rules = require("../../js/core/pack-rules.js");
 
-const F = load({ scripts: ["js/exercises/world-map.js", "js/exercises/figures.js"] }).window.Figures;
+const FIGURE_SCRIPTS = ["js/exercises/world-map.js", "js/exercises/figures.js"];
+const F = load({ scripts: FIGURE_SCRIPTS }).window.Figures;
+// Course diagrams are neat by default (player setting "figureStyle": "classic"); the sketch tests switch with
+// withStyle("sketch", …).
+/** @param {string} style @param {() => unknown} f */
+function withStyle(style, f) { F.setStyle(style); try { return f(); } finally { F.setStyle("classic"); } }
 const j = (x) => JSON.parse(JSON.stringify(x)); // objects from the vm realm → plain objects
 
 function check(fig) {
@@ -204,6 +209,194 @@ test("validateFigure legend: 1 to 8 lines, one key each, known colours and style
   assert.match(check(fig([{ fill: "red", label: "x", color: 1 }])).errors.join(), /"color" inconnu/);
 });
 
+test("layout: rounded boxes, discs (lit or not), rays of light and pills", () => {
+  const L = j(F.layout({ w: 14, h: 5, points: { a: [1, 1], b: [4, 1], c: [4, 4], d: [1, 4], l: [4, 2.5], l2: [4.3, 2.5], m: [10, 2.5], m2: [10.3, 2.5],
+    n: [2.5, 0.5, "hidden"], k: [7, 4.5, "hidden"] },
+  draw: [{ area: ["a", "b", "c", "d"], fill: "dark", round: true }, { circle: ["l", "l2"], fill: "red", light: true }, { circle: ["m", "m2"], fill: "grey" },
+    { arrow: ["l", "m"], light: true }, { segment: ["a", "b"], light: true }, { note: ["n"], label: "Émetteur", pill: true }, { note: ["k"], label: "2", pill: true }] }));
+  const box = L.shapes.find((s) => s.cls.includes("fig-round"));
+  assert.strictEqual(box.cls, "fig-area fig-round fig-fill-dark");
+  assert.strictEqual((box.d.match(/Q/g) || []).length, 4, "4 rounded corners");
+  assert.deepStrictEqual(L.shapes.filter((s) => s.kind === "circle" && !s.cls.startsWith("fig-stroke")).map((s) => s.cls).slice(0, 3),
+    ["fig-light-halo", "fig-disc fig-fill-red fig-lit", "fig-disc fig-fill-grey"], "a lit disc has a halo");
+  assert.strictEqual(L.shapes.filter((s) => s.cls === "fig-light-glow").length, 2, "a glow under each ray");
+  assert.ok(L.shapes.some((s) => s.cls === "fig-stroke fig-light") && L.shapes.some((s) => s.cls === "fig-arrow fig-light"));
+  const pills = L.shapes.filter((s) => s.cls === "fig-pill");
+  assert.strictEqual(pills.length, 2);
+  assert.deepStrictEqual(L.shapes.filter((s) => s.cls === "fig-pill-text").map((t) => t.text), ["Émetteur", "2"]);
+  const width = (d) => { const xs = d.match(/[MH](-?[\d.]+)/g).map((t) => +t.slice(1)); return Math.max(...xs) - Math.min(...xs); };
+  assert.ok(width(pills[0].d) > 1.5 && width(pills[1].d) < 0.01, "a word in a long pill, one character in a circle (two half circles)");
+});
+
+test("validateFigure: round, light, pill and fill only where they mean something", () => {
+  const one = (it, pts) => check({ w: 10, h: 6, alt: "x", points: pts || { A: [1, 1], B: [5, 1], C: [5, 4] }, draw: [it] });
+  assert.deepStrictEqual(one({ area: ["A", "B", "C"], fill: "yellow", round: true }).errors, []);
+  assert.deepStrictEqual(one({ circle: ["A", "B"], fill: "red", light: true }, { A: [5, 3], B: [5.5, 3] }).errors, []);
+  assert.match(one({ segment: ["A", "B"], round: true }).errors.join(), /round: true seulement pour area/);
+  assert.match(one({ note: ["A"], label: "x", light: true }).errors.join(), /light: true seulement/);
+  assert.match(one({ segment: ["A", "B"], pill: true }).errors.join(), /pill: true seulement pour note/);
+  assert.match(one({ circle: ["A", "B"], fill: "pink" }, { A: [5, 3], B: [5.5, 3] }).errors.join(), /fill parmi/);
+  assert.match(one({ circle: ["A", "B"], light: true }, { A: [5, 3], B: [5.5, 3] }).errors.join(), /light sur un circle demande fill/);
+  assert.match(one({ segment: ["A", "B"], fill: "red" }).errors.join(), /fill seulement pour area et circle/);
+});
+
+/* ---------- sketch figures (sketch: true) ---------- */
+
+test("layout sketch: wobbly pencil lines, a coloured area as wash + hatching + outline, open arrow heads, always the same", () => withStyle("sketch", () => {
+  const fig = { w: 10, h: 6, alt: "Algorigramme", sketch: true, points: { A: [1, 1], B: [5, 1], C: [5, 3], D: [1, 3], E: [3, 3], F: [3, 5] },
+    draw: [{ area: ["A", "B", "C", "D"], fill: "blue" }, { arrow: ["E", "F"] }, { note: ["A"], label: "Action" }] };
+  const L = j(F.layout(fig));
+  assert.strictEqual(L.sketch, true);
+  assert.deepStrictEqual(L.shapes.filter((s) => s.kind !== "text").map((s) => s.cls).filter((c) => !c.startsWith("fig-point")),
+    ["fig-area fig-fill-blue fig-wash", "fig-hatch fig-hatch-blue", "fig-stroke fig-rough", "fig-stroke fig-rough", "fig-stroke fig-rough fig-rough-head"]);
+  const hatch = L.shapes.find((s) => s.cls.startsWith("fig-hatch")).d;
+  assert.ok((hatch.match(/M/g) || []).length > 8, "many pencil strokes in the area");
+  const shaft = L.shapes.filter((s) => s.cls === "fig-stroke fig-rough")[1].d;
+  assert.match(shaft, /^M[\d.]+ [\d.]+Q.*M[\d.]+ [\d.]+Q/, "a line: two slightly bowed strokes");
+  assert.deepStrictEqual(j(F.layout(fig)), L, "the same figure is drawn the same way every time");
+  const oval = j(F.layout({ ...fig, draw: [{ area: Array.from({ length: 12 }, (_, k) => k < 6 ? "ABCDEF"[k] : "ABCDEF"[k - 6]).slice(0, 6), fill: "green" }] }));
+  assert.ok(oval.shapes.some((s) => s.cls === "fig-stroke fig-rough"));
+  assert.strictEqual(j(F.layout({ ...fig, sketch: false })).sketch, false);
+  assert.match(check({ ...fig, sketch: "yes" }).errors.join(), /sketch: true/);
+  assert.deepStrictEqual(check(fig).errors, []);
+}));
+
+test("figure style: course diagrams neat by default, drawn by hand with the sketch style (sketch: true, frise, chain); never a map", () => {
+  const fresh = load({ scripts: FIGURE_SCRIPTS }).window.Figures;
+  const sketchy = { w: 10, h: 6, alt: "x", sketch: true, points: { A: [1, 1], B: [5, 3] }, draw: [{ segment: ["A", "B"] }] };
+  const frise = { alt: "x", frise: { from: 5, to: 8, periods: [{ from: 5, to: 6, label: "mai" }] } };
+  const chain = { alt: "x", chain: { blocks: [{ label: "Alimenter" }, { label: "Convertir" }] } };
+  const map = { map: "world", w: 12, sketch: true, alt: "x", points: { A: [0, 0, "hidden"], B: [20, 20, "hidden"] }, draw: [{ segment: ["A", "B"] }] };
+  assert.deepStrictEqual([sketchy, frise, chain].map((f) => !!fresh.layout(f).sketch), [false, false, false], "classic by default");
+  fresh.setStyle("sketch");
+  assert.deepStrictEqual([sketchy, frise, chain].map((f) => fresh.layout(f).sketch), [true, true, true], "the sketch style");
+  assert.ok(!fresh.layout({ ...sketchy, sketch: undefined }).sketch, "a figure without sketch: true (geometry) stays neat");
+  assert.ok(!fresh.layout(map).sketch, "never a map");
+  fresh.setStyle("anything");
+  assert.deepStrictEqual(j(fresh.layout(chain)), j(F.layout(chain)), "an unknown style: classic, the neat drawing");
+  assert.match(check({ ...frise, sketch: true }).errors.join(), /sketch n'existe pas sur une frise/, "a frise or a chain follows the setting, nothing to write");
+});
+
+test("layout sketch: each item of draw keeps its strokes when another one appears, moves or is added (seed: its rank and kind)", () => withStyle("sketch", () => {
+  const pts = { A: [1, 1, "hidden"], B: [4, 1, "hidden"], C: [4, 3, "hidden"], D: [1, 3, "hidden"], E: [6, 2, "hidden"], G: [8, 4, "hidden"], P: [5, 5, "hidden"], Q: [9, 5, "hidden"] };
+  const fig = (E, extra) => ({ w: 10, h: 6, alt: "x", sketch: true, points: { ...pts, E: E.concat("hidden") },
+    draw: [{ area: ["A", "B", "C", "D"], fill: "blue" }, { arrow: ["E", "G"] }, { segment: ["P", "Q"], hl: true }].concat(extra || []) });
+  const kept = (L) => j(L.shapes.filter((s) => !/fig-rough-head|^fig-stroke fig-rough$/.test(s.cls)));
+  const hidden = F.layout(fig([8, 4])), shown = F.layout(fig([6, 2])), moved = F.layout(fig([7, 1]));
+  assert.ok(shown.shapes.length > hidden.shapes.length, "the arrow appears (both its points together: nothing drawn)");
+  assert.deepStrictEqual(kept(shown), kept(hidden), "the area and the segment do not tremble when the arrow appears");
+  assert.deepStrictEqual(kept(moved), kept(shown), "nor when it moves");
+  const more = F.layout(fig([6, 2], [{ note: ["P"], label: "mot" }]));
+  assert.deepStrictEqual(j(more.shapes.filter((s) => s.kind !== "text")), j(shown.shapes.filter((s) => s.kind !== "text")), "an item added at the end changes nothing before it");
+}));
+
+test("layout sketch: rounded boxes, discs, pills, circles and rays of light by hand; a lit disc keeps its colour and halo", () => withStyle("sketch", () => {
+  const L = j(F.layout({ w: 14, h: 6, alt: "x", sketch: true,
+    points: { a: [1, 1, "hidden"], b: [4, 1, "hidden"], c: [4, 4, "hidden"], d: [1, 4, "hidden"], O: [6, 2, "hidden"], R: [6.3, 2, "hidden"],
+      L: [8, 2, "hidden"], M: [8.2, 2, "hidden"], T: [10, 1, "hidden"], K: [12, 4, "hidden"], N: [12, 5, "hidden"], U: [5, 5, "hidden"], V: [9, 5, "hidden"] },
+    draw: [{ area: ["a", "b", "c", "d"], fill: "dark", round: true }, { circle: ["O", "R"], fill: "orange" }, { circle: ["L", "M"], fill: "red", light: true },
+      { note: ["T"], label: "Émetteur", pill: true }, { circle: ["K", "N"], dashed: true }, { arrow: ["U", "V"], light: true }] }));
+  const cls = L.shapes.filter((s) => s.kind !== "text").map((s) => s.kind + " " + s.cls);
+  assert.deepStrictEqual(cls, [
+    "path fig-area fig-round fig-fill-dark fig-wash", "path fig-hatch fig-hatch-dark", "path fig-stroke fig-rough",
+    "circle fig-disc fig-fill-orange", "path fig-hatch fig-hatch-orange", "path fig-stroke fig-rough",
+    "circle fig-light-halo", "circle fig-disc fig-fill-red fig-lit", "path fig-stroke fig-rough",
+    "path fig-stroke fig-circle fig-dashed fig-rough",
+    "line fig-light-glow", "path fig-stroke fig-light fig-rough",
+    "path fig-pill", "path fig-stroke fig-rough", "path fig-stroke fig-rough fig-rough-head fig-light"]);
+  assert.ok(L.shapes.every((s) => s.outline === undefined), "the polygons used to draw by hand are not drawn");
+  const dashed = L.shapes.find((s) => s.cls.includes("fig-circle")).d;
+  assert.strictEqual((dashed.match(/M/g) || []).length, 1, "a dashed circle: one stroke (two would blur the dashes)");
+}));
+
+test("layout sketch: an outline follows the sides of a layer (no loop past its corners), curves only where the points do", () => withStyle("sketch", () => {
+  // a layer of a cross-section: 10 points, sharp corners, sides of very different lengths
+  const layer = [[1, 2], [6, 2], [7, 1], [7.5, 1.2], [8, 1], [9, 2], [15, 2], [15, 6], [8, 6], [1, 6]];
+  const points = {}; layer.forEach((p, k) => { points["p" + k] = [p[0], p[1], "hidden"]; });
+  const L = j(F.layout({ w: 16, h: 8, alt: "x", sketch: true, points, draw: [{ area: Object.keys(points), fill: "sand" }] }));
+  const nums = (d) => (d.match(/-?[\d.]+/g) || []).map(Number);
+  const xy = nums(L.shapes.find((s) => s.cls === "fig-stroke fig-rough").d);
+  const xs = xy.filter((_, k) => k % 2 === 0), ys = xy.filter((_, k) => k % 2 === 1);
+  assert.ok(Math.min(...xs) > 0.85 && Math.max(...xs) < 15.15 && Math.min(...ys) > 0.85 && Math.max(...ys) < 6.15, "the outline stays on the layer");
+  // a layer whose long sides turn a little at each point (the base of the lithosphere under a ridge): straight sides
+  const ridge = [[0, 2], [3, 2.6], [6, 3.4], [8, 1.5], [10, 3.4], [13, 2.6], [16, 2], [16, 0], [0, 0]];
+  const rp = {}; ridge.forEach((p, k) => { rp["r" + k] = [p[0], p[1], "hidden"]; });
+  const R = j(F.layout({ w: 16, h: 4, alt: "x", sketch: true, points: rp, draw: [{ area: Object.keys(rp), fill: "brown" }] }));
+  assert.ok(!/C/.test(R.shapes.find((s) => s.cls === "fig-stroke fig-rough").d), "long sides: no curve away from them");
+  // the top of a block diagram: 4 points, corners that turn by less than 50°: still corners, no curve
+  const top = j(F.layout({ w: 18, h: 4, alt: "x", sketch: true, points: { a: [0.3, 2.6], b: [14.6, 2.6], c: [17.2, 0.6], d: [2.9, 0.6] }, draw: [{ area: ["a", "b", "c", "d"], fill: "green" }] }));
+  assert.ok(!/C/.test(top.shapes.find((s) => s.cls === "fig-stroke fig-rough").d), "a parallelogram: straight sides");
+  // a rounded box: straight sides (Q), its corners as curves (C), nothing past the corners
+  const box = j(F.layout({ w: 10, h: 6, alt: "x", sketch: true, points: { a: [1, 1], b: [5, 1], c: [5, 3], d: [1, 3] }, draw: [{ area: ["a", "b", "c", "d"], fill: "grey", round: true }] }));
+  const out = box.shapes.find((s) => s.cls === "fig-stroke fig-rough").d;
+  assert.ok(/C/.test(out) && /Q/.test(out), "a rounded box: curved corners, straight sides");
+  const bx = nums(out), bxs = bx.filter((_, k) => k % 2 === 0), bys = bx.filter((_, k) => k % 2 === 1);
+  assert.ok(Math.min(...bxs) > 0.9 && Math.max(...bxs) < 5.1 && Math.min(...bys) > 0.9 && Math.max(...bys) < 3.1, "no loop past the corners");
+}));
+
+test("layout sketch: a frise and a chain by hand: hatched heads and cells, pencil arrows, pins as they are", () => withStyle("sketch", () => {
+  const C = j(F.layout(CHAIN));
+  assert.strictEqual(C.sketch, true);
+  const cls = C.shapes.map((s) => s.cls);
+  assert.ok(cls.includes("fig-chain-head fig-wash") && cls.includes("fig-hatch fig-hatch-world"), "a head: world colour hatching");
+  assert.ok(cls.includes("fig-chain-head fig-chain-ask fig-wash") && cls.includes("fig-hatch fig-hatch-ask"), "a « ? » head: pink hatching");
+  assert.ok(cls.includes("fig-chain-body"), "a body keeps its light colour, outlined in pencil");
+  assert.ok(cls.includes("fig-chain-arrow fig-rough") && cls.includes("fig-stroke fig-rough fig-rough-head fig-chain-tip"), "pencil arrows, open heads");
+  const R = j(F.layout(FRISE));
+  const rc = R.shapes.map((s) => s.cls);
+  assert.ok(rc.includes("fig-band-cell fig-fill-blue fig-wash") && rc.includes("fig-hatch fig-hatch-blue"), "a period of a colour: hatched");
+  assert.ok(rc.includes("fig-band-cell fig-band-a fig-wash"), "the light tone: a wash only");
+  assert.ok(rc.includes("fig-band") && rc.includes("fig-stroke fig-rough"), "the band outlined in pencil");
+  const pins = R.shapes.map((s, k) => [s, R.shapes[k + 1]]).filter(([s]) => s.kind === "circle" && /^fig-pin( |$)/.test(s.cls));
+  assert.strictEqual(pins.length, 3);
+  assert.ok(pins.every(([, next]) => next.cls !== "fig-stroke fig-rough"), "a pin keeps its colour, no pencil ring");
+}));
+
+test("build sketch: the legend of a sketched figure has hatched colours and open arrow heads", () => withStyle("sketch", () => {
+  const fig = { w: 10, h: 6, alt: "x", sketch: true, points: { A: [1, 1], B: [5, 3] }, draw: [{ segment: ["A", "B"] }],
+    legend: [{ fill: "red", label: "magma" }, { arrow: "plain", label: "mouvement" }] };
+  const tags = (li) => li.children[0].children.map((n) => n.tag + " " + n.attrs.class);
+  const sk = F.build(fig, fakeDoc()).children[1];
+  assert.deepStrictEqual(tags(sk.children[0]), ["rect fig-area fig-legend-swatch fig-fill-red fig-wash", "path fig-hatch fig-hatch-red"]);
+  assert.deepStrictEqual(tags(sk.children[1]), ["line fig-stroke", "path fig-stroke fig-rough fig-rough-head"]);
+  F.setStyle("classic");
+  const neat = F.build(fig, fakeDoc()).children[1];
+  assert.deepStrictEqual(tags(neat.children[0]), ["rect fig-area fig-legend-swatch fig-fill-red"]);
+  assert.deepStrictEqual(tags(neat.children[1]), ["line fig-stroke", "polyline fig-arrow"]);
+}));
+
+/* ---------- animated figures (frames) ---------- */
+
+const ANIM = { w: 10, h: 6, alt: "Un bateau avance", points: { A: [1, 3, "hidden"], B: [3, 3, "hidden"], C: [2, 1, "hidden"] },
+  draw: [{ area: ["A", "B", "C"], fill: "red" }],
+  frames: [{ caption: "Au départ" }, { caption: "Il avance", points: { A: [5, 3], B: [7, 3], C: [6, 1] } }, { caption: "Il monte", points: { C: [6, 0.5], Z: [1, 1] } }] };
+
+test("frameStates: each frame moves points from the frame before; lerpPoints glides between two states", () => {
+  const st = j(F.frameStates(ANIM));
+  assert.deepStrictEqual(st.map((s) => s.caption), ["Au départ", "Il avance", "Il monte"]);
+  assert.deepStrictEqual(st[0].points.A, [1, 3, "hidden"], "frame 0: the figure's points");
+  assert.deepStrictEqual(st[1].points.A, [5, 3, "hidden"], "a moved point keeps its position word");
+  assert.deepStrictEqual([st[2].points.A, st[2].points.C], [[5, 3, "hidden"], [6, 0.5, "hidden"]], "frames add up; an unknown point is skipped");
+  assert.ok(!("Z" in st[2].points));
+  assert.deepStrictEqual(j(F.lerpPoints(st[0].points, st[1].points, 0.5)).A, [3, 3, "hidden"]);
+  assert.deepStrictEqual(j(F.frameStates({ ...ANIM, frames: [ANIM.frames[0]] })), [], "one frame: not animated");
+  assert.deepStrictEqual(j(F.frameStates({ ...ANIM, map: "world" })), [], "not on a map");
+  const flat = j(F.layout({ ...ANIM, points: { A: [1, 3], B: [3, 3], C: [2, 3] } }));
+  assert.ok(!flat.shapes.some((s) => s.cls && s.cls.includes("fig-area")), "a flat polygon (a door folded away) draws nothing");
+});
+
+test("validateFigure frames: a correct animation passes; reports captions, unknown points and points out of the figure", () => {
+  const good = { ...ANIM, frames: ANIM.frames.slice(0, 2) };
+  assert.deepStrictEqual(check(good), { errors: [], warnings: [] });
+  const errs = (frames) => check({ ...ANIM, frames }).errors.join(" | ");
+  assert.match(errs([{ caption: "x" }]), /2 à 20 étapes/);
+  assert.match(errs([{ caption: "x" }, { points: { A: [1, 1] } }]), /caption \(ce qui se passe/);
+  assert.match(errs([{ caption: "x" }, { caption: "y", points: { Z: [1, 1] } }]), /point "Z" absent/);
+  assert.match(errs([{ caption: "x" }, { caption: "y", points: { A: [11, 1] } }]), /hors de la figure/);
+  assert.match(errs([{ caption: "x" }, { caption: "y", points: { A: [1] } }]), /attendu \[x, y\]/);
+  assert.match(errs([{ caption: "x" }, { caption: "y", speed: 2 }]), /"speed" inconnu/);
+});
+
 /* ---------- number line (axis) ---------- */
 
 const AXIS = { w: 12, h: 3, alt: "Droite graduée", points: { A: [1, 1.5, "hidden"], B: [11, 1.5, "hidden"] },
@@ -245,6 +438,164 @@ test("validateFigure axis: correct line passes; reports bad bounds, step, marks 
   assert.match(errs({ marks: Array(7).fill({ at: 1200 }) }), /6 flèches/);
   assert.match(check({ ...BASE, draw: [{ segment: ["A", "B"], step: 2 }] }).errors.join(), /step seulement pour axis/);
   assert.strictEqual(check({ ...AXIS, draw: [{ ...AXIS.draw[0], label: "x" }] }).warnings.length, 1);
+});
+
+/* ---------- frises (figure.frise) ---------- */
+
+const FRISE = { alt: "Frise de mai à juillet 1789", caption: "1789", frise: { from: 5, to: 8,
+  periods: [{ from: 5, to: 6, label: "mai" }, { from: 6, to: 7, label: "juin", fill: "blue" }, { from: 7, to: 8, label: "juil." }],
+  events: [{ at: 5.13, date: "5 mai", text: "ouverture des États généraux" }, { at: 7.42, label: "?" }, { at: 6.63, date: "20 juin", hl: true }] } };
+
+test("layout frise: a band, its periods with their names inside, numbered pins above, the events listed under", () => {
+  const L = j(F.layout(FRISE));
+  assert.deepStrictEqual([L.w, L.caption, L.legend], [14, "1789", []]);
+  assert.deepStrictEqual(L.shapes.filter((s) => s.cls.startsWith("fig-band-cell")).map((s) => s.cls),
+    ["fig-band-cell fig-band-a", "fig-band-cell fig-fill-blue", "fig-band-cell fig-band-a"], "alternate tones, or the fill of the period");
+  const texts = L.shapes.filter((s) => s.kind === "text");
+  assert.deepStrictEqual(texts.map((t) => t.text), ["mai", "juin", "juil.", "1", "?", "2"], "a pin without label is numbered");
+  const x = (t) => 0.3 + F.FRISE_BAND * (t - 5) / 3;
+  assert.ok(Math.abs(texts[0].x - x(5.5)) < 1e-3, "the name in the middle of its period");
+  const pins = L.shapes.filter((s) => s.kind === "circle" && /^fig-pin( |$)/.test(s.cls));
+  assert.deepStrictEqual(pins.map((p) => p.cls), ["fig-pin", "fig-pin fig-pin-ask", "fig-pin fig-pin-key"], "the « ? » stands out, a date to remember too");
+  assert.ok(pins[2].r > pins[0].r, "a date to remember has a bigger pin");
+  assert.strictEqual(L.shapes.filter((s) => s.cls === "fig-pin-halo").length, 1);
+  assert.ok(Math.abs(pins[1].cx - x(7.42)) < 1e-3);
+  const band = L.shapes.find((s) => s.cls === "fig-band");
+  assert.ok(pins.every((p) => p.cy < texts[0].y), "pins above the band");
+  assert.ok(band.d.includes("L" + (F.FRISE_BAND + 0.3 + 0.6)), "a tip at the end of the band");
+  assert.deepStrictEqual(L.events, [{ label: "1", date: "5 mai", text: "ouverture des États généraux", key: false, ask: false },
+    { label: "2", date: "20 juin", text: "", key: true, ask: false }], "the « ? » is not listed");
+});
+
+test("layout frise: years without a group space, one every `every` graduation, stripes without periods, close pins on rows", () => {
+  const L = j(F.layout({ frise: { from: 1788, to: 1816, step: 1, every: 4, events: [{ at: 1789.5 }, { at: 1789.6 }, { at: 1800 }] } }));
+  const texts = L.shapes.filter((s) => s.kind === "text").map((t) => t.text);
+  assert.deepStrictEqual(texts, ["1788", "1792", "1796", "1800", "1804", "1808", "1812", "1816", "1", "2", "3"]);
+  assert.strictEqual(L.shapes.filter((s) => s.cls.startsWith("fig-band-cell")).length, 28, "one stripe per year");
+  assert.strictEqual(L.shapes.filter((s) => s.cls === "fig-frise-tick").length, 29);
+  const pins = L.shapes.filter((s) => s.kind === "circle" && s.cls === "fig-pin");
+  assert.ok(pins[1].cy < pins[0].cy, "1789.6 is too close to 1789.5: one row higher");
+  assert.strictEqual(pins[2].cy, pins[0].cy, "1800 back on the first row");
+  assert.deepStrictEqual(L.events, [], "no date and no text: nothing listed");
+  const none = j(F.layout({ frise: { from: -52, to: 0, step: 13, every: 2 } }));
+  assert.deepStrictEqual(none.shapes.filter((s) => s.kind === "text").map((t) => t.text), ["−52", "−26", "0"]);
+});
+
+test("build frise: the events listed under the drawing, in rows of half the list (read down, then across)", () => {
+  const figure = F.build({ ...FRISE, frise: { ...FRISE.frise, events: [5.1, 5.5, 6.2, 6.8, 7.4].map((at) => ({ at, date: "d" + at, text: "t" })) } }, fakeDoc());
+  const ol = figure.children[1];
+  assert.strictEqual(ol.className, "fig-events fig-ev-r3", "5 events: 3 rows, 2 columns");
+  assert.strictEqual(ol.children.length, 5);
+  assert.strictEqual(ol.children[0].children[0].className, "fig-ev-pin");
+  assert.strictEqual(ol.children[0].children[0].textContent, "1");
+  const key = F.build({ ...FRISE }, fakeDoc()).children[1];
+  assert.deepStrictEqual(key.children.map((li) => li.className), ["", "fig-ev-key"], "a date to remember is underlined");
+  const ask = F.build({ alt: "x", frise: { from: 5, to: 8, events: [{ at: 7.42, label: "?", date: "14 juillet 1789" }] } }, fakeDoc()).children[1];
+  const line = ask.children[0];
+  assert.strictEqual(line.children[0].className, "fig-ev-pin fig-ev-pin-ask");
+  assert.deepStrictEqual(line.children[1].children.map((n) => n.tag), ["strong", "#text", "span"], "the date, then a blank for the event");
+  assert.strictEqual(line.children[1].children[2].className, "fig-ev-blank");
+  assert.strictEqual(line.children[1].children[0].textContent, "14 juillet 1789");
+});
+
+test("layout frise: bad data never throws and draws nothing out of the band", () => {
+  for (const bad of [{ from: 5, to: 2 }, { from: "1", to: 3 }, { from: 0, to: Infinity }]) {
+    assert.deepStrictEqual(j(F.layout({ frise: bad })).shapes, [], JSON.stringify(bad));
+  }
+  const L = j(F.layout({ frise: { from: 0, to: 10, step: 0.001, periods: [{ from: 2, to: 1 }, null, { from: -5, to: 3 }], events: [{ at: 11 }, { at: "2" }, 4] } }));
+  assert.deepStrictEqual(L.shapes.map((s) => s.cls), ["fig-band"], "too many graduations, periods and events out of the frise: skipped");
+});
+
+test("validateFigure frise: a correct frise passes; reports bounds, overlaps, names too long, answers shown and figure fields", () => {
+  assert.deepStrictEqual(check(FRISE), { errors: [], warnings: [] });
+  assert.deepStrictEqual([Rules.FRISE.BAND, Rules.FRISE.PIN_GAP, Rules.FRISE.MAX_PIN_ROWS, Rules.FRISE.MAX_PERIODS, Rules.FRISE.MAX_EVENTS, Rules.FRISE.MAX_TICKS],
+    [F.FRISE_BAND, F.PIN_GAP, F.MAX_PIN_ROWS, F.MAX_PERIODS, F.MAX_EVENTS, F.MAX_FRISE_TICKS], "the checks measure the frise like the game draws it");
+  const errs = (fr, extra) => check({ ...FRISE, ...extra, frise: { ...FRISE.frise, ...fr } }).errors.join(" | ");
+  assert.match(errs({ to: 4 }), /from < to/);
+  assert.match(errs({ step: 0.7 }), /multiple de step/);
+  assert.match(errs({ every: 2 }), /every seulement avec step/);
+  assert.match(errs({ periods: [{ from: 5, to: 7 }, { from: 6, to: 8 }] }), /se chevauchent/);
+  assert.match(errs({ periods: [{ from: 5, to: 6, fill: "pink" }] }), /fill parmi/);
+  assert.match(errs({ events: [{ at: 12 }] }), /at doit être un nombre de 5 à 8/);
+  assert.match(errs({ events: [{ at: 6, label: "?", date: "20 juin", text: "serment du Jeu de paume" }] }), /pas les deux/);
+  assert.deepStrictEqual(check({ ...FRISE, frise: { ...FRISE.frise, events: [{ at: 6.63, label: "?", date: "20 juin 1789" }] } }).errors, [], "the date of a « ? » can be shown");
+  assert.match(errs({ events: [{ at: 6, label: "123" }] }), /1 ou 2 caractères/);
+  assert.match(errs({ events: [{ at: 6, label: "?", hl: true }] }), /hl \(date à retenir\)/);
+  assert.match(errs({ events: [{ at: 6, color: 1 }] }), /"color" inconnu/);
+  assert.match(errs({}, { w: 10, points: { A: [1, 1] } }), /w n'existe pas sur une frise.*points n'existe pas/);
+  assert.match(check({ alt: "x", frise: { from: 1, to: 2 } }).errors.join(), /rien à dessiner/);
+  const warns = (fr) => check({ ...FRISE, frise: { ...FRISE.frise, ...fr } }).warnings.join(" | ");
+  assert.match(warns({ periods: [{ from: 5, to: 5.3, label: "Monarchie constit." }] }), /ne tient pas dans sa période/);
+  assert.match(warns({ events: [5, 5.05, 5.1, 5.15].map((at) => ({ at })) }), /trop proches/);
+  assert.match(warns({ events: [5, 6, 7, 8].map((at) => ({ at, hl: true })) }), /4 dates mises en avant/);
+  assert.match(check({ alt: "x", frise: { from: 1788, to: 1816, step: 1 } }).warnings.join(), /années trop serrées/);
+  assert.deepStrictEqual(check({ alt: "x", frise: { from: 1788, to: 1816, step: 1, every: 4 } }).warnings, []);
+});
+
+/* ---------- chains (figure.chain) ---------- */
+
+const CHAIN = { alt: "Chaîne d'énergie", caption: "La chaîne d'énergie", chain: { blocks: [
+  { label: "Alimenter", detail: "batterie, prise", icon: "🔋" }, { label: "?", detail: "relais" }, { label: "Convertir" }] } };
+
+test("layout chain: blocks one under the other, a coloured head with the name, examples in small under it, arrows down", () => {
+  const L = j(F.layout(CHAIN));
+  assert.deepStrictEqual([L.w, L.caption, L.events], [12, "La chaîne d'énergie", []]);
+  assert.deepStrictEqual(L.shapes.filter((s) => s.kind === "path").map((s) => s.cls),
+    ["fig-chain-head", "fig-chain-body", "fig-chain-head fig-chain-ask", "fig-chain-body", "fig-chain-head"], "a block without detail has no body");
+  const texts = L.shapes.filter((s) => s.kind === "text");
+  assert.deepStrictEqual(texts.map((t) => [t.text, t.cls]), [["batterie, prise", "fig-chain-detail"], ["Alimenter", "fig-chain-label"], ["🔋", "fig-chain-icon"],
+    ["relais", "fig-chain-detail"], ["?", "fig-chain-label"], ["Convertir", "fig-chain-label"]]);
+  assert.ok(texts[0].y > texts[1].y, "the examples under the name");
+  assert.strictEqual(L.shapes.filter((s) => s.cls === "fig-chain-arrow").length, 2, "an arrow between two blocks");
+  assert.ok(L.shapes.filter((s) => s.cls === "fig-chain-arrow").every((a) => a.y2 > a.y1), "pointing down");
+  assert.ok(L.h > 5 && L.h < 7);
+});
+
+test("layout chain: links both ways (down on the left, up on the right), words outside, numbers in badges; parts side by side", () => {
+  const L = j(F.layout({ alt: "x", chain: { blocks: [{ label: "Opérateur" }, { label: "Partie opérative", parts: ["Actionneur", "Capteur"] }, { label: "Phénomène" }],
+    links: [{ down: "consigne", up: "signal" }, { down: "3", up: "4" }] } }));
+  const arrows = L.shapes.filter((s) => s.cls === "fig-chain-arrow");
+  assert.strictEqual(arrows.length, 4);
+  assert.ok(arrows[0].y2 > arrows[0].y1 && arrows[1].y2 < arrows[1].y1, "down, then up");
+  assert.ok(arrows[0].x1 < 6 && arrows[1].x1 > 6, "down on the left, up on the right");
+  const links = L.shapes.filter((s) => s.cls === "fig-chain-link");
+  assert.deepStrictEqual(links.map((t) => [t.text, t.anchor]), [["consigne", "end"], ["signal", "start"]], "the words outside the arrows");
+  assert.deepStrictEqual(L.shapes.filter((s) => s.cls === "fig-chain-badge-text").map((t) => t.text), ["3", "4"]);
+  assert.strictEqual(L.shapes.filter((s) => s.cls === "fig-chain-badge").length, 2);
+  const parts = L.shapes.filter((s) => s.cls === "fig-chain-part");
+  assert.deepStrictEqual(parts.map((t) => t.text), ["Actionneur", "Capteur"]);
+  assert.ok(Math.abs(parts[0].x - arrows[2].x1) < 1e-3, "the arrow under the left half");
+  assert.strictEqual(L.shapes.filter((s) => s.cls === "fig-chain-sep").length, 1);
+  const upOnly = j(F.layout({ chain: { blocks: [{ label: "A" }, { label: "B" }], links: [{ up: true }] } }));
+  const a = upOnly.shapes.find((s) => s.cls === "fig-chain-arrow");
+  assert.ok(a.y2 < a.y1 && a.x1 === 6, "one arrow up, in the middle");
+});
+
+test("layout chain: bad data never throws; blocks without a name are skipped", () => {
+  for (const bad of [{ blocks: "x" }, { blocks: [null, 3, { detail: "x" }] }, {}]) assert.deepStrictEqual(j(F.layout({ chain: bad })).shapes, [], JSON.stringify(bad));
+  assert.strictEqual(j(F.layout({ chain: { blocks: Array(9).fill({ label: "A" }) } })).shapes.filter((s) => s.cls === "fig-chain-head").length, F.MAX_BLOCKS);
+});
+
+test("validateFigure chain: a correct chain passes; reports blocks, long texts, icons and figure fields", () => {
+  assert.deepStrictEqual(check(CHAIN), { errors: [], warnings: [] });
+  assert.strictEqual(Rules.MAX_BLOCKS, F.MAX_BLOCKS);
+  const errs = (c, extra) => check({ ...CHAIN, ...extra, chain: { ...CHAIN.chain, ...c } }).errors.join(" | ");
+  assert.match(errs({ blocks: [{ label: "A" }] }), /2 à 6 blocs/);
+  assert.match(errs({ blocks: [{ label: "A" }, { detail: "x" }] }), /label \(le nom du bloc/);
+  assert.match(errs({ blocks: [{ label: "A", detail: "x".repeat(37) }, { label: "B" }] }), /36 caractères/);
+  assert.match(errs({ blocks: [{ label: "A", icon: "ab" }, { label: "B" }] }), /icon = un emoji/);
+  assert.match(errs({ blocks: [{ label: "?", icon: "🔀" }, { label: "B" }] }), /pas d'icon sur un bloc « \? »/);
+  assert.match(errs({ blocks: [{ label: "A", color: 1 }, { label: "B" }] }), /"color" inconnu/);
+  assert.match(errs({ dir: "right" }), /"dir" inconnu/);
+  assert.match(errs({}, { w: 12 }), /w n'existe pas sur une chaîne/);
+  assert.match(errs({}, { frise: { from: 1, to: 2, step: 1 } }), /frise ou chain, pas les deux/);
+  assert.deepStrictEqual(check({ alt: "x", chain: { blocks: [{ label: "A", parts: ["B", "C"] }, { label: "D" }], links: [{ down: "ordre", up: true }] } }).errors, []);
+  assert.match(errs({ links: [{ down: true }] }), /une liaison par intervalle entre deux blocs \(2\)/);
+  assert.match(errs({ links: [{}, { down: true }] }), /down ou up attendu/);
+  assert.match(errs({ links: [{ down: 3 }, { up: true }] }), /down = true ou le mot/);
+  assert.match(errs({ links: [{ left: true }, { up: true }] }), /"left" inconnu/);
+  assert.match(errs({ blocks: [{ label: "A", parts: ["B"] }, { label: "C" }] }), /parts = 2 à 3 noms/);
+  assert.match(errs({ blocks: [{ label: "A", parts: ["B", "C"], detail: "x" }, { label: "C" }] }), /detail ou parts/);
 });
 
 /* ---------- maps (figure.map: "world") ---------- */
@@ -356,7 +707,7 @@ test("clipPolygon: keeps the part of a polygon inside the box, nothing when it i
 function fakeDoc() {
   const make = (tag) => ({ tag, attrs: {}, children: [], style: {}, className: "", textContent: "",
     setAttribute(k, v) { this.attrs[k] = String(v); }, appendChild(c) { this.children.push(c); return c; }, addEventListener() {} });
-  return { createElement: make, createElementNS: (_ns, tag) => make(tag) };
+  return { createElement: make, createElementNS: (_ns, tag) => make(tag), createTextNode: (text) => ({ tag: "#text", textContent: text }) };
 }
 
 test("build map: the SVG draws the sea, the land and the frame before the pack's drawings", () => {

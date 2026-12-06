@@ -76,12 +76,13 @@
     animations: ["none", "normal", "boost"],
     difficulty: ["easy", "normal", "medium", "hard"], // stars needed on a world to open the next one, see STARS_TO_UNLOCK
     playedWorlds: ["open", "replay"], // a world already played stays open, or must be earned again with the current difficulty
-    seasonal: ["auto", "off"]         // seasonal themes (Halloween, Christmas) on their dates, or never
+    seasonal: ["auto", "off"],        // seasonal themes (Halloween, Christmas) on their dates, or never
+    figureStyle: ["classic", "sketch"] // course diagrams neat, or drawn by hand with a pencil (js/exercises/figures.js)
   };
   /** @type {Record<string, string | number>} */
-  var COMFORT_NO = { pauseEvery: 4, freeMistakes: 1, animations: "normal", difficulty: "normal", playedWorlds: "open", seasonal: "auto", grade: "" };   // defaults (and fallback)
+  var COMFORT_NO = { pauseEvery: 4, freeMistakes: 1, animations: "normal", difficulty: "normal", playedWorlds: "open", seasonal: "auto", figureStyle: "classic", grade: "" };   // defaults (and fallback)
   /** @type {Record<string, string | number>} */
-  var COMFORT_YES = { pauseEvery: 2, freeMistakes: 2, animations: "boost", difficulty: "normal", playedWorlds: "open", seasonal: "auto", grade: "" };
+  var COMFORT_YES = { pauseEvery: 2, freeMistakes: 2, animations: "boost", difficulty: "normal", playedWorlds: "open", seasonal: "auto", figureStyle: "classic", grade: "" };
   /* grade: the player's class (a level id of packs/catalog.js, e.g. "cm2"), used to pre-filter the chapters; "" = not set.
      Free text checked by its format only: the engine does not know the catalogue, the app ignores an unknown id. */
   var GRADE = /^[a-z0-9-]{1,20}$/;

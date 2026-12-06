@@ -41,6 +41,33 @@ for (const width of [390, 1280]) {
   });
 }
 
+test("animated figure: the steps follow one another, ⏸ stops them, ▶ starts them again", async ({ page }) => {
+  await page.goto(H.BASE);
+  const fig = { w: 10, h: 4, alt: "Un triangle avance", points: { A: [1, 3, "hidden"], B: [3, 3, "hidden"], C: [2, 1, "hidden"] },
+    draw: [{ area: ["A", "B", "C"], fill: "red" }], frames: [{ caption: "Au départ" }, { caption: "Il avance", points: { A: [6, 3], B: [8, 3], C: [7, 1] } }] };
+  await page.evaluate((f) => { const box = document.createElement("div"); box.id = "anim"; box.appendChild(Figures.build(f)); document.getElementById("app").appendChild(box); }, fig);
+  const step = page.locator("#anim .fig-step");
+  await expect(step).toHaveText("1/2 Au départ");
+  await expect(step).toHaveText("2/2 Il avance", { timeout: 5000 });
+  const x = async () => page.locator("#anim svg polyline, #anim svg path").first().getAttribute("points");
+  await page.locator("#anim .fig-play-btn").click();
+  await expect(page.locator("#anim .fig-play-btn")).toHaveAttribute("aria-label", "Lancer l'animation");
+  const paused = await step.textContent();
+  await page.waitForTimeout(3300);
+  expect(await step.textContent()).toBe(paused);
+  await page.locator("#anim .fig-play-btn").click();
+  await expect(step).not.toHaveText(paused, { timeout: 5000 });
+  expect(await x()).not.toBeNull();
+
+  // a lesson animation helps to understand: it plays even when the device asks for less motion
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate((f) => { const box = document.createElement("div"); box.id = "calm"; box.appendChild(Figures.build(f)); document.getElementById("app").appendChild(box); }, fig);
+  const calm = page.locator("#calm .fig-step");
+  await expect(calm).toHaveText("1/2 Au départ");
+  await expect(calm).toHaveText("2/2 Il avance", { timeout: 5000 });
+  await expect(page.locator("#calm .fig-play-btn")).toHaveAttribute("aria-label", "Mettre l'animation en pause");
+});
+
 for (const width of [390, 1280]) {
   test(`figure zoom at ${width} px: a tap shows the figure full screen, ✕ / Escape / a tap close it`, async ({ browser }) => {
     const R = H.makeReporter(); const ok = R.ok;

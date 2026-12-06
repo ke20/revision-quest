@@ -47,6 +47,8 @@ interface PlayerSettings {
   difficulty: "easy" | "normal" | "medium" | "hard";
   playedWorlds: "open" | "replay";
   seasonal: "auto" | "off";
+  /** Course diagrams (a figure with sketch: true, a frise, a chain) neat, or drawn with a pencil. */
+  figureStyle: "classic" | "sketch";
   grade: string;
 }
 

@@ -64,14 +64,23 @@
 
   /** Kind of drawing → number of points. @type {Record<string, number>} */
   const FIG_KINDS = { segment: 2, line: 2, ray: 2, circle: 2, ticks: 2, rightAngle: 3, angle: 3, axis: 2, arrow: 2, note: 1, area: 0 };
-  const FIG_FILLS = ["blue", "green", "sand", "brown", "orange", "red", "grey"], MAX_AREA_POINTS = 20;
+  const FIG_FILLS = ["blue", "green", "sand", "brown", "orange", "red", "grey", "yellow", "dark"], MAX_AREA_POINTS = 20;
   const FIG_KIND_NAMES = Object.keys(FIG_KINDS);
   const FIG_DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw", "hidden"];
   const FIG_POINT_RE = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9']{0,3}$/;
-  const FIG_ITEM_KEYS = FIG_KIND_NAMES.concat(["label", "labelAt", "n", "hl", "dashed", "from", "to", "step", "every", "marks", "fill"]);
+  const FIG_ITEM_KEYS = FIG_KIND_NAMES.concat(["label", "labelAt", "n", "hl", "dashed", "from", "to", "step", "every", "marks", "fill", "round", "light", "pill"]);
   const AXIS_KEYS = ["from", "to", "step", "every", "marks"], AXIS_MARK_KEYS = ["at", "label", "hl"];
   const MAX_AXIS_TICKS = 40, MAX_AXIS_MARKS = 6;
-  const FIG_KEYS = ["w", "h", "grid", "points", "draw", "alt", "caption", "legend", "map", "view"];
+  const FIG_KEYS = ["w", "h", "grid", "points", "draw", "alt", "caption", "legend", "map", "view", "frise", "chain", "frames", "sketch"];
+  const FRAME_KEYS = ["caption", "points"], MAX_FRAMES = 20;
+  // chains (figure.chain): js/exercises/figures.js (chainLayout); a block is 9 units wide
+  const CHAIN_KEYS = ["blocks", "links"], BLOCK_KEYS = ["label", "detail", "parts", "icon"], LINK_KEYS = ["down", "up"];
+  const MAX_BLOCKS = 6, MAX_PARTS = 3;
+  // frises (figure.frise): same geometry as js/exercises/figures.js (friseLayout), checked by tests/unit/figures.test.js
+  const FRISE_KEYS = ["from", "to", "step", "every", "periods", "events"];
+  const PERIOD_KEYS = ["from", "to", "label", "fill"], EVENT_KEYS = ["at", "label", "date", "text", "hl"];
+  const FRISE_BAND = 11.1, PIN_GAP = 1.1, MAX_PIN_ROWS = 3, MAX_PERIODS = 8, MAX_EVENTS = 8, MAX_FRISE_TICKS = 40;
+  const CHAR_W = 0.56; // width of a character per unit of font size (grid units, a little wide on purpose)
   const LEGEND_KEYS = ["fill", "line", "arrow", "symbol"], LEGEND_STYLES = ["plain", "hl", "dashed"];
   const FIG_MAPS = ["world"], WORLD_VIEW = [-180, -58, 180, 84]; // the default view of a map (land from 56° S to 84° N)
 
@@ -105,11 +114,132 @@
     return view;
   }
 
+  /** A frise: a band from `from` to `to`, graduations every `step`, coloured periods and up to 8 events (pins).
+      @param {any} fr figure.frise @param {string} F @param {PackReport} err @param {PackReport} warn */
+  function validateFrise(fr, F, err, warn) {
+    const R = F + " frise";
+    /** @param {unknown} v */
+    const isNum = (v) => typeof v === "number" && isFinite(v);
+    if (!fr || typeof fr !== "object" || isArr(fr)) return err(R + " : objet attendu ({ from, to, periods, events })");
+    unknownKeys(fr, FRISE_KEYS).forEach((k) => err(R + ` : champ "${k}" inconnu (${FRISE_KEYS.join(", ")})`));
+    if (!isNum(fr.from) || !isNum(fr.to) || fr.to <= fr.from) return err(R + " : from et to (nombres, from < to) attendus");
+    const span = fr.to - fr.from, unit = FRISE_BAND / span; // grid units per year (or per month…)
+    /** @param {any} t */
+    const inside = (t) => isNum(t) && t >= fr.from && t <= fr.to;
+    if (fr.step != null) {
+      const count = span / fr.step;
+      if (!isNum(fr.step) || fr.step <= 0) err(R + " : step doit être un nombre > 0 (une graduation tous les step)");
+      else if (Math.abs(count - Math.round(count)) > 1e-9) err(R + " : (to − from) doit être un multiple de step");
+      else if (Math.round(count) > MAX_FRISE_TICKS) err(R + ` : ${MAX_FRISE_TICKS} graduations maximum (augmente step)`);
+      else {
+        const every = fr.every == null ? 1 : fr.every;
+        if (!Number.isInteger(every) || every < 0 || every > MAX_FRISE_TICKS) err(R + " : every = une année écrite toutes les N graduations (0 : aucune)");
+        else if (every) {
+          const digits = Math.max(String(fr.from).length, String(fr.to).length);
+          if (fr.step * every * unit < digits * CHAR_W * 0.5 + 0.3) warn(R + ` : années trop serrées sous la frise (augmente every)`);
+        }
+      }
+    } else if (fr.every != null) err(R + " : every seulement avec step");
+    if (fr.periods != null) {
+      if (!isArr(fr.periods) || !fr.periods.length || fr.periods.length > MAX_PERIODS) err(R + ` : periods doit être une liste de 1 à ${MAX_PERIODS} périodes`);
+      else {
+        /** @type {any[]} */
+        const ok = [];
+        fr.periods.forEach(/** @param {any} p @param {number} i */ (p, i) => {
+          const P = `${R} periods[${i}]`;
+          if (!p || typeof p !== "object" || isArr(p)) return err(P + " : objet attendu ({ from, to, label })");
+          unknownKeys(p, PERIOD_KEYS).forEach((k) => err(P + ` : champ "${k}" inconnu (${PERIOD_KEYS.join(", ")})`));
+          if (!inside(p.from) || !inside(p.to) || p.to <= p.from) return err(P + ` : from < to, de ${fr.from} à ${fr.to}`);
+          if (p.fill != null && !FIG_FILLS.includes(p.fill)) err(P + ` : fill parmi ${FIG_FILLS.join(", ")}`);
+          if (p.label != null && (!isStr(p.label) || p.label.length > 24)) return err(P + " : label doit être un texte court (24 caractères max)");
+          if (isStr(p.label) && p.label.length * CHAR_W * 0.4 + 0.2 > (p.to - p.from) * unit) {
+            warn(P + ` : « ${p.label} » ne tient pas dans sa période (${Math.floor(((p.to - p.from) * unit - 0.2) / (CHAR_W * 0.4))} caractères au plus) : raccourcis-le`);
+          }
+          ok.push(p);
+        });
+        ok.sort((a, b) => a.from - b.from).forEach((p, i) => {
+          if (i && p.from < ok[i - 1].to) err(R + ` : les périodes « ${ok[i - 1].label || ok[i - 1].from} » et « ${p.label || p.from} » se chevauchent`);
+        });
+      }
+    }
+    if (fr.events != null) {
+      if (!isArr(fr.events) || !fr.events.length || fr.events.length > MAX_EVENTS) return err(R + ` : events doit être une liste de 1 à ${MAX_EVENTS} dates`);
+      /** @type {number[]} */
+      const xs = [];
+      fr.events.forEach(/** @param {any} e @param {number} i */ (e, i) => {
+        const E = `${R} events[${i}]`;
+        if (!e || typeof e !== "object" || isArr(e)) return err(E + " : objet attendu ({ at, label, date, text })");
+        unknownKeys(e, EVENT_KEYS).forEach((k) => err(E + ` : champ "${k}" inconnu (${EVENT_KEYS.join(", ")})`));
+        if (!inside(e.at)) return err(E + ` : at doit être un nombre de ${fr.from} à ${fr.to}`);
+        xs.push(e.at * unit);
+        if (e.label != null && !(isStr(e.label) && e.label.length <= 2)) err(E + " : label = 1 ou 2 caractères (le numéro du repère, ou « ? »)");
+        if (e.date != null && (!isStr(e.date) || e.date.length > 20)) err(E + " : date doit être un texte court (20 caractères max)");
+        if (e.text != null && (!isStr(e.text) || e.text.length > 60)) err(E + " : text doit être un texte court (60 caractères max)");
+        if (e.hl != null && typeof e.hl !== "boolean") err(E + " : hl doit être true ou false");
+        if (e.label === "?" && e.date != null && e.text != null) err(E + " : un repère « ? » montre sa date (l'événement à trouver) ou son texte (la date à trouver), pas les deux");
+        if (e.label === "?" && e.hl != null) err(E + " : hl (date à retenir) n'a pas de sens sur un repère « ? »");
+      });
+      const keys = fr.events.filter(/** @param {any} e */ (e) => e && e.hl === true).length;
+      if (keys > 3) warn(R + ` : ${keys} dates mises en avant (hl) : 3 au plus, sinon aucune ne ressort`);
+      // pins on rows, like the game: past 3 rows, two pins overlap
+      /** @type {number[]} */
+      const last = [];
+      xs.sort((a, b) => a - b).forEach((x) => {
+        let r = 0;
+        while (r < last.length && x - last[r] < PIN_GAP) r++;
+        if (r >= MAX_PIN_ROWS) { warn(R + ` : plus de ${MAX_PIN_ROWS} dates trop proches, des repères se cachent (allonge la frise ou enlève une date)`); r = 0; }
+        last[r] = x;
+      });
+    }
+    if (fr.periods == null && fr.events == null && fr.step == null) err(R + " : rien à dessiner (periods, events ou step)");
+  }
+
+  /** A chain: 2 to 6 blocks { label, detail, icon }, drawn one under the other with arrows.
+      @param {any} c figure.chain @param {string} F @param {PackReport} err */
+  function validateChain(c, F, err) {
+    const R = F + " chain";
+    if (!c || typeof c !== "object" || isArr(c)) return err(R + " : objet attendu ({ blocks: [{ label, detail }] })");
+    unknownKeys(c, CHAIN_KEYS).forEach((k) => err(R + ` : champ "${k}" inconnu (${CHAIN_KEYS.join(", ")})`));
+    if (!isArr(c.blocks) || c.blocks.length < 2 || c.blocks.length > MAX_BLOCKS) return err(R + ` : blocks doit être une liste de 2 à ${MAX_BLOCKS} blocs`);
+    c.blocks.forEach(/** @param {any} b @param {number} i */ (b, i) => {
+      const B = `${R} blocks[${i}]`;
+      if (!b || typeof b !== "object" || isArr(b)) return err(B + " : objet attendu ({ label, detail, icon })");
+      unknownKeys(b, BLOCK_KEYS).forEach((k) => err(B + ` : champ "${k}" inconnu (${BLOCK_KEYS.join(", ")})`));
+      if (!isStr(b.label) || b.label.length > 24) err(B + " : label (le nom du bloc, 24 caractères max) attendu");
+      if (b.detail != null && (!isStr(b.detail) || b.detail.length > 36)) err(B + " : detail doit être un texte court (36 caractères max)");
+      if (b.parts != null) {
+        if (!isArr(b.parts) || b.parts.length < 2 || b.parts.length > MAX_PARTS || !b.parts.every(/** @param {any} t */ (t) => isStr(t) && t.length <= 16)) err(B + ` : parts = 2 à ${MAX_PARTS} noms côte à côte (16 caractères max)`);
+        if (b.detail != null) err(B + " : detail ou parts, pas les deux");
+      }
+      if (b.icon != null && (!isStr(b.icon) || b.icon.length > 4 || /[A-Za-zÀ-ÿ0-9]/.test(b.icon))) err(B + " : icon = un emoji");
+      if (b.label === "?" && b.icon != null) err(B + " : pas d'icon sur un bloc « ? » (elle donnerait un indice)");
+    });
+    if (c.links == null) return;
+    if (!isArr(c.links) || c.links.length !== c.blocks.length - 1) return err(R + ` : links = une liaison par intervalle entre deux blocs (${c.blocks.length - 1})`);
+    c.links.forEach(/** @param {any} l @param {number} i */ (l, i) => {
+      const L = `${R} links[${i}]`;
+      if (!l || typeof l !== "object" || isArr(l)) return err(L + " : objet attendu ({ down, up })");
+      unknownKeys(l, LINK_KEYS).forEach((k) => err(L + ` : champ "${k}" inconnu (down, up)`));
+      if (l.down == null && l.up == null) err(L + " : down ou up attendu (une flèche au moins)");
+      ["down", "up"].forEach((k) => {
+        if (l[k] != null && l[k] !== true && !(isStr(l[k]) && l[k].length <= 16)) err(L + ` : ${k} = true ou le mot écrit à côté de la flèche (16 caractères max)`);
+      });
+    });
+  }
+
   /** @param {any} f figure not checked yet @param {string} where @param {PackReport} err @param {PackReport} warn */
   function validateFigure(f, where, err, warn) {
     const F = where + " figure";
     if (!f || typeof f !== "object" || isArr(f)) return err(F + " : objet attendu");
     unknownKeys(f, FIG_KEYS).forEach((k) => err(F + ` : champ "${k}" inconnu (${FIG_KEYS.join(", ")})`));
+    if (f.frise != null && f.chain != null) return err(F + " : frise ou chain, pas les deux");
+    if (f.frise != null || f.chain != null) {
+      const what = f.frise != null ? "frise" : "chain", name = f.frise != null ? "une frise" : "une chaîne";
+      FIG_KEYS.filter((k) => ![what, "alt", "caption"].includes(k) && f[k] != null).forEach((k) => err(F + ` : ${k} n'existe pas sur ${name} (seulement ${what}, alt et caption)`));
+      if (f.frise != null) validateFrise(f.frise, F, err, warn);
+      else validateChain(f.chain, F, err);
+      return figureTexts(f, F, err, warn);
+    }
     /** @param {unknown} v */
     const size = (v) => typeof v === "number" && v >= 1 && v <= 24;
     // a map: points in [longitude, latitude], projected like the game does (xy) for the checks made in grid units
@@ -177,13 +307,47 @@
       if (it.n != null && (kind !== "ticks" || !Number.isInteger(it.n) || it.n < 1 || it.n > 3)) err(D + " : n (1 à 3 traits) seulement pour ticks");
       if (it.hl != null && typeof it.hl !== "boolean") err(D + " : hl doit être true ou false");
       if (kind === "area" && !FIG_FILLS.includes(it.fill)) err(D + ` : area attend fill (${FIG_FILLS.join(", ")})`);
-      if (kind !== "area" && it.fill != null) err(D + " : fill seulement pour area");
+      if (kind === "circle" && it.fill != null && !FIG_FILLS.includes(it.fill)) err(D + ` : fill parmi ${FIG_FILLS.join(", ")}`);
+      if (kind !== "area" && kind !== "circle" && it.fill != null) err(D + " : fill seulement pour area et circle");
+      if (it.round != null && (it.round !== true || kind !== "area")) err(D + " : round: true seulement pour area (coins arrondis)");
+      if (it.light != null && (it.light !== true || (kind !== "segment" && kind !== "arrow" && kind !== "circle"))) err(D + " : light: true seulement pour segment, arrow (un rayon de lumière) et circle (une lumière allumée)");
+      if (kind === "circle" && it.light === true && it.fill == null) err(D + " : light sur un circle demande fill (la couleur de la lumière)");
+      if (it.pill != null && (it.pill !== true || kind !== "note")) err(D + " : pill: true seulement pour note (une étiquette)");
+      if (kind === "note" && it.pill === true && it.hl != null) warn(D + " : hl ignoré sur une étiquette (pill)");
       if (kind === "area" && (it.label != null || it.hl != null)) warn(D + " : label et hl ignorés pour area (écrire avec note)");
       if (kind === "axis") validateAxis(it, D, err, warn);
       else AXIS_KEYS.forEach((k) => { if (it[k] != null) err(D + ` : ${k} seulement pour axis`); });
     });
-    if (f.caption != null && (typeof f.caption !== "string" || f.caption.length > 80)) err(F + " : caption doit être un texte court (80 caractères max)");
     if (f.legend != null) validateLegend(f.legend, F, err);
+    if (f.frames != null) validateFrames(f, F, view, err);
+    if (f.sketch != null && (f.sketch !== true || view)) err(F + " : sketch: true (dessiné au crayon) seulement sur une figure sans carte");
+    figureTexts(f, F, err, warn);
+  }
+
+  /** An animated figure: 2 to 20 frames { caption, points }, each moving points of the figure, inside it.
+      @param {any} f @param {string} F @param {number[] | null} view @param {PackReport} err */
+  function validateFrames(f, F, view, err) {
+    if (view) return err(F + " : frames n'existe pas sur une carte");
+    if (!isArr(f.frames) || f.frames.length < 2 || f.frames.length > MAX_FRAMES) return err(F + ` : frames doit être une liste de 2 à ${MAX_FRAMES} étapes`);
+    f.frames.forEach(/** @param {any} fr @param {number} i */ (fr, i) => {
+      const E = `${F} frames[${i}]`;
+      if (!fr || typeof fr !== "object" || isArr(fr)) return err(E + " : objet attendu ({ caption, points })");
+      unknownKeys(fr, FRAME_KEYS).forEach((k) => err(E + ` : champ "${k}" inconnu (caption, points)`));
+      if (!isStr(fr.caption) || fr.caption.length > 90) err(E + " : caption (ce qui se passe à cette étape, 90 caractères max) attendu");
+      if (fr.points == null) return;
+      if (typeof fr.points !== "object" || isArr(fr.points)) return err(E + " : points doit être un objet ({ A: [x, y] })");
+      Object.keys(fr.points).forEach((n) => {
+        const p = fr.points[n];
+        if (!has(f.points, n)) err(E + ` : point "${n}" absent des points de la figure`);
+        else if (!isArr(p) || p.length !== 2 || !p.every((v) => typeof v === "number" && isFinite(v))) err(E + ` : point "${n}" attendu [x, y]`);
+        else if (p[0] < 0 || p[0] > f.w || p[1] < 0 || p[1] > f.h) err(E + ` : point "${n}" [${p[0]}, ${p[1]}] hors de la figure (0 à ${f.w}, 0 à ${f.h})`);
+      });
+    });
+  }
+
+  /** caption and alt of a figure. @param {any} f @param {string} F @param {PackReport} err @param {PackReport} warn */
+  function figureTexts(f, F, err, warn) {
+    if (f.caption != null && (typeof f.caption !== "string" || f.caption.length > 80)) err(F + " : caption doit être un texte court (80 caractères max)");
     if (f.alt != null && typeof f.alt !== "string") err(F + " : alt doit être un texte");
     if (!isStr(f.alt)) warn(F + " : ajoute alt (description de la figure pour les lecteurs d'écran)");
   }
@@ -672,7 +836,8 @@
     isStr, plain, checkMarkup,
     checkPath, checkLang, validateMeta, catalogEntry, bossOf, LICENSES,
     validateContent, validateLesson, validateExercise, bossVocabulary,
-    validateFigure, validateTable, inlineList, mapHeight, WORLD_VIEW
+    validateFigure, validateTable, inlineList, mapHeight, WORLD_VIEW,
+    FRISE: { BAND: FRISE_BAND, PIN_GAP, MAX_PIN_ROWS, MAX_PERIODS, MAX_EVENTS, MAX_TICKS: MAX_FRISE_TICKS }, MAX_BLOCKS, MAX_PARTS
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.PackRules = api;

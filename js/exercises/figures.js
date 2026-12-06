@@ -6,6 +6,15 @@
    A legend (list under the drawing) explains the symbols: a colour, a line, an arrow or a sign, each with its words.
    A map figure (map: "world") draws the sea and the land (js/exercises/world-map.js) under everything else; its points
    are [longitude, latitude] in degrees, projected by mapFrame(), and `view` crops the world.
+   A frise figure (frise: {…}) is a timeline instead of points: a coloured band, numbered pins above it for the events,
+   graduations and years under it, and the list of the events under the drawing (friseLayout).
+   An animated figure (frames: [{ caption, points }]) moves its points from frame to frame, in a loop (animate).
+   A course diagram (a figure with sketch: true, a frise, a chain) is drawn by hand with a pencil when the player's
+   setting asks for it (setStyle, "classic" by default): wobbly thin lines, coloured-pencil hatching (sketchShapes),
+   always the same for the same figure. Each item of `draw` takes its strokes from its own seed (its rank and its
+   kind), so an arrow that appears in an animation leaves the rest of the drawing still. Never a map.
+   A chain figure (chain: { blocks }) draws blocks one under the other, linked by arrows (chaîne d'énergie…): each
+   block has a coloured head with its name (the word to know) and, under it, its examples in small (chainLayout).
    layout(fig) is pure (unit-tested) and turns the data into shapes; build(fig) turns the shapes into a <figure><svg>.
    Bad data never throws: unknown items, unknown points and non-finite numbers are skipped.
    Format: see packs/README.md § « Les figures ». Exposes window.Figures. */
@@ -13,14 +22,17 @@
 /** @typedef {number[]} FigVec A 2D vector or point [x, y]. */
 /** @typedef {{ x: number, y: number, dir: string, hidden: boolean }} FigPoint A point read from a figure. */
 /**
- * @typedef {{ kind: "line", x1: number, y1: number, x2: number, y2: number, cls: string }
+ * A shape to draw. Only in a sketch figure: `seed`, the seed of its pencil strokes (from the item of `draw` it comes
+ * from), and `outline`, the polygon that a path fills (to hatch it and draw its outline by hand).
+ * @typedef {({ kind: "line", x1: number, y1: number, x2: number, y2: number, cls: string }
  *   | { kind: "poly", points: FigVec[], cls: string }
  *   | { kind: "path", d: string, cls: string }
  *   | { kind: "circle", cx: number, cy: number, r: number, cls: string }
- *   | { kind: "text", x: number, y: number, text: string, anchor: string, cls: string }} FigShape A shape to draw.
+ *   | { kind: "text", x: number, y: number, text: string, anchor: string, cls: string }) & { seed?: number, outline?: FigVec[] }} FigShape
  */
 /** @typedef {{ key: string, value: string, label: string }} FigLegend One legend line: key fill | line | arrow | symbol. */
-/** @typedef {{ w: number, h: number, pad: number, grid: boolean, alt: string, caption: string, shapes: FigShape[], legend: FigLegend[] }} FigLayout */
+/** @typedef {{ label: string, date: string, text: string, key: boolean, ask: boolean }} FigEvent One event of a frise, listed under it (key: a date to remember, ask: « ? »). */
+/** @typedef {{ w: number, h: number, pad: number, grid: boolean, alt: string, caption: string, shapes: FigShape[], legend: FigLegend[], events: FigEvent[], sketch?: boolean }} FigLayout */
 /** @typedef {{ map: string, view: number[], w: number, h: number, project: (lon: number, lat: number) => FigVec }} FigMap The frame of a map figure. */
 /** @typedef {{ text: string, span: number, hl: boolean, th: boolean, col: number, groupStart: boolean }} FigCell A laid-out table cell. */
 (function () {
@@ -32,13 +44,17 @@
   /** @type {Record<string, FigVec>} */
   var DIRS = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0], ne: [0.75, -0.75], nw: [-0.75, -0.75], se: [0.75, 0.75], sw: [-0.75, 0.75] };
   var KINDS = ["segment", "line", "ray", "circle", "rightAngle", "angle", "ticks", "axis", "arrow", "note", "area"];
-  var FILLS = ["blue", "green", "sand", "brown", "orange", "red", "grey"];
+  var FILLS = ["blue", "green", "sand", "brown", "orange", "red", "grey", "yellow", "dark"];
   var MAX_AREA_POINTS = 20;
   var MAX_AXIS_TICKS = 40, MAX_AXIS_MARKS = 6;
   var MAX_UNIT_PX = 48;
   var MAX_LEGEND = 8, LEGEND_KEYS = ["fill", "line", "arrow", "symbol"], LEGEND_STYLES = ["plain", "hl", "dashed"];
   // maps: the land data goes from Cape Horn (56° S) to the north of Greenland (84° N), Antarctica left out
   var MAPS = ["world"], WORLD_VIEW = [-180, -58, 180, 84];
+  // the player's style of course diagrams (setting "figureStyle"): "classic" (neat, the default) or "sketch" (by hand)
+  var style = "classic";
+  /** @param {unknown} s "sketch", anything else = "classic" */
+  function setStyle(s) { style = s === "sketch" ? "sketch" : "classic"; }
 
   /** Legend lines of a figure, checked: { key, value, label }; bad lines are skipped. @param {unknown} src @returns {FigLegend[]} */
   function readLegend(src) {
@@ -71,6 +87,55 @@
   }
   /** @param {number} n */
   function round(n) { return Math.round(n * 1000) / 1000; }
+
+  /**
+   * A polygon with rounded corners, as an SVG path: each corner is cut at r from it (at most a third of its sides)
+   * and joined by a curve through the corner.
+   * @param {FigVec[]} pts @param {number} r @returns {string}
+   */
+  function roundedPath(pts, r) {
+    var n = pts.length, d = "";
+    pts.forEach(function (p, i) {
+      var prev = pts[(i + n - 1) % n], next = pts[(i + 1) % n];
+      var lp = Math.hypot(prev[0] - p[0], prev[1] - p[1]), ln = Math.hypot(next[0] - p[0], next[1] - p[1]);
+      var k = Math.min(r, lp / 3, ln / 3);
+      var a = lp ? add(p, mul(sub(prev, p), k / lp)) : p, b = ln ? add(p, mul(sub(next, p), k / ln)) : p;
+      d += (i ? "L" : "M") + round(a[0]) + " " + round(a[1]) + "Q" + round(p[0]) + " " + round(p[1]) + " " + round(b[0]) + " " + round(b[1]);
+    });
+    return d + "Z";
+  }
+
+  /**
+   * The polygon of roundedPath (each corner curve in 4 pieces), to hatch it and draw its outline by hand. `r`: one
+   * radius, or one per corner (0: a sharp corner).
+   * @param {FigVec[]} pts @param {number | number[]} r @returns {FigVec[]}
+   */
+  function roundedPoints(pts, r) {
+    var n = pts.length, out = /** @type {FigVec[]} */ ([]);
+    pts.forEach(function (p, i) {
+      var prev = pts[(i + n - 1) % n], next = pts[(i + 1) % n];
+      var lp = Math.hypot(prev[0] - p[0], prev[1] - p[1]), ln = Math.hypot(next[0] - p[0], next[1] - p[1]);
+      var k = Math.min(typeof r === "number" ? r : r[i] || 0, lp / 3, ln / 3);
+      if (!(k > 0)) { out.push(p); return; }
+      var a = add(p, mul(sub(prev, p), k / lp)), b = add(p, mul(sub(next, p), k / ln));
+      for (var t = 0; t <= 4; t++) { // the quadratic curve a → b with p as control point
+        var u = t / 4, ka = (1 - u) * (1 - u), kp = 2 * u * (1 - u), kb = u * u;
+        out.push([round(ka * a[0] + kp * p[0] + kb * b[0]), round(ka * a[1] + kp * p[1] + kb * b[1])]);
+      }
+    });
+    return out;
+  }
+
+  /** Points on an arc of centre c, radius r, from angle a0 to a1 (radians, y down), in n pieces.
+      @param {FigVec} c @param {number} r @param {number} a0 @param {number} a1 @param {number} n @returns {FigVec[]} */
+  function arcPoints(c, r, a0, a1, n) {
+    var out = /** @type {FigVec[]} */ ([]);
+    for (var k = 0; k <= n; k++) {
+      var a = a0 + (a1 - a0) * k / n;
+      out.push([round(c[0] + r * Math.cos(a)), round(c[1] + r * Math.sin(a))]);
+    }
+    return out;
+  }
   /** @param {FigVec} a @param {FigVec} b @returns {FigVec} */
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
   /** @param {FigVec} a @param {FigVec} b @returns {FigVec} */
@@ -183,6 +248,380 @@
     return [add(P, mul(d, lo)), add(P, mul(d, hi))];
   }
 
+  /* ---------- frises (figure.frise): a timeline ---------- */
+
+  // The band goes from x = FRISE_X0 to FRISE_X1, then a tip points to the future; the right margin stays free for the
+  // 🔍 button (about 2 units at 390 px). Pins (round, numbered) stand on rows above the band, periods colour the band,
+  // graduations hang under it with their years. 14 units wide: about 23 px per unit on a phone.
+  var FRISE_W = 14, FRISE_X0 = 0.3, FRISE_TIP = 0.6, FRISE_X1 = FRISE_W - 2 - FRISE_TIP, FRISE_BAND_H = 1;
+  var PIN_R = 0.42, KEY_R = 0.54, PIN_GAP = 1.1, PIN_ROW_H = 1.05, PIN_STEM = 0.45, MAX_PIN_ROWS = 3;
+  var MAX_FRISE_TICKS = 40, MAX_PERIODS = 8, MAX_EVENTS = 8;
+  // text widths, in grid units per character and per unit of font size (a little wide on purpose)
+  var CHAR_W = 0.56, PERIOD_FONT = 0.5;
+
+  /** A year: no group space ("1789"), a minus sign before year 0, a decimal comma. @param {number} n */
+  function yearText(n) { return (n < 0 ? "−" : "") + String(round(Math.abs(n))).replace(".", ","); }
+
+  /**
+   * Rows of pins: in time order, each pin takes the lowest row where it stays PIN_GAP away from the last pin of that
+   * row (3 rows at most; past that, the row whose last pin is the furthest). Returns the row of each x, in input order.
+   * @param {number[]} xs @returns {number[]}
+   */
+  function pinRows(xs) {
+    var last = /** @type {number[]} */ ([]), rows = xs.map(function () { return 0; });
+    xs.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (p) {
+      var r = 0;
+      while (r < last.length && p[0] - last[r] < PIN_GAP) r++;
+      if (r >= MAX_PIN_ROWS) r = last.indexOf(Math.min.apply(null, last));
+      last[r] = p[0];
+      rows[p[1]] = r;
+    });
+    return rows;
+  }
+
+  /**
+   * Layout of a frise: a band from `from` to `to` (years, or months…), coloured by `periods` (name inside) or, without
+   * periods, striped every graduation; graduations every `step` with a year under every `every`-th; `events` as
+   * numbered pins above the band ("?" for a date to find), listed with their date and text under the drawing.
+   * @param {Figure} fig @param {Record<string, unknown>} f fig.frise, unvalidated @returns {FigLayout}
+   */
+  function friseLayout(fig, f) {
+    var shapes = /** @type {FigShape[]} */ ([]), events = /** @type {FigEvent[]} */ ([]);
+    var out = { w: FRISE_W, h: 2, pad: 0.5, grid: false, alt: text(fig.alt, 300), caption: text(fig.caption, 80), shapes: shapes, legend: [], events: events };
+    var from = f.from, to = f.to;
+    if (typeof from !== "number" || typeof to !== "number" || !isFinite(from) || !isFinite(to) || !(to > from)) return out;
+    var t0 = from, t1 = to;
+    /** @param {number} t */
+    function X(t) { return round(FRISE_X0 + (FRISE_X1 - FRISE_X0) * (t - t0) / (t1 - t0)); }
+    /** @param {unknown} t @returns {t is number} */
+    function inside(t) { return typeof t === "number" && isFinite(t) && t >= t0 && t <= t1; }
+
+    // a date to remember (hl) has a bigger pin with a golden ring; a date to find (« ? ») is bright pink
+    var evs = /** @type {{ x: number, label: string, key: boolean, ask: boolean, date: string, text: string }[]} */ ([]);
+    var auto = 0; // pins without a label are numbered 1, 2… (a « ? » takes no number)
+    (Array.isArray(f.events) ? f.events.slice(0, MAX_EVENTS) : []).forEach(function (e) {
+      if (!e || typeof e !== "object" || !inside(e.at)) return;
+      var label = typeof e.label === "string" && e.label ? e.label.slice(0, 2) : String(++auto), ask = label === "?";
+      evs.push({ x: X(e.at), label: label, key: e.hl === true && !ask, ask: ask, date: text(e.date, 20), text: text(e.text, 60) });
+    });
+    var rows = pinRows(evs.map(function (e) { return e.x; }));
+    var nRows = evs.length ? Math.max.apply(null, rows) + 1 : 0;
+    /** @param {number} r */
+    function pinY(r) { return round(0.1 + PIN_R + (nRows - 1 - r) * PIN_ROW_H); }
+    var top = nRows ? round(pinY(0) + PIN_R + PIN_STEM) : 0.1, bot = round(top + FRISE_BAND_H), mid = round(top + FRISE_BAND_H / 2);
+    var rc = 0.25, x0 = FRISE_X0, sketch = style === "sketch";
+    /** A cell of the band from x a to x b, rounded on the left when it starts the band. @param {number} a @param {number} b @param {string} cls */
+    function cell(a, b, cls) {
+      var d = a <= x0 ? "M" + x0 + " " + round(top + rc) + "Q" + x0 + " " + top + " " + round(x0 + rc) + " " + top + "H" + b + "V" + bot + "H" + round(x0 + rc) + "Q" + x0 + " " + bot + " " + x0 + " " + round(bot - rc) + "Z"
+        : "M" + a + " " + top + "H" + b + "V" + bot + "H" + a + "Z";
+      var c = /** @type {FigShape} */ ({ kind: "path", d: d, cls: cls });
+      if (sketch) c.outline = roundedPoints([[a, top], [b, top], [b, bot], [a, bot]], a <= x0 ? [rc, 0, 0, rc] : 0);
+      shapes.push(c);
+    }
+    var tipX = round(FRISE_X1 + FRISE_TIP);
+    var band = /** @type {FigShape} */ ({ kind: "path", cls: "fig-band", d: "M" + x0 + " " + round(top + rc) + "Q" + x0 + " " + top + " " + round(x0 + rc) + " " + top +
+      "H" + FRISE_X1 + "L" + tipX + " " + mid + "L" + FRISE_X1 + " " + bot + "H" + round(x0 + rc) + "Q" + x0 + " " + bot + " " + x0 + " " + round(bot - rc) + "Z" });
+    if (sketch) band.outline = roundedPoints([[x0, top], [FRISE_X1, top], [tipX, mid], [FRISE_X1, bot], [x0, bot]], [rc, 0, 0, 0, rc]);
+    shapes.push(band);
+
+    // graduations: every `step` from `from` to `to`, when they fit
+    var step = f.step, ticks = /** @type {number[]} */ ([]);
+    if (typeof step === "number" && step > 0 && isFinite(step)) {
+      var count = Math.round((t1 - t0) / step);
+      if (count >= 1 && count <= MAX_FRISE_TICKS) for (var k = 0; k <= count; k++) ticks.push(t0 + k * step);
+    }
+    var every = f.every == null ? 1 : Math.round(num(f.every, 0, MAX_FRISE_TICKS, 1));
+
+    var periods = (Array.isArray(f.periods) ? f.periods.slice(0, MAX_PERIODS) : []).filter(function (p) {
+      return p && typeof p === "object" && inside(p.from) && inside(p.to) && p.to > p.from;
+    });
+    var labels = /** @type {FigShape[]} */ ([]);
+    if (periods.length) {
+      // one size for all the names: the small one as soon as a name does not fit in its period
+      var small = periods.some(function (p) { return text(p.label, 24).length * CHAR_W * PERIOD_FONT + 0.2 > X(p.to) - X(p.from); });
+      periods.forEach(function (p, i) {
+        var a = X(p.from), b = X(p.to), fill = FILLS.indexOf(p.fill) >= 0 ? "fig-fill-" + p.fill : i % 2 ? "fig-band-b" : "fig-band-a";
+        cell(a, b, "fig-band-cell " + fill);
+        if (a > x0) shapes.push({ kind: "line", x1: a, y1: top, x2: a, y2: bot, cls: "fig-band-sep" });
+        if (b < FRISE_X1) shapes.push({ kind: "line", x1: b, y1: top, x2: b, y2: bot, cls: "fig-band-sep" });
+        var name = text(p.label, 24);
+        if (!name) return;
+        labels.push({ kind: "text", x: round((a + b) / 2), y: round(mid + (small ? 0.14 : 0.18)), text: name, anchor: "middle", cls: "fig-period" + (small ? " fig-period-small" : "") });
+      });
+    } else if (ticks.length > 1) { // no periods: stripes between graduations, to read a date at a glance
+      for (var s = 0; s + 1 < ticks.length; s++) cell(X(ticks[s]), X(ticks[s + 1]), "fig-band-cell " + (s % 2 ? "fig-band-b" : "fig-band-a"));
+    }
+    ticks.forEach(function (v, i) { // a written year has a longer graduation
+      var x = X(v), named = every > 0 && i % every === 0;
+      shapes.push({ kind: "line", x1: x, y1: bot, x2: x, y2: round(bot + (named ? 0.3 : 0.16)), cls: "fig-frise-tick" });
+      if (named) labels.push({ kind: "text", x: x, y: round(bot + 0.82), text: yearText(v), anchor: "middle", cls: "fig-label fig-small" });
+    });
+    evs.forEach(function (e, i) {
+      var y = pinY(rows[i]), r = e.key ? KEY_R : PIN_R, kind = e.ask ? " fig-pin-ask" : e.key ? " fig-pin-key" : "";
+      shapes.push({ kind: "line", x1: e.x, y1: round(y + r), x2: e.x, y2: top, cls: "fig-stem" + kind });
+      shapes.push({ kind: "circle", cx: e.x, cy: top, r: 0.1, cls: "fig-stem-dot" + kind });
+      if (e.key) shapes.push({ kind: "circle", cx: e.x, cy: y, r: round(KEY_R + 0.12), cls: "fig-pin-halo" });
+      shapes.push({ kind: "circle", cx: e.x, cy: y, r: r, cls: "fig-pin" + kind });
+      labels.push({ kind: "text", x: e.x, y: round(y + (e.key ? 0.21 : 0.18)), text: e.label, anchor: "middle", cls: "fig-pin-text" + (e.key ? " fig-pin-text-key" : "") });
+      if (e.date || e.text) events.push({ label: e.label, date: e.date, text: e.text, key: e.key, ask: e.ask });
+    });
+    out.shapes = shapes.concat(labels);
+    out.h = round(ticks.length ? bot + (every ? 1.05 : 0.4) : bot + 0.1);
+    return out;
+  }
+
+  /* ---------- chains (figure.chain): blocks linked by arrows ---------- */
+
+  // Blocks of 9 units centred in 12: the right margin stays free for the 🔍 button. A block is a coloured head
+  // (name, icon) over a light body: its examples (small, grey) or its parts side by side (names to know); a « ? »
+  // block has a pink head. Between two blocks, an arrow down, or two arrows (down on the left, up on the right), each
+  // with an optional word beside it, or a number in a round badge.
+  var CHAIN_W = 12, CHAIN_X0 = 1.5, CHAIN_X1 = 10.5, CHAIN_HEAD = 0.95, CHAIN_BODY = 0.9, CHAIN_GAP = 0.85, CHAIN_GAP2 = 1.05, CHAIN_R = 0.35;
+  var MAX_BLOCKS = 6, MAX_PARTS = 3;
+
+  /** An arrow of a link: true, or the word (or number) written beside it. @param {unknown} v @returns {string | null} */
+  function linkArrow(v) { return v === true ? "" : typeof v === "string" && v ? v.slice(0, 16) : null; }
+
+  /**
+   * Layout of a chain: blocks from top to bottom, the links between them (links[i] joins block i and block i + 1:
+   * { down, up }; without links, one arrow down).
+   * @param {Figure} fig @param {Record<string, unknown>} c fig.chain, unvalidated @returns {FigLayout}
+   */
+  function chainLayout(fig, c) {
+    var shapes = /** @type {FigShape[]} */ ([]), labels = /** @type {FigShape[]} */ ([]);
+    var x0 = CHAIN_X0, x1 = CHAIN_X1, r = CHAIN_R, mid = round((x0 + x1) / 2), y = 0.1, sketch = style === "sketch";
+    var blocks = (Array.isArray(c.blocks) ? c.blocks.slice(0, MAX_BLOCKS) : []).filter(function (b) {
+      return b && typeof b === "object" && typeof b.label === "string" && b.label;
+    });
+    var links = Array.isArray(c.links) ? c.links : [];
+    /** Arrow at x from y a to y b (b < a: up), its word beside it on the side `side` (-1 left, 1 right).
+        @param {number} x @param {number} a @param {number} b @param {string} word @param {number} side */
+    function arrow(x, a, b, word, side) {
+      var dir = b > a ? 1 : -1, tip = round(b - dir * 0.04), base = round(tip - dir * 0.32);
+      shapes.push({ kind: "line", x1: x, y1: round(a + dir * 0.04), x2: x, y2: base, cls: "fig-chain-arrow" });
+      shapes.push({ kind: "poly", points: [[round(x - 0.26), base], [x, tip], [round(x + 0.26), base]], cls: "fig-chain-tip" });
+      if (!word) return;
+      var ym = round((a + b) / 2);
+      if (word.length <= 2) { // a number: a round badge, like the pins of a frise
+        var cx = round(x + side * 0.55);
+        shapes.push({ kind: "circle", cx: cx, cy: ym, r: 0.27, cls: "fig-chain-badge" });
+        labels.push({ kind: "text", x: cx, y: round(ym + 0.12), text: word, anchor: "middle", cls: "fig-chain-badge-text" });
+      } else labels.push({ kind: "text", x: round(x + side * 0.28), y: round(ym + 0.15), text: word, anchor: side < 0 ? "end" : "start", cls: "fig-chain-link" });
+    }
+    blocks.forEach(function (b, i) {
+      var name = text(b.label, 24), detail = text(b.detail, 36), icon = text(b.icon, 4), ask = name === "?";
+      var parts = /** @type {string[]} */ ((Array.isArray(b.parts) ? b.parts.slice(0, MAX_PARTS) : []).filter(/** @param {unknown} t */ function (t) { return typeof t === "string" && t; }));
+      var body = parts.length > 0 || !!detail;
+      var yh = round(y + CHAIN_HEAD), yb = round(y + CHAIN_HEAD + (body ? CHAIN_BODY : 0));
+      // head: rounded on top (and at the bottom too when there is no body)
+      var head = /** @type {FigShape} */ ({ kind: "path", cls: "fig-chain-head" + (ask ? " fig-chain-ask" : ""), d: "M" + x0 + " " + round(y + r) + "Q" + x0 + " " + y + " " + round(x0 + r) + " " + y +
+        "H" + round(x1 - r) + "Q" + x1 + " " + y + " " + x1 + " " + round(y + r) +
+        (body ? "V" + yh + "H" + x0 : "V" + round(yh - r) + "Q" + x1 + " " + yh + " " + round(x1 - r) + " " + yh + "H" + round(x0 + r) + "Q" + x0 + " " + yh + " " + x0 + " " + round(yh - r)) + "Z" });
+      if (sketch) head.outline = roundedPoints([[x0, y], [x1, y], [x1, yh], [x0, yh]], body ? [r, r, 0, 0] : r);
+      shapes.push(head);
+      if (body) {
+        var foot = /** @type {FigShape} */ ({ kind: "path", cls: "fig-chain-body", d: "M" + x0 + " " + yh + "H" + x1 + "V" + round(yb - r) + "Q" + x1 + " " + yb + " " + round(x1 - r) + " " + yb +
+          "H" + round(x0 + r) + "Q" + x0 + " " + yb + " " + x0 + " " + round(yb - r) + "Z" });
+        if (sketch) foot.outline = roundedPoints([[x0, yh], [x1, yh], [x1, yb], [x0, yb]], [0, 0, r, r]);
+        shapes.push(foot);
+        var ty = round(yh + CHAIN_BODY / 2 + 0.16);
+        if (parts.length) {
+          var cw = (x1 - x0) / parts.length;
+          parts.forEach(/** @param {string} t @param {number} k */ function (t, k) {
+            if (k) shapes.push({ kind: "line", x1: round(x0 + k * cw), y1: round(yh + 0.12), x2: round(x0 + k * cw), y2: round(yb - 0.12), cls: "fig-chain-sep" });
+            labels.push({ kind: "text", x: round(x0 + (k + 0.5) * cw), y: ty, text: t.slice(0, 16), anchor: "middle", cls: "fig-chain-part" });
+          });
+        } else labels.push({ kind: "text", x: mid, y: ty, text: detail, anchor: "middle", cls: "fig-chain-detail" });
+      }
+      // a long name moves right, off the icon (0.6 × 0.56 unit per character)
+      var half = name.length * 0.6 * 0.56 / 2, lx = icon && !ask ? Math.max(mid, round(x0 + 1 + half)) : mid;
+      labels.push({ kind: "text", x: lx, y: round(y + CHAIN_HEAD / 2 + 0.22), text: name, anchor: "middle", cls: "fig-chain-label" });
+      if (icon && !ask) labels.push({ kind: "text", x: round(x0 + 0.6), y: round(y + CHAIN_HEAD / 2 + 0.21), text: icon, anchor: "middle", cls: "fig-chain-icon" });
+      y = yb;
+      if (i < blocks.length - 1) {
+        var l = links[i] && typeof links[i] === "object" ? links[i] : { down: true };
+        var down = linkArrow(l.down), up = linkArrow(l.up), gap = down !== null && up !== null ? CHAIN_GAP2 : CHAIN_GAP;
+        if (down !== null && up !== null) { // two ways: down on the left, up on the right (under the halves of a block), words outside
+          arrow(round(x0 + (x1 - x0) / 4), y, round(y + gap), down, -1);
+          arrow(round(x1 - (x1 - x0) / 4), round(y + gap), y, up, 1);
+        } else if (down !== null) arrow(mid, y, round(y + gap), down, 1);
+        else if (up !== null) arrow(mid, round(y + gap), y, up, 1);
+        y = round(y + gap);
+      }
+    });
+    return { w: CHAIN_W, h: round(Math.max(1, y + 0.1)), pad: 0.4, grid: false, alt: text(fig.alt, 300), caption: text(fig.caption, 80),
+      shapes: shapes.concat(labels), legend: [], events: [] };
+  }
+
+  /* ---------- sketch style (figure.sketch: true): drawn by hand with a pencil ---------- */
+
+  /** Pseudo-random numbers from a seed (mulberry32): the same figure always gets the same hand-drawn lines.
+      @param {number} seed @returns {() => number} from 0 to 1 */
+  function seeded(seed) {
+    return function () {
+      seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /** A seed from a text (FNV-1a): an item of `draw` gets its strokes from its rank and its kind.
+      @param {string} s @returns {number} */
+  function hashSeed(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h | 0;
+  }
+
+  /** A line as drawn by hand: ends a little off, a slight bow, `passes` strokes on top of each other.
+      @param {FigVec} a @param {FigVec} b @param {() => number} rnd @param {number} passes @returns {string} path data */
+  function roughLine(a, b, rnd, passes) {
+    var len = Math.hypot(b[0] - a[0], b[1] - a[1]), d = "";
+    if (!len) return "";
+    var n = [(a[1] - b[1]) / len, (b[0] - a[0]) / len], j = Math.min(0.05, len * 0.03), bow = Math.min(0.07, len * 0.015);
+    /** @param {number} k */
+    function off(k) { return (rnd() * 2 - 1) * k; }
+    for (var p = 0; p < passes; p++) {
+      var a1 = [a[0] + off(j), a[1] + off(j)], b1 = [b[0] + off(j), b[1] + off(j)], m = off(bow);
+      var c = [(a1[0] + b1[0]) / 2 + n[0] * m, (a1[1] + b1[1]) / 2 + n[1] * m];
+      d += "M" + round(a1[0]) + " " + round(a1[1]) + "Q" + round(c[0]) + " " + round(c[1]) + " " + round(b1[0]) + " " + round(b1[1]);
+    }
+    return d;
+  }
+
+  /** The outline of a coloured area, by hand. Sides are drawn one by one, a straight wobbly stroke each; points that
+      follow a curve (an oval, the corner of a rounded box, a disc, a pill: 8 points or more, the outline turns by less
+      than 50° at each, its sides around a point short, 1.5 units at most, and of about the same length) are joined by
+      a smooth curve that never goes past them; the long sides of a layer stay straight, on the lines drawn over them. `passes` light strokes; a small shape wobbles less.
+      @param {FigVec[]} pts @param {() => number} rnd @param {number} passes @returns {string} path data */
+  function roughOutline(pts, rnd, passes) {
+    var n = pts.length, d = "";
+    var sharp = pts.map(function (p, i) {
+      var u = sub(p, pts[(i + n - 1) % n]), v = sub(pts[(i + 1) % n], p), a = unit(u), b = unit(v);
+      if (n < 8 || !a || !b) return true;
+      var lu = Math.hypot(u[0], u[1]), lv = Math.hypot(v[0], v[1]);
+      return a[0] * b[0] + a[1] * b[1] < 0.64 || Math.max(lu, lv) > Math.min(1.5, 3 * Math.min(lu, lv)); // cos 50°
+    });
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+    var span = Math.max(Math.max.apply(null, xs) - Math.min.apply(null, xs), Math.max.apply(null, ys) - Math.min.apply(null, ys));
+    var jit = Math.min(0.06, span * 0.06);
+    /** A smooth curve through the points (closed: back to the first one), each point a little off; at each point the
+        curve goes along the line from the point before to the point after, its control points a third of a side away.
+        @param {FigVec[]} src @param {boolean} closed */
+    function curve(src, closed) {
+      var out = "";
+      for (var pass = 0; pass < passes; pass++) {
+        var q = src.map(function (p) { return [p[0] + (rnd() - 0.5) * jit, p[1] + (rnd() - 0.5) * jit]; }), m = q.length;
+        var t = q.map(function (p, k) {
+          var prev = closed || k > 0 ? q[(k + m - 1) % m] : p, next = closed || k < m - 1 ? q[(k + 1) % m] : p;
+          return unit(sub(next, prev)) || [0, 0];
+        });
+        out += "M" + round(q[0][0]) + " " + round(q[0][1]);
+        for (var k = 0; k < (closed ? m : m - 1); k++) {
+          var p1 = q[k], p2 = q[(k + 1) % m], t1 = t[k], t2 = t[(k + 1) % m], l = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 3;
+          out += "C" + round(p1[0] + t1[0] * l) + " " + round(p1[1] + t1[1] * l) + " " + round(p2[0] - t2[0] * l) + " " + round(p2[1] - t2[1] * l) +
+            " " + round(p2[0]) + " " + round(p2[1]);
+        }
+      }
+      return out;
+    }
+    var first = sharp.indexOf(true);
+    if (first < 0) return curve(pts, true);
+    // from one sharp corner to the next: one side (a straight stroke) or several (a curve)
+    for (var i = 0; i < n;) {
+      var run = [pts[(first + i) % n]];
+      do { i++; run.push(pts[(first + i) % n]); } while (i < n && !sharp[(first + i) % n]);
+      d += run.length === 2 ? roughLine(run[0], run[1], rnd, passes) : curve(run, false);
+    }
+    return d;
+  }
+
+  /** Coloured-pencil hatching of a polygon: parallel strokes at −40°, `gap` apart, each one a little uneven.
+      @param {FigVec[]} pts @param {() => number} rnd @param {number} gap @returns {string} path data */
+  function hatch(pts, rnd, gap) {
+    var ang = -40 * Math.PI / 180, co = Math.cos(ang), si = Math.sin(ang), d = "";
+    // turn the polygon so that the strokes are horizontal, cut each line y = k with its edges, turn back
+    var r = pts.map(function (p) { return [p[0] * co + p[1] * si, -p[0] * si + p[1] * co]; });
+    var ys = r.map(function (p) { return p[1]; }), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    for (var y = y0 + gap / 2; y < y1; y += gap) {
+      var xs = /** @type {number[]} */ ([]);
+      r.forEach(function (p, i) {
+        var q = r[(i + 1) % r.length];
+        if ((p[1] <= y) !== (q[1] <= y)) xs.push(p[0] + (y - p[1]) * (q[0] - p[0]) / (q[1] - p[1]));
+      });
+      xs.sort(function (u, v) { return u - v; });
+      for (var k = 0; k + 1 < xs.length; k += 2) {
+        var u0 = xs[k] + 0.04 + rnd() * 0.06, u1 = xs[k + 1] - 0.04 - rnd() * 0.06;
+        if (u1 - u0 < 0.08) continue;
+        var yy = y + (rnd() - 0.5) * 0.04;
+        var A = [u0 * co - yy * si, u0 * si + yy * co], B = [u1 * co - (yy + (rnd() - 0.5) * 0.05) * si, u1 * si + (yy + (rnd() - 0.5) * 0.05) * co];
+        d += "M" + round(A[0]) + " " + round(A[1]) + "L" + round(B[0]) + " " + round(B[1]);
+      }
+    }
+    return d;
+  }
+
+  /**
+   * The shapes of a figure, redrawn by hand. A line wobbles (two thin pencil strokes, one when dashed), a circle too.
+   * A coloured surface (area, disc that is not lit, head of a chain block, cell of a frise) becomes a light wash under
+   * coloured-pencil hatching, with a pencil outline (no need to draw its sides). A label (pill), a lit disc or a badge
+   * keeps its colour, outlined in pencil; the pins of a frise stay as they are. An arrow head becomes two strokes.
+   * Texts, halos and glows are kept. Each shape draws from its own seed (`seed`, given by layout to the shapes of an
+   * item of `draw`), or else from its place in the list (a frise, a chain).
+   * @param {FigShape[]} shapes @returns {FigShape[]}
+   */
+  function sketchShapes(shapes) {
+    var out = /** @type {FigShape[]} */ ([]);
+    shapes.forEach(function (s, i) {
+      var rnd = seeded(s.seed != null ? s.seed : hashSeed("shape " + i)), cls = " " + s.cls + " ";
+      var fill = (s.cls.match(/fig-fill-(\w+)/) || ["", ""])[1], gap = fill === "dark" ? 0.18 : 0.3; // a device stays dark
+      /** @param {string} c */
+      function has(c) { return cls.indexOf(" " + c + " ") >= 0; }
+      /** @param {FigVec[]} pts */
+      function outline(pts) { out.push({ kind: "path", d: roughOutline(pts, rnd, 2), cls: "fig-stroke fig-rough" }); }
+      /** A wash of the shape, hatching in colour `hue` (none: "") `gap` apart, an outline unless `bare`.
+          @param {FigShape} wash @param {FigVec[]} pts @param {string} hue @param {number} gap @param {boolean} bare */
+      function colour(wash, pts, hue, gap, bare) {
+        out.push(wash);
+        if (hue) out.push({ kind: "path", d: hatch(pts, rnd, gap), cls: "fig-hatch fig-hatch-" + hue });
+        if (!bare) outline(pts);
+      }
+      if (s.kind === "line") {
+        if (has("fig-light-glow")) out.push(s);
+        else out.push({ kind: "path", d: roughLine([s.x1, s.y1], [s.x2, s.y2], rnd, has("fig-dashed") ? 1 : 2), cls: s.cls + " fig-rough" });
+      } else if (s.kind === "poly" && has("fig-area")) {
+        colour({ kind: "poly", points: s.points, cls: s.cls + " fig-wash" }, s.points, fill || "grey", gap, false);
+      } else if (s.kind === "poly" && (has("fig-arrow") || has("fig-chain-tip")) && s.points.length === 3) {
+        var p = s.points, keep = ["fig-hl", "fig-light", "fig-chain-tip"].filter(has).map(function (c) { return " " + c; }).join("");
+        out.push({ kind: "path", d: roughLine(p[0], p[1], rnd, 1) + roughLine(p[1], p[2], rnd, 1), cls: "fig-stroke fig-rough fig-rough-head" + keep });
+      } else if (s.kind === "path" && s.outline) {
+        var wash = /** @type {FigShape} */ ({ kind: "path", d: s.d, cls: s.cls + " fig-wash" }), pts = s.outline;
+        if (has("fig-area")) colour(wash, pts, fill || "grey", gap, false);
+        else if (has("fig-chain-head")) colour(wash, pts, has("fig-chain-ask") ? "ask" : "world", 0.24, false);
+        else if (has("fig-band-cell")) colour(wash, pts, fill || (has("fig-band-b") ? "world" : ""), 0.24, true);
+        else { out.push({ kind: "path", d: s.d, cls: s.cls }); outline(pts); } // a pill, the body of a block, the band of a frise
+      } else if (s.kind === "circle") {
+        var ring = arcPoints([s.cx, s.cy], s.r, 0, 2 * Math.PI, 16).slice(1);
+        if (has("fig-circle")) out.push({ kind: "path", d: roughOutline(ring, rnd, has("fig-dashed") ? 1 : 2), cls: s.cls + " fig-rough" });
+        else if (has("fig-disc") && !has("fig-lit")) {
+          // a small marker (a valve): its colour kept under the hatching, or it would hardly show
+          colour({ kind: "circle", cx: s.cx, cy: s.cy, r: s.r, cls: s.cls + (s.r < 0.5 ? "" : " fig-wash") }, ring, fill, Math.max(0.1, Math.min(0.3, s.r * 0.5)), false);
+        } else if (has("fig-disc") || has("fig-chain-badge")) { out.push({ kind: "circle", cx: s.cx, cy: s.cy, r: s.r, cls: s.cls }); outline(ring); }
+        else out.push(s);
+      } else out.push(s);
+    });
+    return out;
+  }
+
+  /** A frise or a chain, drawn by hand in the sketch style. @param {FigLayout} L @returns {FigLayout} */
+  function sketched(L) {
+    if (style !== "sketch") return L;
+    L.sketch = true;
+    L.shapes = sketchShapes(L.shapes);
+    return L;
+  }
+
   /**
    * Pure layout: fig → { w, h, pad, grid, alt, caption, shapes: [ {kind:"line", x1, y1, x2, y2, cls}
    *   | {kind:"poly", points:[[x,y]…], cls} | {kind:"path", d, cls} | {kind:"text", x, y, text, anchor, cls} ] }.
@@ -191,7 +630,9 @@
    */
   function layout(fig) {
     fig = fig && typeof fig === "object" ? fig : /** @type {Figure} */ ({});
-    var m = mapFrame(fig);
+    if (fig.frise && typeof fig.frise === "object" && !Array.isArray(fig.frise)) return sketched(friseLayout(fig, /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (fig.frise))));
+    if (fig.chain && typeof fig.chain === "object" && !Array.isArray(fig.chain)) return sketched(chainLayout(fig, /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (fig.chain))));
+    var m = mapFrame(fig), sketch = fig.sketch === true && !m && style === "sketch";
     var w = m ? m.w : num(fig.w, 1, MAX_SIZE, 10), h = m ? m.h : num(fig.h, 1, MAX_SIZE, 6);
     var pts = readPoints(fig, w, h, m && m.project);
     var shapes = /** @type {FigShape[]} */ ([]), marks = /** @type {FigShape[]} */ ([]), labels = /** @type {FigShape[]} */ ([]);
@@ -210,11 +651,23 @@
     /** @param {FigVec} at @param {string} s @param {string} anchor @param {string} cls */
     function label(at, s, anchor, cls) { if (s) labels.push({ kind: "text", x: round(at[0]), y: round(at[1]), text: s, anchor: anchor || "middle", cls: cls }); }
 
-    (Array.isArray(fig.draw) ? fig.draw.slice(0, MAX_ITEMS) : []).forEach(function (it) {
+    (Array.isArray(fig.draw) ? fig.draw.slice(0, MAX_ITEMS) : []).forEach(function (it, rank) {
       if (!it || typeof it !== "object") return;
       var kind = KINDS.filter(function (k) { return Array.isArray(it[k]); })[0];
       if (!kind) return;
-      // it[kind] is an array (filter above); null refs are rejected on the next line.
+      var lists = [fills, shapes, marks, labels], before = lists.map(function (l) { return l.length; });
+      drawItem(it, kind);
+      // sketch: the pencil strokes of an item come from its rank and its kind only, so an arrow that appears in an
+      // animation (or a figure that gets one more item at the end) leaves the rest of the drawing still
+      if (sketch) lists.forEach(function (l, k) {
+        for (var j = before[k]; j < l.length; j++) l[j].seed = hashSeed(rank + " " + kind + " " + k + " " + (j - before[k]));
+      });
+    });
+
+    /** Draws one item of `draw` (its kind found): areas in fills, strokes in shapes, marks, words in labels.
+        @param {Record<string, unknown>} it @param {string} kind */
+    function drawItem(it, kind) {
+      // it[kind] is an array (checked by the caller); null refs are rejected on the next line.
       var refs = /** @type {FigVec[]} */ (/** @type {unknown[]} */ (it[kind]).map(P));
       if (refs.some(function (r) { return !r; })) return;
       var cls = (it.hl ? " fig-hl" : "") + (it.dashed === true && (kind === "segment" || kind === "line" || kind === "ray" || kind === "circle" || kind === "arrow") ? " fig-dashed" : "");
@@ -225,25 +678,43 @@
       if (kind === "area") { // a filled polygon (a layer of a cross-section), no stroke
         if (refs.length < 3 || refs.length > MAX_AREA_POINTS) return;
         var fill = FILLS.indexOf(/** @type {string} */ (it.fill)) >= 0 ? it.fill : "grey";
-        fills.push({ kind: "poly", points: refs.map(function (p) { return [round(p[0]), round(p[1])]; }), cls: "fig-area fig-fill-" + fill });
+        // a flat polygon (no surface: a door folded away in an animation) draws nothing, not even its outline
+        var surf = refs.reduce(function (acc, p, k) { var q = refs[(k + 1) % refs.length]; return acc + p[0] * q[1] - q[0] * p[1]; }, 0);
+        if (Math.abs(surf) < 1e-6) return;
+        if (it.round === true) { // a device, a box
+          var box = /** @type {FigShape} */ ({ kind: "path", d: roundedPath(refs, 0.3), cls: "fig-area fig-round fig-fill-" + fill });
+          if (sketch) box.outline = roundedPoints(refs, 0.3);
+          fills.push(box);
+        } else fills.push({ kind: "poly", points: refs.map(function (p) { return [round(p[0]), round(p[1])]; }), cls: "fig-area fig-fill-" + fill });
         return;
       }
       if ((kind === "rightAngle" || kind === "angle") && (refs.length !== 3 || !unit(sub(A, B)) || !unit(sub(C, B)))) return;
 
-      if (kind === "circle") { // circle of centre A through B
-        var dx = B[0] - A[0], dy = B[1] - A[1];
-        shapes.push({ kind: "circle", cx: round(A[0]), cy: round(A[1]), r: round(Math.sqrt(dx * dx + dy * dy)), cls: "fig-stroke fig-circle" + cls });
+      if (kind === "circle") { // circle of centre A through B; with a fill, a disc (a lens), lit with light: true
+        var dx = B[0] - A[0], dy = B[1] - A[1], rad = round(Math.sqrt(dx * dx + dy * dy)), disc = FILLS.indexOf(/** @type {string} */ (it.fill)) >= 0;
+        if (disc && it.light === true) shapes.push({ kind: "circle", cx: round(A[0]), cy: round(A[1]), r: round(rad + 0.16), cls: "fig-light-halo" });
+        shapes.push({ kind: "circle", cx: round(A[0]), cy: round(A[1]), r: rad, cls: disc ? "fig-disc fig-fill-" + it.fill + (it.light === true ? " fig-lit" : "") : "fig-stroke fig-circle" + cls });
+      } else if (kind === "note" && it.pill === true) { // a label in a pill of the world colour, white letters
+        // round ends (a circle for one character): straight top and bottom, two half circles
+        var ph = 0.78, rr = ph / 2, pw = round(Math.max(ph, lab.length * 0.5 * 0.56 + 0.5)), px = round(A[0] - pw / 2), py = round(A[1] - rr);
+        var pill = /** @type {FigShape} */ ({ kind: "path", cls: "fig-pill", d: "M" + round(px + rr) + " " + py + "H" + round(px + pw - rr) + "A" + rr + " " + rr + " 0 0 1 " + round(px + pw - rr) + " " + round(py + ph) +
+          "H" + round(px + rr) + "A" + rr + " " + rr + " 0 0 1 " + round(px + rr) + " " + py + "Z" });
+        if (sketch) pill.outline = arcPoints([px + pw - rr, A[1]], rr, -Math.PI / 2, Math.PI / 2, 6).concat(arcPoints([px + rr, A[1]], rr, Math.PI / 2, 3 * Math.PI / 2, 6));
+        marks.push(pill);
+        label([A[0], A[1] + 0.17], lab, "middle", "fig-pill-text");
       } else if (kind === "note") { // a word centred on the point (hidden point: no cross)
         label([A[0], A[1] + 0.2], lab, "middle", "fig-label" + (it.hl ? " fig-name" : ""));
       } else if (kind === "arrow") { // shaft from A, filled head at B; label above the middle, like a segment
         var ad = /** @type {FigVec} */ (unit(sub(B, A))), an = [ad[1], -ad[0]], base = sub(B, mul(ad, 0.38));
-        seg(A, base, "fig-stroke" + cls);
+        if (it.light === true) seg(A, B, "fig-light-glow"); // a ray of light: a glow under a bright line
+        seg(A, base, "fig-stroke" + cls + (it.light === true ? " fig-light" : ""));
         marks.push({ kind: "poly", points: [add(base, mul(an, 0.22)), B, sub(base, mul(an, 0.22))].map(function (p) { return [round(p[0]), round(p[1])]; }),
-          cls: "fig-arrow" + (it.hl ? " fig-hl" : "") });
+          cls: "fig-arrow" + (it.light === true ? " fig-light" : it.hl ? " fig-hl" : "") });
         if (an[1] > 0) an = mul(an, -1);
         label(add(mul(add(A, B), 0.5), mul(an, 0.45 + Math.abs(an[0]) * lab.length * 0.14)), lab, "middle", "fig-label fig-small");
       } else if (kind === "segment") {
-        seg(A, B, "fig-stroke" + cls);
+        if (it.light === true) seg(A, B, "fig-light-glow");
+        seg(A, B, "fig-stroke" + cls + (it.light === true ? " fig-light" : ""));
         // Normal of a non-zero A→B (checked above): never null.
         var n = /** @type {FigVec} */ (unit([B[1] - A[1], A[0] - B[0]]));
         if (n[1] > 0) n = mul(n, -1); // label above the segment
@@ -278,7 +749,7 @@
       } else if (kind === "axis") {
         axis(A, B, it, cls);
       }
-    });
+    }
 
     /** Number line from A to B: graduations from `from` to `to` every `step`, numbers under every `every`-th
         graduation, and up to 6 arrows pointing at a value from above (label above the arrow, "?" to find).
@@ -317,38 +788,80 @@
     Object.keys(pts).forEach(function (name) {
       var p = pts[name];
       if (p.hidden) return;
-      var s = 0.16;
-      shapes.push({ kind: "line", x1: round(p.x - s), y1: round(p.y - s), x2: round(p.x + s), y2: round(p.y + s), cls: "fig-point" });
-      shapes.push({ kind: "line", x1: round(p.x - s), y1: round(p.y + s), x2: round(p.x + s), y2: round(p.y - s), cls: "fig-point" });
+      var s = 0.16, cross = /** @type {FigShape[]} */ ([
+        { kind: "line", x1: round(p.x - s), y1: round(p.y - s), x2: round(p.x + s), y2: round(p.y + s), cls: "fig-point" },
+        { kind: "line", x1: round(p.x - s), y1: round(p.y + s), x2: round(p.x + s), y2: round(p.y - s), cls: "fig-point" }]);
+      if (sketch) cross.forEach(function (c, k) { c.seed = hashSeed("point " + name + " " + k); });
+      shapes.push(cross[0], cross[1]);
       var o = DIRS[p.dir];
       label([p.x + o[0] * 0.5, p.y + o[1] * 0.5 + 0.2], name, o[0] > 0.1 ? "start" : o[0] < -0.1 ? "end" : "middle", "fig-label");
     });
 
     return {
+      sketch: sketch,
       w: w, h: h, pad: PAD, grid: fig.grid === true && !m,
       alt: text(fig.alt, 300), caption: text(fig.caption, 80),
-      shapes: base.concat(fills, shapes, marks, labels), legend: readLegend(fig.legend)
+      shapes: sketch ? sketchShapes(base.concat(fills, shapes, marks, labels)) : base.concat(fills, shapes, marks, labels),
+      legend: readLegend(fig.legend), events: []
     };
   }
 
+  /* ---------- animated figures (figure.frames) ---------- */
+
+  // An animated figure loops through its frames: it holds a frame, then the points glide to the next one.
+  var MAX_FRAMES = 20, FRAME_HOLD = 1700, FRAME_MOVE = 1300;
+
   /**
-   * <figure class="fig"><svg role="img" aria-label="…">…</svg><figcaption>…</figcaption></figure> (DOM only, no innerHTML).
-   * @param {Figure} fig @param {Document} [doc] @returns {HTMLElement}
+   * The states of an animated figure: frame k = the points of frame k − 1 (frame 0: the figure's points) moved by
+   * frames[k].points ({ name: [x, y] }; a name the figure does not have is skipped), and its caption.
+   * Fewer than 2 frames: [] (not animated).
+   * @param {Figure} fig @returns {{ points: Record<string, FigurePoint>, caption: string }[]}
    */
-  function build(fig, doc) {
-    doc = doc || document;
-    var L = layout(fig);
-    var wrap = doc.createElement("figure");
-    wrap.className = "fig";
-    var svg = /** @type {SVGSVGElement} */ (doc.createElementNS(NS, "svg"));
-    var vw = L.w + 2 * L.pad, vh = L.h + 2 * L.pad;
-    svg.setAttribute("viewBox", round(-L.pad) + " " + round(-L.pad) + " " + round(vw) + " " + round(vh));
-    svg.setAttribute("class", "fig-svg");
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", L.alt || L.caption || "Figure");
+  function frameStates(fig) {
+    var frames = fig && Array.isArray(fig.frames) ? fig.frames.slice(0, MAX_FRAMES) : [];
+    var base = fig && fig.points && typeof fig.points === "object" && !Array.isArray(fig.points) ? fig.points : null;
+    if (frames.length < 2 || !base || fig.map != null || fig.frise != null || fig.chain != null) return [];
+    var cur = /** @type {Record<string, FigurePoint>} */ ({}), from = /** @type {Record<string, FigurePoint>} */ (base);
+    Object.keys(from).forEach(function (n) { cur[n] = from[n]; });
+    return frames.map(/** @param {FigureFrame} fr */ function (fr) {
+      var next = /** @type {Record<string, FigurePoint>} */ ({});
+      Object.keys(cur).forEach(function (n) { next[n] = cur[n]; });
+      var moved = fr && typeof fr === "object" && fr.points && typeof fr.points === "object" ? /** @type {Record<string, unknown>} */ (fr.points) : {};
+      Object.keys(moved).forEach(function (n) {
+        var p = moved[n], old = next[n];
+        if (!old || !Array.isArray(p) || typeof p[0] !== "number" || typeof p[1] !== "number" || !isFinite(p[0]) || !isFinite(p[1])) return;
+        next[n] = /** @type {FigurePoint} */ (old.length > 2 ? [p[0], p[1], old[2]] : [p[0], p[1]]);
+      });
+      cur = next;
+      return { points: next, caption: text(fr && fr.caption, 90) };
+    });
+  }
+
+  /** Points between two states, t from 0 (a) to 1 (b). @param {Record<string, FigurePoint>} a @param {Record<string, FigurePoint>} b @param {number} t */
+  function lerpPoints(a, b, t) {
+    var out = /** @type {Record<string, FigurePoint>} */ ({});
+    Object.keys(a).forEach(function (n) {
+      var p = a[n], q = b[n] || p, x = round(p[0] + (q[0] - p[0]) * t), y = round(p[1] + (q[1] - p[1]) * t);
+      out[n] = /** @type {FigurePoint} */ (p.length > 2 ? [x, y, p[2]] : [x, y]);
+    });
+    return out;
+  }
+
+  /** The figure with other points (and no frames). @param {Figure} fig @param {Record<string, FigurePoint>} pts @returns {Figure} */
+  function withPoints(fig, pts) {
+    var f = /** @type {Record<string, unknown>} */ ({});
+    Object.keys(fig).forEach(function (k) { if (k !== "frames") f[k] = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (fig))[k]; });
+    f.points = pts;
+    return /** @type {Figure} */ (/** @type {unknown} */ (f));
+  }
+
+  /** Draws the shapes of a layout into an <svg>, in place of what it had.
+      @param {SVGSVGElement} svg @param {FigLayout} L @param {Document} doc */
+  function paint(svg, L, doc) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
     /** @param {string} tag @param {Record<string, string | number>} attrs */
     function node(tag, attrs) {
-      var e = /** @type {Document} */ (doc).createElementNS(NS, tag); // doc is set above
+      var e = doc.createElementNS(NS, tag);
       // setAttribute turns numbers into strings.
       Object.keys(attrs).forEach(function (k) { e.setAttribute(k, /** @type {string} */ (attrs[k])); });
       svg.appendChild(e);
@@ -365,6 +878,78 @@
       else if (s.kind === "circle") node("circle", { cx: s.cx, cy: s.cy, r: s.r, "class": s.cls });
       else if (s.kind === "text") node("text", { x: s.x, y: s.y, "text-anchor": s.anchor, "class": s.cls }).textContent = s.text;
     });
+  }
+
+  /**
+   * Plays an animated figure in `svg` from state `start`: each state is held, then the points glide to the next one,
+   * in a loop; `step` shows the caption of the state reached (the action that leads to it). Stops for good once the
+   * svg has left the page.
+   * @param {SVGSVGElement} svg @param {Figure} fig @param {{ points: Record<string, FigurePoint>, caption: string }[]} states
+   * @param {HTMLElement} step @param {number} start @param {boolean} play
+   * @returns {{ toggle: () => boolean, index: () => number, playing: () => boolean }}
+   */
+  function animate(svg, fig, states, step, start, play) {
+    var win = svg.ownerDocument.defaultView, n = states.length, i = start % n, t0 = -1, shown = -1, seen = false, born = Date.now(), raf = 0;
+    var move = FRAME_MOVE;
+    /** @param {number} k */
+    function show(k) {
+      if (shown === k) return;
+      shown = k;
+      step.textContent = "";
+      var num = svg.ownerDocument.createElement("span");
+      num.className = "fig-step-num";
+      num.textContent = (k + 1) + "/" + n;
+      step.appendChild(num);
+      step.appendChild(svg.ownerDocument.createTextNode(" " + states[k].caption));
+    }
+    /** @param {Record<string, FigurePoint>} pts */
+    function draw(pts) { paint(svg, layout(withPoints(fig, pts)), svg.ownerDocument); }
+    /** @param {number} now */
+    function tick(now) {
+      raf = 0;
+      if (svg.isConnected) seen = true;
+      else if (seen || Date.now() - born > 10000) return; // gone (or never shown): stop
+      if (!play) return;
+      if (t0 < 0) t0 = now;
+      var el = now - t0, next = (i + 1) % n;
+      if (el >= FRAME_HOLD + move) { i = next; t0 = now; draw(states[i].points); show(i); }
+      else if (el >= FRAME_HOLD) { show(next); if (move) draw(lerpPoints(states[i].points, states[next].points, ease((el - FRAME_HOLD) / move))); }
+      raf = win ? win.requestAnimationFrame(tick) : 0;
+    }
+    /** @param {number} t */
+    function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    draw(states[i].points);
+    show(i);
+    if (play && win) raf = win.requestAnimationFrame(tick);
+    return {
+      toggle: function () {
+        play = !play;
+        if (play && win && !raf) { t0 = -1; raf = win.requestAnimationFrame(tick); }
+        return play;
+      },
+      index: function () { return i; },
+      playing: function () { return play; }
+    };
+  }
+
+  /**
+   * <figure class="fig"><svg role="img" aria-label="…">…</svg><figcaption>…</figcaption></figure> (DOM only, no innerHTML).
+   * An animated figure (frames) also has a ⏸ / ▶ button and the caption of its current step.
+   * @param {Figure} fig @param {Document} [doc] @returns {HTMLElement}
+   */
+  function build(fig, doc) {
+    doc = doc || document;
+    var states = frameStates(fig);
+    var L = layout(states.length ? withPoints(fig, states[0].points) : fig);
+    var wrap = doc.createElement("figure");
+    wrap.className = "fig";
+    var svg = /** @type {SVGSVGElement} */ (doc.createElementNS(NS, "svg"));
+    var vw = L.w + 2 * L.pad, vh = L.h + 2 * L.pad;
+    svg.setAttribute("viewBox", round(-L.pad) + " " + round(-L.pad) + " " + round(vw) + " " + round(vh));
+    svg.setAttribute("class", "fig-svg" + (L.sketch ? " fig-sketchy" : ""));
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", L.alt || L.caption || "Figure");
+    paint(svg, L, doc);
     // A tap on the figure (or its 🔍 button) shows it full screen: small labels become easy to read.
     var box = doc.createElement("div");
     box.className = "fig-box";
@@ -379,14 +964,42 @@
     zoom.textContent = "🔍";
     box.appendChild(zoom);
     wrap.appendChild(box);
-    var legend = L.legend.length ? buildLegend(L.legend, doc) : null;
+    /** @type {((big: SVGSVGElement, body: HTMLElement) => void) | null} */
+    var zoomAnim = null;
+    if (states.length) {
+      // A lesson animation shows a mechanism to understand: it always starts on its own, even when the device asks
+      // for less motion or the player chose « Animations : Aucune » (those settings are for decoration). ⏸ stops it.
+      var step = doc.createElement("p");
+      step.className = "fig-step";
+      var anim = animate(svg, fig, states, step, 0, true);
+      var play = doc.createElement("button");
+      play.type = "button";
+      play.className = "fig-play-btn";
+      /** @param {boolean} on */
+      var setPlay = function (on) {
+        play.textContent = on ? "⏸" : "▶";
+        play.setAttribute("aria-label", on ? "Mettre l'animation en pause" : "Lancer l'animation");
+      };
+      setPlay(true);
+      play.addEventListener("click", function () { setPlay(anim.toggle()); });
+      box.appendChild(play);
+      wrap.appendChild(step);
+      // full screen: the same animation, from the step on screen, playing if it plays
+      zoomAnim = function (bigSvg, body) {
+        var bigStep = doc.createElement("p");
+        bigStep.className = "fig-step";
+        body.appendChild(bigStep);
+        animate(bigSvg, fig, states, bigStep, anim.index(), anim.playing());
+      };
+    }
+    var legend = L.events.length ? buildEvents(L.events, doc) : L.legend.length ? buildLegend(L.legend, doc, !!L.sketch) : null;
     if (legend) wrap.appendChild(legend);
     if (L.caption) {
       var cap = doc.createElement("figcaption");
       cap.textContent = L.caption;
       wrap.appendChild(cap);
     }
-    var open = function () { openZoom(svg, L.caption, L.alt || L.caption || "Figure", zoom, vw / vh, legend); };
+    var open = function () { openZoom(svg, L.caption, L.alt || L.caption || "Figure", zoom, vw / vh, legend, zoomAnim); };
     svg.addEventListener("click", open);
     zoom.addEventListener("click", open);
     return wrap;
@@ -394,9 +1007,10 @@
 
   /**
    * <ul class="fig-legend"> : per line, a small drawing of the symbol (same classes as the figure) and its words.
-   * @param {FigLegend[]} items @param {Document} doc @returns {HTMLElement}
+   * A sketch figure gets a sketched legend: hatched colours, open arrow heads.
+   * @param {FigLegend[]} items @param {Document} doc @param {boolean} sketch @returns {HTMLElement}
    */
-  function buildLegend(items, doc) {
+  function buildLegend(items, doc, sketch) {
     var ul = doc.createElement("ul");
     ul.className = "fig-legend";
     items.forEach(function (it) {
@@ -413,11 +1027,15 @@
         return e;
       }
       var style = (it.value === "hl" ? " fig-hl" : "") + (it.value === "dashed" ? " fig-dashed" : "");
-      if (it.key === "fill") node("rect", { x: 0.1, y: 0.15, width: 2.2, height: 0.7, rx: 0.12, "class": "fig-area fig-legend-swatch fig-fill-" + it.value });
-      else if (it.key === "line") node("line", { x1: 0.15, y1: 0.5, x2: 2.25, y2: 0.5, "class": "fig-stroke" + style });
+      if (it.key === "fill") {
+        node("rect", { x: 0.1, y: 0.15, width: 2.2, height: 0.7, rx: 0.12, "class": "fig-area fig-legend-swatch fig-fill-" + it.value + (sketch ? " fig-wash" : "") });
+        // a sketch: the same coloured-pencil hatching as in the drawing
+        if (sketch) node("path", { d: hatch([[0.1, 0.15], [2.3, 0.15], [2.3, 0.85], [0.1, 0.85]], seeded(hashSeed("legend " + it.value)), 0.2), "class": "fig-hatch fig-hatch-" + it.value });
+      } else if (it.key === "line") node("line", { x1: 0.15, y1: 0.5, x2: 2.25, y2: 0.5, "class": "fig-stroke" + style });
       else if (it.key === "arrow") {
         node("line", { x1: 0.15, y1: 0.5, x2: 1.9, y2: 0.5, "class": "fig-stroke" + style });
-        node("polyline", { points: "1.9,0.28 2.28,0.5 1.9,0.72", "class": "fig-arrow" + (it.value === "hl" ? " fig-hl" : "") });
+        if (sketch) node("path", { d: "M1.9 0.28L2.28 0.5L1.9 0.72", "class": "fig-stroke fig-rough fig-rough-head" + (it.value === "hl" ? " fig-hl" : "") });
+        else node("polyline", { points: "1.9,0.28 2.28,0.5 1.9,0.72", "class": "fig-arrow" + (it.value === "hl" ? " fig-hl" : "") });
       } else node("text", { x: 1.2, y: 1.02, "text-anchor": "middle", "class": "fig-label fig-legend-symbol" }).textContent = it.value;
       li.appendChild(key);
       var span = doc.createElement("span");
@@ -428,6 +1046,44 @@
     return ul;
   }
 
+  /**
+   * <ol class="fig-events"> under a frise: per event, its pin (same number and colour) and « date text »; a date to
+   * remember is underlined in gold (fig-ev-key); a « ? » shows a blank where the answer goes (its event, or its date). On two
+   * columns, the list reads down then across: fig-ev-rN gives the grid its N rows (half the events, rounded up).
+   * @param {FigEvent[]} items @param {Document} doc @returns {HTMLElement}
+   */
+  function buildEvents(items, doc) {
+    var ol = doc.createElement("ol");
+    ol.className = "fig-events fig-ev-r" + Math.ceil(items.length / 2);
+    items.forEach(function (it) {
+      var li = doc.createElement("li");
+      if (it.key) li.className = "fig-ev-key";
+      var pin = doc.createElement("span");
+      pin.className = "fig-ev-pin" + (it.ask ? " fig-ev-pin-ask" : "");
+      pin.textContent = it.label;
+      li.appendChild(pin);
+      var span = doc.createElement("span");
+      /** A blank to fill in the head, for the part of a « ? » the player must find. */
+      function blank() {
+        var u = doc.createElement("span");
+        u.className = "fig-ev-blank";
+        u.setAttribute("aria-label", "à trouver");
+        span.appendChild(u);
+      }
+      if (it.date) {
+        var b = doc.createElement("strong");
+        b.textContent = it.date;
+        span.appendChild(b);
+      } else if (it.ask) blank();
+      var head = !!(it.date || it.ask); // something before the text: a space between them
+      if (it.text) span.appendChild(doc.createTextNode((head ? " " : "") + it.text));
+      else if (it.ask) { span.appendChild(doc.createTextNode(" ")); blank(); }
+      li.appendChild(span);
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+
   /** @type {(() => void) | null} */
   var closeZoom = null;
 
@@ -436,8 +1092,9 @@
    * A wide figure on a portrait screen is turned a quarter turn (CSS): it then uses the height of the screen.
    * @param {SVGSVGElement} svg @param {string} caption @param {string} label @param {HTMLElement} back focus target on close
    * @param {number} ratio width / height of the figure @param {HTMLElement | null} legend the legend under the figure
+   * @param {((big: SVGSVGElement, body: HTMLElement) => void) | null} [anim] plays an animated figure in the big copy
    */
-  function openZoom(svg, caption, label, back, ratio, legend) {
+  function openZoom(svg, caption, label, back, ratio, legend, anim) {
     if (closeZoom) closeZoom();
     var doc = svg.ownerDocument;
     var layer = doc.createElement("div");
@@ -460,6 +1117,7 @@
     var body = doc.createElement("div");
     body.className = "fig-zoom-body";
     body.appendChild(big);
+    if (anim) anim(big, body);
     if (legend) body.appendChild(legend.cloneNode(true));
     if (caption) {
       var cap = doc.createElement("p");
@@ -553,7 +1211,9 @@
     return wrap;
   }
 
-  window.Figures = { layout: layout, build: build, clip: clip, frNumber: frNumber, MAX_AXIS_TICKS: MAX_AXIS_TICKS, MAX_AXIS_MARKS: MAX_AXIS_MARKS, tableLayout: tableLayout, buildTable: buildTable, KINDS: KINDS, FILLS: FILLS, DIRS: Object.keys(DIRS),
+  window.Figures = { layout: layout, build: build, setStyle: setStyle, clip: clip, frNumber: frNumber, MAX_AXIS_TICKS: MAX_AXIS_TICKS, MAX_AXIS_MARKS: MAX_AXIS_MARKS, tableLayout: tableLayout, buildTable: buildTable, KINDS: KINDS, FILLS: FILLS, DIRS: Object.keys(DIRS),
                      MAX_SIZE: MAX_SIZE, MAX_POINTS: MAX_POINTS, MAX_ITEMS: MAX_ITEMS, MAX_ROWS: MAX_ROWS, MAX_COLS: MAX_COLS, MAX_CELL: MAX_CELL,
-                     mapFrame: mapFrame, clipPolygon: clipPolygon, MAPS: MAPS, WORLD_VIEW: WORLD_VIEW };
+                     mapFrame: mapFrame, clipPolygon: clipPolygon, MAPS: MAPS, WORLD_VIEW: WORLD_VIEW,
+                     FRISE_BAND: round(FRISE_X1 - FRISE_X0), PIN_GAP: PIN_GAP, MAX_PIN_ROWS: MAX_PIN_ROWS, MAX_PERIODS: MAX_PERIODS, MAX_EVENTS: MAX_EVENTS, MAX_FRISE_TICKS: MAX_FRISE_TICKS, MAX_BLOCKS: MAX_BLOCKS, MAX_PARTS: MAX_PARTS,
+                     frameStates: frameStates, lerpPoints: lerpPoints, MAX_FRAMES: MAX_FRAMES };
 })();

@@ -23,6 +23,8 @@ interface FiguresApi {
   layout(fig: Figure): FigLayout;
   /** <figure class="fig"><svg…></figure>, built with the DOM only (no innerHTML). */
   build(fig: Figure, doc?: Document): HTMLElement;
+  /** The player's style of course diagrams, for the figures drawn next: "classic" (the default) or "sketch". */
+  setStyle(s: unknown): void;
   clip(P: number[], Q: number[], w: number, h: number, tMin: number): number[][] | null;
   /** A number written the French way ("1 250", "0,5"). */
   frNumber(n: number): string;
@@ -49,6 +51,21 @@ interface FiguresApi {
   MAPS: string[];
   /** Default view of a world map: [lonMin, latMin, lonMax, latMax]. */
   WORLD_VIEW: number[];
+  /** Frise: length of the band in grid units, room between two pins of a row, rows of pins, limits. */
+  FRISE_BAND: number;
+  PIN_GAP: number;
+  MAX_PIN_ROWS: number;
+  MAX_PERIODS: number;
+  MAX_EVENTS: number;
+  MAX_FRISE_TICKS: number;
+  /** Chain: blocks at most, parts of a block at most. */
+  MAX_BLOCKS: number;
+  MAX_PARTS: number;
+  /** Animated figure: its states (points moved frame after frame, caption), fewer than 2 frames: []. */
+  frameStates(fig: Figure): { points: Record<string, FigurePoint>; caption: string }[];
+  /** Points between two states, t from 0 to 1. */
+  lerpPoints(a: Record<string, FigurePoint>, b: Record<string, FigurePoint>, t: number): Record<string, FigurePoint>;
+  MAX_FRAMES: number;
 }
 
 /* ---------- js/core/packs.js ---------- */

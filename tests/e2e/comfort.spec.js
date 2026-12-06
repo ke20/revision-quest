@@ -10,7 +10,7 @@ async function openSettings(page) {
   await expect(page.locator(".modal-backdrop")).toHaveCount(0);
   await H.settle(page);
   await tap(page, "[data-act=settings]");
-  await expect(page.locator(".modal .setting-block")).toHaveCount(7);
+  await expect(page.locator(".modal .setting-block")).toHaveCount(8);
   await H.settle(page); // the dialog pops in (scale): a forced click during it lands next to the button
 }
 /** Values shown as selected in the "Réglages" dialog. */
@@ -81,7 +81,7 @@ test("creation answer picks the settings, changes persist, the answer is stored 
   for (const [where, txt] of Object.entries({ localStorage: stored.ls, cookie: cookieJson, save: stored.inner })) {
     ok(!/tda|adhd|comfort|answer|"oui"|"yes"/i.test(txt), "no trace of the TDA/H answer in " + where);
   }
-  ok(stored.keys === "animations,difficulty,freeMistakes,grade,pauseEvery,playedWorlds,seasonal", "only the settings are exported (no TDA/H answer)");
+  ok(stored.keys === "animations,difficulty,figureStyle,freeMistakes,grade,pauseEvery,playedWorlds,seasonal", "only the settings are exported (no TDA/H answer)");
   // Non (preselected, no click) → defaults
   // under load a click can land while the home screen is redrawn after « Terminé »: retry until the player list shows
   await expect(async () => {
@@ -198,6 +198,26 @@ test("after N worlds in a row « Continuer » opens the static pause screen; bac
   await expect(page.locator("[data-act=resume]")).toBeEnabled();
   await tap(page, "[data-act=resume]");
   await expect(page.locator(".screen.home, .screen.map")).toBeVisible();
+  R.done();
+});
+
+test("figure style: course diagrams neat by default, « Dessinés au crayon » draws them by hand, kept per player", async ({ page }) => {
+  const R = H.makeReporter(); const ok = R.ok;
+  R.watch(page, "figure style");
+  await H.withTestPacks(page);
+  await page.goto("./");
+  await H.newPlayer(page, "Crayon", 0);
+  // a chain follows the setting without anything in the pack; a figure without sketch: true (geometry) never does
+  const drawn = () => page.evaluate(() => ({
+    chain: Figures.build({ alt: "x", chain: { blocks: [{ label: "A" }, { label: "B" }] } }).querySelector("svg").classList.contains("fig-sketchy"),
+    geometry: Figures.build({ w: 4, h: 3, alt: "x", points: { A: [1, 1], B: [3, 2] }, draw: [{ segment: ["A", "B"] }] }).querySelector("svg").classList.contains("fig-sketchy")
+  }));
+  ok(JSON.stringify(await drawn()) === '{"chain":false,"geometry":false}', "neat by default");
+  await setSetting(page, "figureStyle", "sketch");
+  ok(JSON.stringify(await drawn()) === '{"chain":true,"geometry":false}', "« Dessinés au crayon »: by hand, never on geometry");
+  ok(await page.evaluate(() => Engine.settings().figureStyle) === "sketch", "stored in the player's settings");
+  await setSetting(page, "figureStyle", "classic");
+  ok(!(await drawn()).chain, "back to neat figures");
   R.done();
 });
 

@@ -334,7 +334,7 @@ Un seul essai : juste ou faux, la bonne réponse (`answers[0]`) s'affiche après
   Autres matières : une question à réponse **courte et précise** (une date, un nom, un nombre, un mot).
 - `listen` n'existe pas sur `question` (utiliser `fill`).
 
-### Les figures (géométrie, schémas)
+### Les figures (géométrie, schémas, cartes, frises, blocs)
 
 Tout exercice peut afficher une **figure** sous sa consigne (`figure: {...}`), et une leçon peut en montrer jusqu'à 6
 (`lesson.figures: [...]`). Une figure est une **description en données** : le jeu dessine lui-même le SVG
@@ -364,7 +364,11 @@ figure: {
       marks: [{ at: 1250 }, { at: 1400, label: "?" }] },   // 6 flèches max, au-dessus ; label par défaut = le nombre
     { arrow: ["A", "B"], label: "divergence" },    // flèche de A vers B (un mouvement) ; dashed, hl et label comme un segment
     { note: ["L"], label: "Lithosphère" },         // un mot centré sur le point L (24 caractères max) : couche d'une coupe, légende
-    { area: ["A", "B", "C", "D"], fill: "blue" }   // zone remplie (3 à 20 points), dessinée sous tout le reste
+    { area: ["A", "B", "C", "D"], fill: "blue" },  // zone remplie (3 à 20 points), dessinée sous tout le reste
+    { area: ["E", "F", "G", "H"], fill: "dark", round: true },  // coins arrondis : un boîtier, un objet
+    { circle: ["L", "M"], fill: "red", light: true },  // un disque (une lentille) ; light : allumé, couleur vive et halo
+    { arrow: ["L", "R"], light: true },            // un rayon de lumière (segment ou arrow) : trait vif sur une lueur
+    { note: ["T"], label: "Émetteur", pill: true } // une étiquette : texte blanc sur la couleur du monde (« 1 » : un rond)
   ],
   alt: "Un segment [AB] de 8 cm.", // description pour les lecteurs d'écran (conseillée)
   caption: "Le segment [AB]",      // optionnel : titre sous la figure
@@ -388,7 +392,8 @@ quart de tour sur un téléphone en portrait, pour prendre toute la hauteur de l
 
 **Schémas de sciences** (coupes, mouvements) : `area` pour colorer une couche, `arrow` pour un mouvement ou une
 épaisseur, `note` pour écrire le nom d'une couche ou d'une zone sur un point `"hidden"` (sans croix). Couleurs de
-`fill` : `blue` (eau), `green`, `sand`, `brown` (roches), `orange`, `red` (roches chaudes, magma), `grey`. Pour un schéma à légender, mettre des numéros dans les `note`
+`fill` : `blue` (eau), `green`, `sand`, `brown` (roches), `orange`, `red` (roches chaudes, magma), `grey`, `yellow`,
+`dark` (un appareil : écrire dessus avec une étiquette `pill`). Pour un schéma à légender, mettre des numéros dans les `note`
 (« 1 », « 2 »…) et demander le nom de chaque numéro dans l'exercice. Chaque symbole que le schéma n'écrit pas en toutes lettres (✱, zone
 colorée, flèche, pointillés) a sa ligne dans `legend`, sauf celui que l'exercice demande de reconnaître.
 
@@ -405,7 +410,108 @@ relie les deux). L'élève apprend ainsi à transposer un schéma qu'il n'a pas 
 `step`), nombres écrits à la française (« 1 250 », « 0,5 ») sous les graduations, flèches (`marks`) au-dessus. Les
 deux points d'appui sont `"hidden"`. Laisser assez de place entre deux nombres écrits : environ 0,3 carreau par
 chiffre (avec `every` pour n'en écrire qu'une partie), et 1,5 carreau de marge à gauche et à droite. Pour un nombre
-à trouver, mettre `label: "?"` (sinon la flèche affiche la réponse).
+à trouver, mettre `label: "?"` (sinon la flèche affiche la réponse). Pour des dates, prendre plutôt une frise
+(`frise`, ci-dessous).
+
+**Frise chronologique** (`frise`) : pour placer des dates (histoire). La figure n'a alors ni `w`, ni `h`, ni
+`points`, ni `draw`, ni `legend` : seulement `frise`, `alt` et `caption`. Le jeu dessine une bande colorée qui se
+termine par une pointe (le temps passe), des repères ronds et numérotés au-dessus, les années en dessous, et la liste
+des dates sous la figure (même numéro, même couleur).
+
+```js
+figure: {
+  frise: {
+    from: 5, to: 11,               // début et fin : des années (1788, 1816) ou des mois (5 = mai)
+    step: 1, every: 4,             // optionnel : une graduation tous les step, une année écrite sur every (0 : aucune)
+    periods: [                     // optionnel, 8 max : la bande colorée de from à to, le nom au milieu (24 caractères)
+      { from: 5, to: 6, label: "mai" },
+      { from: 6, to: 7, label: "juin", fill: "blue" }  // fill : une couleur de zone ; sinon deux tons de la couleur du monde
+    ],
+    events: [                      // optionnel, 8 max : un repère au-dessus de la bande, à la date at
+      { at: 5.13, date: "5 mai", text: "ouverture des États généraux" },  // numéroté 1, 2… dans l'ordre ; listé sous la frise
+      { at: 8.1, date: "4 août", text: "abolition des privilèges", hl: true },  // date à retenir : repère plus grand, cerclé d'or, surligné dans la liste
+      { at: 7.42, label: "?", date: "14 juillet 1789" }  // repère « ? » (couleur vive, sans numéro) : quel événement ?
+    ]
+  },
+  alt: "Frise de mai à octobre 1789 : 1. 5 mai, ouverture des États généraux ; …",
+  caption: "1789, de mai à octobre"
+}
+```
+
+- `at` est une année décimale (le 14 juillet 1789 : 1789 + 6,4/12 ≈ 1789,53) ou un mois décimal (le 14 juillet : 7,42).
+- Sans `periods`, la bande est rayée à chaque graduation : on y lit l'année d'un repère.
+- Le nom d'une période tient dans sa case : sur une frise de 28 ans, une période de 4 ans prend 8 caractères environ
+  (« Consulat »). Mois abrégés (« juil. », « sept. »). Le validateur signale un nom trop long, des années trop
+  serrées (augmenter `every`) et plus de 3 repères trop proches.
+- Un repère `label: "?"` porte sa `date` quand on demande l'événement (la liste montre la date et un blanc), ou son
+  `text` quand on demande la date ; jamais les deux. Montrer la date à chaque fois aide à la retenir.
+- `hl: true` met en avant les dates à savoir par cœur : 3 au plus par frise, sinon aucune ne ressort.
+
+**Schéma en blocs** (`chain`) : des blocs l'un sous l'autre, reliés par des flèches (chaîne d'énergie, chaîne
+d'information, étapes d'un procédé). Comme pour une frise, seulement `chain`, `alt` et `caption`. Chaque bloc a un
+bandeau de la couleur du monde avec son nom en blanc (le mot à connaître), et dessous, en petit, ses exemples.
+
+```js
+figure: {
+  chain: {
+    blocks: [                      // 2 à 6 blocs
+      { label: "Alimenter", detail: "batterie, prise", icon: "🔋" },  // label 20 caractères, detail 36, icon : un emoji
+      { label: "?", detail: "relais" },  // un nom à trouver : bandeau rose, sans icon (ce serait un indice)
+      { label: "Convertir", detail: "moteur, lampe, vérin", icon: "🔄" }
+    ]
+  },                               // sans links : une flèche vers le bas entre deux blocs
+  alt: "La chaîne d'énergie : alimenter (batterie, prise), « ? » (relais), convertir (moteur, lampe, vérin).",
+  caption: "La chaîne d'énergie"
+}
+```
+
+Des échanges dans les deux sens (schéma de principe d'un système automatisé) : `links` donne une liaison par
+intervalle, `down` (flèche vers le bas, à gauche) et `up` (vers le haut, à droite), chacune `true` ou le mot écrit à
+côté (16 caractères) ; un mot de 1 ou 2 caractères (« 1 », « 2 »…) s'écrit dans une pastille, pour un exercice où
+l'on nomme les flèches. `parts` coupe le bas d'un bloc en 2 ou 3 noms côte à côte (à la place de `detail`).
+
+```js
+chain: {
+  blocks: [{ label: "Partie commande", icon: "🧠" },
+           { label: "Partie opérative", parts: ["Actionneur", "Capteur"], icon: "⚙️" }],
+  links: [{ down: "ordre", up: "compte rendu" }]  // la flèche « ordre » arrive sur l'actionneur, « compte rendu » part du capteur
+}
+```
+
+**Dessin au crayon** (`sketch: true`) : pour un schéma de cours (une coupe, un bloc-diagramme, un montage, un
+algorigramme), animé ou non, qui n'a pas besoin de la précision d'une figure de géométrie. Le jeu le dessine comme à
+la main : traits fins de crayon à papier qui tremblent un peu, zones colorées au crayon de couleur (hachures sur un
+lavis léger) avec leur contour tracé tout seul (inutile de dessiner leurs côtés), pointes de flèches ouvertes, lettres
+plus fines, légende hachurée elle aussi. Une zone arrondie, un disque ou un cercle sont aussi redessinés à la main ; un
+disque allumé (`light`) garde sa couleur vive et son halo, une étiquette (`pill`) sa couleur, avec un contour au crayon.
+Le dessin est le même à chaque fois, et ce qui apparaît dans une animation (une flèche, un feu) ne fait pas trembler le
+reste. Le joueur choisit ce style dans ⚙️ Réglages (« ✏️ Schémas de cours : Dessinés au crayon ») ; par défaut, les
+schémas restent nets. Une frise et une chaîne suivent ce réglage sans rien écrire. Pas sur une carte ; jamais pour une figure
+de géométrie à mesurer (sans `sketch`, elle reste nette).
+
+**Figure animée** (`frames`) : pour montrer un mécanisme qui se déroule (une écluse qui fait passer un bateau, un
+volcan qui entre en éruption). Une figure ordinaire (`points`, `draw`) avec des étapes : chaque étape déplace des
+points depuis l'étape d'avant et dit ce qui se passe. Le jeu fait glisser les points d'une étape à l'autre, en boucle,
+avec la phrase de l'étape sous le dessin (« 3/15 On ouvre les portes amont ») et un bouton ⏸ / ▶. Une animation de
+cours sert à comprendre un mécanisme abstrait : elle démarre toujours seule, même si l'appareil demande moins
+d'animations ou si le joueur a choisi « Animations : Aucune » (ces réglages visent la décoration). ⏸ l'arrête.
+
+```js
+figure: {
+  w: 16, h: 9, points: { …, b1: [1, 2, "hidden"], … }, draw: [ … ],
+  frames: [                        // 2 à 20 étapes
+    { caption: "Le bateau arrive en amont." },                       // étape 1 : les points de la figure
+    { caption: "Le bateau entre dans le sas.", points: { b1: [7, 2] } }  // 90 caractères ; points : [x, y] dans la figure
+  ],
+  alt: "Animation : …"             // décrit toute l'histoire (les lecteurs d'écran ne voient pas l'animation)
+}
+```
+
+- Faire apparaître ou disparaître : une flèche dont les deux points se rejoignent, un cercle dont le rayon devient
+  nul ou une zone aplatie (tous ses points sur une ligne) ne se dessinent pas ; en glissant, ils grandissent ou
+  rétrécissent (l'eau qui coule par une vanne, une porte qui se lève, un feu qui passe du rouge au vert).
+- La figure de base doit rester un dessin valide (pas deux points au même endroit) : cacher dans l'étape 1.
+- Plutôt dans une leçon : dans un exercice, l'animation distrait.
 
 **Carte du monde** (`map`) : quand la position compte (où sont les séismes et les volcans, d'où part un flux de
 migrants ou de touristes, le commerce triangulaire, un zoom sur les Caraïbes). Le jeu dessine la mer et les terres,

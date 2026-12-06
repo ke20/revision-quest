@@ -30,8 +30,11 @@ test(`real packs (${PACKS.length}): every exercise renders at 390 px`, async ({ 
           Exercises.render(ex, box, () => {}, { data: pack });
           n++;
           if (box.querySelector(".ex-broken") || !box.querySelector(".ex-prompt")) out.push(where + ": not rendered");
-          // a map with only notes has no line: its land must be drawn instead
-          if (ex.figure && !box.querySelector(".ex-head svg.fig-svg " + (ex.figure.map ? "path.fig-land" : "line"))) out.push(where + ": figure missing");
+          // a map with only notes has no line: its land must be drawn instead; a frise has its band, a chain its blocks;
+          // a drawing may be only areas, discs and labels (no line)
+          const drawn = ex.figure && (ex.figure.frise ? "path.fig-band" : ex.figure.chain ? "path.fig-chain-head" : ex.figure.map ? "path.fig-land" : "line, polyline, path, circle");
+          const svg = box.querySelector(".ex-head svg.fig-svg");
+          if (ex.figure && !(svg && svg.querySelector(drawn))) out.push(where + ": figure missing");
           if (ex.table && !box.querySelector(".ex-head table.conv-table td, .ex-head table.conv-table th")) out.push(where + ": table missing");
           // a text to read on another type: above the question (short) or a "back to the text" button (screen: true)
           if (ex.docId != null && !box.querySelector(".ex-head .read-inline, .ex-head .btn-reread")) out.push(where + ": text to read missing");

@@ -67,8 +67,9 @@ garde sera décrit ici avant sa mise en ligne.
   Un **classement** les compare : général (XP) ou par chapitre (étoiles).
 - **Réglages** (⚙️, par joueur) : classe, pause conseillée après quelques mondes d'affilée, erreurs autorisées sans perdre
   de cœur, niveau d'animations, difficulté (étoiles demandées pour passer au monde suivant), mondes déjà joués sans assez
-  d'étoiles (restent ouverts ou sont à rejouer). À la création du profil, la question « As-tu un TDA/H ? » choisit
-  seulement les valeurs de départ ; **la réponse n'est jamais enregistrée**.
+  d'étoiles (restent ouverts ou sont à rejouer), schémas de cours classiques (par défaut) ou dessinés au crayon. À la
+  création du profil, la question « As-tu un TDA/H ? » choisit seulement les valeurs de départ ; **la réponse n'est
+  jamais enregistrée**.
 - **Thèmes de saison** : le décor suit l'année. **Printemps** (à partir du 20 mars : prairie fleurie, pétales,
   papillons), **été** (21 juin : bord de mer, mouettes), **automne** (22 septembre : forêt rousse, feuilles qui tombent),
   **hiver** (21 décembre : montagnes, chalet, neige), avec deux fêtes par-dessus : **Halloween** du 20 octobre au
