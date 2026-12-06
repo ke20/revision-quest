@@ -620,152 +620,85 @@ window.registerPack({
         ],
         "figures": [
           {
-            "w": 18,
-            "h": 4,
-            "points": {
-              "A": [
-                1,
-                2.4,
-                "hidden"
+            "frise": {
+              "from": 5,
+              "to": 11,
+              "periods": [
+                {
+                  "from": 5,
+                  "to": 6,
+                  "label": "mai"
+                },
+                {
+                  "from": 6,
+                  "to": 7,
+                  "label": "juin"
+                },
+                {
+                  "from": 7,
+                  "to": 8,
+                  "label": "juil."
+                },
+                {
+                  "from": 8,
+                  "to": 9,
+                  "label": "août"
+                },
+                {
+                  "from": 9,
+                  "to": 10,
+                  "label": "sept."
+                },
+                {
+                  "from": 10,
+                  "to": 11,
+                  "label": "oct."
+                }
               ],
-              "B": [
-                16,
-                2.4,
-                "hidden"
-              ],
-              "M1": [
-                2.25,
-                3.3,
-                "hidden"
-              ],
-              "M2": [
-                4.75,
-                3.3,
-                "hidden"
-              ],
-              "M3": [
-                7.25,
-                3.3,
-                "hidden"
-              ],
-              "M4": [
-                9.75,
-                3.3,
-                "hidden"
-              ],
-              "M5": [
-                12.25,
-                3.3,
-                "hidden"
-              ],
-              "M6": [
-                14.75,
-                3.3,
-                "hidden"
+              "events": [
+                {
+                  "at": 5.13,
+                  "date": "5 mai",
+                  "text": "ouverture des États généraux",
+                  "label": "1"
+                },
+                {
+                  "at": 6.63,
+                  "date": "20 juin",
+                  "text": "serment du Jeu de paume",
+                  "hl": true,
+                  "label": "2"
+                },
+                {
+                  "at": 7.42,
+                  "date": "14 juillet",
+                  "text": "prise de la Bastille",
+                  "hl": true,
+                  "label": "3"
+                },
+                {
+                  "at": 8.1,
+                  "date": "4 août",
+                  "text": "abolition des privilèges",
+                  "label": "4"
+                },
+                {
+                  "at": 8.81,
+                  "date": "26 août",
+                  "text": "Déclaration des droits de l'homme et du citoyen",
+                  "hl": true,
+                  "label": "5"
+                },
+                {
+                  "at": 10.13,
+                  "date": "5-6 octobre",
+                  "text": "le roi ramené à Paris",
+                  "label": "6"
+                }
               ]
             },
-            "draw": [
-              {
-                "axis": [
-                  "A",
-                  "B"
-                ],
-                "from": 5,
-                "to": 11,
-                "step": 1,
-                "every": 0,
-                "marks": [
-                  {
-                    "at": 5.13,
-                    "label": "1"
-                  },
-                  {
-                    "at": 6.63,
-                    "label": "2"
-                  },
-                  {
-                    "at": 7.42,
-                    "label": "3"
-                  },
-                  {
-                    "at": 8.1,
-                    "label": "4"
-                  },
-                  {
-                    "at": 8.81,
-                    "label": "5"
-                  },
-                  {
-                    "at": 10.13,
-                    "label": "6"
-                  }
-                ]
-              },
-              {
-                "note": [
-                  "M1"
-                ],
-                "label": "mai"
-              },
-              {
-                "note": [
-                  "M2"
-                ],
-                "label": "juin"
-              },
-              {
-                "note": [
-                  "M3"
-                ],
-                "label": "juil."
-              },
-              {
-                "note": [
-                  "M4"
-                ],
-                "label": "août"
-              },
-              {
-                "note": [
-                  "M5"
-                ],
-                "label": "sept."
-              },
-              {
-                "note": [
-                  "M6"
-                ],
-                "label": "oct."
-              }
-            ],
             "alt": "Frise de mai à octobre 1789 : 1. 5 mai, ouverture des États généraux ; 2. 20 juin, serment du Jeu de paume ; 3. 14 juillet, prise de la Bastille ; 4. 4 août, abolition des privilèges ; 5. 26 août, Déclaration des droits de l'homme et du citoyen ; 6. 5 et 6 octobre, le roi ramené à Paris.",
-            "caption": "1789, de mai à octobre",
-            "legend": [
-              {
-                "symbol": "1",
-                "label": "5 mai : ouverture des États généraux"
-              },
-              {
-                "symbol": "2",
-                "label": "20 juin : serment du Jeu de paume"
-              },
-              {
-                "symbol": "3",
-                "label": "14 juillet : prise de la Bastille"
-              },
-              {
-                "symbol": "4",
-                "label": "4 août : abolition des privilèges"
-              },
-              {
-                "symbol": "5",
-                "label": "26 août : Déclaration des droits"
-              },
-              {
-                "symbol": "6",
-                "label": "5-6 octobre : le roi ramené à Paris"
-              }
-            ]
+            "caption": "1789, de mai à octobre"
           }
         ]
       },
@@ -821,105 +754,50 @@ window.registerPack({
           "type": "mcq",
           "prompt": "Regarde la frise. Quel événement a lieu à la date marquée « ? » ?",
           "figure": {
-            "w": 18,
-            "h": 4,
-            "points": {
-              "A": [
-                1,
-                2.4,
-                "hidden"
+            "frise": {
+              "from": 5,
+              "to": 11,
+              "periods": [
+                {
+                  "from": 5,
+                  "to": 6,
+                  "label": "mai"
+                },
+                {
+                  "from": 6,
+                  "to": 7,
+                  "label": "juin"
+                },
+                {
+                  "from": 7,
+                  "to": 8,
+                  "label": "juil."
+                },
+                {
+                  "from": 8,
+                  "to": 9,
+                  "label": "août"
+                },
+                {
+                  "from": 9,
+                  "to": 10,
+                  "label": "sept."
+                },
+                {
+                  "from": 10,
+                  "to": 11,
+                  "label": "oct."
+                }
               ],
-              "B": [
-                16,
-                2.4,
-                "hidden"
-              ],
-              "M1": [
-                2.25,
-                3.3,
-                "hidden"
-              ],
-              "M2": [
-                4.75,
-                3.3,
-                "hidden"
-              ],
-              "M3": [
-                7.25,
-                3.3,
-                "hidden"
-              ],
-              "M4": [
-                9.75,
-                3.3,
-                "hidden"
-              ],
-              "M5": [
-                12.25,
-                3.3,
-                "hidden"
-              ],
-              "M6": [
-                14.75,
-                3.3,
-                "hidden"
+              "events": [
+                {
+                  "at": 7.42,
+                  "label": "?",
+                  "date": "14 juillet 1789"
+                }
               ]
             },
-            "draw": [
-              {
-                "axis": [
-                  "A",
-                  "B"
-                ],
-                "from": 5,
-                "to": 11,
-                "step": 1,
-                "every": 0,
-                "marks": [
-                  {
-                    "at": 7.42,
-                    "label": "?"
-                  }
-                ]
-              },
-              {
-                "note": [
-                  "M1"
-                ],
-                "label": "mai"
-              },
-              {
-                "note": [
-                  "M2"
-                ],
-                "label": "juin"
-              },
-              {
-                "note": [
-                  "M3"
-                ],
-                "label": "juil."
-              },
-              {
-                "note": [
-                  "M4"
-                ],
-                "label": "août"
-              },
-              {
-                "note": [
-                  "M5"
-                ],
-                "label": "sept."
-              },
-              {
-                "note": [
-                  "M6"
-                ],
-                "label": "oct."
-              }
-            ],
-            "alt": "Frise de mai à octobre 1789, avec une flèche « ? » au milieu du mois de juillet."
+            "alt": "Frise de mai à octobre 1789, avec un repère « ? » au milieu du mois de juillet : le 14 juillet 1789."
           },
           "options": [
             "La prise de la Bastille",
@@ -928,112 +806,57 @@ window.registerPack({
             "L'abolition des privilèges"
           ],
           "answer": 0,
-          "explanation": "La flèche est au milieu de **juillet** : c'est le **14 juillet 1789**, la prise de la Bastille."
+          "explanation": "Le repère « ? » est au milieu de **juillet** : c'est le **14 juillet 1789**, la prise de la Bastille."
         },
         {
           "id": "b8b95814-32bb-4a4c-aa96-b3775897927d",
           "type": "mcq",
           "prompt": "Regarde la frise. Que se passe-t-il à la date marquée « ? » ?",
           "figure": {
-            "w": 18,
-            "h": 4,
-            "points": {
-              "A": [
-                1,
-                2.4,
-                "hidden"
+            "frise": {
+              "from": 5,
+              "to": 11,
+              "periods": [
+                {
+                  "from": 5,
+                  "to": 6,
+                  "label": "mai"
+                },
+                {
+                  "from": 6,
+                  "to": 7,
+                  "label": "juin"
+                },
+                {
+                  "from": 7,
+                  "to": 8,
+                  "label": "juil."
+                },
+                {
+                  "from": 8,
+                  "to": 9,
+                  "label": "août"
+                },
+                {
+                  "from": 9,
+                  "to": 10,
+                  "label": "sept."
+                },
+                {
+                  "from": 10,
+                  "to": 11,
+                  "label": "oct."
+                }
               ],
-              "B": [
-                16,
-                2.4,
-                "hidden"
-              ],
-              "M1": [
-                2.25,
-                3.3,
-                "hidden"
-              ],
-              "M2": [
-                4.75,
-                3.3,
-                "hidden"
-              ],
-              "M3": [
-                7.25,
-                3.3,
-                "hidden"
-              ],
-              "M4": [
-                9.75,
-                3.3,
-                "hidden"
-              ],
-              "M5": [
-                12.25,
-                3.3,
-                "hidden"
-              ],
-              "M6": [
-                14.75,
-                3.3,
-                "hidden"
+              "events": [
+                {
+                  "at": 10.13,
+                  "label": "?",
+                  "date": "5 et 6 octobre 1789"
+                }
               ]
             },
-            "draw": [
-              {
-                "axis": [
-                  "A",
-                  "B"
-                ],
-                "from": 5,
-                "to": 11,
-                "step": 1,
-                "every": 0,
-                "marks": [
-                  {
-                    "at": 10.13,
-                    "label": "?"
-                  }
-                ]
-              },
-              {
-                "note": [
-                  "M1"
-                ],
-                "label": "mai"
-              },
-              {
-                "note": [
-                  "M2"
-                ],
-                "label": "juin"
-              },
-              {
-                "note": [
-                  "M3"
-                ],
-                "label": "juil."
-              },
-              {
-                "note": [
-                  "M4"
-                ],
-                "label": "août"
-              },
-              {
-                "note": [
-                  "M5"
-                ],
-                "label": "sept."
-              },
-              {
-                "note": [
-                  "M6"
-                ],
-                "label": "oct."
-              }
-            ],
-            "alt": "Frise de mai à octobre 1789, avec une flèche « ? » au début du mois d'octobre."
+            "alt": "Frise de mai à octobre 1789, avec un repère « ? » au début du mois d'octobre : le 5 et 6 octobre 1789."
           },
           "options": [
             "L'ouverture des États généraux",
@@ -1042,7 +865,7 @@ window.registerPack({
             "Les femmes de Paris marchent sur Versailles"
           ],
           "answer": 3,
-          "explanation": "La flèche est au début d'**octobre** : les **5 et 6 octobre 1789**, les femmes de Paris marchent sur Versailles et ramènent le roi à Paris."
+          "explanation": "Le repère « ? » est au début d'**octobre** : les **5 et 6 octobre 1789**, les femmes de Paris marchent sur Versailles et ramènent le roi à Paris."
         },
         {
           "id": "15f6b7ae-b1e1-4246-a963-0ed29360cc3e",
