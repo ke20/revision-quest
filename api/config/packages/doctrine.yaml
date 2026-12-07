@@ -12,6 +12,7 @@ doctrine:
             email: App\Infrastructure\Doctrine\Type\EmailType
             pairing_code_id: App\Infrastructure\Doctrine\Type\PairingCodeIdType
             pseudo: App\Infrastructure\Doctrine\Type\PseudoType
+            save_data: App\Infrastructure\Doctrine\Type\SaveDataType
     orm:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore

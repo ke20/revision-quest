@@ -108,7 +108,7 @@ DeviceChild:
     unlocked:
       description: |
         Peut jouer et synchroniser. Toujours vrai si le code n'est pas demandé (seul enfant d'un appareil familial) ;
-        sinon, déverrouillé avec son code il y a moins de 10 minutes.
+        sinon, déverrouillé avec son code, pour 10 minutes prolongées à chaque écriture de la sauvegarde (`putSave`).
       type: boolean
     hasPin:
       description: L'enfant a un code (sinon un parent le lui fait choisir).

@@ -21,8 +21,6 @@ final class DeviceTest extends TestCase
 {
     use ClockSensitiveTrait;
 
-    use ClockSensitiveTrait;
-
     public function testAChildIsLinkedOnce(): void
     {
         self::mockTime('2026-12-06 10:00:00');
@@ -225,6 +223,49 @@ final class DeviceTest extends TestCase
         $device->link($leo);
 
         self::assertEquals(new \DateTimeImmutable('2026-12-20 10:00:00'), $device->linkOf($leo->id())->lastUsedAt());
+    }
+
+    public function testASyncExtendsTheUnlockAndDatesTheDevice(): void
+    {
+        self::mockTime('2026-12-07 10:00:00');
+        $leo = $this->child('Léo');
+        $tom = $this->child('Tom', $this->adult('voisin@example.org'));
+        $device = Device::register(str_repeat('a', 64), DeviceLabel::fromString('Poste 3'), shared: true);
+        $device->link($leo);
+
+        self::mockTime('2026-12-07 10:08:00');
+        $device->recordSync($leo->id());
+
+        self::assertEquals(new \DateTimeImmutable('2026-12-07 10:18:00'), $device->linkOf($leo->id())->unlockedUntil());
+        self::assertEquals(new \DateTimeImmutable('2026-12-07 10:08:00'), $device->linkOf($leo->id())->lastUsedAt());
+        self::assertEquals(new \DateTimeImmutable('2026-12-07 10:08:00'), $device->lastSyncAt());
+
+        // un autre enfant déverrouillé : Léo est verrouillé, il ne lit ni n'écrit plus sa sauvegarde
+        $device->link($tom);
+        foreach ([$device->assertUnlocked(...), $device->recordSync(...)] as $action) {
+            try {
+                $action($leo->id());
+                self::fail('A locked child cannot sync.');
+            } catch (DeviceActionRefusedException) {
+            }
+        }
+        self::assertNull($device->linkOf($leo->id())->unlockedUntil());
+    }
+
+    public function testTheOnlyChildOfAFamilyDeviceSyncsWithoutAPin(): void
+    {
+        self::mockTime('2026-12-07 10:00:00');
+        $leo = $this->child('Léo');
+        $device = Device::register(str_repeat('a', 64), DeviceLabel::fromString('Tablette'));
+        $device->link($leo);
+
+        self::mockTime('2026-12-07 12:00:00');
+        $device->assertUnlocked($leo->id());
+        $device->recordSync($leo->id());
+
+        self::assertNull($device->linkOf($leo->id())->unlockedUntil());
+        self::assertEquals(new \DateTimeImmutable('2026-12-07 12:00:00'), $device->linkOf($leo->id())->lastUsedAt());
+        self::assertEquals(new \DateTimeImmutable('2026-12-07 12:00:00'), $device->lastSyncAt());
     }
 
     private function child(string $pseudo, ?Adult $parent = null): Child

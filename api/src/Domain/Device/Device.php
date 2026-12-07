@@ -13,6 +13,7 @@ use App\Domain\Shared\TimestampsTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Clock\Clock;
 
 /**
  * Un appareil relié à des enfants, par le code d'un parent ou la carte de l'enfant. Il s'identifie par sa clé (cookie
@@ -43,7 +44,7 @@ class Device
     #[ORM\OrderBy(['createdAt' => 'ASC'])]
     private Collection $links;
 
-    /** Dernière synchronisation (étape 4c). */
+    /** Dernière écriture d'une sauvegarde depuis cet appareil. */
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $lastSyncAt = null;
 
@@ -183,6 +184,38 @@ class Device
         $link = $this->findLink($childId);
 
         return $link instanceof DeviceChild && (!$this->requiresPin($childId) || $link->isUnlocked());
+    }
+
+    /**
+     * Lire ou écrire sa sauvegarde : relié, et déverrouillé si son code est demandé.
+     *
+     * @throws ChildNotLinkedException
+     * @throws DeviceActionRefusedException
+     */
+    public function assertUnlocked(ChildId $childId): void
+    {
+        $this->linkOf($childId);
+        if (!$this->isUnlocked($childId)) {
+            throw DeviceActionRefusedException::childLocked();
+        }
+    }
+
+    /**
+     * Une sauvegarde écrite : l'enfant joue encore, son déverrouillage repart pour DeviceChild::UNLOCK_DURATION.
+     *
+     * @throws ChildNotLinkedException
+     * @throws DeviceActionRefusedException
+     */
+    public function recordSync(ChildId $childId): void
+    {
+        $this->assertUnlocked($childId);
+        $link = $this->linkOf($childId);
+        if ($this->requiresPin($childId)) {
+            $link->extendUnlock();
+        } else {
+            $link->touch();
+        }
+        $this->lastSyncAt = Clock::get()->now();
     }
 
     /**

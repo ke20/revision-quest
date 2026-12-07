@@ -40,7 +40,7 @@ class DeviceChild
     #[ORM\Column]
     private bool $pinRequired = false;
 
-    /** Dernière liaison ou dernier déverrouillage : un profil inutilisé est retiré d'un poste partagé (étape 9). */
+    /** Dernière liaison, dernier déverrouillage ou dernière sauvegarde écrite : un profil inutilisé est retiré d'un poste partagé (étape 9). */
     #[ORM\Column]
     private \DateTimeImmutable $lastUsedAt;
 
@@ -109,7 +109,19 @@ class DeviceChild
     }
 
     /**
-     * @internal par Device::link() : relié de nouveau, le profil sert encore
+     * @internal par Device::recordSync() : déverrouillé, il joue encore ; le déverrouillage repart de maintenant
+     */
+    public function extendUnlock(): void
+    {
+        if ($this->isUnlocked()) {
+            $now = Clock::get()->now();
+            $this->unlockedUntil = $now->modify(self::UNLOCK_DURATION);
+            $this->lastUsedAt = $now;
+        }
+    }
+
+    /**
+     * @internal par Device::link() et Device::recordSync() : le profil sert encore
      */
     public function touch(): void
     {
