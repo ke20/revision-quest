@@ -169,6 +169,8 @@ interface RenderedResult extends ExerciseResult {
   answerText?: string;
   /** Trusted HTML note shown with the result. */
   message?: string;
+  /** The child's first wrong answer as plain text (a mistake, sent to the parents when the player is linked). */
+  given?: string;
 }
 
 interface RenderOptions {
@@ -265,6 +267,17 @@ interface DeviceChild {
   hasPin: boolean;
   pinKind: "emoji2" | "emoji3" | "digits" | "mixed";
 }
+/** A mistake or a session waiting to be sent (oas MistakeEvent, SessionEvent). */
+interface GameEvent {
+  id: string;
+  type: "mistake" | "session";
+  at: string;
+  pack: string;
+  exercise?: string;
+  given?: string;
+  world?: string;
+  seconds?: number;
+}
 interface SyncApi {
   /** The pictures of an emoji2 / emoji3 code, in grid order. */
   PIN_EMOJI: string[];
@@ -293,5 +306,11 @@ interface SyncApi {
   minutesLeft(): number | null;
   /** True when the current player's unlock just ended. */
   checkExpiry(): boolean;
+  /** Queue a wrong answer of a linked player (nothing for a player that is not linked). */
+  recordMistake(profileId: string, pack: string, exercise: string, given: string): void;
+  /** Queue a world played by a linked player (startedAt, endedAt: ms). */
+  recordSession(profileId: string, pack: string, world: string, startedAt: number, endedAt: number): void;
+  /** Events waiting to be sent for this player. */
+  pendingEvents(profileId: string): number;
   _reset(): void;
 }

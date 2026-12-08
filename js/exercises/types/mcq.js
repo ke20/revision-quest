@@ -45,7 +45,7 @@
         buttons[/** @type {number} */ (ex.answer)].classList.add("correct");
         if (!ok) buttons[selected].classList.add("wrong", "shake");
         else buttons[selected].classList.add("pop");
-        done({ correct: ok, attempts: 1, answerText: plain(ex.options[/** @type {number} */ (ex.answer)]) });
+        done({ correct: ok, attempts: 1, answerText: plain(ex.options[/** @type {number} */ (ex.answer)]), given: ok ? undefined : plain(ex.options[selected]) });
       }
     };
   }
@@ -84,7 +84,8 @@
         ex.answer.forEach(function (i) { buttons[i].classList.add("correct"); if (!picked[i]) buttons[i].classList.add("missed"); });
         got.forEach(function (i) { if (ex.answer.indexOf(i) === -1) buttons[i].classList.add("wrong", "shake"); });
         if (ok) list.classList.add("pop");
-        done({ correct: ok, attempts: 1, answerText: ex.answer.map(function (i) { return plain(ex.options[i]); }).join(" · ") });
+        done({ correct: ok, attempts: 1, answerText: ex.answer.map(function (i) { return plain(ex.options[i]); }).join(" · "),
+          given: ok ? undefined : got.map(function (i) { return plain(ex.options[i]); }).join(" · ") });
       }
     };
   }

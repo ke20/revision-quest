@@ -40,7 +40,7 @@
         if (!ok) btns[selected].classList.add("wrong", "shake");
         f.body.appendChild(revealBox('<div class="reveal-label">' + T("correction") + '</div><div class="reveal-text"><s>' +
           escapeHtml(plain(ex.tokens[ex.wrongIndex])) + "</s> → <b>" + rich(ex.correction) + "</b></div>", ok ? "ok" : "ko"));
-        done({ correct: ok, attempts: 1, answerText: plain(ex.tokens[ex.wrongIndex]) + " → " + plain(ex.correction) });
+        done({ correct: ok, attempts: 1, answerText: plain(ex.tokens[ex.wrongIndex]) + " → " + plain(ex.correction), given: ok ? undefined : plain(ex.tokens[selected]) });
       }
     };
   }

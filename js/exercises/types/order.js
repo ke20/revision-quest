@@ -64,7 +64,8 @@
         if (!ok) html += '<div class="reveal-label">' + T("orderCorrect") + '</div><div class="reveal-text">' + escapeHtml(ex.words.join(" ").replace(/\s+([?.!,])/g, "$1")) + "</div>";
         if (ex.translation) html += '<div class="reveal-tr">🇫🇷 ' + rich(ex.translation) + "</div>";
         if (html) f.body.appendChild(revealBox(html, ok ? "ok" : "ko"));
-        done({ correct: ok, attempts: 1, answerText: ex.words.join(" ").replace(/\s+([?.!,])/g, "$1") });
+        done({ correct: ok, attempts: 1, answerText: ex.words.join(" ").replace(/\s+([?.!,])/g, "$1"),
+          given: ok ? undefined : answer.join(" ").replace(/\s+([?.!,])/g, "$1") });
       }
     };
   }

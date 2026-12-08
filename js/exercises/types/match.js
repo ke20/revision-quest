@@ -4,7 +4,7 @@
 (/** @param {ExercisesParts} X */ function (X) {
   "use strict";
 
-  var T = X.T, rich = X.rich, shuffle = X.shuffle, shuffleDifferent = X.shuffleDifferent, el = X.el, frame = X.frame;
+  var T = X.T, rich = X.rich, plain = X.plain, shuffle = X.shuffle, shuffleDifferent = X.shuffleDifferent, el = X.el, frame = X.frame;
 
   /* ---------- MATCH ---------- */
 
@@ -22,7 +22,7 @@
     var counter = /** @type {HTMLElement} */ (rule.querySelector(".match-count"));
     var grid = el("div", "match-grid");
     var colL = el("div", "match-col"), colR = el("div", "match-col");
-    var selL = /** @type {HTMLButtonElement | null} */ (null), selR = /** @type {HTMLButtonElement | null} */ (null), mistakes = 0, matched = 0, busy = false;
+    var selL = /** @type {HTMLButtonElement | null} */ (null), selR = /** @type {HTMLButtonElement | null} */ (null), mistakes = 0, matched = 0, busy = false, firstWrong = "";
     var lefts = ex.pairs.map(function (p, i) { return i; });
     var rightsOrder = shuffleDifferent(lefts, function (a, b) { return a.join() === b.join(); });
     var leftsOrder = shuffle(lefts);
@@ -67,11 +67,13 @@
             correct: correct,
             attempts: mistakes === 0 ? 1 : 2, // 1 mistake = like a 2nd try (5 XP, half score)
             mistakes: mistakes,
+            given: firstWrong || undefined,
             message: correct ? (mistakes ? "1 erreur : XP réduite. <small>(0 erreur = XP max)</small>" : "")
               : mistakes + " erreurs : exercice raté. <small>(1 seule erreur autorisée)</small>"
           });
         }
       } else {
+        if (!mistakes) firstWrong = plain(ex.pairs[+(a.getAttribute("data-i") || 0)].left) + " → " + plain(ex.pairs[+(b.getAttribute("data-i") || 0)].right);
         mistakes++;
         busy = true;
         grid.classList.add("board-locked");

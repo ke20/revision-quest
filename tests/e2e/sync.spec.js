@@ -93,3 +93,52 @@ test("shared post: a child unlocks with its pictures, plays, then ends its sessi
   R.ok(await page.evaluate(() => Engine.profiles().length) === 0, "the local copy is deleted on a shared post");
   R.done();
 });
+
+test("a linked player's wrong answer and time played are sent to the parents", async ({ page }) => {
+  const R = H.makeReporter();
+  R.watch(page, "[events]");
+  const batches = [];
+  await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
+    const req = route.request(), url = new URL(req.url()), key = req.method() + " " + url.pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (key === "GET /api/health") return json(200, { status: "ok" });
+    if (key === "POST /api/devices/pairings") return json(201, { deviceId: CHILD, shared: false, child: { id: CHILD, pseudo: "Léo", level: "4e", avatar: "🐯", unlocked: true, hasPin: true, pinKind: "mixed" }, save: null });
+    if (key === "GET /api/devices/me/children") return json(200, [{ id: CHILD, pseudo: "Léo", level: "4e", avatar: "🐯", unlocked: true, hasPin: true, pinKind: "mixed" }]);
+    if (key === "GET /api/sync/" + CHILD) return route.fulfill({ status: 204 });
+    if (key === "PUT /api/sync/" + CHILD) return json(200, { version: 1, updatedAt: "2026-12-08T10:00:00Z" });
+    if (key === "POST /api/children/" + CHILD + "/events") { const b = JSON.parse(req.postData()); batches.push(b.events); return json(202, { accepted: b.events.length, duplicates: 0 }); }
+    return json(404, { status: 404 });
+  });
+  await page.goto(BASE);
+  await page.waitForFunction(() => Sync.available());
+  const linked = await page.evaluate(() => Sync.pair({ pairingCode: "K7MP4QXR" }, null));
+  R.ok(linked.ok, "linked");
+  await page.evaluate(() => { Engine.setSound(false); App.showHome(); });
+
+  await H.gotoPack(page, H.EN);
+  await H.startWorld(page, 0);
+  let wrong = null;
+  for (let k = 0; k < 10 && !wrong; k++) {
+    const ex = await H.curEx(page, 0);
+    if (ex.type === "mcq" && !Array.isArray(ex.answer)) {
+      const pick = ex.answer === 0 ? 1 : 0;
+      wrong = await page.locator(`.option[data-i="${pick}"]`).innerText();
+      await page.locator(`.option[data-i="${pick}"]`).click();
+      await tap(page, "[data-act=check]");
+    } else await H.solve(page, ex);
+    await wait(page, 200);
+    await tap(page, "[data-act=check]"); await wait(page, 300); // « Suivant »
+  }
+  R.ok(!!wrong, "a single-answer question was found in the first world");
+  await wait(page, 1100); // a session lasts at least a second
+  await tap(page, "[data-act=quit]"); await wait(page, 200);
+  await tap(page, ".modal [data-act=yes]"); await wait(page, 300);
+  await page.evaluate(() => Sync.sync(Engine.currentProfile().id));
+
+  const events = batches.flat();
+  const mistake = events.find((e) => e.type === "mistake"), session = events.find((e) => e.type === "session");
+  R.ok(mistake && mistake.pack === H.EN && wrong.trim().endsWith(mistake.given) && /^[0-9a-f-]{36}$/.test(mistake.exercise), "the wrong answer is sent " + JSON.stringify(mistake));
+  R.ok(session && session.world === "1" && session.seconds >= 1, "the time played is sent " + JSON.stringify(session));
+  R.ok(await page.evaluate(() => Sync.pendingEvents(Engine.currentProfile().id)) === 0, "the queue is empty once sent");
+  R.done();
+});

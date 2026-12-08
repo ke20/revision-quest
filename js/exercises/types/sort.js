@@ -6,7 +6,7 @@
 
   /** @typedef {{ zone: HTMLElement, list: HTMLElement }} ExSortZone */
 
-  var T = X.T, rich = X.rich, shuffle = X.shuffle, el = X.el, frame = X.frame, lockAll = X.lockAll;
+  var T = X.T, rich = X.rich, plain = X.plain, shuffle = X.shuffle, el = X.el, frame = X.frame, lockAll = X.lockAll;
 
   /* ---------- SORT ---------- */
 
@@ -109,6 +109,7 @@
     f.body.appendChild(cats);
     update();
 
+    var firstWrong = "";
     return {
       check: function () {
         var wrong = /** @type {number[]} */ ([]);
@@ -117,11 +118,16 @@
           finished = true;
           lockAll(f.root);
           f.root.querySelectorAll(".chip").forEach(function (c) { c.classList.add("correct"); });
-          done({ correct: true, attempts: attempts });
+          done({ correct: true, attempts: attempts, given: firstWrong || undefined });
           return;
         }
         if (attempts === 1) {
           attempts = 2;
+          // the first wrong placements: « item → category » (no category: « ? »)
+          firstWrong = wrong.map(function (i) {
+            var cat = ex.categories.filter(function (c) { return c.id === placement[i]; })[0];
+            return plain(ex.items[i].text) + " → " + (cat ? plain(cat.label) : "?");
+          }).join(" · ");
           wrong.forEach(function (i) {
             var chip = /** @type {HTMLElement} */ (f.root.querySelector('.chip[data-i="' + i + '"]'));
             chip.classList.add("wrong", "shake");
@@ -140,7 +146,7 @@
           catZones[it.cat].list.appendChild(chip);
           chip.classList.add(isWrong ? "fixed" : "correct");
         });
-        done({ correct: false, attempts: attempts, answerText: T("sortAnswer") });
+        done({ correct: false, attempts: attempts, answerText: T("sortAnswer"), given: firstWrong });
       }
     };
   }

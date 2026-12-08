@@ -9,6 +9,13 @@
   "use strict";
 
   var KEY = "revisionQuest.sync";
+  /** The events (mistakes, sessions) waiting to be sent, per linked player: never in the save. */
+  var EVENTS_KEY = "revisionQuest.events";
+  /** Events kept per player while offline; beyond, the oldest are dropped. */
+  var MAX_EVENTS = 500;
+  /** Events per request (the server takes at most 100). */
+  var BATCH = 100;
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
   /** The pictures of an emoji2 / emoji3 code (CP, CE1), in the order of their 5 × 5 grid (oas PinEmoji). */
   var PIN_EMOJI = ["🐶", "🐱", "🐰", "🐻", "🐼", "🐸", "🦁", "🐷", "🐵", "🐮", "🐔", "🐟", "🦋", "🍎", "🍌", "🍓", "🍉", "⚽", "🚗", "🚲", "🏠", "🌟", "🌈", "🎈", "🚀"];
   var API = "/api";
@@ -174,6 +181,8 @@
       if (remote && !merge(id, remote)) { schedule(RETRY_MS); return; }
       if (remote && Engine.sameCopy(id, remote.data)) { saveVersion(id, remote.version); setStatus("ok"); return; }
       return write(id, childId, remote ? remote.version : 0, 1);
+    }).then(function () {
+      return status === "ok" ? flush(id, childId) : undefined;
     }).then(function () { running[id] = false; }, function (e) { running[id] = false; console.error(e); setStatus("error"); });
   }
 
@@ -290,7 +299,7 @@
   function wipe(ids) {
     quietly(function () { ids.forEach(function (id) { if (Engine.profiles().some(function (p) { return p.id === id; })) Engine.deleteProfile(id); }); });
     var links = readLinks();
-    ids.forEach(function (id) { delete links[id]; });
+    ids.forEach(function (id) { delete links[id]; setEvents(id, []); });
     writeLinks(links);
   }
 
@@ -422,6 +431,77 @@
     return true;
   }
 
+  /* ---------- the events: mistakes and sessions of a linked player (step 5c) ---------- */
+
+  /** @returns {Record<string, GameEvent[]>} */
+  function readEvents() {
+    try {
+      var raw = JSON.parse(window.localStorage.getItem(EVENTS_KEY) || "null");
+      return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    } catch (e) { return {}; }
+  }
+  /** @param {Record<string, GameEvent[]>} all */
+  function writeEvents(all) {
+    try { window.localStorage.setItem(EVENTS_KEY, JSON.stringify(all)); } catch (e) { /* storage full: the events are lost */ }
+  }
+  /** @param {string} id @returns {GameEvent[]} */
+  function eventsOf(id) {
+    var list = readEvents()[id];
+    return Array.isArray(list) ? list : [];
+  }
+  /** @param {string} id @param {GameEvent[]} list */
+  function setEvents(id, list) {
+    var all = readEvents();
+    if (list.length) all[id] = list.slice(-MAX_EVENTS); else delete all[id];
+    writeEvents(all);
+  }
+
+  /** A random UUID v4 (crypto.randomUUID is too recent for the oldest browsers of the game). */
+  function uuid() {
+    var b = new Uint8Array(16);
+    window.crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(b, function (/** @type {number} */ x) { return (x + 0x100).toString(16).slice(1); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+
+  /** @param {string} id @param {GameEvent} event */
+  function queue(id, event) {
+    if (!available || !linkOf(id)) return; // nothing is kept for a player that is not linked
+    setEvents(id, eventsOf(id).concat([event]));
+  }
+
+  /** A wrong answer: the chapter, the exercise (its UUID in the pack) and the answer given.
+      @param {string} id @param {string} pack @param {string} exercise @param {string} given */
+  function recordMistake(id, pack, exercise, given) {
+    if (!UUID.test(String(exercise)) || !given) return;
+    queue(id, { id: uuid(), type: "mistake", at: new Date().toISOString(), pack: pack, exercise: exercise, given: Array.from(String(given)).slice(0, 300).join("") });
+  }
+
+  /** A world played, from its start to its end (finished, lost or left).
+      @param {string} id @param {string} pack @param {string} world @param {number} startedAt @param {number} endedAt */
+  function recordSession(id, pack, world, startedAt, endedAt) {
+    var seconds = Math.min(14400, Math.round((endedAt - startedAt) / 1000));
+    if (!(seconds >= 1)) return;
+    queue(id, { id: uuid(), type: "session", at: new Date(startedAt).toISOString(), pack: pack, world: world, seconds: seconds });
+  }
+
+  /** Send the waiting events by batches; each batch received (202) leaves the queue.
+      @param {string} id @param {string} childId @returns {Promise<void>} */
+  function flush(id, childId) {
+    var batch = eventsOf(id).slice(0, BATCH);
+    if (!batch.length) return Promise.resolve();
+    return request("POST", "/children/" + childId + "/events", { events: batch }).then(function (r) {
+      if (r.status === 401) { forgetAll(); return; }
+      if (r.status !== 202 && r.status !== 400) return; // locked, offline, too many requests: sent next time
+      if (r.status === 400) console.error("Events refused by the server", r.body); // never sent again: the queue goes on
+      var sent = batch.map(function (e) { return e.id; });
+      setEvents(id, eventsOf(id).filter(function (e) { return sent.indexOf(e.id) === -1; }));
+      return flush(id, childId);
+    });
+  }
+
   /** @type {SyncApi} */
   var Sync = {
     PIN_EMOJI: PIN_EMOJI,
@@ -443,6 +523,9 @@
     forgetDevice: forgetDevice,
     minutesLeft: minutesLeft,
     checkExpiry: checkExpiry,
+    recordMistake: recordMistake,
+    recordSession: recordSession,
+    pendingEvents: function (profileId) { return eventsOf(profileId).length; },
     /** Used by the unit tests only. */
     _reset: function () { deviceChildren = null; unlockedUntil = {}; available = false; started = false; status = "off"; listeners = []; lastSync = {}; running = {}; if (timer) clearTimeout(timer); timer = null; }
   };

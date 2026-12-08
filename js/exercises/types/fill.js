@@ -47,16 +47,19 @@
     opts.onReady(false);
     setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
 
+    /** The first wrong answer typed (a mistake even when the 2nd try is right). */
+    var firstWrong = "";
     var api = {
       check: function () {
         if (finished || !input.value.trim()) return;
         attempts++;
         var ok = fillAccepted(ex, input.value);
+        if (!ok && attempts === 1) firstWrong = input.value.trim();
         if (ok) {
           finished = true;
           input.classList.add("correct", "pop");
           lockAll(f.root);
-          done({ correct: true, attempts: attempts });
+          done({ correct: true, attempts: attempts, given: firstWrong || undefined });
           return;
         }
         if (attempts === 1) {
@@ -70,7 +73,7 @@
         input.classList.add("wrong");
         lockAll(f.root);
         f.body.appendChild(revealBox('<div class="reveal-label">' + T("fillAnswer") + '</div><div class="reveal-text">' + escapeHtml(ex.answers[0]) + "</div>", "ko"));
-        done({ correct: false, attempts: attempts, answerText: ex.answers[0] });
+        done({ correct: false, attempts: attempts, answerText: ex.answers[0], given: firstWrong });
       }
     };
     return api;

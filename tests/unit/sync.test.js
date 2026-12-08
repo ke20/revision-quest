@@ -26,7 +26,7 @@ function fakeServer(routes) {
 
 function setup(routes = {}, hostname = "revision-quest.localhost") {
   const server = fakeServer(Object.assign({ "GET /api/health": [{ status: 200, body: { status: "ok" } }] }, routes));
-  const env = load({ globals: { fetch: server.fetch, location: { pathname: "/", protocol: "https:", search: "", hostname } } });
+  const env = load({ globals: { fetch: server.fetch, crypto: require("crypto").webcrypto, location: { pathname: "/", protocol: "https:", search: "", hostname } } });
   return { env, E: env.window.Engine, Sync: env.window.Sync, server };
 }
 
@@ -254,7 +254,7 @@ function sharedPost(extra = {}, globals = {}) {
     "GET /api/devices/me/children": [{ status: 200, body: [LEO, TOM] }],
     "POST /api/devices/me/lock": [{ status: 204 }]
   }, extra));
-  const env = load({ globals: Object.assign({ fetch: server.fetch, location: { pathname: "/", protocol: "https:", search: "", hostname: "ecole.example" } }, globals) });
+  const env = load({ globals: Object.assign({ fetch: server.fetch, crypto: require("crypto").webcrypto, location: { pathname: "/", protocol: "https:", search: "", hostname: "ecole.example" } }, globals) });
   return { E: env.window.Engine, Sync: env.window.Sync, server };
 }
 
@@ -333,4 +333,58 @@ test("family device: removing my profile keeps the player here; forgetting the d
   assert.ok(await Sync.forgetDevice());
   assert.ok(!Sync.isLinked(profileId));
   assert.ok(server.calls.some((c) => c.key === "DELETE /api/devices/me"));
+});
+
+/* ---------- events: mistakes and sessions (step 5c) ---------- */
+
+const EXERCISE = "37794234-b758-49b2-b60c-2d1647bb6425";
+
+function linkedFamily(events) {
+  return setup({
+    "POST /api/devices/pairings": [{ status: 201, body: { deviceId: CHILD, shared: false, child: LEO, save: null } }],
+    ["GET /api/sync/" + CHILD]: [{ status: 204 }],
+    ["PUT /api/sync/" + CHILD]: [{ status: 200, body: { version: 1, updatedAt: "2026-12-08T10:00:00Z" } }],
+    ["POST /api/children/" + CHILD + "/events"]: events
+  });
+}
+
+test("events: nothing is kept for a player that is not linked", async () => {
+  const { E, Sync } = setup();
+  await Sync.detect();
+  E.createProfile("Léa", "🦊");
+  Sync.recordMistake(E.currentProfile().id, PACK, EXERCISE, "3/4");
+  assert.strictEqual(Sync.pendingEvents(E.currentProfile().id), 0);
+});
+
+test("events: a linked player's mistakes and sessions are sent with the next sync, then leave the queue", async () => {
+  const { E, Sync, server } = linkedFamily([{ status: 202, body: { accepted: 2, duplicates: 0 } }]);
+  await Sync.detect();
+  const { profileId } = await Sync.pair({ pairingCode: "K7MP4QXR" }, null);
+
+  Sync.recordMistake(profileId, PACK, EXERCISE, "é".repeat(400));
+  Sync.recordMistake(profileId, PACK, "not-a-uuid", "x"); // an exercise without its UUID: not kept
+  Sync.recordSession(profileId, PACK, "1", Date.now() - 125400, Date.now());
+  Sync.recordSession(profileId, PACK, "2", Date.now(), Date.now()); // under a second: not kept
+  assert.strictEqual(Sync.pendingEvents(profileId), 2);
+  await Sync.sync(profileId);
+
+  const sent = server.calls.find((c) => c.key === "POST /api/children/" + CHILD + "/events").body.events;
+  assert.deepStrictEqual(sent.map((e) => e.type), ["mistake", "session"]);
+  assert.strictEqual([...sent[0].given].length, 300);
+  assert.deepStrictEqual([sent[0].exercise, sent[1].world, sent[1].seconds], [EXERCISE, "1", 125]);
+  assert.match(sent[0].id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.strictEqual(Sync.pendingEvents(profileId), 0);
+  assert.ok(E);
+});
+
+test("events: kept when the server cannot take them (locked, offline), dropped when it refuses them (400)", async () => {
+  const { Sync } = linkedFamily([{ status: 429, body: {} }, { status: 400, body: { type: "/problems/validation" } }]);
+  await Sync.detect();
+  const { profileId } = await Sync.pair({ pairingCode: "K7MP4QXR" }, null);
+  Sync.recordSession(profileId, PACK, "1", Date.now() - 60000, Date.now());
+
+  await Sync.sync(profileId);
+  assert.strictEqual(Sync.pendingEvents(profileId), 1);
+  await Sync.sync(profileId);
+  assert.strictEqual(Sync.pendingEvents(profileId), 0);
 });

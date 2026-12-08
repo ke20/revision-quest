@@ -17,12 +17,24 @@ import { E, must, pick, plainText, R, safeColor, T } from "../ui/util.js";
  * @typedef {{ node: HTMLElement, progress: HTMLElement, hearts: HTMLElement, combo: HTMLElement, xp: HTMLElement,
  *   container: HTMLElement, bar: HTMLElement, feedback: HTMLElement, btn: HTMLButtonElement, readDoc?: string }} PlayUi */
 
+/** When the world being played started (a reload starts the count again). */
+let worldStartedAt = 0;
+
+/** The world played ends (finished, lost or left): its duration for the parents, when the player is linked.
+    @param {World} w */
+function recordWorld(w) {
+  var me = Engine.currentProfile(), pack = Engine.currentPackId();
+  if (me && pack && worldStartedAt) Sync.recordSession(me.id, pack, String(w.id), worldStartedAt, Date.now());
+  worldStartedAt = 0;
+}
+
 /** Play a world from its first exercise, or resume a session saved before a reload (resume).
  * @param {World} w @param {WorldSession | null} [resume] */
 export function startWorld(w, resume) {
   if (pauseGuard()) return;
   if (!w.exercises || !w.exercises.length) { toast(T("noExercises")); return; }
   if (!(resume && Engine.resumeWorld(resume))) Engine.startWorld(w.id);
+  worldStartedAt = Date.now();
   route(worldPath(w) + "/jeu");
   saveRun();
   var node = h('<section class="screen play" style="--c:' + safeColor(w.color) + '">' +
@@ -52,7 +64,7 @@ export function startWorld(w, resume) {
   };
   function askQuit() {
     confirmBox(T("quitTitle"), T("quitText"), T("quit"), function () {
-      Engine.quitWorld(); clearRun(); showMap();
+      recordWorld(w); Engine.quitWorld(); clearRun(); showMap();
     }, true, T("cancel"));
   }
   setNav(askQuit, null); // back button during an exercise = the usual quit confirmation
@@ -129,6 +141,9 @@ export function playExercise(w, ui) {
   /** @param {RenderedResult} res */
   function onResult(res) {
     phase = "done";
+    var me = Engine.currentProfile(), pack = Engine.currentPackId();
+    // a wrong answer, kept for the parents when the player is linked (exercise id: its UUID in the pack)
+    if (res.given && !res.skipped && me && pack && ex.id) Sync.recordMistake(me.id, pack, String(ex.id), res.given);
     var r = Engine.answer(res);
     saveRun();
     if (r.skipped) { // broken exercise or listening without a voice: neutral, no XP, no heart lost
@@ -227,6 +242,7 @@ function medalHtml(sum, acc) {
 
 /** @param {World} w */
 export function showComplete(w) {
+  recordWorld(w);
   var sum = must(Engine.finishWorld()); // called with the world being played
   clearRun();
   route(worldPath(w));
@@ -317,6 +333,7 @@ export function pauseGuard() {
 export function showGameOver(w) {
   var s = Engine.session;
   var xp = s ? s.xpEarned : 0;
+  recordWorld(w);
   Engine.quitWorld();
   clearRun();
   route(worldPath(w));

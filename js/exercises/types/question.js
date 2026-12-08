@@ -42,7 +42,7 @@
         lockAll(f.root);
         if (ok) { done({ correct: true, attempts: 1 }); return; }
         f.body.appendChild(revealBox('<div class="reveal-label">' + T("fillAnswer") + '</div><div class="reveal-text">' + escapeHtml(ex.answers[0]) + "</div>", "ko"));
-        done({ correct: false, attempts: 1, answerText: ex.answers[0] });
+        done({ correct: false, attempts: 1, answerText: ex.answers[0], given: input.value.trim() });
       }
     };
     return api;
