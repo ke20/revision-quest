@@ -25,13 +25,4 @@ final class SyncJson
             'updatedAt' => JsonDate::format($save->updatedAt),
         ];
     }
-
-    /**
-     * La clé des limites de débit : un enfant sur un appareil (la clé de l'appareil jamais en clair, même dans le cache
-     * des compteurs).
-     */
-    public static function limiterKey(string $deviceKey, string $childId): string
-    {
-        return hash('sha256', $deviceKey).':'.$childId;
-    }
 }

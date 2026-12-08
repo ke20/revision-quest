@@ -37,7 +37,7 @@ final readonly class GetSaveAction
     public function __invoke(ChildId $childId, Request $request): Response
     {
         $key = DeviceCookie::requiredKey($request);
-        RateLimit::consume($this->limiter->create(SyncJson::limiterKey($key->value, $childId->value)));
+        RateLimit::consume($this->limiter->create(RateLimit::deviceChildKey($key->value, $childId->value)));
         $save = $this->queryBus->ask(new GetSaveInput($key, $childId))->save;
         if (!$save instanceof SaveOutput) {
             return new Response(status: 204, headers: ['Cache-Control' => 'no-store']);

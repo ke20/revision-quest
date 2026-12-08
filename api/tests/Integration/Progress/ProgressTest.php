@@ -1,0 +1,181 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration\Progress;
+
+use App\Application\Command\Device\CreatePairingCode\CreatePairingCodeInput;
+use App\Application\Command\Device\PairDevice\PairDeviceInput;
+use App\Application\Command\Device\PairDevice\PairedDeviceOutput;
+use App\Application\Command\Family\CreateChild\CreateChildInput;
+use App\Application\Command\Family\RequestChildDeletion\RequestChildDeletionInput;
+use App\Application\Command\Family\SetChildPin\SetChildPinInput;
+use App\Application\Command\Progress\RecordEvents\EventInput;
+use App\Application\Command\Progress\RecordEvents\RecordEventsInput;
+use App\Application\Command\Progress\RecordEvents\RecordEventsOutput;
+use App\Application\Command\Sync\PutSave\PutSaveInput;
+use App\Application\Query\Account\Export\ExportInput;
+use App\Application\Query\Progress\EventOutput;
+use App\Application\Query\Progress\GetChildProgress\GetChildProgressInput;
+use App\Application\Query\Progress\WorldRecordOutput;
+use App\Domain\Account\AdultId;
+use App\Domain\Device\DeviceKey;
+use App\Domain\Device\Exception\DeviceActionRefusedException;
+use App\Domain\Family\Avatar;
+use App\Domain\Family\ChildId;
+use App\Domain\Family\Exception\ChildNotFoundException;
+use App\Domain\Family\Level;
+use App\Domain\Family\Pseudo;
+use App\Domain\Progress\EventId;
+use App\Domain\Sync\SaveData;
+use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\SaveExample;
+
+/**
+ * Événements, historique par monde et suivi d'un enfant, par le vrai bus, avec Doctrine et PostgreSQL.
+ */
+final class ProgressTest extends IntegrationTestCase
+{
+    private const string EXERCISE = '0b8c5a1e-3f2d-4c6b-9a7e-1d2c3b4a5f60';
+
+    public function testAnEventAlreadyReceivedIsIgnored(): void
+    {
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $zoe = $this->createChild($parent, 'Zoé');
+        $tablet = $this->pair($parent, $leo);
+        $phone = $this->pair($parent, $zoe, DeviceKey::generate());
+        $mistake = $this->mistake('2026-12-07 10:00:00');
+        $session = $this->session('2026-12-07 10:00:00', 300);
+
+        self::assertEquals(new RecordEventsOutput(2, 1), $this->record($tablet, $leo, [$mistake, $session, $mistake]));
+        // envoi rejoué : rien de nouveau
+        self::assertEquals(new RecordEventsOutput(0, 2), $this->record($tablet, $leo, [$mistake, $session]));
+        // le même id pour un autre enfant : ignoré aussi
+        self::assertEquals(new RecordEventsOutput(0, 1), $this->record($phone, $zoe, [$mistake]));
+
+        self::assertSame(2, (int) $this->entityManager()->getConnection()->fetchOne('SELECT COUNT(*) FROM child_event'));
+    }
+
+    public function testOnlyTheUnlockedChildSendsEvents(): void
+    {
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $zoe = $this->createChild($parent, 'Zoé');
+        $tablet = $this->pair($parent, $leo);
+        // Zoé se relie à la même tablette : elle est déverrouillée, Léo ne l'est plus
+        $this->pair($parent, $zoe, $tablet->deviceKey);
+
+        $this->expectException(DeviceActionRefusedException::class);
+        $this->record($tablet, $leo, [$this->mistake('2026-12-07 10:00:00')]);
+    }
+
+    public function testTheParentSeesMistakesByPagesAndPlayTimeByDayInParis(): void
+    {
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $tablet = $this->pair($parent, $leo);
+        $this->record($tablet, $leo, [
+            $this->mistake('2026-12-06 09:00:00'),
+            $this->mistake('2026-12-07 09:00:00'),
+            $this->mistake('2026-12-07 10:00:00'),
+            // 23 h 30 UTC le 6 : déjà le 7 à Paris
+            $this->session('2026-12-06 23:30:00', 600),
+            $this->session('2026-12-07 08:00:00', 300),
+            $this->session('2026-12-06 08:00:00', 120),
+        ]);
+
+        $progress = $this->queryBus()->ask(new GetChildProgressInput($parent, $leo));
+        self::assertSame(['2026-12-07 10:00:00', '2026-12-07 09:00:00', '2026-12-06 09:00:00'], $this->dates($progress->mistakes));
+        self::assertSame(['2026-12-07' => 900, '2026-12-06' => 120], $progress->playTime);
+        self::assertNull($progress->save);
+
+        $next = $this->queryBus()->ask(new GetChildProgressInput($parent, $leo, new \DateTimeImmutable('2026-12-07 09:00:00')));
+        self::assertSame(['2026-12-06 09:00:00'], $this->dates($next->mistakes));
+
+        // un autre adulte ne voit rien
+        $this->expectException(ChildNotFoundException::class);
+        $this->queryBus()->ask(new GetChildProgressInput($this->adult('autre@example.org'), $leo));
+    }
+
+    public function testTheWorldHistoryKeepsTheBestResultAfterAReset(): void
+    {
+        self::mockTime('2026-12-07 10:00:00');
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $tablet = $this->pair($parent, $leo);
+        $this->commandBus()->dispatch(new PutSaveInput($tablet->deviceKey, $leo, 0, SaveData::fromJson(SaveExample::json())));
+
+        // remise à zéro dans le jeu : plus aucun chapitre dans la sauvegarde
+        self::mockTime('2026-12-07 10:05:00');
+        $reset = SaveExample::data();
+        $reset['state']['packs'] = new \stdClass();
+        $this->commandBus()->dispatch(new PutSaveInput($tablet->deviceKey, $leo, 1, SaveData::fromJson((string) json_encode($reset))));
+
+        $this->entityManager()->clear();
+        $worlds = $this->queryBus()->ask(new GetChildProgressInput($parent, $leo))->worlds;
+        self::assertEquals([
+            new WorldRecordOutput('5e/anglais/present-simple', 'monde-1', 3, 0.85, true, new \DateTimeImmutable('2026-12-07 10:00:00'), new \DateTimeImmutable('2026-12-07 10:00:00')),
+        ], $worlds);
+    }
+
+    public function testTheExportHoldsTheHistoryAndTheEventsAndDeletingTheChildDeletesThem(): void
+    {
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $tablet = $this->pair($parent, $leo);
+        $this->commandBus()->dispatch(new PutSaveInput($tablet->deviceKey, $leo, 0, SaveData::fromJson(SaveExample::json())));
+        $this->record($tablet, $leo, [$this->session('2026-12-07 08:00:00', 300), $this->mistake('2026-12-07 07:00:00')]);
+
+        $exported = $this->queryBus()->ask(new ExportInput($parent))->children[0];
+        self::assertSame(['monde-1'], array_map(static fn (WorldRecordOutput $world): string => $world->world, $exported->worlds));
+        self::assertSame(['mistake', 'session'], array_map(static fn (EventOutput $event): string => $event->type, $exported->events));
+
+        $this->commandBus()->dispatch(new RequestChildDeletionInput($parent, $leo));
+        $connection = $this->entityManager()->getConnection();
+        self::assertSame([0, 0], [(int) $connection->fetchOne('SELECT COUNT(*) FROM child_event'), (int) $connection->fetchOne('SELECT COUNT(*) FROM world_progress')]);
+    }
+
+    /**
+     * @param list<EventInput> $events
+     */
+    private function record(PairedDeviceOutput $device, ChildId $childId, array $events): RecordEventsOutput
+    {
+        return $this->commandBus()->dispatch(new RecordEventsInput($device->deviceKey, $childId, $events));
+    }
+
+    private function mistake(string $at): EventInput
+    {
+        return EventInput::mistake(EventId::generate(), new \DateTimeImmutable($at), '5e/maths/fractions', self::EXERCISE, '3/4');
+    }
+
+    private function session(string $at, int $seconds): EventInput
+    {
+        return EventInput::session(EventId::generate(), new \DateTimeImmutable($at), '5e/maths/fractions', 'monde-1', $seconds);
+    }
+
+    /**
+     * @param list<EventOutput> $events
+     *
+     * @return list<string>
+     */
+    private function dates(array $events): array
+    {
+        return array_map(static fn (EventOutput $event): string => $event->occurredAt->format('Y-m-d H:i:s'), $events);
+    }
+
+    private function createChild(AdultId $parent, string $pseudo): ChildId
+    {
+        $childId = $this->commandBus()->dispatch(new CreateChildInput($parent, Pseudo::fromString($pseudo), Level::fromString('cm2'), Avatar::fromString('🦊')))->childId;
+        $this->commandBus()->dispatch(new SetChildPinInput($parent, $childId, '2580'));
+
+        return $childId;
+    }
+
+    private function pair(AdultId $parent, ChildId $childId, ?DeviceKey $deviceKey = null): PairedDeviceOutput
+    {
+        $code = $this->commandBus()->dispatch(new CreatePairingCodeInput($parent, $childId))->code;
+
+        return $this->commandBus()->dispatch(PairDeviceInput::withPairingCode($code, $deviceKey))->paired ?? self::fail('The device is not paired.');
+    }
+}

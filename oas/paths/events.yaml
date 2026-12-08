@@ -8,6 +8,10 @@ events:
     description: |
       Idempotent : un événement déjà reçu (même UUID) est ignoré et compté dans `duplicates`. Le jeu retire de sa file
       tous les événements du lot dès la réponse 202.
+
+      Seulement pour un enfant relié à cet appareil et déverrouillé (comme `putSave`) : la file d'un enfant verrouillé
+      attend son prochain déverrouillage. Un événement daté de plus de 24 heures dans le futur est refusé (400).
+      Limite de débit : 30 lots / 15 min par enfant et par appareil.
     security:
       - deviceKey: []
     requestBody:
@@ -28,6 +32,12 @@ events:
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
       '403':
-        $ref: ../responses/problems.yaml#/Forbidden
+        description: Enfant pas relié à cet appareil, ou verrouillé (son code est demandé).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
       '429':
         $ref: ../responses/problems.yaml#/TooManyRequests

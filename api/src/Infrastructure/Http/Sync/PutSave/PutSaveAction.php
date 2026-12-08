@@ -8,13 +8,13 @@ use App\Application\Bus\CommandBus;
 use App\Application\Command\Sync\PutSave\PutSaveInput;
 use App\Domain\Family\ChildId;
 use App\Domain\Sync\SaveData;
+use App\Infrastructure\Http\ContractSchema;
 use App\Infrastructure\Http\DeviceCookie;
 use App\Infrastructure\Http\JsonDate;
 use App\Infrastructure\Http\JsonPayload;
 use App\Infrastructure\Http\Problem\Problem;
 use App\Infrastructure\Http\Problem\ProblemType;
 use App\Infrastructure\Http\RateLimit;
-use App\Infrastructure\Http\Sync\ProfileSaveSchema;
 use App\Infrastructure\Http\Sync\SyncJson;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -33,7 +33,7 @@ final readonly class PutSaveAction
 {
     public function __construct(
         private CommandBus $commandBus,
-        private ProfileSaveSchema $schema,
+        private ContractSchema $schema,
         #[Target('sync_device_child')]
         private RateLimiterFactoryInterface $limiter,
     ) {
@@ -43,12 +43,12 @@ final readonly class PutSaveAction
     public function __invoke(ChildId $childId, Request $request, #[JsonPayload] PutSavePayload $payload): JsonResponse
     {
         $key = DeviceCookie::requiredKey($request);
-        RateLimit::consume($this->limiter->create(SyncJson::limiterKey($key->value, $childId->value)));
+        RateLimit::consume($this->limiter->create(RateLimit::deviceChildKey($key->value, $childId->value)));
 
         // relu en objets : le Payload l'a décodée en tableaux, où un objet vide deviendrait une liste
         $body = json_decode($request->getContent(), false, flags: \JSON_THROW_ON_ERROR);
         $data = $body instanceof \stdClass ? $body->data : null;
-        $violations = $this->schema->violations($data);
+        $violations = $this->schema->violations($data, 'profile-save.yaml#/ProfileSave', 'data');
         if ([] !== $violations) {
             return Problem::of(ProblemType::Validation, ['violations' => $violations]);
         }

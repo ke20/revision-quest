@@ -68,9 +68,9 @@ serveur est donc à jour avant le client qui utilise un changement (il refuse le
 sont permises dans le domaine et l'application, plus les attributs et les collections de Doctrine dans le domaine.
 
 - **Un dossier par cas d'usage** : `Application/Command/<Contexte>/<CasDUsage>/{…Input, …Handler, …Output}.php`, de
-  même sous `Query/` (contextes : `Account`, `Device`, `Family`, `Health`, `Sync`). L'Input déclare son Output en
-  générique PHPStan (`@implements CommandInput<RecordLoginOutput>`). Le handler implémente `CommandHandler` ou
-  `QueryHandler`.
+  même sous `Query/` (contextes : `Account`, `Device`, `Family`, `Health`, `Progress`, `Sync`). L'Input déclare son
+  Output en générique PHPStan (`@implements CommandInput<RecordLoginOutput>`). Le handler implémente `CommandHandler`
+  ou `QueryHandler`.
 - **Outputs** : en types simples ; un Output de commande peut rendre l'id créé (`CreateChildOutput`), un secret montré
   une seule fois (`CreateLoginCardOutput`) ou le résultat d'un essai compté (`UnlockDeviceChildOutput`), sinon il est
   vide. Un essai faux (code faux) n'est pas une exception : l'exception annulerait la transaction et l'essai compté.
@@ -102,7 +102,8 @@ sont permises dans le domaine et l'application, plus les attributs et les collec
   son constructeur ; Doctrine avance `updated_at` à chaque modification enregistrée. Une modification d'une collection
   (côté inverse) appelle `stampUpdate()`.
 - **L'entité crée son id et ses dates** : `ChildId::generate()` et `Clock::get()->now()` dans le constructeur, qui ne
-  les reçoit jamais en paramètre.
+  les reçoit jamais en paramètre. Exception : un id créé par le jeu pour qu'un envoi rejoué ne crée pas de doublon
+  (`ChildEvent`).
 - **Exceptions du domaine** : dans `Domain/<Contexte>/Exception/`, suffixe `Exception`, constructeur nommé
   (`AdultNotFoundException::withId()`). Les bus les relancent telles quelles ; celles que le contrat prévoit
   deviennent leur réponse dans `ProblemExceptionListener::domainProblem()` (un enfant invisible : 404, comme inconnu).

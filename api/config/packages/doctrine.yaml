@@ -9,6 +9,7 @@ doctrine:
             child_id: App\Infrastructure\Doctrine\Type\ChildIdType
             device_id: App\Infrastructure\Doctrine\Type\DeviceIdType
             device_label: App\Infrastructure\Doctrine\Type\DeviceLabelType
+            event_id: App\Infrastructure\Doctrine\Type\EventIdType
             email: App\Infrastructure\Doctrine\Type\EmailType
             pairing_code_id: App\Infrastructure\Doctrine\Type\PairingCodeIdType
             pseudo: App\Infrastructure\Doctrine\Type\PseudoType

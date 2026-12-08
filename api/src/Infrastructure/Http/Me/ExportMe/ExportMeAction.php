@@ -9,7 +9,9 @@ use App\Application\Query\Account\Export\ExportedChildOutput;
 use App\Application\Query\Account\Export\ExportInput;
 use App\Application\Query\Sync\SaveOutput;
 use App\Infrastructure\Http\Children\ChildJson;
+use App\Infrastructure\Http\Children\ProgressJson;
 use App\Infrastructure\Http\Devices\DeviceJson;
+use App\Infrastructure\Http\Events\EventJson;
 use App\Infrastructure\Http\JsonDate;
 use App\Infrastructure\Http\Me\AccountJson;
 use App\Infrastructure\Http\Sync\SyncJson;
@@ -41,11 +43,11 @@ final readonly class ExportMeAction
             [
                 'exportedAt' => JsonDate::format($export->exportedAt),
                 'adult' => AccountJson::of($export->adult),
-                // événements : étape 4d
                 'children' => array_map(static fn (ExportedChildOutput $exported): array => [
                     'child' => ChildJson::of($exported->child),
                     'save' => $exported->save instanceof SaveOutput ? SyncJson::envelope($exported->save) : null,
-                    'events' => [],
+                    'worlds' => array_map(ProgressJson::world(...), $exported->worlds),
+                    'events' => array_map(EventJson::of(...), $exported->events),
                     'devices' => array_map(DeviceJson::device(...), $exported->devices),
                 ], $export->children),
                 'classrooms' => $export->classrooms,

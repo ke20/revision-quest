@@ -28,6 +28,15 @@ final class RateLimit
         return inet_ntop(substr($packed, 0, 8).str_repeat("\0", 8)).'/64';
     }
 
+    /**
+     * La clé « enfant sur un appareil » (synchro, événements) : la clé de l'appareil jamais en clair, même dans le
+     * cache des compteurs.
+     */
+    public static function deviceChildKey(string $deviceKey, string $childId): string
+    {
+        return hash('sha256', $deviceKey).':'.$childId;
+    }
+
     public static function consume(LimiterInterface ...$limiters): void
     {
         foreach ($limiters as $limiter) {

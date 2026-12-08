@@ -302,6 +302,8 @@ progress:
           application/json:
             schema:
               $ref: ../schemas/progress.yaml#/ChildProgress
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':

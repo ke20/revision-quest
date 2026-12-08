@@ -49,10 +49,15 @@ Export:
       type: array
       items:
         type: object
-        required: [child, save, events, devices]
+        required: [child, save, worlds, events, devices]
         properties:
           child:
             $ref: child.yaml#/Child
+          worlds:
+            description: L'historique par monde (voir `ChildProgress.worlds`).
+            type: array
+            items:
+              $ref: progress.yaml#/WorldRecord
           devices:
             description: Les appareils reliés à cet enfant.
             type: array

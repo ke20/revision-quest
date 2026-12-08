@@ -7,7 +7,7 @@ namespace App\Infrastructure\Http\Sync\PutSave;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * La forme de la requête ; `data` est vérifiée ensuite contre le schéma ProfileSave (ProfileSaveSchema), sur le JSON
+ * La forme de la requête ; `data` est vérifiée ensuite contre le schéma ProfileSave (ContractSchema), sur le JSON
  * reçu décodé en objets.
  */
 final readonly class PutSavePayload

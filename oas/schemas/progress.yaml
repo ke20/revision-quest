@@ -3,7 +3,7 @@ ChildProgress:
     Le suivi d'un enfant pour ses parents : tout l'historique. La page de suivi charge elle-même les packs pour
     afficher les titres des chapitres et le texte des questions ratées (grâce à l'id de l'exercice).
   type: object
-  required: [child, save, mistakes, playTime]
+  required: [child, save, worlds, mistakes, playTime]
   properties:
     child:
       $ref: child.yaml#/Child
@@ -11,6 +11,13 @@ ChildProgress:
       oneOf:
         - $ref: sync.yaml#/SaveEnvelope
         - type: 'null'
+    worlds:
+      description: |
+        L'historique par monde, du résultat amélioré le plus récemment au plus ancien. Garde ce que la sauvegarde perd
+        après une remise à zéro ou un import.
+      type: array
+      items:
+        $ref: '#/WorldRecord'
     mistakes:
       description: Les erreurs détaillées, de la plus récente à la plus ancienne (200 au plus ; paramètre `before` pour la suite).
       type: array
@@ -18,7 +25,9 @@ ChildProgress:
       items:
         $ref: event.yaml#/MistakeEvent
     playTime:
-      description: Temps de jeu par jour, en secondes (les 60 derniers jours joués).
+      description: |
+        Temps de jeu par jour, en secondes (les 60 derniers jours joués, du plus récent au plus ancien). Jour à Paris
+        (Europe/Paris) ; une session compte pour le jour où elle commence.
       type: array
       maxItems: 60
       items:
@@ -31,6 +40,35 @@ ChildProgress:
           seconds:
             type: integer
             minimum: 0
+WorldRecord:
+  description: |
+    Le meilleur résultat jamais vu sur un monde (dans les sauvegardes écrites sur le serveur), jamais effacé par une
+    remise à zéro ou un import : seulement avec l'enfant.
+  type: object
+  required: [pack, world, stars, accuracy, completed, firstCompletedAt, updatedAt]
+  properties:
+    pack:
+      $ref: common.yaml#/PackPath
+    world:
+      $ref: common.yaml#/WorldId
+    stars:
+      type: integer
+      minimum: 0
+      maximum: 5
+    accuracy:
+      type: number
+      minimum: 0
+      maximum: 1
+    completed:
+      type: boolean
+    firstCompletedAt:
+      description: Première sauvegarde reçue où le monde est terminé (null s'il ne l'a jamais été).
+      oneOf:
+        - $ref: common.yaml#/DateTime
+        - type: 'null'
+    updatedAt:
+      description: Dernière amélioration du résultat.
+      $ref: common.yaml#/DateTime
 ClassroomProgress:
   description: |
     Le suivi d'une classe pour son enseignant, en lecture seule : seulement les enfants rattachés par leurs parents,

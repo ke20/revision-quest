@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Progress;
+
+use App\Domain\Family\Child;
+use App\Domain\Shared\TimestampsTrait;
+use Doctrine\ORM\Mapping as ORM;
+
+/**
+ * Un événement envoyé par le jeu : une mauvaise réponse (chapitre, exercice, réponse donnée) ou une session (chapitre,
+ * monde, durée). Jamais dans la sauvegarde. Son id vient du jeu : un événement déjà reçu est ignoré. Gardé tant que
+ * l'enfant existe ; created_at est la date de réception.
+ */
+#[ORM\Entity]
+#[ORM\Table(name: 'child_event')]
+#[ORM\Index(name: 'idx_child_event_child_type_occurred', columns: ['child_id', 'type', 'occurred_at'])]
+#[ORM\HasLifecycleCallbacks]
+class ChildEvent
+{
+    use TimestampsTrait;
+
+    public const int PACK_MAX_LENGTH = 130;
+
+    public const int GIVEN_MAX_LENGTH = 300;
+
+    public const int WORLD_MAX_LENGTH = 40;
+
+    /** Une session plus longue : l'onglet était sans doute oublié ouvert. */
+    public const int MAX_SECONDS = 14400;
+
+    private function __construct(
+        #[ORM\Id]
+        #[ORM\Column(type: 'event_id')]
+        private EventId $id,
+        #[ORM\ManyToOne]
+        #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+        private Child $child,
+        #[ORM\Column(length: EventType::MAX_LENGTH, enumType: EventType::class)]
+        private EventType $type,
+        /** Date de l'erreur, ou début de la session (horloge de l'appareil). */
+        #[ORM\Column]
+        private \DateTimeImmutable $occurredAt,
+        /** Chemin du chapitre (`5e/maths/fractions`). */
+        #[ORM\Column(length: self::PACK_MAX_LENGTH)]
+        private string $pack,
+        /** Erreur : id (UUID) de l'exercice dans le chapitre. */
+        #[ORM\Column(type: 'guid', nullable: true)]
+        private ?string $exercise = null,
+        /** Erreur : la réponse donnée. */
+        #[ORM\Column(length: self::GIVEN_MAX_LENGTH, nullable: true)]
+        private ?string $given = null,
+        /** Session : le monde. */
+        #[ORM\Column(length: self::WORLD_MAX_LENGTH, nullable: true)]
+        private ?string $world = null,
+        /** Session : durée en secondes. */
+        #[ORM\Column(nullable: true)]
+        private ?int $seconds = null,
+    ) {
+        $this->stampCreation();
+    }
+
+    public static function mistake(EventId $id, Child $child, \DateTimeImmutable $occurredAt, string $pack, string $exercise, string $given): self
+    {
+        if (mb_strlen($given) > self::GIVEN_MAX_LENGTH) {
+            throw new \InvalidArgumentException(\sprintf('The answer has at most %d characters.', self::GIVEN_MAX_LENGTH));
+        }
+
+        return new self($id, $child, EventType::Mistake, $occurredAt, $pack, exercise: $exercise, given: $given);
+    }
+
+    public static function session(EventId $id, Child $child, \DateTimeImmutable $occurredAt, string $pack, string $world, int $seconds): self
+    {
+        if ($seconds < 1 || $seconds > self::MAX_SECONDS) {
+            throw new \InvalidArgumentException(\sprintf('A session lasts from 1 to %d seconds.', self::MAX_SECONDS));
+        }
+
+        return new self($id, $child, EventType::Session, $occurredAt, $pack, world: $world, seconds: $seconds);
+    }
+
+    public function id(): EventId
+    {
+        return $this->id;
+    }
+
+    public function child(): Child
+    {
+        return $this->child;
+    }
+
+    public function type(): EventType
+    {
+        return $this->type;
+    }
+
+    public function occurredAt(): \DateTimeImmutable
+    {
+        return $this->occurredAt;
+    }
+
+    public function pack(): string
+    {
+        return $this->pack;
+    }
+
+    public function exercise(): ?string
+    {
+        return $this->exercise;
+    }
+
+    public function given(): ?string
+    {
+        return $this->given;
+    }
+
+    public function world(): ?string
+    {
+        return $this->world;
+    }
+
+    public function seconds(): ?int
+    {
+        return $this->seconds;
+    }
+}
