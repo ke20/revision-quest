@@ -11,7 +11,7 @@ import { showProfiles } from "./screens/profiles.js";
 import { importCourse, takeCourseCode } from "./screens/receive.js";
 import { importShared, takeSharedCode } from "./screens/save.js";
 import { Sound } from "./ui/sound.js";
-import { badgeToasts, openModals } from "./ui/ui.js";
+import { badgeToasts, openModals, toast } from "./ui/ui.js";
 import { APP_NAME, E, must } from "./ui/util.js";
 
 /* ================= Boot ================= */
@@ -62,13 +62,24 @@ export function boot() {
   if (course) importCourse(course);
   // served by a Révision Quest server: the linking button appears and the linked player syncs (js/core/sync.js)
   Sync.detect().then(function (available) {
-    if (available && rerender && !Engine.session && !openModals.length) rerender();
+    if (!available) return;
+    if (rerender && !Engine.session && !openModals.length) rerender();
+    // where the code is asked: after 10 min without a write the session ends, here as on the server
+    setInterval(function () { if (!Engine.session && Sync.checkExpiry()) lockedOut(); }, 30000);
   });
+  Sync.onStatus(function (status) { if (status === "locked" && !Engine.session) lockedOut(); });
   // a link opened while the game is already open in this tab
   window.addEventListener("hashchange", function () {
     var c = takeSharedCode(); if (c) importShared(c);
     var k = takeCourseCode(); if (k) importCourse(k);
   });
+}
+
+/** The current player is locked on this device: back to the players, where it types its code. */
+function lockedOut() {
+  openModals.slice().forEach(function (close) { close(); });
+  showProfiles();
+  toast("🔒 Session terminée : tape ton code pour rejouer.");
 }
 
 window.App = {

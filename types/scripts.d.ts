@@ -255,7 +255,19 @@ interface SyncPairResult {
   /** Card and wrong child's code: attempts left with this card. */
   attemptsLeft?: number;
 }
+/** A child linked to this device (oas DeviceChild). */
+interface DeviceChild {
+  id: string;
+  pseudo: string;
+  level: string;
+  avatar: string;
+  unlocked: boolean;
+  hasPin: boolean;
+  pinKind: "emoji2" | "emoji3" | "digits" | "mixed";
+}
 interface SyncApi {
+  /** The pictures of an emoji2 / emoji3 code, in grid order. */
+  PIN_EMOJI: string[];
   /** Ask the server once (GET /api/health); true: the sync is on for this page. */
   detect(): Promise<boolean>;
   available(): boolean;
@@ -264,5 +276,22 @@ interface SyncApi {
   isLinked(profileId: string): boolean;
   pair(fields: SyncPairing, profileId: string | null): Promise<SyncPairResult>;
   sync(profileId: string): Promise<void>;
+  /** This device is a shared post (school, library). */
+  isShared(): boolean;
+  /** The children of this device as the server last listed them (null: not asked yet, or no device). */
+  deviceChildren(): DeviceChild[] | null;
+  refreshDevice(): Promise<DeviceChild[] | null>;
+  /** The linked player types its code on this device. */
+  asksPin(profileId: string): boolean;
+  /** The local player linked to this child, or null. */
+  playerOf(childId: string): string | null;
+  unlock(childId: string, pin: string): Promise<SyncPairResult>;
+  endSession(): Promise<void>;
+  removeChild(profileId: string): Promise<boolean>;
+  forgetDevice(): Promise<boolean>;
+  /** Minutes before the current player is locked (null: no code asked here). */
+  minutesLeft(): number | null;
+  /** True when the current player's unlock just ended. */
+  checkExpiry(): boolean;
   _reset(): void;
 }

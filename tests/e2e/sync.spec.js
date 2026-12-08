@@ -53,3 +53,43 @@ test("a player is linked with a parent's code and its progress is sent", async (
   R.ok(puts.length === 1 && puts[0].baseVersion === 0 && puts[0].data.settings.grade === "cm2", "the progress is sent once, from version 0");
   R.done();
 });
+
+test("shared post: a child unlocks with its pictures, plays, then ends its session", async ({ page }) => {
+  const R = H.makeReporter();
+  R.watch(page, "[shared]", { allow: /status of 403/ }); // the wrong code below: 403 on purpose
+  const LEO = { id: CHILD, pseudo: "Léo", level: "cm2", avatar: "🐯", unlocked: false, hasPin: true, pinKind: "digits" };
+  const TOM = { id: "1c9d6b2f-4e3a-4d7c-8b8f-2e3d4c5b6a71", pseudo: "Tom", level: "cp", avatar: "🐸", unlocked: false, hasPin: true, pinKind: "emoji2" };
+  let locked = 0;
+  await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
+    const req = route.request(), url = new URL(req.url()), key = req.method() + " " + url.pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (key === "GET /api/health") return json(200, { status: "ok" });
+    if (key === "GET /api/devices/me/children") return json(200, [LEO, TOM]);
+    if (key === "POST /api/devices/me/children/" + TOM.id + "/unlock") {
+      return JSON.parse(req.postData()).pin === "🐶🐰" ? json(200, { ...TOM, unlocked: true }) : json(403, { type: "/problems/wrong-pin", title: "Code faux.", status: 403, attemptsLeft: 4 });
+    }
+    if (key === "GET /api/sync/" + TOM.id) return route.fulfill({ status: 204 });
+    if (key === "PUT /api/sync/" + TOM.id) return json(200, { version: 1, updatedAt: "2026-12-08T10:00:00Z" });
+    if (key === "POST /api/devices/me/lock") { locked++; return route.fulfill({ status: 204 }); }
+    return json(404, { status: 404 });
+  });
+  // a shared post where a child was already linked once (its local copy was wiped at the end of its session)
+  await page.goto(BASE);
+  await page.evaluate(([c]) => localStorage.setItem("revisionQuest.sync", JSON.stringify({ links: { pgone: { childId: c, version: 1 } }, paired: true, shared: true })), [CHILD]);
+  await page.reload();
+  await expect(page.locator(".profile-pick[data-child]")).toHaveCount(2);
+
+  await tap(page, `.profile-pick[data-child="${TOM.id}"]`);
+  await expect(page.locator(".pin-grid .pin-key")).toHaveCount(25);
+  await tap(page, '.pin-key[data-pin="🐶"]'); await tap(page, '.pin-key[data-pin="🐱"]');
+  await expect(page.locator(".modal .field-error")).toContainText("Encore 4 essais");
+  await tap(page, '.pin-key[data-pin="🐶"]'); await tap(page, '.pin-key[data-pin="🐰"]');
+  await expect(page.locator(".screen.home .who-name")).toHaveText("Tom");
+  await expect(page.locator(".session-row")).toContainText("Encore 10 min");
+
+  await tap(page, "[data-act=endsession]");
+  await expect(page.locator(".screen.profiles")).toBeVisible();
+  R.ok(locked === 1, "the server locks the session");
+  R.ok(await page.evaluate(() => Engine.profiles().length) === 0, "the local copy is deleted on a shared post");
+  R.done();
+});

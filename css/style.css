@@ -1086,3 +1086,10 @@ body.theme-hiver::after { background: #E0F2FE; opacity: .22; }
 .check-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: .95rem; }
 .check-row input { width: 20px; height: 20px; }
 .profile-main .linked { font-size: .85em; }
+.session-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 12px; font-size: .9rem; color: var(--ink-soft); }
+.pin-slots { display: flex; justify-content: center; gap: 10px; min-height: 52px; margin: 8px 0; font-size: 2rem; }
+.pin-slot { width: 52px; height: 52px; border: 2px dashed var(--line); border-radius: 12px; display: grid; place-items: center; }
+.pin-slot.on { border-style: solid; }
+.pin-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
+.pin-digits { grid-template-columns: repeat(3, 1fr); max-width: 260px; margin: 8px auto; }
+.pin-key { min-height: 48px; font-size: 1.6rem; border: 2px solid var(--line); border-radius: 12px; background: var(--card, #fff); cursor: pointer; }

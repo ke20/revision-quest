@@ -23,6 +23,6 @@ Le contrat OpenAPI 3.1 de l'API, écrit avant le code : `api/` est testé contre
 `schemas/profile-save.yaml` reprend `normalizeProfile` de `js/core/engine/normalize.js` (sans l'identité locale) :
 mêmes champs, mêmes formats, mêmes limites. Un changement du format de sauvegarde du jeu change ce schéma dans la même
 Pull Request. L'API le lit tel quel pour vérifier chaque `putSave` (`ContractSchema`) : un changement s'y voit tout
-de suite. `examples/profile-save.json` est une sauvegarde écrite par le moteur : l'API la vérifie contre le
-schéma (`ProfileSaveExampleTest`), le jeu la relit à l'identique (`tests/unit/contract.test.js`). Les erreurs détaillées et le temps de jeu passent par `POST /children/{childId}/events`, jamais par la
-sauvegarde.
+de suite. `examples/profile-save.json` est une sauvegarde écrite par le moteur : l'API la vérifie contre le schéma
+(`ProfileSaveExampleTest`), le jeu la relit à l'identique (`tests/unit/contract.test.js`). Les erreurs détaillées et
+le temps de jeu passent par `POST /children/{childId}/events`, jamais par la sauvegarde.

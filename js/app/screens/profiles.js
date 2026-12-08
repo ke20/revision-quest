@@ -3,7 +3,7 @@
 import { chip, gradeButtons, resetCatalogFilters } from "./catalog.js";
 import { showHome } from "./home.js";
 import { route, setNav } from "../nav.js";
-import { showLinkDialog } from "./link.js";
+import { absentChildren, deviceChildOf, showLinkDialog, showPinDialog } from "./link.js";
 import { showSavePanel } from "./save.js";
 import { Sound } from "../ui/sound.js";
 import { confirmBox, each, h, leavePack, on, qs, show, toast } from "../ui/ui.js";
@@ -17,20 +17,28 @@ export function showProfiles() {
   var me = Engine.currentProfile();
   setNav(me ? showHome : null, showProfiles);
   var list = Engine.profiles().map(Engine.profileSummary);
+  /** @param {string} id */
+  var locked = function (id) { var c = deviceChildOf(id); return !!c && !c.unlocked; };
+  var absent = absentChildren();
   var cards = list.map(function (p) {
     return '<div class="profile-row' + (p.current ? " current" : "") + '">' +
       '<button class="profile-pick" data-id="' + E(p.id) + '">' +
         '<span class="profile-avatar">' + E(p.avatar) + "</span>" +
-        '<span class="profile-main"><b>' + E(p.name) + (Sync.isLinked(p.id) ? ' <span class="linked" title="Relié au compte parent">🔗</span>' : "") + "</b><small>" + E(p.rankIcon) + " " + E(p.rank) + "</small></span>" +
+        '<span class="profile-main"><b>' + E(p.name) + (Sync.isLinked(p.id) ? ' <span class="linked" title="' + (locked(p.id) ? "Verrouillé : tape ton code" : "Relié au compte parent") + '">' + (locked(p.id) ? "🔒" : "🔗") + "</span>" : "") + "</b><small>" + E(p.rankIcon) + " " + E(p.rank) + "</small></span>" +
         '<span class="profile-stats"><span>' + p.xp + " XP</span><span>⭐ " + p.stars + "</span></span>" +
       "</button>" +
       '<button class="btn-del" data-del="' + E(p.id) + '" aria-label="Supprimer ' + E(p.name) + '">🗑️</button>' +
     "</div>";
+  }).join("") + absent.map(function (c) {
+    return '<div class="profile-row"><button class="profile-pick" data-child="' + E(c.id) + '">' +
+      '<span class="profile-avatar">' + E(c.avatar) + "</span>" +
+      '<span class="profile-main"><b>' + E(c.pseudo) + ' <span class="linked" title="Verrouillé : tape ton code">🔒</span></b><small>Tape ton code pour jouer</small></span>' +
+      "</button></div>";
   }).join("");
   var node = h('<section class="screen profiles">' +
     '<header class="screen-head">' + (me ? '<button class="btn-icon" data-act="back" aria-label="Retour">←</button>' : "") +
     "<h2>👋 Qui joue ?</h2><span class=\"head-right\"></span></header>" +
-    (list.length ? '<p class="screen-help">Touche ton nom pour jouer.</p><div class="profile-list">' + cards + "</div>"
+    (list.length || absent.length ? '<p class="screen-help">Touche ton nom pour jouer.</p><div class="profile-list">' + cards + "</div>"
       : '<div class="card empty-card"><div class="logo">' + E(APP_ICON) + '</div><h3>Bienvenue dans ' + E(APP_NAME) + ' !</h3><p>Crée ton joueur pour commencer.</p></div>') +
     '<button class="btn btn-primary btn-big" data-act="new">➕ Nouveau joueur</button>' +
     '<div class="home-row">' +
@@ -44,9 +52,19 @@ export function showProfiles() {
   on(node, "ranking", function () { Sound.tap(); showLeaderboard(showProfiles); });
   on(node, "save", function () { Sound.tap(); showSavePanel(showProfiles); });
   on(node, "link", function () { Sound.tap(); showLinkDialog(function () { resetCatalogFilters(); showHome(); }); });
+  /** After an unlock: the player is selected, its copy merged. @param {string} id */
+  var played = function (id) {
+    resetCatalogFilters();
+    showHome();
+    var p = Engine.profiles().filter(function (q) { return q.id === id; })[0];
+    if (p) toast("<span>" + E(p.avatar) + " Salut <b>" + E(p.name) + "</b> !</span>");
+  };
   each(node, ".profile-pick", /** @param {HTMLElement} b */ function (b) {
     b.onclick = function () {
       Sound.unlock(); Sound.tap();
+      var childId = b.getAttribute("data-child"), id = b.getAttribute("data-id") || "";
+      var child = childId ? (Sync.deviceChildren() || []).filter(function (c) { return c.id === childId; })[0] : locked(id) ? deviceChildOf(id) : null;
+      if (child) { showPinDialog(child, played); return; }
       Engine.selectProfile(must(b.getAttribute("data-id")));
       resetCatalogFilters();
       var p = Engine.currentProfile();
@@ -68,7 +86,17 @@ export function showProfiles() {
     };
   });
   show(node);
+  if (Sync.available() && !refreshing) {
+    var before = JSON.stringify(Sync.deviceChildren());
+    refreshing = true;
+    Sync.refreshDevice().then(function () {
+      refreshing = false;
+      if (JSON.stringify(Sync.deviceChildren()) !== before && document.querySelector(".screen.profiles")) showProfiles();
+    });
+  }
 }
+/** A refresh of the device's children is running (opened again by its own redraw: once). */
+var refreshing = false;
 
 export function showNewPlayer() {
   setNav(showProfiles, null);

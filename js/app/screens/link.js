@@ -103,3 +103,77 @@ export function showLinkDialog(after) {
       input("link-code").focus();
     });
 }
+
+/* ---------- the child's code: one keypad per kind (pictures at CP / CE1, digits, letters and digits) ---------- */
+
+/** Type the code of a child on this device, then play. after(profileId) once unlocked.
+    @param {DeviceChild} child @param {(profileId: string) => void} after */
+export function showPinDialog(child, after) {
+  var kind = child.pinKind, size = kind === "emoji2" ? 2 : kind === "emoji3" ? 3 : 0;
+  var keypad = size
+    ? '<div class="pin-slots" aria-live="polite">' + Array(size + 1).join('<span class="pin-slot"></span>') + "</div>" +
+      '<div class="pin-grid">' + Sync.PIN_EMOJI.map(function (e) { return '<button type="button" class="pin-key" data-pin="' + E(e) + '" aria-label="' + E(e) + '">' + E(e) + "</button>"; }).join("") + "</div>"
+    : kind === "digits"
+      ? '<div class="pin-slots pin-dots" aria-live="polite"></div><div class="pin-grid pin-digits">' +
+        ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", ""].map(function (d) { return d ? '<button type="button" class="pin-key" data-pin="' + d + '">' + d + "</button>" : "<span></span>"; }).join("") + "</div>"
+      : '<label class="field-label" for="pin-text">Ton code (lettres et chiffres)</label><input id="pin-text" class="text-input" type="password" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" />';
+  modal('<h3>' + E(child.avatar) + " " + E(child.pseudo) + '</h3><p class="field-help">Tape ton code secret pour jouer.</p>' + keypad +
+    '<div class="field-error" aria-live="polite"></div>' +
+    '<div class="modal-actions"><button class="btn btn-ghost" data-act="erase">⌫ Effacer</button>' +
+    '<button class="btn btn-primary" data-act="yes"' + (size ? " hidden" : "") + '>Valider</button></div>' +
+    '<div class="modal-actions"><button class="btn btn-ghost" data-act="no">Annuler</button></div>',
+    function (m, close) {
+      /** @type {string[]} */
+      var typed = [];
+      var err = qs(m, ".field-error"), text = /** @type {HTMLInputElement | null} */ (m.querySelector("#pin-text"));
+      var busy = false;
+      function draw() {
+        if (size) each(m, ".pin-slot", /** @param {HTMLElement} s @param {number} i */ function (s, i) { s.textContent = typed[i] || ""; s.classList.toggle("on", i < typed.length); });
+        else if (kind === "digits") qs(m, ".pin-dots").textContent = typed.map(function () { return "●"; }).join(" ");
+      }
+      function send() {
+        var pin = text ? text.value.trim() : typed.join("");
+        if (!pin || busy) return;
+        busy = true;
+        Sync.unlock(child.id, pin).then(function (res) {
+          busy = false;
+          if (res.ok && res.profileId) { close(); Sound.levelUp(); after(res.profileId); return; }
+          typed = []; draw(); if (text) text.value = "";
+          err.textContent = res.error || ""; Sound.wrong();
+          if (res.attemptsLeft === 0) close();
+        });
+      }
+      each(m, ".pin-key", /** @param {HTMLElement} b */ function (b) {
+        b.onclick = function () {
+          if (busy || (size && typed.length >= size) || typed.length >= 6) return;
+          Sound.tap(); err.textContent = "";
+          typed.push(b.getAttribute("data-pin") || "");
+          draw();
+          if (size && typed.length === size) send();
+        };
+      });
+      qs(m, '[data-act="erase"]').onclick = function () { typed.pop(); if (text) text.value = ""; draw(); };
+      qs(m, '[data-act="yes"]').onclick = send;
+      qs(m, '[data-act="no"]').onclick = close;
+      if (text) { text.onkeydown = function (e) { if (e.key === "Enter") send(); }; text.focus(); }
+    });
+}
+
+/** The children of this device the server knows and this browser has no player for (shared post: wiped at the end
+    of each session). @returns {DeviceChild[]} */
+export function absentChildren() {
+  return (Sync.deviceChildren() || []).filter(function (c) { return !Sync.playerOf(c.id); });
+}
+
+/** The device child of a linked local player, or null. @param {string} profileId @returns {DeviceChild | null} */
+export function deviceChildOf(profileId) {
+  return (Sync.deviceChildren() || []).filter(function (c) { return Sync.playerOf(c.id) === profileId; })[0] || null;
+}
+
+/** Home: minutes left and « Terminer ma session », where this player types its code. @param {Profile} me */
+export function sessionHtml(me) {
+  if (!Sync.available() || !Sync.asksPin(me.id)) return "";
+  var left = Sync.minutesLeft();
+  return '<div class="session-row"><span class="session-left">🔓 ' + (left === null ? "Session ouverte" : "Encore " + left + " min sans jouer") + "</span>" +
+    '<button class="btn btn-ghost btn-small" data-act="endsession">🚪 Terminer ma session</button></div>';
+}

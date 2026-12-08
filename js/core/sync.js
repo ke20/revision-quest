@@ -9,6 +9,8 @@
   "use strict";
 
   var KEY = "revisionQuest.sync";
+  /** The pictures of an emoji2 / emoji3 code (CP, CE1), in the order of their 5 × 5 grid (oas PinEmoji). */
+  var PIN_EMOJI = ["🐶", "🐱", "🐰", "🐻", "🐼", "🐸", "🦁", "🐷", "🐵", "🐮", "🐔", "🐟", "🦋", "🍎", "🍌", "🍓", "🍉", "⚽", "🚗", "🚲", "🏠", "🌟", "🌈", "🎈", "🚀"];
   var API = "/api";
   /** A save schedules a sync this long after (several saves in a row: one sync). */
   var DEBOUNCE_MS = 5000;
@@ -18,6 +20,12 @@
   var RETRY_MS = 15000;
   /** Writes in a row after a 409 (another device writing at the same time). */
   var MAX_TRIES = 3;
+  /** An unlock lasts this long without a write (same as the server, DeviceChild::UNLOCK_DURATION). */
+  var UNLOCK_MS = 10 * 60 * 1000;
+  /** @type {Record<string, number>} child id → end of its unlock as seen here (only where the code is asked) */
+  var unlockedUntil = {};
+  /** @type {DeviceChild[] | null} the children of this device, as the server last listed them */
+  var deviceChildren = null;
 
   /** @type {SyncStatus} */
   var status = "off";
@@ -33,12 +41,14 @@
   /** @type {Record<string, boolean>} profile id → sync running */
   var running = {};
 
-  /** @returns {Record<string, SyncLink>} */
-  function readLinks() {
+  /** The links of this browser, whether it holds a device key (paired, even with every local copy wiped) and whether
+      this device is a shared post. @returns {{ links: Record<string, SyncLink>, paired: boolean, shared: boolean }} */
+  function readStore() {
+    /** @type {Record<string, SyncLink>} */
+    var out = {};
+    var shared = false, paired = false;
     try {
       var raw = JSON.parse(window.localStorage.getItem(KEY) || "null");
-      /** @type {Record<string, SyncLink>} */
-      var out = {};
       if (raw && typeof raw === "object" && raw.links && typeof raw.links === "object") {
         Object.keys(raw.links).forEach(function (id) {
           var l = raw.links[id];
@@ -47,12 +57,17 @@
           }
         });
       }
-      return out;
-    } catch (e) { return {}; }
+      shared = !!(raw && raw.shared === true);
+      paired = !!(raw && raw.paired === true) || Object.keys(out).length > 0;
+    } catch (e) { /* nothing stored */ }
+    return { links: out, paired: paired, shared: shared };
   }
-  /** @param {Record<string, SyncLink>} links */
-  function writeLinks(links) {
-    try { window.localStorage.setItem(KEY, JSON.stringify({ links: links })); } catch (e) { /* the link is lost on reload */ }
+  /** @returns {Record<string, SyncLink>} */
+  function readLinks() { return readStore().links; }
+  /** @param {Record<string, SyncLink>} links @param {{ paired: boolean, shared: boolean }} [device] (default: unchanged) */
+  function writeLinks(links, device) {
+    var d = device || readStore();
+    try { window.localStorage.setItem(KEY, JSON.stringify({ links: links, paired: d.paired, shared: d.paired && d.shared })); } catch (e) { /* the link is lost on reload */ }
   }
   /** @param {string} id @returns {SyncLink | null} */
   function linkOf(id) {
@@ -115,7 +130,7 @@
     Engine.onSave(function () { if (!applying) schedule(DEBOUNCE_MS); });
     window.addEventListener("online", function () { syncCurrent(true); });
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") syncCurrent(false); });
-    syncCurrent(true);
+    refreshDevice().then(function () { syncCurrent(true); });
   }
 
   /** @param {number} delay */
@@ -182,7 +197,12 @@
     var data = Engine.saveCopy(id);
     if (!data) return Promise.resolve();
     return request("PUT", "/sync/" + childId, { baseVersion: base, data: data }).then(function (r) {
-      if (r.status === 200 && r.body && typeof r.body.version === "number") { saveVersion(id, r.body.version); setStatus("ok"); return; }
+      if (r.status === 200 && r.body && typeof r.body.version === "number") {
+        saveVersion(id, r.body.version);
+        if (unlockedUntil[childId]) unlockedUntil[childId] = Date.now() + UNLOCK_MS; // each write extends the unlock
+        setStatus("ok");
+        return;
+      }
       if (r.status === 409 && r.body && r.body.current && typeof r.body.current.version === "number" && tries < MAX_TRIES) {
         if (!merge(id, r.body.current)) { schedule(RETRY_MS); return; }
         saveVersion(id, r.body.current.version);
@@ -208,7 +228,9 @@
 
   /** The device key is unknown to the server (device removed, cookie lost): every link of this browser is gone. */
   function forgetAll() {
-    writeLinks({});
+    var store = readStore();
+    if (store.shared) wipe(Object.keys(store.links));
+    writeLinks({}, { paired: false, shared: false });
     setStatus("unlinked");
   }
 
@@ -242,6 +264,8 @@
           id = playerFor(child, profileId);
           if (!id) return;
           setLink(id, { childId: child.id, version: 0 });
+          writeLinks(readLinks(), { paired: true, shared: r.body.shared === true });
+          unlockedUntil[child.id] = Date.now() + UNLOCK_MS;
           Engine.setIdentity(id, child.pseudo, child.avatar, child.level);
           Engine.selectProfile(id);
           var save = r.body.save;
@@ -262,8 +286,145 @@
     });
   }
 
+  /** Delete the local copies of these players (shared post: the server stays the reference). @param {string[]} ids */
+  function wipe(ids) {
+    quietly(function () { ids.forEach(function (id) { if (Engine.profiles().some(function (p) { return p.id === id; })) Engine.deleteProfile(id); }); });
+    var links = readLinks();
+    ids.forEach(function (id) { delete links[id]; });
+    writeLinks(links);
+  }
+
+  /** The local player linked to this child, or null. @param {string} childId @returns {string | null} */
+  function playerOf(childId) {
+    var links = readLinks();
+    return Object.keys(links).filter(function (id) { return links[id].childId === childId && Engine.profiles().some(function (p) { return p.id === id; }); })[0] || null;
+  }
+
+  /** Does this child type its code on this device (shared post, several children, or locked)? @param {string} childId */
+  function asksPin(childId) {
+    if (readStore().shared) return true;
+    var list = deviceChildren || [];
+    return list.length > 1 || list.some(function (c) { return c.id === childId && !c.unlocked; });
+  }
+
+  /** The children of this device (GET /devices/me/children); on a shared post, the local copies of the locked ones
+      are deleted. null: no device here, or the server did not answer. @returns {Promise<DeviceChild[] | null>} */
+  function refreshDevice() {
+    if (!available || !readStore().paired) { deviceChildren = null; return Promise.resolve(null); }
+    return request("GET", "/devices/me/children").then(function (r) {
+      if (r.status === 401) { forgetAll(); deviceChildren = null; return null; }
+      if (r.status !== 200 || !Array.isArray(r.body)) return deviceChildren;
+      deviceChildren = r.body.filter(function (/** @type {any} */ c) { return c && typeof c.id === "string"; });
+      var list = /** @type {DeviceChild[]} */ (deviceChildren);
+      var links = readLinks(), shared = readStore().shared;
+      Object.keys(links).forEach(function (id) {
+        var child = list.filter(function (c) { return c.id === links[id].childId; })[0];
+        if (!child) { if (shared) wipe([id]); else setLink(id, null); return; } // removed from the device
+        if (!child.unlocked) { delete unlockedUntil[child.id]; if (shared) wipe([id]); }
+        else if (asksPin(child.id) && !unlockedUntil[child.id]) unlockedUntil[child.id] = Date.now() + UNLOCK_MS;
+      });
+      return list;
+    });
+  }
+
+  /** Unlock a child with its code; its local player is created if needed (shared post) and its copy merged.
+      @param {string} childId @param {string} pin @returns {Promise<SyncPairResult>} */
+  function unlock(childId, pin) {
+    return request("POST", "/devices/me/children/" + childId + "/unlock", { pin: pin }).then(function (r) {
+      if (r.status === 200 && r.body && r.body.id === childId) {
+        var child = r.body, id = /** @type {string | null} */ (null);
+        Object.keys(unlockedUntil).forEach(function (k) { delete unlockedUntil[k]; }); // the one unlocked before is locked
+        unlockedUntil[childId] = Date.now() + UNLOCK_MS;
+        if (deviceChildren) deviceChildren = deviceChildren.map(function (c) { return Object.assign({}, c, { unlocked: c.id === childId }); });
+        quietly(function () {
+          id = playerOf(childId) || playerFor(child, null);
+          if (!id) return;
+          setLink(id, { childId: childId, version: (linkOf(id) || { version: 0 }).version });
+          Engine.setIdentity(id, child.pseudo, child.avatar, child.level);
+          Engine.selectProfile(id);
+        });
+        if (!id) return { ok: false, error: "Trop de joueurs sur cet appareil (50 maximum)." };
+        var unlocked = /** @type {string} */ (id);
+        return sync(unlocked).then(function () { return { ok: true, profileId: unlocked }; });
+      }
+      if (r.status === 403 && r.body && typeof r.body.attemptsLeft === "number") {
+        if (r.body.attemptsLeft === 0) { var gone = playerOf(childId); if (gone) wipeOrUnlink(gone); return refreshDevice().then(function () { return { ok: false, attemptsLeft: 0, error: "Code faux trop de fois : ton profil est retiré de cet appareil. Relie-le de nouveau avec ta carte ou le code d'un parent." }; }); }
+        return { ok: false, attemptsLeft: r.body.attemptsLeft, error: "Code faux. Encore " + r.body.attemptsLeft + " essai" + (r.body.attemptsLeft > 1 ? "s" : "") + "." };
+      }
+      if (r.status === 409) return { ok: false, error: "Tu n'as pas encore de code : demande à un parent de le choisir avec toi." };
+      if (r.status === 400) return { ok: false, error: "Ce code n'a pas la bonne forme." };
+      if (r.status === 429) return { ok: false, error: "Trop d'essais. Réessaie dans quelques minutes." };
+      if (r.status === 0) return { ok: false, error: "Pas de connexion. Réessaie quand le réseau revient." };
+      if (r.status === 401) { forgetAll(); return { ok: false, error: "Cet appareil n'est plus relié." }; }
+      return { ok: false, error: "Ce profil n'est plus relié à cet appareil." };
+    });
+  }
+
+  /** Shared post: delete the local copy; family device: keep the player, without its link. @param {string} id */
+  function wipeOrUnlink(id) {
+    if (readStore().shared) wipe([id]); else setLink(id, null);
+  }
+
+  /** « Terminer ma session »: the server locks; on a shared post the local copy is deleted (written first).
+      @returns {Promise<void>} */
+  function endSession() {
+    var me = Engine.currentProfile(), link = me ? linkOf(me.id) : null;
+    var first = me && link ? sync(me.id) : Promise.resolve();
+    return first.then(function () { return request("POST", "/devices/me/lock"); }).then(function () {
+      Object.keys(unlockedUntil).forEach(function (k) { delete unlockedUntil[k]; });
+      if (me && link && readStore().shared) wipe([me.id]);
+      return refreshDevice();
+    }).then(function () { setStatus("off"); });
+  }
+
+  /** « Retirer mon profil de cet appareil » (the unlocked child). @param {string} id @returns {Promise<boolean>} */
+  function removeChild(id) {
+    var link = linkOf(id);
+    if (!link) return Promise.resolve(false);
+    var childId = link.childId;
+    return sync(id).then(function () { return request("DELETE", "/devices/me/children/" + childId); }).then(function (r) {
+      if (r.status !== 204 && r.status !== 401) return false;
+      delete unlockedUntil[childId];
+      wipeOrUnlink(id);
+      setStatus("off");
+      return refreshDevice().then(function () { return true; });
+    });
+  }
+
+  /** « Oublier cet appareil » (family device): every child unlinked, the players stay here. @returns {Promise<boolean>} */
+  function forgetDevice() {
+    return request("DELETE", "/devices/me").then(function (r) {
+      if (r.status !== 204 && r.status !== 401) return false;
+      writeLinks({}, { paired: false, shared: false });
+      deviceChildren = null;
+      setStatus("off");
+      return true;
+    });
+  }
+
+  /** Minutes left before the current player is locked (null: no code asked here). */
+  function minutesLeft() {
+    var me = Engine.currentProfile(), link = me ? linkOf(me.id) : null;
+    if (!link || !asksPin(link.childId) || !unlockedUntil[link.childId]) return null;
+    return Math.max(0, Math.ceil((unlockedUntil[link.childId] - Date.now()) / 60000));
+  }
+
+  /** The current player's unlock is over (10 min without a write): its session ends here as on the server.
+      @returns {boolean} true when it just ended */
+  function checkExpiry() {
+    var left = minutesLeft();
+    if (left === null || left > 0) return false;
+    var me = /** @type {Profile} */ (Engine.currentProfile()), link = /** @type {SyncLink} */ (linkOf(me.id));
+    delete unlockedUntil[link.childId];
+    if (deviceChildren) deviceChildren = deviceChildren.map(function (c) { return c.id === link.childId ? Object.assign({}, c, { unlocked: false }) : c; });
+    if (readStore().shared) wipe([me.id]);
+    setStatus("locked");
+    return true;
+  }
+
   /** @type {SyncApi} */
   var Sync = {
+    PIN_EMOJI: PIN_EMOJI,
     detect: detect,
     available: function () { return available; },
     status: function () { return status; },
@@ -271,8 +432,19 @@
     isLinked: function (id) { return !!linkOf(id); },
     pair: pair,
     sync: sync,
+    isShared: function () { return readStore().shared; },
+    deviceChildren: function () { return deviceChildren ? deviceChildren.slice() : null; },
+    refreshDevice: refreshDevice,
+    asksPin: function (profileId) { var l = linkOf(profileId); return !!l && asksPin(l.childId); },
+    playerOf: playerOf,
+    unlock: unlock,
+    endSession: endSession,
+    removeChild: removeChild,
+    forgetDevice: forgetDevice,
+    minutesLeft: minutesLeft,
+    checkExpiry: checkExpiry,
     /** Used by the unit tests only. */
-    _reset: function () { available = false; started = false; status = "off"; listeners = []; lastSync = {}; running = {}; if (timer) clearTimeout(timer); timer = null; }
+    _reset: function () { deviceChildren = null; unlockedUntil = {}; available = false; started = false; status = "off"; listeners = []; lastSync = {}; running = {}; if (timer) clearTimeout(timer); timer = null; }
   };
   window.Sync = Sync;
 })();

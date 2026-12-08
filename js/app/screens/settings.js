@@ -4,6 +4,7 @@ import { S } from "../state.js";
 import { gradeButtons, myGrade } from "./catalog.js";
 import { applyComfort } from "../ui/comfort.js";
 import { fsActive, fsSupported, fsToggle, showHome } from "./home.js";
+import { showProfiles } from "./profiles.js";
 import { Sound } from "../ui/sound.js";
 import { confirmBox, each, modal, qs, toast } from "../ui/ui.js";
 import { E } from "../ui/util.js";
@@ -43,6 +44,16 @@ export function typedConfirmBox(title, text, okLabel, onOk) {
     });
 }
 
+/** « Compte parent » rows, for a linked player. */
+function accountRows() {
+  var me = Engine.currentProfile();
+  if (!me || !Sync.available() || !Sync.isLinked(me.id)) return "";
+  return '<div class="setting-row"><span>🔗 Retirer mon profil de cet appareil</span>' +
+    '<button class="btn btn-ghost btn-small" data-act="removeme">Retirer</button></div>' +
+    (Sync.isShared() ? "" : '<div class="setting-row"><span>📵 Oublier cet appareil</span>' +
+      '<button class="btn btn-ghost btn-small" data-act="forget">Oublier</button></div>');
+}
+
 export function showSettings() {
   var cur = Engine.settings();
   var gradeRow = '<div class="setting-block"><div class="setting-label">🎒 Ma classe <small>(pour trier les chapitres)</small></div>' +
@@ -60,6 +71,7 @@ export function showSettings() {
     (fsSupported() ? '<div class="setting-row"><span>🖥️ Plein écran</span>' +
       '<button class="toggle ' + (fsActive() ? "on" : "") + '" data-act="fullscreen" aria-pressed="' + fsActive() + '" aria-label="Activer ou quitter le plein écran"><span></span></button></div>' : "") +
     comfort +
+    accountRows() +
     '<div class="setting-row"><span>🗑️ Effacer ma progression</span>' +
     '<button class="btn btn-danger btn-small" data-act="reset">Effacer</button></div>' +
     '<div class="modal-actions"><button class="btn btn-primary" data-act="close">Terminé</button></div>',
@@ -113,6 +125,25 @@ export function showSettings() {
         confirmBox("Tout effacer ?", "Toute la progression de " + E(me ? me.name : "") + " sera effacée : XP, étoiles et badges de tous les chapitres.", "Oui, effacer", function () {
           Engine.reset(); showHome(); toast("Progression effacée ✨");
         }, true);
+      };
+      var rm = /** @type {HTMLElement | null} */ (m.querySelector('[data-act="removeme"]'));
+      if (rm) rm.onclick = function () {
+        close();
+        var me = /** @type {Profile} */ (Engine.currentProfile());
+        confirmBox("Retirer ton profil de cet appareil ?", Sync.isShared()
+          ? "Ta progression reste sur le compte de tes parents. Pour rejouer ici, il faudra ta carte et ton code, ou le code d'un parent."
+          : "Ta progression reste sur cet appareil et sur le compte de tes parents, mais elle ne sera plus synchronisée d'ici.",
+          "Oui, retirer", function () {
+            Sync.removeChild(me.id).then(function (ok) { toast(ok ? "Profil retiré de cet appareil" : "Impossible pour l'instant : réessaie."); showProfiles(); });
+          }, true);
+      };
+      var fg = /** @type {HTMLElement | null} */ (m.querySelector('[data-act="forget"]'));
+      if (fg) fg.onclick = function () {
+        close();
+        confirmBox("Oublier cet appareil ?", "Plus aucun joueur de cet appareil ne sera synchronisé avec le compte parent. Les joueurs et leur progression restent ici.",
+          "Oui, oublier", function () {
+            Sync.forgetDevice().then(function (ok) { toast(ok ? "Appareil oublié" : "Impossible pour l'instant : réessaie."); showHome(); });
+          }, true);
       };
       qs(m, '[data-act="close"]').onclick = function () { close(); showHome(); };
     });

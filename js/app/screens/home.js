@@ -5,7 +5,7 @@ import { openPack, showCatalog } from "./catalog.js";
 import { season } from "../ui/comfort.js";
 import { route, setNav } from "../nav.js";
 import { pauseGuard } from "./play.js";
-import { syncChipHtml } from "./link.js";
+import { sessionHtml, syncChipHtml } from "./link.js";
 import { showLeaderboard, showProfiles } from "./profiles.js";
 import { showSavePanel } from "./save.js";
 import { showSettings } from "./settings.js";
@@ -109,7 +109,7 @@ export function showHome() {
           '<span class="who-name">' + E(me.name) + '</span>' +
           '<button class="btn btn-ghost btn-small" data-act="switch">🔄 Changer de joueur</button>' +
         "</div>" +
-        syncChipHtml(me) +
+        syncChipHtml(me) + sessionHtml(me) +
         '<div class="player-top">' +
           '<div class="lvl-badge"><span>NIV.</span><b>' + li.level + "</b></div>" +
           '<div class="player-info"><div class="rank">' + E(li.icon) + " " + E(li.name) + '</div>' +
@@ -151,5 +151,9 @@ export function showHome() {
   on(node, "fullscreen", function () { Sound.tap(); fsToggle(); });
   on(node, "ranking", function () { Sound.tap(); showLeaderboard(showHome); });
   on(node, "save", function () { Sound.tap(); showSavePanel(showHome); });
+  on(node, "endsession", function () {
+    Sound.tap();
+    Sync.endSession().then(function () { showProfiles(); toast("🚪 Session terminée. À bientôt !"); });
+  });
   show(node);
 }

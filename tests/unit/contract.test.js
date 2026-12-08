@@ -32,3 +32,12 @@ test("the save example of the contract is what the engine writes (oas/examples/p
   assert.ok(E.mergeCopy(id, example));
   assert.deepStrictEqual(copy(E.saveCopy(id)), example);
 });
+
+test("the pictures of a child's code are those of the contract (oas PinEmoji)", () => {
+  const yaml = fs.readFileSync(path.join(ROOT, "oas", "schemas", "device.yaml"), "utf8");
+  const block = yaml.split(/\n(?=\S)/).find((b) => b.startsWith("PinEmoji:"));
+  const line = block.split("\n").find((l) => l.trim().startsWith("enum:"));
+  const contract = [...line.matchAll(/'([^']*)'/g)].map((m) => m[1]);
+  const game = load({ scripts: ["js/core/sync.js"] }).window.Sync.PIN_EMOJI; // the module reads Engine only when called
+  assert.deepStrictEqual([...game], contract);
+});

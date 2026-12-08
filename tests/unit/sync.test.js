@@ -229,3 +229,108 @@ test("sync: offline, the status says so and nothing is lost", async () => {
   assert.strictEqual(Sync.status(), "offline");
   assert.ok(E.currentProfile());
 });
+
+/* ---------- several children on a device, shared post (step 5b) ---------- */
+
+const LEO = { id: CHILD, pseudo: "Léo", level: "cm2", avatar: "🐯", unlocked: true, hasPin: true, pinKind: "digits" };
+const TOM = { id: "1c9d6b2f-4e3a-4d7c-8b8f-2e3d4c5b6a71", pseudo: "Tom", level: "cp", avatar: "🐸", unlocked: false, hasPin: true, pinKind: "emoji2" };
+
+/** A clock the test moves: Date.now() of the game and of the engine. */
+function clock(start) {
+  let now = start;
+  class FakeDate extends Date {
+    constructor(...a) { super(...(a.length ? a : [now])); }
+    static now() { return now; }
+  }
+  return { Date: FakeDate, move(ms) { now += ms; } };
+}
+
+function sharedPost(extra = {}, globals = {}) {
+  const server = fakeServer(Object.assign({
+    "GET /api/health": [{ status: 200, body: {} }],
+    "POST /api/devices/pairings": [{ status: 201, body: { deviceId: CHILD, shared: true, child: LEO, save: null } }],
+    ["GET /api/sync/" + CHILD]: [{ status: 204 }],
+    ["PUT /api/sync/" + CHILD]: [{ status: 200, body: { version: 1, updatedAt: "2026-12-08T10:00:00Z" } }],
+    "GET /api/devices/me/children": [{ status: 200, body: [LEO, TOM] }],
+    "POST /api/devices/me/lock": [{ status: 204 }]
+  }, extra));
+  const env = load({ globals: Object.assign({ fetch: server.fetch, location: { pathname: "/", protocol: "https:", search: "", hostname: "ecole.example" } }, globals) });
+  return { E: env.window.Engine, Sync: env.window.Sync, server };
+}
+
+test("shared post: the code is asked, and ending the session writes, locks and deletes the local copy", async () => {
+  const { E, Sync, server } = sharedPost();
+  await Sync.detect();
+  const { profileId } = await Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+  await Sync.refreshDevice();
+
+  assert.ok(Sync.isShared());
+  assert.ok(Sync.asksPin(profileId));
+  assert.strictEqual(Sync.minutesLeft(), 10);
+  await Sync.endSession();
+
+  assert.ok(server.calls.some((c) => c.key === "POST /api/devices/me/lock"));
+  assert.deepStrictEqual(j(E.profiles()), []);
+  assert.strictEqual(Sync.playerOf(CHILD), null);
+});
+
+test("shared post: a child with no player here unlocks with its code; its player is made and its copy merged", async () => {
+  const { E, Sync } = sharedPost({
+    ["POST /api/devices/me/children/" + TOM.id + "/unlock"]: [
+      { status: 403, body: { type: "/problems/wrong-pin", attemptsLeft: 4 } },
+      { status: 200, body: Object.assign({}, TOM, { unlocked: true }) }
+    ],
+    ["GET /api/sync/" + TOM.id]: [{ status: 204 }],
+    ["PUT /api/sync/" + TOM.id]: [{ status: 200, body: { version: 1, updatedAt: "2026-12-08T10:00:00Z" } }]
+  });
+  await Sync.detect();
+  await Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+  await Sync.refreshDevice();
+
+  const wrong = await Sync.unlock(TOM.id, "🐶🐱");
+  assert.deepStrictEqual([wrong.ok, wrong.attemptsLeft], [false, 4]);
+  const res = await Sync.unlock(TOM.id, "🐶🐰");
+  assert.ok(res.ok, res.error);
+  assert.deepStrictEqual([E.currentProfile().name, E.currentProfile().avatar], ["Tom", "🐸"]);
+  assert.strictEqual(Sync.playerOf(TOM.id), res.profileId);
+  // Léo is locked now: his local copy goes at the next look at the device
+  assert.deepStrictEqual(j(Sync.deviceChildren().map((c) => [c.pseudo, c.unlocked])), [["Léo", false], ["Tom", true]]);
+});
+
+test("shared post: 10 min without a write end the session here too", async () => {
+  const time = clock(Date.UTC(2026, 11, 8, 10));
+  const { E, Sync } = sharedPost({}, { Date: time.Date });
+  await Sync.detect();
+  await Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+
+  time.move(9 * 60000);
+  assert.strictEqual(Sync.checkExpiry(), false);
+  time.move(61000);
+  assert.strictEqual(Sync.checkExpiry(), true);
+  assert.deepStrictEqual(j(E.profiles()), []);
+  assert.strictEqual(Sync.status(), "locked");
+});
+
+test("family device: removing my profile keeps the player here; forgetting the device unlinks everyone", async () => {
+  const family = { status: 201, body: { deviceId: CHILD, shared: false, child: LEO, save: null } };
+  const { E, Sync, server } = setup({
+    "POST /api/devices/pairings": [family],
+    ["GET /api/sync/" + CHILD]: [{ status: 204 }],
+    ["PUT /api/sync/" + CHILD]: [{ status: 200, body: { version: 1, updatedAt: "2026-12-08T10:00:00Z" } }],
+    ["DELETE /api/devices/me/children/" + CHILD]: [{ status: 204 }],
+    "GET /api/devices/me/children": [{ status: 200, body: [] }],
+    "DELETE /api/devices/me": [{ status: 204 }]
+  });
+  await Sync.detect();
+  const { profileId } = await Sync.pair({ pairingCode: "K7MP4QXR" }, null);
+
+  assert.ok(!Sync.asksPin(profileId));
+  assert.ok(await Sync.removeChild(profileId));
+  assert.ok(!Sync.isLinked(profileId));
+  assert.strictEqual(E.currentProfile().name, "Léo");
+
+  await Sync.pair({ pairingCode: "K7MP4QXR" }, profileId);
+  assert.ok(await Sync.forgetDevice());
+  assert.ok(!Sync.isLinked(profileId));
+  assert.ok(server.calls.some((c) => c.key === "DELETE /api/devices/me"));
+});
