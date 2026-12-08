@@ -1,0 +1,63 @@
+{
+  "createdAt": 1765100000000,
+  "epoch": 0,
+  "settings": {
+    "pauseEvery": 2,
+    "freeMistakes": 2,
+    "animations": "boost",
+    "difficulty": "normal",
+    "playedWorlds": "open",
+    "seasonal": "auto",
+    "figureStyle": "classic",
+    "grade": "cm2"
+  },
+  "settingsAt": 1765100000000,
+  "state": {
+    "xp": 50,
+    "packs": {
+      "5e/maths/fractions": {
+        "worlds": {
+          "1": {
+            "stars": 3,
+            "accuracy": 0.6666666666666666,
+            "completed": true
+          },
+          "2": {
+            "stars": 4,
+            "accuracy": 0.8333333333333334,
+            "completed": true
+          }
+        },
+        "lastPlayed": 1765100500000
+      }
+    },
+    "badges": [
+      "first_step"
+    ],
+    "translations": [
+      "m3bicr"
+    ],
+    "days": [
+      "2026-12-07"
+    ],
+    "sound": true,
+    "bestCombo": 3,
+    "lastPack": "5e/maths/fractions",
+    "correct": 5,
+    "daily": {
+      "day": "2026-12-07",
+      "goals": [
+        "boss",
+        "worlds2",
+        "star"
+      ],
+      "progress": [
+        0,
+        2,
+        0
+      ],
+      "done": false
+    },
+    "dailyDone": 0
+  }
+}

@@ -64,6 +64,9 @@ interface Profile {
   state: PlayerState;
 }
 
+/** The progress of a player without its identity, as the server keeps it (oas/schemas/profile-save.yaml). */
+type ProfileSave = Pick<Profile, "createdAt" | "epoch" | "settings" | "settingsAt" | "state">;
+
 /** Everything saved in localStorage (revisionQuest.v3). */
 interface SaveDb {
   profiles: Profile[];
@@ -296,4 +299,16 @@ interface EngineApi {
   shareCode(id?: string): Promise<string | null>;
   parseShareCode(code: string): Promise<ImportResult>;
   importProfile(profile: unknown, mode: "replace" | "copy"): Profile | null;
+
+  /* server copy (js/core/sync.js) */
+  /** The progress of a player as the server keeps it (oas ProfileSave), or null. */
+  saveCopy(id: string): ProfileSave | null;
+  /** Merge the server's copy into the player (false: unknown player, invalid copy or a world being played). */
+  mergeCopy(id: string, data: unknown): boolean;
+  /** The player's progress equals this copy (nothing to send). */
+  sameCopy(id: string, data: unknown): boolean;
+  /** Name, avatar and class chosen by a parent on the server. */
+  setIdentity(id: string, name: string, avatar: string, grade?: string): Profile | null;
+  /** cb() is called after every save of this tab. */
+  onSave(cb: () => void): void;
 }

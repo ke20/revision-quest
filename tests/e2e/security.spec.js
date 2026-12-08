@@ -130,7 +130,7 @@ test("malicious saves, cookies, storage, CSP and pack loading rules are neutrali
   const blocked2 = await page.evaluate(() => { window.__y = 0; const s = document.createElement('script'); s.textContent = 'window.__y=1'; document.body.appendChild(s); return new Promise(r => setTimeout(() => r(window.__y), 200)); });
   ok(blocked2 === 0, 'CSP blocks inline <script>');
   const csp = await page.getAttribute('meta[http-equiv="Content-Security-Policy"]', 'content');
-  ok(/script-src 'self';/.test(csp) && /connect-src 'none'/.test(csp) && !/unsafe-eval/.test(csp), 'CSP meta unchanged (script-src self, no fetch, no eval)');
+  ok(/script-src 'self';/.test(csp) && /connect-src 'self';/.test(csp) && !/unsafe-eval/.test(csp), 'CSP meta unchanged (script-src self, fetch to its own site only, no eval)');
 
   // 9. Pack loading rules: unsolicited registerPack ignored, catalogue file paths whitelisted
   const reg = await page.evaluate(() => [window.registerPack({ id: '4e/anglais/giving-advice', worlds: [{ id: 1, exercises: [] }] }), window.registerPack({ id: 'nope', worlds: [] }), !!Packs.loaded('4e/anglais/giving-advice')]);

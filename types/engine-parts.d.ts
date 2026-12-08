@@ -10,6 +10,8 @@ type EngineProfileKeys = "COMFORT" | "comfortDefaults" | "settings" | "setSettin
   "profiles" | "profileSummary" | "validateName" | "createProfile" | "selectProfile" | "deleteProfile" | "leaderboard";
 /** Members of EngineApi added by js/core/engine/api/share.js. */
 type EngineShareKeys = "exportProfile" | "parseImport" | "shareCode" | "parseShareCode" | "importProfile";
+/** Members of EngineApi added by js/core/engine/api/sync.js. */
+type EngineSyncKeys = "saveCopy" | "mergeCopy" | "sameCopy" | "setIdentity" | "onSave";
 
 interface EngineParts {
   /* ---------- mutable state (read and written as E.x at call time) ---------- */
@@ -110,6 +112,7 @@ interface EngineParts {
 
   /* ---------- merge.js ---------- */
   mergeDb(mine: SaveDb, other: SaveDb): SaveDb;
+  mergeProfile(mine: Profile, other: Profile): Profile;
   suffixName(name: string, n: number): string;
 
   /* ---------- storage.js ---------- */
@@ -120,6 +123,7 @@ interface EngineParts {
   current(): Profile | null;
   save(): void;
   changeListeners: Array<() => void>;
+  saveListeners: Array<() => void>;
 
   /* ---------- progress.js ---------- */
   PAUSE_KEY: string;
@@ -174,6 +178,7 @@ interface EngineParts {
   apiPlay: Pick<EngineApi, EnginePlayKeys>;
   apiProfiles: Pick<EngineApi, EngineProfileKeys>;
   apiShare: Pick<EngineApi, EngineShareKeys>;
+  apiSync: Pick<EngineApi, EngineSyncKeys>;
 }
 
 interface Window {

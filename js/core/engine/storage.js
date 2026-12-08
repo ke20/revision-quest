@@ -83,7 +83,10 @@
     if (lsSet(STORAGE_KEY, payload)) { E.storageOk = true; E.lastRaw = payload; }
     else E.storageOk = false;
     writeCookie(E.db);
+    saveListeners.forEach(function (cb) { try { cb(); } catch (x) { console.error(x); } });
   }
+  /** Called after every save of this tab (js/core/sync.js schedules a sync). @type {Array<() => void>} */
+  var saveListeners = [];
   if (E.db.restored) save();
   delete E.db.restored;
 
@@ -102,5 +105,5 @@
   } catch (e) { /* no storage events */ }
 
   E.lsGet = lsGet; E.lsSet = lsSet; E.parseDb = parseDb; E.findProfile = findProfile; E.current = current;
-  E.save = save; E.changeListeners = changeListeners;
+  E.save = save; E.changeListeners = changeListeners; E.saveListeners = saveListeners;
 })(window.EngineParts = window.EngineParts || /** @type {EngineParts} */ ({}));

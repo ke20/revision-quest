@@ -17,7 +17,7 @@
     badgeById = E.badgeById, worldProgress = E.worldProgress, starsToUnlock = E.starsToUnlock,
     isUnlocked = E.isUnlocked, starsOf = E.starsOf, isBoss = E.isBoss, medalFor = E.medalFor, trophyOf = E.trophyOf;
 
-  /** @type {Omit<EngineApi, EnginePlayKeys | EngineProfileKeys | EngineShareKeys>} */
+  /** @type {Omit<EngineApi, EnginePlayKeys | EngineProfileKeys | EngineShareKeys | EngineSyncKeys>} */
   var base = {
     LEVELS: LEVELS,
     BADGES: BADGES,
@@ -132,7 +132,7 @@
   };
 
   /** @type {EngineApi} */
-  var Engine = Object.assign(base, E.apiPlay, E.apiProfiles, E.apiShare);
+  var Engine = Object.assign(base, E.apiPlay, E.apiProfiles, E.apiShare, E.apiSync);
 
   window.Engine = Engine;
   delete window.EngineParts; // the parts keep their own reference

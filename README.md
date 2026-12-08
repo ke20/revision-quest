@@ -84,7 +84,9 @@ garde sera décrit ici avant sa mise en ligne.
 
 - **Aucune donnée ne quitte l'appareil** dans le jeu publié : pas de compte, pas de suivi, aucun appel vers un autre
   site (même la police d'écriture est hébergée avec le jeu). Le serveur en préparation (voir plus haut) ne changera
-  rien pour qui ne l'active pas.
+  rien pour qui ne l'active pas : sur GitHub Pages, le jeu n'appelle aucun serveur ; servi par le serveur de Révision
+  Quest, il lui demande seulement s'il répond (`/api/health`), et n'envoie une progression que pour un joueur relié à
+  un compte parent. La politique de sécurité du contenu limite les appels au site du jeu lui-même.
 - La progression (prénom choisi, avatar, réglages, XP, étoiles, badges) reste dans le navigateur. Le fichier `.save` sert
   seulement à la déplacer ou à la garder de côté ; il protège contre les fichiers abîmés, pas contre la triche.
 - **Partager ma partie** (dans « Ma sauvegarde ») affiche un QR code et propose d'envoyer un lien. La progression est

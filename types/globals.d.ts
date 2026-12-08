@@ -24,6 +24,8 @@ interface Window {
   webkitAudioContext?: typeof AudioContext;
   /** js/core/engine/engine.js */
   Engine: EngineApi;
+  /** js/core/sync.js */
+  Sync: SyncApi;
   /** js/core/pack-rules.js (browser side; Node uses require()) */
   PackRules?: PackRulesApi;
   /** js/core/courses.js: « Mes cours » (only on the game page) */
@@ -33,6 +35,7 @@ interface Window {
 // Classic scripts loaded before the screens (index.html): their objects, used as globals by js/app/*.js.
 // Declared in types/engine.d.ts (EngineApi) and types/scripts.d.ts (the others).
 declare var Engine: EngineApi;
+declare var Sync: SyncApi;
 declare var Exercises: ExercisesApi;
 declare var Packs: PacksApi;
 declare var I18N: I18nApi;

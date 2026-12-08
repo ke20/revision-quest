@@ -3,6 +3,7 @@
 import { chip, gradeButtons, resetCatalogFilters } from "./catalog.js";
 import { showHome } from "./home.js";
 import { route, setNav } from "../nav.js";
+import { showLinkDialog } from "./link.js";
 import { showSavePanel } from "./save.js";
 import { Sound } from "../ui/sound.js";
 import { confirmBox, each, h, leavePack, on, qs, show, toast } from "../ui/ui.js";
@@ -20,7 +21,7 @@ export function showProfiles() {
     return '<div class="profile-row' + (p.current ? " current" : "") + '">' +
       '<button class="profile-pick" data-id="' + E(p.id) + '">' +
         '<span class="profile-avatar">' + E(p.avatar) + "</span>" +
-        '<span class="profile-main"><b>' + E(p.name) + "</b><small>" + E(p.rankIcon) + " " + E(p.rank) + "</small></span>" +
+        '<span class="profile-main"><b>' + E(p.name) + (Sync.isLinked(p.id) ? ' <span class="linked" title="Relié au compte parent">🔗</span>' : "") + "</b><small>" + E(p.rankIcon) + " " + E(p.rank) + "</small></span>" +
         '<span class="profile-stats"><span>' + p.xp + " XP</span><span>⭐ " + p.stars + "</span></span>" +
       "</button>" +
       '<button class="btn-del" data-del="' + E(p.id) + '" aria-label="Supprimer ' + E(p.name) + '">🗑️</button>' +
@@ -36,11 +37,13 @@ export function showProfiles() {
       (list.length ? '<button class="btn btn-white" data-act="ranking">📊 Classement</button>' : "") +
       '<button class="btn btn-white" data-act="save">💾 Ma sauvegarde</button>' +
     "</div>" +
+    (Sync.available() ? '<button class="btn btn-white btn-wide" data-act="link">🔗 Relier à un compte parent</button>' : "") +
     "</section>");
   on(node, "back", showHome);
   on(node, "new", function () { Sound.unlock(); Sound.tap(); showNewPlayer(); });
   on(node, "ranking", function () { Sound.tap(); showLeaderboard(showProfiles); });
   on(node, "save", function () { Sound.tap(); showSavePanel(showProfiles); });
+  on(node, "link", function () { Sound.tap(); showLinkDialog(function () { resetCatalogFilters(); showHome(); }); });
   each(node, ".profile-pick", /** @param {HTMLElement} b */ function (b) {
     b.onclick = function () {
       Sound.unlock(); Sound.tap();

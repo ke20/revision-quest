@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Security: only scripts from this site run (no inline or injected scripts), no network calls,
        no plugins, no forms, styles and fonts only from this site (Fredoka is self-hosted in fonts/). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#7C3AED">
   <title>Révision Quest</title>
@@ -36,7 +36,9 @@
   <script src="js/core/engine/api/play.js"></script>
   <script src="js/core/engine/api/profiles.js"></script>
   <script src="js/core/engine/api/share.js"></script>
+  <script src="js/core/engine/api/sync.js"></script>
   <script src="js/core/engine/engine.js"></script>
+  <script src="js/core/sync.js"></script>
   <script src="js/exercises/world-map.js"></script>
   <script src="js/exercises/figures.js"></script>
   <script src="js/exercises/common/text.js"></script>

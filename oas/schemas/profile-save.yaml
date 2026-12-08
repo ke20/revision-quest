@@ -126,8 +126,10 @@ PackProgress:
     worlds:
       type: object
       maxProperties: 100
+      # le motif de WorldId, sans « type: string » : un nom de propriété JSON est toujours une chaîne, mais les mondes
+      # numérotés (« 1 ») arrivent en entiers dans le validateur PHP (clés de tableau), qui les refuserait
       propertyNames:
-        $ref: common.yaml#/WorldId
+        pattern: '^[a-z0-9-]{1,40}$'
       additionalProperties:
         $ref: '#/WorldProgress'
     lastPlayed:

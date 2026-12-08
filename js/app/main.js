@@ -60,6 +60,10 @@ export function boot() {
   if (start && Engine.currentProfile() && !pauseGuard()) goRoute(start); else showHome();
   if (shared) importShared(shared);
   if (course) importCourse(course);
+  // served by a Révision Quest server: the linking button appears and the linked player syncs (js/core/sync.js)
+  Sync.detect().then(function (available) {
+    if (available && rerender && !Engine.session && !openModals.length) rerender();
+  });
   // a link opened while the game is already open in this tab
   window.addEventListener("hashchange", function () {
     var c = takeSharedCode(); if (c) importShared(c);

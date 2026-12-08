@@ -112,5 +112,5 @@
     return cleanName(name).slice(0, 20 - suffix.length).trim() + suffix;
   }
 
-  E.mergeDb = mergeDb; E.suffixName = suffixName;
+  E.mergeDb = mergeDb; E.mergeProfile = mergeProfile; E.suffixName = suffixName;
 })(window.EngineParts = window.EngineParts || /** @type {EngineParts} */ ({}));

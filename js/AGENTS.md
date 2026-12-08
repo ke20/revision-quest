@@ -45,6 +45,8 @@ ferment les alertes déjà rencontrées.
   toujours. Décider aussi sa règle de fusion entre onglets et sa place dans le cookie.
 - Un changement du format de sauvegarde change aussi `oas/schemas/profile-save.yaml`, dans la même Pull Request.
 - `BADGES` (`core/engine/constants.js`) s'agrandit seulement par la fin : le cookie garde des index.
+- Synchro avec le serveur (`core/sync.js`, seulement s'il répond à `/api/health`, jamais sur GitHub Pages) : le lien
+  joueur → enfant du serveur reste hors de la sauvegarde (`revisionQuest.sync`), un `.save` exporté n'en porte pas.
 - Trophées et étiquette « à réviser » se calculent (`Engine.trophy`, `Engine.needsReview`), sans être stockés. Un
   bonus d'XP se donne au moment où il est gagné.
 

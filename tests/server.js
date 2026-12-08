@@ -52,6 +52,8 @@ const server = http.createServer((req, res) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(/** @type {string} */ (req.url), "http://x").pathname); } catch (e) { return send(res, 400, "Bad Request"); }
   if (pathname.includes("\0")) return send(res, 400, "Bad Request");
+  // no sync server here: the game asks once at start (js/core/sync.js); 204 rather than 404, which the browser logs
+  if (pathname === "/api/health") { res.writeHead(204, { "Cache-Control": "no-store" }); return res.end(); }
   const file = path.resolve(ROOT, "." + (pathname.endsWith("/") ? pathname + "index.html" : pathname));
   const rel = path.relative(ROOT, file).split(path.sep).join("/");
   // final path inside ROOT, no hidden segment (".git", ".env"…), and in the closed list

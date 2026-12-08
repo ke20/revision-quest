@@ -229,3 +229,40 @@ interface ExercisesApi {
   initTranslations(cb: (key: string) => void): void;
   closeBubble(): void;
 }
+
+/* js/core/sync.js: synchronisation with the server (window.Sync) */
+/** off: no server or player not linked; locked: the child must unlock this device (step 5b); unlinked: the link was removed. */
+type SyncStatus = "off" | "syncing" | "ok" | "pending" | "offline" | "locked" | "unlinked" | "error";
+/** A local player linked to a child of the server, and the last version of the server's copy merged here. */
+interface SyncLink {
+  childId: string;
+  version: number;
+}
+/** A parent's code, or the child's card (QR secret or short code) with the child's code. */
+interface SyncPairing {
+  pairingCode?: string;
+  card?: string;
+  pin?: string;
+  /** Shared device (school, library): several families, each child behind its code. */
+  shared?: boolean;
+}
+interface SyncPairResult {
+  ok: boolean;
+  /** The linked local player. */
+  profileId?: string;
+  /** French message for the player. */
+  error?: string;
+  /** Card and wrong child's code: attempts left with this card. */
+  attemptsLeft?: number;
+}
+interface SyncApi {
+  /** Ask the server once (GET /api/health); true: the sync is on for this page. */
+  detect(): Promise<boolean>;
+  available(): boolean;
+  status(): SyncStatus;
+  onStatus(cb: (status: SyncStatus) => void): void;
+  isLinked(profileId: string): boolean;
+  pair(fields: SyncPairing, profileId: string | null): Promise<SyncPairResult>;
+  sync(profileId: string): Promise<void>;
+  _reset(): void;
+}

@@ -8,7 +8,7 @@ const globals = require("globals");
 // Globals the app scripts define on window (js/*.js); also used inside page.evaluate() in the e2e specs.
 const appGlobals = {
   APP_CONFIG: "readonly", I18N: "readonly", CATALOG: "readonly", Packs: "readonly", registerPack: "readonly",
-  Engine: "readonly", Exercises: "readonly", Figures: "readonly", App: "readonly", PackRules: "readonly"
+  Engine: "readonly", Exercises: "readonly", Figures: "readonly", App: "readonly", PackRules: "readonly", Sync: "readonly"
 };
 
 // Rules shared by every file: catch real mistakes, forbid code-from-string (eval and friends).

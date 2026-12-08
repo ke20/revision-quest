@@ -21,3 +21,14 @@ test("the avatars of the game are those of the contract", () => {
   const game = load({ scripts: ["js/core/engine/constants.js"] }).window.EngineParts.ALLOWED_AVATARS;
   assert.deepStrictEqual([...game], contractEnum("Avatar")); // copied: the array comes from another realm (vm)
 });
+
+test("the save example of the contract is what the engine writes (oas/examples/profile-save.json, checked by the API)", () => {
+  const example = JSON.parse(fs.readFileSync(path.join(ROOT, "oas", "examples", "profile-save.json"), "utf8"));
+  const E = load().window.Engine;
+  E.createProfile("Léa", "🦊");
+  const id = E.currentProfile().id;
+  const copy = (data) => JSON.parse(JSON.stringify(data));
+  example.epoch = example.settingsAt = Date.now() + 1000; // newer than the player: its progress and settings win as is
+  assert.ok(E.mergeCopy(id, example));
+  assert.deepStrictEqual(copy(E.saveCopy(id)), example);
+});
