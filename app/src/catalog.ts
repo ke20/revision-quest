@@ -81,7 +81,8 @@ export function readPack(raw: unknown): Pack | null {
   };
 }
 
-function script(src: string): Promise<void> {
+/** Un script du site (CSP script-src 'self'), retiré de la page une fois lu. */
+export function script(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = src;

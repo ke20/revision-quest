@@ -142,3 +142,39 @@ test("a linked player's wrong answer and time played are sent to the parents", a
   R.ok(await page.evaluate(() => Sync.pendingEvents(Engine.currentProfile().id)) === 0, "the queue is empty once sent");
   R.done();
 });
+
+test("a child's card scanned (#carte=…): only its code is typed, with the keypad it picks", async ({ page }) => {
+  const R = H.makeReporter();
+  R.watch(page, "[card]", { allow: /status of 403/ }); // the wrong code below: 403 on purpose
+  const SECRET = "Zx8_kP3-mQ7vT2nW9yB4cD6fH1jL5sR0";
+  const pairings = [];
+  await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
+    const req = route.request(), url = new URL(req.url()), key = req.method() + " " + url.pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (key === "GET /api/health") return json(200, { status: "ok" });
+    if (key === "POST /api/devices/pairings") {
+      const body = JSON.parse(req.postData());
+      pairings.push(body);
+      return body.card === SECRET && body.pin === "🐶🐰"
+        ? json(201, { deviceId: CHILD, shared: false, child: { id: CHILD, pseudo: "Tom", level: "cp", avatar: "🐸", unlocked: true, hasPin: true, pinKind: "emoji2" }, save: null })
+        : json(403, { type: "/problems/wrong-pin", title: "Code faux.", status: 403, attemptsLeft: 4 });
+    }
+    if (key === "GET /api/sync/" + CHILD) return route.fulfill({ status: 204 });
+    if (key === "PUT /api/sync/" + CHILD) return json(200, { version: 1, updatedAt: "2026-12-08T10:00:00Z" });
+    return json(404, { status: 404 });
+  });
+  await page.goto(BASE + "#carte=" + SECRET);
+  await expect(page.locator(".modal .link-scanned")).toHaveText("🪪 Carte scannée");
+  R.ok(!(await page.evaluate(() => location.hash)), "the secret leaves the address");
+
+  await tap(page, '.modal [data-pad="emoji"]');
+  await expect(page.locator(".modal .pin-grid .pin-key")).toHaveCount(25);
+  await tap(page, '.pin-key[data-pin="🐶"]'); await tap(page, '.pin-key[data-pin="🐱"]');
+  await tap(page, ".modal [data-act=yes]");
+  await expect(page.locator(".modal .field-error")).toContainText("Encore 4 essais");
+  await tap(page, '.pin-key[data-pin="🐶"]'); await tap(page, '.pin-key[data-pin="🐰"]');
+  await tap(page, ".modal [data-act=yes]");
+  await expect(page.locator(".screen.home .who-name")).toHaveText("Tom");
+  R.ok(pairings.length === 2 && pairings[1].card === SECRET && pairings[1].pin === "🐶🐰", "the card and the code are sent " + JSON.stringify(pairings));
+  R.done();
+});

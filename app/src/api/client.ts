@@ -13,6 +13,9 @@ export type WorldRecord = Schemas["WorldRecord"];
 export type MistakeEvent = Schemas["MistakeEvent"];
 export type Level = Schemas["Level"];
 export type Avatar = Schemas["Avatar"];
+export type Device = Schemas["Device"];
+export type PairingCode = Schemas["PairingCode"];
+export type LoginCard = Schemas["LoginCard"];
 
 export const api = createClient<paths>({ baseUrl: "/api", credentials: "same-origin", cache: "no-store" });
 

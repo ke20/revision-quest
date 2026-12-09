@@ -33,39 +33,66 @@ function unlinkedPlayers() {
   return Engine.profiles().filter(function (p) { return !Sync.isLinked(p.id); });
 }
 
+/* ---------- the QR code of a child's login card: …/#carte=<secret> ---------- */
+
+export let CARD_PARAM = "carte";
+
+/** The secret of a login card opened from its QR code, taken out of the address; "" for a damaged link, null without
+    one. After "#" the secret never reaches the server in the address: it is only sent with the child's code. */
+export function takeCardSecret() {
+  var m = new RegExp("^#" + CARD_PARAM + "=(.*)$").exec(location.hash || "");
+  if (!m) return null;
+  try { history.replaceState(history.state, "", String(location.href).split("#")[0]); } catch (e) { /* ignore */ }
+  return /^[A-Za-z0-9_-]{32,64}$/.test(m[1]) ? m[1] : "";
+}
+
 /** « Relier à un compte parent »: a parent's code, or the child's card and code. after(profileId) once linked.
-    @param {(profileId: string) => void} after */
-export function showLinkDialog(after) {
+    card: the secret of a scanned card (the dialog opens on the card, with nothing to type but the child's code).
+    @param {(profileId: string) => void} after @param {string} [card] */
+export function showLinkDialog(after, card) {
   var me = Engine.currentProfile();
   var players = unlinkedPlayers();
   var chosen = me && !Sync.isLinked(me.id) ? me.id : players.length ? players[0].id : "";
+  var scanned = !!card;
   var who = '<div class="field-label">Pour quel joueur ?</div><div class="link-who" role="radiogroup" aria-label="Joueur à relier">' +
     players.map(function (p) {
       var on = p.id === chosen;
       return '<button type="button" class="seg-btn' + (on ? " on" : "") + '" data-who="' + E(p.id) + '" role="radio" aria-checked="' + on + '">' + E(p.avatar) + " " + E(p.name) + "</button>";
     }).join("") +
     '<button type="button" class="seg-btn' + (chosen ? "" : " on") + '" data-who="" role="radio" aria-checked="' + !chosen + '">➕ Nouveau joueur</button></div>';
+  /** @param {string} mode @param {string} label */
+  var modeBtn = function (mode, label) {
+    var on = mode === (scanned ? "card" : "code");
+    return '<button type="button" class="seg-btn' + (on ? " on" : "") + '" data-mode="' + mode + '" aria-pressed="' + on + '">' + label + "</button>";
+  };
   modal('<h3>🔗 Relier à un compte parent</h3>' +
     '<p class="field-help">Ta progression sera gardée sur le compte de tes parents, et tu la retrouveras sur tes autres appareils.</p>' +
     who +
-    '<div class="seg link-mode" role="group" aria-label="Avec quoi ?">' +
-      '<button type="button" class="seg-btn on" data-mode="code" aria-pressed="true">Code d\'un parent</button>' +
-      '<button type="button" class="seg-btn" data-mode="card" aria-pressed="false">Ma carte</button>' +
-    "</div>" +
-    '<div data-for="code"><label class="field-label" for="link-code">Code donné par ton parent (8 caractères)</label>' +
+    '<div class="seg link-mode" role="group" aria-label="Avec quoi ?">' + modeBtn("code", "Code d'un parent") + modeBtn("card", "Ma carte") + "</div>" +
+    '<div data-for="code"' + (scanned ? " hidden" : "") + '><label class="field-label" for="link-code">Code donné par ton parent (8 caractères)</label>' +
       '<input id="link-code" class="text-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : K7MP4QXR" /></div>' +
-    '<div data-for="card" hidden><label class="field-label" for="link-card">Code de ta carte (8 caractères)</label>' +
-      '<input id="link-card" class="text-input" type="text" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : B4WT9KHE" />' +
-      '<label class="field-label" for="link-pin">Ton code secret</label>' +
-      '<input id="link-pin" class="text-input" type="password" maxlength="40" autocomplete="off" /></div>' +
+    '<div data-for="card"' + (scanned ? "" : " hidden") + ">" +
+      (scanned ? '<p class="link-scanned">🪪 Carte scannée</p>' : "") +
+      '<div' + (scanned ? " hidden" : "") + '><label class="field-label" for="link-card">Code de ta carte (8 caractères)</label>' +
+      '<input id="link-card" class="text-input" type="text" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : B4WT9KHE" /></div>' +
+      '<div class="field-label">Ton code secret, c\'est…</div>' +
+      '<div class="seg link-pad" role="group" aria-label="Sorte de code">' +
+        '<button type="button" class="seg-btn" data-pad="emoji" aria-pressed="false">🐶 Des images</button>' +
+        '<button type="button" class="seg-btn" data-pad="digits" aria-pressed="false">🔢 Des chiffres</button>' +
+        '<button type="button" class="seg-btn" data-pad="mixed" aria-pressed="false">🔤 Des lettres et des chiffres</button>' +
+      "</div>" +
+      '<div class="pin-pad"></div></div>' +
     '<label class="check-row"><input type="checkbox" id="link-shared" /> <span>Poste partagé (école, CDI…)</span></label>' +
     '<div class="field-error" aria-live="polite"></div>' +
     '<div class="modal-actions"><button class="btn btn-ghost" data-act="no">Annuler</button>' +
     '<button class="btn btn-primary" data-act="yes">Relier</button></div>',
     function (m, close) {
-      var mode = "code", err = qs(m, ".field-error"), yes = /** @type {HTMLButtonElement} */ (qs(m, '[data-act="yes"]'));
+      var mode = scanned ? "card" : "code", err = qs(m, ".field-error"), yes = /** @type {HTMLButtonElement} */ (qs(m, '[data-act="yes"]'));
+      /** @type {PinPad | null} */
+      var pad = null;
       /** @param {string} id */
       var input = function (id) { return /** @type {HTMLInputElement} */ (qs(m, "#" + id)); };
+      if (card) input("link-card").value = card;
       each(m, "[data-who]", /** @param {HTMLElement} b */ function (b) {
         b.onclick = function () {
           Sound.tap();
@@ -82,17 +109,31 @@ export function showLinkDialog(after) {
           err.textContent = "";
         };
       });
+      // the kind of the child's code is not known before linking: the child picks its keypad
+      each(m, "[data-pad]", /** @param {HTMLElement} b */ function (b) {
+        b.onclick = function () {
+          Sound.tap();
+          each(m, "[data-pad]", /** @param {HTMLElement} x */ function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+          var holder = qs(m, ".pin-pad");
+          var kind = b.getAttribute("data-pad") || "mixed";
+          holder.innerHTML = keypadHtml(kind);
+          pad = bindKeypad(holder, kind, function () { err.textContent = ""; }, null);
+          err.textContent = "";
+        };
+      });
       qs(m, '[data-act="no"]').onclick = close;
       yes.onclick = function () {
         var fields = mode === "card"
-          ? { card: input("link-card").value.trim(), pin: input("link-pin").value }
+          ? { card: input("link-card").value.trim(), pin: pad ? pad.value() : "" }
           : { pairingCode: input("link-code").value.trim() };
-        if (mode === "card" ? !fields.card || !fields.pin : !fields.pairingCode) { err.textContent = "Tape le code."; return; }
+        if (mode === "card" && !fields.card) { err.textContent = "Tape le code de ta carte."; return; }
+        if (mode === "card" && !fields.pin) { err.textContent = "Tape ton code secret."; return; }
+        if (mode !== "card" && !fields.pairingCode) { err.textContent = "Tape le code."; return; }
         yes.disabled = true;
         err.textContent = "";
         Sync.pair(Object.assign(fields, { shared: input("link-shared").checked }), chosen || null).then(function (res) {
           yes.disabled = false;
-          if (!res.ok || !res.profileId) { err.textContent = res.error || ""; Sound.wrong(); return; }
+          if (!res.ok || !res.profileId) { err.textContent = res.error || ""; if (pad) pad.clear(); Sound.wrong(); return; }
           close();
           Sound.levelUp();
           var p = Engine.currentProfile();
@@ -100,62 +141,90 @@ export function showLinkDialog(after) {
           after(res.profileId);
         });
       };
-      input("link-code").focus();
+      if (!scanned) input("link-code").focus();
     });
 }
 
 /* ---------- the child's code: one keypad per kind (pictures at CP / CE1, digits, letters and digits) ---------- */
 
+/** @typedef {{ value: () => string, clear: () => void }} PinPad */
+
+/** Pictures expected: 2 or 3 for a known kind, 1 to 3 for "emoji" (a card: the kind is not known). @param {string} kind */
+function picturesOf(kind) { return kind === "emoji2" ? 2 : kind === "emoji3" || kind === "emoji" ? 3 : 0; }
+
+/** The keypad of a kind of code (PinKind, or "emoji"). @param {string} kind */
+function keypadHtml(kind) {
+  var size = picturesOf(kind);
+  var erase = '<div class="pin-erase"><button type="button" class="btn btn-ghost btn-small" data-act="erase">⌫ Effacer</button></div>';
+  if (size) {
+    return '<div class="pin-slots" aria-live="polite">' + Array(size + 1).join('<span class="pin-slot"></span>') + "</div>" +
+      '<div class="pin-grid">' + Sync.PIN_EMOJI.map(function (e) { return '<button type="button" class="pin-key" data-pin="' + E(e) + '" aria-label="' + E(e) + '">' + E(e) + "</button>"; }).join("") + "</div>" + erase;
+  }
+  if (kind === "digits") {
+    return '<div class="pin-slots pin-dots" aria-live="polite"></div><div class="pin-grid pin-digits">' +
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", ""].map(function (d) { return d ? '<button type="button" class="pin-key" data-pin="' + d + '">' + d + "</button>" : "<span></span>"; }).join("") + "</div>" + erase;
+  }
+  return '<label class="field-label" for="pin-text">Ton code (lettres et chiffres)</label><input id="pin-text" class="text-input" type="password" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" />';
+}
+
+/** Wires the keypad drawn by keypadHtml(kind) in node. onKey on each key; full() once a known number of pictures is
+    typed (null: never, the child presses a button). @param {HTMLElement} node @param {string} kind
+    @param {() => void} onKey @param {(() => void) | null} full @returns {PinPad} */
+function bindKeypad(node, kind, onKey, full) {
+  /** @type {string[]} */
+  var typed = [];
+  var size = picturesOf(kind), text = /** @type {HTMLInputElement | null} */ (node.querySelector("#pin-text"));
+  function draw() {
+    if (size) each(node, ".pin-slot", /** @param {HTMLElement} s @param {number} i */ function (s, i) { s.textContent = typed[i] || ""; s.classList.toggle("on", i < typed.length); });
+    else if (kind === "digits") qs(node, ".pin-dots").textContent = typed.map(function () { return "●"; }).join(" ");
+  }
+  var pad = {
+    value: function () { return text ? text.value.trim() : typed.join(""); },
+    clear: function () { typed = []; draw(); if (text) text.value = ""; }
+  };
+  each(node, ".pin-key", /** @param {HTMLElement} b */ function (b) {
+    b.onclick = function () {
+      if ((size && typed.length >= size) || typed.length >= 6) return;
+      Sound.tap(); onKey();
+      typed.push(b.getAttribute("data-pin") || "");
+      draw();
+      if (full && size && typed.length === size) full();
+    };
+  });
+  var erase = node.querySelector('[data-act="erase"]');
+  if (erase) /** @type {HTMLElement} */ (erase).onclick = function () { typed.pop(); draw(); };
+  if (text) text.focus();
+  return pad;
+}
+
 /** Type the code of a child on this device, then play. after(profileId) once unlocked.
     @param {DeviceChild} child @param {(profileId: string) => void} after */
 export function showPinDialog(child, after) {
-  var kind = child.pinKind, size = kind === "emoji2" ? 2 : kind === "emoji3" ? 3 : 0;
-  var keypad = size
-    ? '<div class="pin-slots" aria-live="polite">' + Array(size + 1).join('<span class="pin-slot"></span>') + "</div>" +
-      '<div class="pin-grid">' + Sync.PIN_EMOJI.map(function (e) { return '<button type="button" class="pin-key" data-pin="' + E(e) + '" aria-label="' + E(e) + '">' + E(e) + "</button>"; }).join("") + "</div>"
-    : kind === "digits"
-      ? '<div class="pin-slots pin-dots" aria-live="polite"></div><div class="pin-grid pin-digits">' +
-        ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", ""].map(function (d) { return d ? '<button type="button" class="pin-key" data-pin="' + d + '">' + d + "</button>" : "<span></span>"; }).join("") + "</div>"
-      : '<label class="field-label" for="pin-text">Ton code (lettres et chiffres)</label><input id="pin-text" class="text-input" type="password" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" />';
-  modal('<h3>' + E(child.avatar) + " " + E(child.pseudo) + '</h3><p class="field-help">Tape ton code secret pour jouer.</p>' + keypad +
+  var kind = child.pinKind, auto = kind === "emoji2" || kind === "emoji3";
+  modal('<h3>' + E(child.avatar) + " " + E(child.pseudo) + '</h3><p class="field-help">Tape ton code secret pour jouer.</p>' +
+    '<div class="pin-pad">' + keypadHtml(kind) + "</div>" +
     '<div class="field-error" aria-live="polite"></div>' +
-    '<div class="modal-actions"><button class="btn btn-ghost" data-act="erase">⌫ Effacer</button>' +
-    '<button class="btn btn-primary" data-act="yes"' + (size ? " hidden" : "") + '>Valider</button></div>' +
-    '<div class="modal-actions"><button class="btn btn-ghost" data-act="no">Annuler</button></div>',
+    '<div class="modal-actions"><button class="btn btn-ghost" data-act="no">Annuler</button>' +
+    '<button class="btn btn-primary" data-act="yes"' + (auto ? " hidden" : "") + '>Valider</button></div>',
     function (m, close) {
-      /** @type {string[]} */
-      var typed = [];
-      var err = qs(m, ".field-error"), text = /** @type {HTMLInputElement | null} */ (m.querySelector("#pin-text"));
-      var busy = false;
-      function draw() {
-        if (size) each(m, ".pin-slot", /** @param {HTMLElement} s @param {number} i */ function (s, i) { s.textContent = typed[i] || ""; s.classList.toggle("on", i < typed.length); });
-        else if (kind === "digits") qs(m, ".pin-dots").textContent = typed.map(function () { return "●"; }).join(" ");
-      }
+      var err = qs(m, ".field-error"), busy = false;
       function send() {
-        var pin = text ? text.value.trim() : typed.join("");
+        var pin = pad.value();
         if (!pin || busy) return;
         busy = true;
         Sync.unlock(child.id, pin).then(function (res) {
           busy = false;
           if (res.ok && res.profileId) { close(); Sound.levelUp(); after(res.profileId); return; }
-          typed = []; draw(); if (text) text.value = "";
+          pad.clear();
           err.textContent = res.error || ""; Sound.wrong();
           if (res.attemptsLeft === 0) close();
         });
       }
-      each(m, ".pin-key", /** @param {HTMLElement} b */ function (b) {
-        b.onclick = function () {
-          if (busy || (size && typed.length >= size) || typed.length >= 6) return;
-          Sound.tap(); err.textContent = "";
-          typed.push(b.getAttribute("data-pin") || "");
-          draw();
-          if (size && typed.length === size) send();
-        };
-      });
-      qs(m, '[data-act="erase"]').onclick = function () { typed.pop(); if (text) text.value = ""; draw(); };
+      var pad = bindKeypad(qs(m, ".pin-pad"), kind, function () { err.textContent = ""; }, send);
       qs(m, '[data-act="yes"]').onclick = send;
       qs(m, '[data-act="no"]').onclick = close;
-      if (text) { text.onkeydown = function (e) { if (e.key === "Enter") send(); }; text.focus(); }
+      var text = m.querySelector("#pin-text");
+      if (text) /** @type {HTMLElement} */ (text).onkeydown = function (e) { if (e.key === "Enter") send(); };
     });
 }
 

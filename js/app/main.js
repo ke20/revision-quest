@@ -1,9 +1,10 @@
 // @ts-check
 /* Révision Quest — Entry point: boot, fatal error screens, window.App (used by the tests). */
 import { S } from "./state.js";
-import { openPack, showCatalog } from "./screens/catalog.js";
+import { openPack, resetCatalogFilters, showCatalog } from "./screens/catalog.js";
 import { Confetti } from "./ui/confetti.js";
 import { showHome } from "./screens/home.js";
+import { showLinkDialog, takeCardSecret } from "./screens/link.js";
 import { showMap } from "./screens/map.js";
 import { goRoute, parseRoute, rerender } from "./nav.js";
 import { pauseGuard, showPause } from "./screens/play.js";
@@ -55,13 +56,14 @@ export function boot() {
     if (rerender) rerender();
   });
   document.addEventListener("pointerdown", function once() { Sound.unlock(); document.removeEventListener("pointerdown", once); });
-  var shared = takeSharedCode(), course = takeCourseCode();
+  var shared = takeSharedCode(), course = takeCourseCode(), card = takeCardSecret();
   var start = parseRoute();
   if (start && Engine.currentProfile() && !pauseGuard()) goRoute(start); else showHome();
   if (shared) importShared(shared);
   if (course) importCourse(course);
   // served by a Révision Quest server: the linking button appears and the linked player syncs (js/core/sync.js)
   Sync.detect().then(function (available) {
+    if (card !== null) openCard(card, available);
     if (!available) return;
     if (rerender && !Engine.session && !openModals.length) rerender();
     // where the code is asked: after 10 min without a write the session ends, here as on the server
@@ -72,7 +74,17 @@ export function boot() {
   window.addEventListener("hashchange", function () {
     var c = takeSharedCode(); if (c) importShared(c);
     var k = takeCourseCode(); if (k) importCourse(k);
+    var secret = takeCardSecret(); if (secret !== null) openCard(secret, Sync.available());
   });
+}
+
+/** The QR code of a child's login card (#carte=<secret>): linking, with only the child's code left to type.
+    @param {string} secret "" for a damaged link @param {boolean} available */
+function openCard(secret, available) {
+  if (!available) { toast("🪪 Le serveur ne répond pas : scanne à nouveau ta carte plus tard."); return; }
+  if (Engine.session) { toast("Termine ton monde, puis scanne à nouveau ta carte."); return; }
+  if (!secret) { toast("🪪 Ce QR code est abîmé : tape le code de ta carte dans « Relier à un compte parent »."); return; }
+  showLinkDialog(function () { resetCatalogFilters(); showHome(); }, secret);
 }
 
 /** The current player is locked on this device: back to the players, where it types its code. */

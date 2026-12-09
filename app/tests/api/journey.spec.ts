@@ -1,6 +1,7 @@
 // Le parcours d'un parent contre la vraie API : lien de connexion reçu par e-mail (Mailpit), confidentialité, profil
-// d'un enfant, suivi vide, déconnexion. Le compte créé est supprimé à la fin.
-import { expect, test, type Page } from "@playwright/test";
+// d'un enfant, suivi vide, code et carte de l'enfant, appareil relié avec la carte, déconnexion. Le compte créé est
+// supprimé à la fin.
+import { expect, request, test, type Page } from "@playwright/test";
 
 const MAILPIT = "https://mail.revision-quest.localhost";
 
@@ -47,6 +48,28 @@ test("a parent signs in by e-mail, accepts the privacy policy, creates a child a
   await expect(page.getByRole("heading", { name: "Léo" })).toBeVisible();
   await expect(page.getByText("Rien encore.")).toBeVisible();
   await expect(page.getByText("Aucune erreur enregistrée.")).toBeVisible();
+
+  // son code (CM2 : des chiffres), sa carte, puis un appareil relié avec la carte et le code, comme le jeu
+  await page.getByRole("link", { name: "Choisir son code" }).click();
+  for (const d of "4071") await page.locator(".pin-key", { hasText: d }).click();
+  await page.getByRole("button", { name: "Enregistrer le code" }).click();
+  await page.getByRole("button", { name: "Créer la carte" }).click();
+  const code = (await page.locator(".lc-code").first().textContent()) ?? "";
+  expect(code).toMatch(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+  await expect(page.locator(".lc-qr path").first()).toHaveAttribute("d", /^M/);
+  const device = await request.newContext({ baseURL: "https://revision-quest.localhost", ignoreHTTPSErrors: true });
+  const paired = await device.post("/api/devices/pairings", { data: { card: code.toLowerCase(), pin: "4071", label: "Tablette du salon" }, headers: { Origin: "https://revision-quest.localhost" } });
+  expect(paired.status()).toBe(201);
+  await device.dispose();
+  await page.goBack();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Léo" })).toBeVisible();
+  await expect(page.locator(".devices li")).toContainText("Tablette du salon");
+  await page.getByRole("button", { name: "Créer un code" }).click();
+  await expect(page.locator(".pairing-code")).toHaveText(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+  await page.locator(".devices li").getByRole("button", { name: "Retirer" }).click();
+  await page.locator(".devices li").getByRole("button", { name: "Retirer" }).click();
+  await expect(page.getByText("Aucun appareil relié pour l'instant.")).toBeVisible();
 
   // le même lien ne marche qu'une fois : retour à la connexion, avec un message
   await page.goto(link);

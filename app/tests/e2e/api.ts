@@ -36,6 +36,8 @@ export interface ApiState {
   progress: Record<string, S["ChildProgress"]>;
   /** Les erreurs plus anciennes, rendues par `before`. */
   older: Record<string, S["MistakeEvent"][]>;
+  /** Les appareils reliés, par enfant. */
+  devices: Record<string, S["Device"][]>;
   requests: { method: string; path: string; body: unknown }[];
 }
 
@@ -45,7 +47,7 @@ const problem = (status: number, type = "about:blank", extra: object = {}) => ({
 
 /** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
 export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
-  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, requests: [], ...init };
+  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, devices: {}, requests: [], ...init };
   await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname.slice("/api".length);
@@ -80,6 +82,38 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
         const before = new URL(req.url()).searchParams.get("before");
         return json(route, 200, before ? { ...p, mistakes: (state.older[id] ?? []).filter((m) => m.at < before) } : p);
       }
+      case "GET /children/{id}/devices": return json(route, 200, state.devices[id] ?? []);
+      case "PUT /children/{id}/pin": {
+        if (body.pin === "1234") return json(route, 400, problem(400, "/problems/validation", { violations: [{ field: "pin", message: "Ce code est trop facile à deviner (une suite)." }] }));
+        state.children = state.children.map((c) => (c.id === id ? { ...c, hasPin: true } : c));
+        const p = state.progress[id];
+        if (p) state.progress[id] = { ...p, child: { ...p.child, hasPin: true } };
+        return json(route, 204);
+      }
+      case "POST /children/{id}/login-card": {
+        if (!state.children.find((c) => c.id === id)?.hasPin) return json(route, 409, problem(409, "/problems/pin-not-set"));
+        const card: S["LoginCard"] = { secret: "Zx8_kP3-mQ7vT2nW9yB4cD6fH1jL5sR0", code: "B4WT9KHE", createdAt: "2026-12-09T10:00:00Z" };
+        return json(route, 201, card);
+      }
+      case "DELETE /children/{id}/login-card": return json(route, 204);
+      case "POST /children/{id}/pairing-codes": {
+        const code: S["PairingCode"] = { code: "K7MP4QXR", expiresAt: new Date(Date.now() + 600000).toISOString() };
+        return json(route, 201, code);
+      }
+      case "PATCH /devices/{id}": {
+        for (const [childId, list] of Object.entries(state.devices)) {
+          const d = list.find((x) => x.id === id);
+          if (d) {
+            const renamed = { ...d, label: body.label };
+            state.devices[childId] = list.map((x) => (x.id === id ? renamed : x));
+            return json(route, 200, renamed);
+          }
+        }
+        return json(route, 404, problem(404));
+      }
+      case "DELETE /devices/{id}":
+        for (const childId of Object.keys(state.devices)) state.devices[childId] = (state.devices[childId] ?? []).filter((x) => x.id !== id);
+        return json(route, 204);
     }
     expect.soft(key, "appel non simulé").toBe("(aucun)");
     return json(route, 500, problem(500));

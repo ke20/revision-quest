@@ -21,6 +21,9 @@ qa:app`, `app:watch`, `app:e2e`, `app:e2e:api`).
 - Les chapitres se lisent comme dans le jeu (`/packs/catalog.js`, `/packs/<chemin>.js`) : leur texte s'affiche en
   texte (`plainText()`, interpolation de Vue), jamais par `v-html` (interdit par ESLint).
 - CSP dans `index.html` : scripts, styles et appels du même site seulement, aucun style ni script inline.
+- Le QR code de la carte de connexion se dessine avec la bibliothèque du jeu (`/js/vendor/qrcodegen.js`, chargée
+  comme script par `src/qr.ts`). Le secret de la carte n'est rendu qu'à sa création : il reste en mémoire, jamais
+  stocké. Impression : `@media print` dans `src/styles.css` (`.no-print`).
 - Charte du jeu (Fredoka, violet), plus sobre : pas de décor ni d'animation. Rien ne déborde sur un téléphone.
 - Textes en français, vouvoiement pour l'adulte.
 

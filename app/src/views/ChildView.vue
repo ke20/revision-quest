@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef } from "vue";
 import { api, apiError, call, errorMessage, type ChildProgress, type MistakeEvent } from "../api/client";
+import ChildAccess from "../components/ChildAccess.vue";
 import { chapterOf, exerciseOf, inPackOrder, loadCatalog, loadPack, worldTitle, type Catalog, type Pack } from "../catalog";
 import { LEVEL_LABELS } from "../levels";
 import { byChapter, dateTime, duration, lastDays, shortDay, stars, todayInParis } from "../progress";
@@ -80,6 +81,10 @@ async function showMore(): Promise<void> {
       </div>
       <RouterLink :to="{ name: 'child-edit', params: { id: progress.child.id } }" class="btn ghost small">Modifier</RouterLink>
     </header>
+    <p v-if="!chapters.length && !progress.playTime.length" class="note info">
+      Pour suivre {{ progress.child.pseudo }}, reliez l'appareil où il joue :
+      <RouterLink :to="{ hash: '#appareils' }">relier un appareil</RouterLink>.
+    </p>
 
     <div class="stats">
       <div class="stat"><b>{{ duration(weekSeconds) }}</b><span>de jeu ces 7 derniers jours</span></div>
@@ -133,5 +138,7 @@ async function showMore(): Promise<void> {
       </ul>
       <button v-if="moreMistakes" type="button" class="btn ghost" :disabled="loadingMore" @click="showMore">{{ loadingMore ? "Chargement…" : "Voir les erreurs plus anciennes" }}</button>
     </section>
+
+    <ChildAccess :child="progress.child" />
   </template>
 </template>
