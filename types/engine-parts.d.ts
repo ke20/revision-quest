@@ -7,7 +7,7 @@ type EnginePlayKeys = "startWorld" | "resumeWorld" | "currentExercise" | "useHin
   "resetPauseCount" | "PAUSE_MS" | "pauseEndsAt" | "startPause";
 /** Members of EngineApi added by js/core/engine/api/profiles.js. */
 type EngineProfileKeys = "COMFORT" | "comfortDefaults" | "settings" | "setSettings" | "reset" | "resetPack" | "currentProfile" |
-  "profiles" | "profileSummary" | "validateName" | "createProfile" | "selectProfile" | "deleteProfile" | "leaderboard";
+  "profiles" | "profileSummary" | "validateName" | "createProfile" | "selectProfile" | "deleteProfile" | "leaveProfile" | "leaderboard";
 /** Members of EngineApi added by js/core/engine/api/share.js. */
 type EngineShareKeys = "exportProfile" | "parseImport" | "shareCode" | "parseShareCode" | "importProfile";
 /** Members of EngineApi added by js/core/engine/api/sync.js. */

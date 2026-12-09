@@ -17,8 +17,11 @@
 		-Server
 	}
 
-	# L'API : Symfony
+	# L'API : Symfony. Corps limité : post_max_size de PHP ne couvre pas PUT (sauvegarde de 256 Ko au plus)
 	handle /api/* {
+		request_body {
+			max_size 1MB
+		}
 		root * /app/public
 		php_server
 	}

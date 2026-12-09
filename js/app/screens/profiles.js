@@ -15,10 +15,11 @@ export function showProfiles() {
   leavePack();
   route(Engine.currentProfile() ? "joueurs" : ""); // no player yet: the start screen, not a page to come back to
   var me = Engine.currentProfile();
-  setNav(me ? showHome : null, showProfiles);
-  var list = Engine.profiles().map(Engine.profileSummary);
   /** @param {string} id */
   var locked = function (id) { var c = deviceChildOf(id); return !!c && !c.unlocked; };
+  var back = !!me && !locked(me.id); // a locked player goes home only with its code
+  setNav(back ? showHome : null, showProfiles);
+  var list = Engine.profiles().map(Engine.profileSummary);
   var absent = absentChildren();
   var cards = list.map(function (p) {
     return '<div class="profile-row' + (p.current ? " current" : "") + '">' +
@@ -36,7 +37,7 @@ export function showProfiles() {
       "</button></div>";
   }).join("");
   var node = h('<section class="screen profiles">' +
-    '<header class="screen-head">' + (me ? '<button class="btn-icon" data-act="back" aria-label="Retour">←</button>' : "") +
+    '<header class="screen-head">' + (back ? '<button class="btn-icon" data-act="back" aria-label="Retour">←</button>' : "") +
     "<h2>👋 Qui joue ?</h2><span class=\"head-right\"></span></header>" +
     (list.length || absent.length ? '<p class="screen-help">Touche ton nom pour jouer.</p><div class="profile-list">' + cards + "</div>"
       : '<div class="card empty-card"><div class="logo">' + E(APP_ICON) + '</div><h3>Bienvenue dans ' + E(APP_NAME) + ' !</h3><p>Crée ton joueur pour commencer.</p></div>') +

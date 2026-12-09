@@ -36,6 +36,12 @@
     return true;
   }
 
+  function leave() {
+    E.db.currentId = null;
+    E.state = E.guestState = defaultState();
+    E.session = null;
+  }
+
   /** @param {Profile} p @param {string} [id] @returns {ProfileSummary} */
   function summary(p, id) {
     var li = levelInfo(p.state.xp);
@@ -124,7 +130,13 @@
       E.db.deleted = E.db.deleted || {};
       if (SAFE_ID.test(id)) E.db.deleted[id] = Date.now(); // tombstone: other tabs drop this player too
       E.db.deleted = normalizeDeleted(E.db.deleted);
-      if (E.db.currentId === id) { E.db.currentId = null; E.state = E.guestState = defaultState(); E.session = null; }
+      if (E.db.currentId === id) leave();
+      save();
+    },
+
+    /** No current player any more (a locked player kept on a shared post): back to the players. */
+    leaveProfile: function () {
+      leave();
       save();
     },
 

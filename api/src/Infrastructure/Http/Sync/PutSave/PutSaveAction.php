@@ -31,6 +31,9 @@ use Symfony\Component\Routing\Requirement\Requirement;
 #[AsController]
 final readonly class PutSaveAction
 {
+    /** Le corps : la sauvegarde (SaveData::MAX_BYTES) et son enveloppe JSON (baseVersion, espaces). */
+    public const int MAX_BODY_BYTES = SaveData::MAX_BYTES + 1024;
+
     public function __construct(
         private CommandBus $commandBus,
         private ContractSchema $schema,
@@ -44,6 +47,9 @@ final readonly class PutSaveAction
     {
         $key = DeviceCookie::requiredKey($request);
         RateLimit::consume($this->limiter->create(RateLimit::deviceChildKey($key->value, $childId->value)));
+        if (\strlen($request->getContent()) > self::MAX_BODY_BYTES) {
+            return Problem::response(413);
+        }
 
         // relu en objets : le Payload l'a décodée en tableaux, où un objet vide deviendrait une liste
         $body = json_decode($request->getContent(), false, flags: \JSON_THROW_ON_ERROR);

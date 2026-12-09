@@ -27,8 +27,6 @@ sync:
           application/problem+json:
             schema:
               $ref: ../schemas/problem.yaml#/Problem
-      '415':
-        $ref: ../responses/problems.yaml#/UnsupportedMediaType
       '429':
         $ref: ../responses/problems.yaml#/TooManyRequests
   put:
@@ -37,7 +35,8 @@ sync:
     summary: Écrire la copie fusionnée par le jeu
     description: |
       Écrit seulement si `baseVersion` est la version actuelle. Sinon 409 avec la copie actuelle : le jeu la fusionne
-      avec la sienne (mergeProfile) et renvoie avec la nouvelle `baseVersion`. Taille maximale du corps : 256 Ko.
+      avec la sienne (mergeProfile) et renvoie avec la nouvelle `baseVersion`. `data` fait au plus 256 Ko une fois
+      encodée en JSON, le corps au plus 1 Ko de plus (413 au-delà).
       `data` est vérifiée contre `ProfileSave` (400 avec `violations`, champs nommés `data.state.xp`…).
 
       Seulement pour un enfant relié et déverrouillé. Une écriture prolonge le déverrouillage de 10 minutes et

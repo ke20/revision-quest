@@ -65,7 +65,7 @@ export function boot() {
     if (!available) return;
     if (rerender && !Engine.session && !openModals.length) rerender();
     // where the code is asked: after 10 min without a write the session ends, here as on the server
-    setInterval(function () { if (!Engine.session && Sync.checkExpiry()) lockedOut(); }, 30000);
+    setInterval(function () { if (!Engine.session) Sync.checkExpiry(); }, 30000); // « locked » → lockedOut below
   });
   Sync.onStatus(function (status) { if (status === "locked" && !Engine.session) lockedOut(); });
   // a link opened while the game is already open in this tab

@@ -239,7 +239,11 @@ type SyncStatus = "off" | "syncing" | "ok" | "pending" | "offline" | "locked" | 
 interface SyncLink {
   childId: string;
   version: number;
+  /** Saved here since the last write the server took: never wiped before it is sent. */
+  dirty?: boolean;
 }
+/** « Terminer ma session » (locked here even offline): ended; kept (shared post, the copy could not be sent and stays, locked). */
+type SyncEndResult = "ended" | "kept";
 /** A parent's code, or the child's card (QR secret or short code) with the child's code. */
 interface SyncPairing {
   pairingCode?: string;
@@ -299,7 +303,7 @@ interface SyncApi {
   /** The local player linked to this child, or null. */
   playerOf(childId: string): string | null;
   unlock(childId: string, pin: string): Promise<SyncPairResult>;
-  endSession(): Promise<void>;
+  endSession(): Promise<SyncEndResult>;
   removeChild(profileId: string): Promise<boolean>;
   forgetDevice(): Promise<boolean>;
   /** Minutes before the current player is locked (null: no code asked here). */
@@ -313,4 +317,5 @@ interface SyncApi {
   /** Events waiting to be sent for this player. */
   pendingEvents(profileId: string): number;
   _reset(): void;
+  _keepAlive(): void;
 }

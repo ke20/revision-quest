@@ -59,6 +59,8 @@ function load(opts = {}) {
     btoa: (s) => Buffer.from(s, "binary").toString("base64"),
     atob: (s) => Buffer.from(s, "base64").toString("binary"),
     setTimeout, clearTimeout, CompressionStream, DecompressionStream,
+    // an interval never keeps the test process alive
+    setInterval: (fn, ms) => { const t = setInterval(fn, ms); t.unref(); return t; }, clearInterval,
     localStorage: ls,
     location: { pathname: opts.pathname || "/", protocol: opts.protocol || "http:", search: opts.search || "" },
     addEventListener: (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); },

@@ -5,7 +5,7 @@ import { openPack, showCatalog } from "./catalog.js";
 import { season } from "../ui/comfort.js";
 import { route, setNav } from "../nav.js";
 import { pauseGuard } from "./play.js";
-import { sessionHtml, syncChipHtml } from "./link.js";
+import { deviceChildOf, sessionHtml, syncChipHtml } from "./link.js";
 import { showLeaderboard, showProfiles } from "./profiles.js";
 import { showSavePanel } from "./save.js";
 import { showSettings } from "./settings.js";
@@ -85,7 +85,8 @@ export function dailyHtml() {
 
 export function showHome() {
   var me = Engine.currentProfile();
-  if (!me) return showProfiles();
+  var child = me ? deviceChildOf(me.id) : null;
+  if (!me || (child && !child.unlocked)) return showProfiles(); // a locked player types its code first
   if (pauseGuard()) return;
   leavePack();
   route("");
@@ -153,7 +154,10 @@ export function showHome() {
   on(node, "save", function () { Sound.tap(); showSavePanel(showHome); });
   on(node, "endsession", function () {
     Sound.tap();
-    Sync.endSession().then(function () { showProfiles(); toast("🚪 Session terminée. À bientôt !"); });
+    Sync.endSession().then(function (res) {
+      showProfiles();
+      toast(res === "kept" ? "🚪 Session terminée. Ta progression n'a pas pu être envoyée : elle reste ici jusqu'à ton prochain code." : "🚪 Session terminée. À bientôt !");
+    });
   });
   show(node);
 }

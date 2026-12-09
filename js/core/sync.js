@@ -21,14 +21,18 @@
   var API = "/api";
   /** A save schedules a sync this long after (several saves in a row: one sync). */
   var DEBOUNCE_MS = 5000;
-  /** Automatic syncs of a player at most this often (the server allows 30 requests / 15 min). */
-  var MIN_GAP_MS = 60000;
+  /** Automatic syncs of a player at most this often. A sync is a GET and a PUT (up to 3 PUT after a 409) on the same
+      limit (30 requests / 15 min per device and child): this gap leaves room for the syncs asked at once (linking,
+      code typed, end of session). */
+  var MIN_GAP_MS = 120000;
   /** During a world, the sync waits and tries again this long after. */
   var RETRY_MS = 15000;
   /** Writes in a row after a 409 (another device writing at the same time). */
   var MAX_TRIES = 3;
   /** An unlock lasts this long without a write (same as the server, DeviceChild::UNLOCK_DURATION). */
   var UNLOCK_MS = 10 * 60 * 1000;
+  /** During a world, the copy is written when the unlock has less than this left: a long world keeps it. */
+  var KEEP_ALIVE_MS = 3 * 60 * 1000;
   /** @type {Record<string, number>} child id → end of its unlock as seen here (only where the code is asked) */
   var unlockedUntil = {};
   /** @type {DeviceChild[] | null} the children of this device, as the server last listed them */
@@ -41,6 +45,10 @@
   var listeners = [];
   /** @type {ReturnType<typeof setTimeout> | null} */
   var timer = null;
+  /** The player the timer syncs. @type {string | null} */
+  var timerId = null;
+  /** @type {Record<string, number>} profile id → saves since this page opened (a write only cleans what it sent) */
+  var edits = {};
   /** Saves made by the sync itself (merge, identity) schedule nothing. */
   var applying = false;
   /** @type {Record<string, number>} profile id → time of its last sync */
@@ -60,7 +68,7 @@
         Object.keys(raw.links).forEach(function (id) {
           var l = raw.links[id];
           if (l && typeof l.childId === "string" && /^[0-9a-f-]{36}$/.test(l.childId)) {
-            out[id] = { childId: l.childId, version: typeof l.version === "number" && l.version >= 0 ? Math.floor(l.version) : 0 };
+            out[id] = { childId: l.childId, version: typeof l.version === "number" && l.version >= 0 ? Math.floor(l.version) : 0, dirty: l.dirty === true };
           }
         });
       }
@@ -81,12 +89,16 @@
     var links = readLinks();
     return Object.prototype.hasOwnProperty.call(links, id) ? links[id] : null;
   }
-  /** @param {string} id @param {SyncLink | null} link */
+  /** A link removed takes the player's waiting events with it: they belong to that child only.
+      @param {string} id @param {SyncLink | null} link */
   function setLink(id, link) {
     var links = readLinks();
     if (link) links[id] = link; else delete links[id];
     writeLinks(links);
+    if (!link) setEvents(id, []);
   }
+  /** @param {string} id */
+  function hasPlayer(id) { return Engine.profiles().some(function (p) { return p.id === id; }); }
 
   /** @param {SyncStatus} next */
   function setStatus(next) {
@@ -134,22 +146,41 @@
   function start() {
     if (started) return;
     started = true;
-    Engine.onSave(function () { if (!applying) schedule(DEBOUNCE_MS); });
+    Engine.onSave(function () {
+      if (applying) return;
+      var me = Engine.currentProfile();
+      if (me) markDirty(me.id);
+      schedule(DEBOUNCE_MS);
+    });
     window.addEventListener("online", function () { syncCurrent(true); });
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") syncCurrent(false); });
+    setInterval(keepAlive, 60000);
     refreshDevice().then(function () { syncCurrent(true); });
   }
 
-  /** @param {number} delay */
-  function schedule(delay) {
-    var me = Engine.currentProfile();
-    if (!available || !me || !linkOf(me.id)) return;
+  /** A save of a linked player not yet on the server: its copy is never wiped before it is sent. @param {string} id */
+  function markDirty(id) {
+    var link = linkOf(id);
+    if (!link) return;
+    edits[id] = (edits[id] || 0) + 1;
+    if (!link.dirty) setLink(id, Object.assign({}, link, { dirty: true }));
+  }
+
+  /** Sync a player later (the current one by default). A sync waiting for another player goes first: switching
+      player never drops it. @param {number} delay @param {string} [profileId] */
+  function schedule(delay, profileId) {
+    var me = Engine.currentProfile(), id = profileId || (me ? me.id : null);
+    if (timer && timerId && timerId !== id) { clearTimeout(timer); timer = null; sync(timerId); }
+    if (!available || !id || !linkOf(id)) return;
     setStatus("pending");
     if (timer) clearTimeout(timer);
+    timerId = id;
     timer = setTimeout(function () {
-      timer = null;
-      if (Engine.session) { schedule(RETRY_MS); return; } // never during a world
-      syncCurrent(false);
+      var target = /** @type {string} */ (timerId);
+      timer = null; timerId = null;
+      var cur = Engine.currentProfile();
+      if (Engine.session && cur && cur.id === target) { schedule(RETRY_MS, target); return; } // never during a world
+      syncPlayer(target, false);
     }, delay);
   }
 
@@ -157,15 +188,33 @@
   function syncCurrent(force) {
     var me = Engine.currentProfile();
     if (!available || !me || !linkOf(me.id)) { setStatus("off"); return Promise.resolve(); }
-    if (!force && Date.now() - (lastSync[me.id] || 0) < MIN_GAP_MS) { schedule(MIN_GAP_MS - (Date.now() - (lastSync[me.id] || 0))); return Promise.resolve(); }
-    return sync(me.id);
+    return syncPlayer(me.id, force);
+  }
+
+  /** @param {string} id @param {boolean} force */
+  function syncPlayer(id, force) {
+    var since = Date.now() - (lastSync[id] || 0);
+    if (!force && since < MIN_GAP_MS) { schedule(MIN_GAP_MS - since, id); return Promise.resolve(); }
+    return sync(id);
+  }
+
+  /** During a long world where the code is asked: write the copy before the unlock ends (each write extends it), so
+      the child playing is not locked out in the middle. No merge here: a 409 waits for the end of the world. */
+  function keepAlive() {
+    var me = Engine.currentProfile(), link = me ? linkOf(me.id) : null;
+    // nothing saved since the last write (a world left open): the unlock ends, as on the server
+    if (!available || !Engine.session || !me || !link || !link.dirty || running[me.id] || !unlockedUntil[link.childId]) return;
+    if (unlockedUntil[link.childId] - Date.now() > KEEP_ALIVE_MS) return;
+    var id = me.id;
+    running[id] = true;
+    write(id, link.childId, link.version, MAX_TRIES).then(function () { running[id] = false; }, function () { running[id] = false; });
   }
 
   /** Read the server's copy, merge it, write the result if it differs. @param {string} id @returns {Promise<void>} */
   function sync(id) {
     var link = linkOf(id);
     if (!available || !link || running[id]) return Promise.resolve();
-    if (!Engine.profiles().some(function (p) { return p.id === id; })) { setLink(id, null); return Promise.resolve(); }
+    if (!hasPlayer(id)) { setLink(id, null); return Promise.resolve(); }
     if (Engine.session && Engine.currentProfile() && /** @type {Profile} */ (Engine.currentProfile()).id === id) { schedule(RETRY_MS); return Promise.resolve(); }
     running[id] = true;
     lastSync[id] = Date.now();
@@ -175,11 +224,11 @@
       if (r.status === 0) { setStatus("offline"); return; }
       if (r.status === 401) { forgetAll(); return; }
       if (r.status === 403) return refused(id, childId);
-      if (r.status === 429) { setStatus("pending"); return; }
+      if (r.status === 429) { schedule(MIN_GAP_MS, id); return; }
       if (r.status !== 200 && r.status !== 204) { setStatus("error"); return; }
       var remote = r.status === 200 && r.body && typeof r.body.version === "number" ? r.body : null;
-      if (remote && !merge(id, remote)) { schedule(RETRY_MS); return; }
-      if (remote && Engine.sameCopy(id, remote.data)) { saveVersion(id, remote.version); setStatus("ok"); return; }
+      if (remote && !merge(id, remote)) { schedule(RETRY_MS, id); return; }
+      if (remote && Engine.sameCopy(id, remote.data)) { saveVersion(id, remote.version, true); setStatus("ok"); return; }
       return write(id, childId, remote ? remote.version : 0, 1);
     }).then(function () {
       return status === "ok" ? flush(id, childId) : undefined;
@@ -195,32 +244,34 @@
     return ok;
   }
 
-  /** @param {string} id @param {number} version */
-  function saveVersion(id, version) {
+  /** @param {string} id @param {number} version @param {boolean} [clean] the server has this player's copy */
+  function saveVersion(id, version, clean) {
     var link = linkOf(id);
-    if (link) setLink(id, { childId: link.childId, version: version });
+    if (link) setLink(id, { childId: link.childId, version: version, dirty: clean ? false : link.dirty });
   }
 
   /** @param {string} id @param {string} childId @param {number} base @param {number} tries @returns {Promise<void>} */
   function write(id, childId, base, tries) {
-    var data = Engine.saveCopy(id);
+    var data = Engine.saveCopy(id), seen = edits[id] || 0;
     if (!data) return Promise.resolve();
     return request("PUT", "/sync/" + childId, { baseVersion: base, data: data }).then(function (r) {
       if (r.status === 200 && r.body && typeof r.body.version === "number") {
-        saveVersion(id, r.body.version);
+        saveVersion(id, r.body.version, (edits[id] || 0) === seen); // a save during the request is still to send
         if (unlockedUntil[childId]) unlockedUntil[childId] = Date.now() + UNLOCK_MS; // each write extends the unlock
         setStatus("ok");
         return;
       }
       if (r.status === 409 && r.body && r.body.current && typeof r.body.current.version === "number" && tries < MAX_TRIES) {
-        if (!merge(id, r.body.current)) { schedule(RETRY_MS); return; }
+        if (!merge(id, r.body.current)) { schedule(RETRY_MS, id); return; }
         saveVersion(id, r.body.current.version);
         return write(id, childId, r.body.current.version, tries + 1);
       }
       if (r.status === 0) { setStatus("offline"); return; }
       if (r.status === 401) { forgetAll(); return; }
       if (r.status === 403) return refused(id, childId);
-      setStatus(r.status === 429 || r.status === 409 ? "pending" : "error");
+      if (r.status === 429) { schedule(MIN_GAP_MS, id); return; }
+      if (r.status === 409) { schedule(RETRY_MS, id); return; }
+      setStatus("error");
     });
   }
 
@@ -230,26 +281,28 @@
     return request("GET", "/devices/me/children").then(function (r) {
       if (r.status === 401) { forgetAll(); return; }
       var linked = r.status === 200 && Array.isArray(r.body) && r.body.some(function (/** @type {any} */ c) { return c && c.id === childId; });
-      if (r.status === 200 && !linked) { setLink(id, null); setStatus("unlinked"); return; }
-      setStatus(linked ? "locked" : "error");
+      var cur = Engine.currentProfile(), current = !!cur && cur.id === id;
+      if (r.status === 200 && !linked) { setLink(id, null); setStatus(current ? "unlinked" : "off"); return; }
+      // another player (switched, or synced before an unlock): its lock is not the current player's
+      setStatus(!linked ? "error" : current ? "locked" : "off");
     });
   }
 
   /** The device key is unknown to the server (device removed, cookie lost): every link of this browser is gone. */
   function forgetAll() {
     var store = readStore();
-    if (store.shared) wipe(Object.keys(store.links));
+    if (store.shared) wipe(Object.keys(store.links), true); // nothing can be sent any more
     writeLinks({}, { paired: false, shared: false });
+    clearEvents();
     setStatus("unlinked");
   }
 
   /** The local player for this child: the one already linked to it, else the chosen one, else a new one.
       @param {any} child @param {string | null} profileId @returns {string | null} */
   function playerFor(child, profileId) {
-    var links = readLinks();
-    var known = Object.keys(links).filter(function (id) { return links[id].childId === child.id && Engine.profiles().some(function (p) { return p.id === id; }); })[0];
+    var known = playerOf(child.id);
     if (known) return known;
-    if (profileId && Engine.profiles().some(function (p) { return p.id === profileId; })) return profileId;
+    if (profileId && hasPlayer(profileId)) return profileId;
     var name = String(child.pseudo || "Joueur"), created = null;
     for (var n = 1; n <= 50 && !created; n++) {
       var res = Engine.createProfile(n === 1 ? name : name.slice(0, 15) + " (" + n + ")", String(child.avatar || ""), false);
@@ -272,7 +325,10 @@
         quietly(function () {
           id = playerFor(child, profileId);
           if (!id) return;
-          setLink(id, { childId: child.id, version: 0 });
+          var old = linkOf(id);
+          if (old && old.childId !== child.id) setEvents(id, []); // the events of another child never follow
+          // dirty until the first write the server takes: a copy never sent is not wiped
+          setLink(id, { childId: child.id, version: old && old.childId === child.id ? old.version : 0, dirty: true });
           writeLinks(readLinks(), { paired: true, shared: r.body.shared === true });
           unlockedUntil[child.id] = Date.now() + UNLOCK_MS;
           Engine.setIdentity(id, child.pseudo, child.avatar, child.level);
@@ -285,7 +341,7 @@
         return sync(linked).then(function () { return { ok: true, profileId: linked }; });
       }
       if (r.status === 403 && r.body && typeof r.body.attemptsLeft === "number") {
-        return { ok: false, error: r.body.attemptsLeft > 0 ? "Code faux. Encore " + r.body.attemptsLeft + " essai" + (r.body.attemptsLeft > 1 ? "s" : "") + "." : "Code faux trop de fois : la carte est désactivée. Demande une nouvelle carte à un parent.", attemptsLeft: r.body.attemptsLeft };
+        return { ok: false, error: r.body.attemptsLeft > 0 ? wrongCode(r.body.attemptsLeft) : "Code faux trop de fois : la carte est désactivée. Demande une nouvelle carte à un parent.", attemptsLeft: r.body.attemptsLeft };
       }
       if (r.status === 404) return { ok: false, error: "Code inconnu, expiré ou déjà utilisé. Demande un nouveau code." };
       if (r.status === 400) return { ok: false, error: "Le code est mal tapé : vérifie-le." };
@@ -295,18 +351,27 @@
     });
   }
 
-  /** Delete the local copies of these players (shared post: the server stays the reference). @param {string[]} ids */
-  function wipe(ids) {
-    quietly(function () { ids.forEach(function (id) { if (Engine.profiles().some(function (p) { return p.id === id; })) Engine.deleteProfile(id); }); });
+  /** Delete the local copies of these players (shared post: the server stays the reference). A copy with changes the
+      server does not have stays, locked, until the child types its code again; force: deleted anyway (the server will
+      never take it). @param {string[]} ids @param {boolean} [force] @returns {string[]} the players kept */
+  function wipe(ids, force) {
     var links = readLinks();
-    ids.forEach(function (id) { delete links[id]; setEvents(id, []); });
+    var kept = ids.filter(function (id) { return !force && links[id] && links[id].dirty && hasPlayer(id); });
+    var gone = ids.filter(function (id) { return kept.indexOf(id) === -1; });
+    quietly(function () {
+      gone.forEach(function (id) { if (hasPlayer(id)) Engine.deleteProfile(id); });
+      var cur = Engine.currentProfile();
+      if (cur && kept.indexOf(cur.id) !== -1) Engine.leaveProfile(); // locked: nobody plays it without its code
+    });
+    gone.forEach(function (id) { delete links[id]; setEvents(id, []); });
     writeLinks(links);
+    return kept;
   }
 
   /** The local player linked to this child, or null. @param {string} childId @returns {string | null} */
   function playerOf(childId) {
     var links = readLinks();
-    return Object.keys(links).filter(function (id) { return links[id].childId === childId && Engine.profiles().some(function (p) { return p.id === id; }); })[0] || null;
+    return Object.keys(links).filter(function (id) { return links[id].childId === childId && hasPlayer(id); })[0] || null;
   }
 
   /** Does this child type its code on this device (shared post, several children, or locked)? @param {string} childId */
@@ -328,7 +393,7 @@
       var links = readLinks(), shared = readStore().shared;
       Object.keys(links).forEach(function (id) {
         var child = list.filter(function (c) { return c.id === links[id].childId; })[0];
-        if (!child) { if (shared) wipe([id]); else setLink(id, null); return; } // removed from the device
+        if (!child) { wipeOrUnlink(id); return; } // removed from the device
         if (!child.unlocked) { delete unlockedUntil[child.id]; if (shared) wipe([id]); }
         else if (asksPin(child.id) && !unlockedUntil[child.id]) unlockedUntil[child.id] = Date.now() + UNLOCK_MS;
       });
@@ -339,7 +404,14 @@
   /** Unlock a child with its code; its local player is created if needed (shared post) and its copy merged.
       @param {string} childId @param {string} pin @returns {Promise<SyncPairResult>} */
   function unlock(childId, pin) {
-    return request("POST", "/devices/me/children/" + childId + "/unlock", { pin: pin }).then(function (r) {
+    // the server locks the child unlocked before: its changes are sent first (if it is still unlocked here)
+    var me = Engine.currentProfile(), pending = timer ? timerId : null;
+    if (timer) { clearTimeout(timer); timer = null; timerId = null; }
+    var first = [me ? me.id : null, pending].reduce(function (/** @type {Promise<void>} */ p, id, i, all) {
+      var l = id && all.indexOf(id) === i ? linkOf(id) : null;
+      return l && l.childId !== childId && unlockedUntil[l.childId] ? p.then(function () { return sync(/** @type {string} */ (id)); }) : p;
+    }, Promise.resolve());
+    return first.then(function () { return request("POST", "/devices/me/children/" + childId + "/unlock", { pin: pin }); }).then(function (r) {
       if (r.status === 200 && r.body && r.body.id === childId) {
         var child = r.body, id = /** @type {string | null} */ (null);
         Object.keys(unlockedUntil).forEach(function (k) { delete unlockedUntil[k]; }); // the one unlocked before is locked
@@ -348,7 +420,7 @@
         quietly(function () {
           id = playerOf(childId) || playerFor(child, null);
           if (!id) return;
-          setLink(id, { childId: childId, version: (linkOf(id) || { version: 0 }).version });
+          setLink(id, Object.assign({ version: 0 }, linkOf(id), { childId: childId }));
           Engine.setIdentity(id, child.pseudo, child.avatar, child.level);
           Engine.selectProfile(id);
         });
@@ -358,7 +430,7 @@
       }
       if (r.status === 403 && r.body && typeof r.body.attemptsLeft === "number") {
         if (r.body.attemptsLeft === 0) { var gone = playerOf(childId); if (gone) wipeOrUnlink(gone); return refreshDevice().then(function () { return { ok: false, attemptsLeft: 0, error: "Code faux trop de fois : ton profil est retiré de cet appareil. Relie-le de nouveau avec ta carte ou le code d'un parent." }; }); }
-        return { ok: false, attemptsLeft: r.body.attemptsLeft, error: "Code faux. Encore " + r.body.attemptsLeft + " essai" + (r.body.attemptsLeft > 1 ? "s" : "") + "." };
+        return { ok: false, attemptsLeft: r.body.attemptsLeft, error: wrongCode(r.body.attemptsLeft) };
       }
       if (r.status === 409) return { ok: false, error: "Tu n'as pas encore de code : demande à un parent de le choisir avec toi." };
       if (r.status === 400) return { ok: false, error: "Ce code n'a pas la bonne forme." };
@@ -369,21 +441,33 @@
     });
   }
 
-  /** Shared post: delete the local copy; family device: keep the player, without its link. @param {string} id */
-  function wipeOrUnlink(id) {
-    if (readStore().shared) wipe([id]); else setLink(id, null);
+  /** @param {number} left @returns {string} */
+  function wrongCode(left) {
+    return "Code faux. Encore " + left + " essai" + (left > 1 ? "s" : "") + ".";
   }
 
-  /** « Terminer ma session »: the server locks; on a shared post the local copy is deleted (written first).
-      @returns {Promise<void>} */
+  /** The child is no longer linked to this device: shared post, the local copy is deleted (the server will never take
+      it); family device, the player stays without its link. @param {string} id */
+  function wipeOrUnlink(id) {
+    if (readStore().shared) wipe([id], true); else setLink(id, null);
+  }
+
+  /** « Terminer ma session »: the copy is written, then the server locks; on a shared post the local copy is deleted,
+      unless it could not be sent. @returns {Promise<SyncEndResult>} */
   function endSession() {
     var me = Engine.currentProfile(), link = me ? linkOf(me.id) : null;
+    if (timer) { clearTimeout(timer); timer = null; timerId = null; }
     var first = me && link ? sync(me.id) : Promise.resolve();
-    return first.then(function () { return request("POST", "/devices/me/lock"); }).then(function () {
+    return first.then(function () { return request("POST", "/devices/me/lock"); }).then(function (r) {
+      if (r.status === 401) { forgetAll(); return /** @type {SyncEndResult} */ ("ended"); }
+      // locked here even when the server did not answer (offline): its own unlock ends after 10 min without a write
       Object.keys(unlockedUntil).forEach(function (k) { delete unlockedUntil[k]; });
-      if (me && link && readStore().shared) wipe([me.id]);
-      return refreshDevice();
-    }).then(function () { setStatus("off"); });
+      if (deviceChildren) deviceChildren = deviceChildren.map(function (c) { return Object.assign({}, c, { unlocked: false }); });
+      var kept = me && link && readStore().shared ? wipe([me.id]) : [];
+      var result = /** @type {SyncEndResult} */ (kept.length ? "kept" : "ended");
+      setStatus("off");
+      return r.status === 204 ? refreshDevice().then(function () { return result; }) : result;
+    });
   }
 
   /** « Retirer mon profil de cet appareil » (the unlocked child). @param {string} id @returns {Promise<boolean>} */
@@ -405,6 +489,7 @@
     return request("DELETE", "/devices/me").then(function (r) {
       if (r.status !== 204 && r.status !== 401) return false;
       writeLinks({}, { paired: false, shared: false });
+      clearEvents();
       deviceChildren = null;
       setStatus("off");
       return true;
@@ -449,6 +534,9 @@
     var list = readEvents()[id];
     return Array.isArray(list) ? list : [];
   }
+  function clearEvents() {
+    try { window.localStorage.removeItem(EVENTS_KEY); } catch (e) { /* nothing stored */ }
+  }
   /** @param {string} id @param {GameEvent[]} list */
   function setEvents(id, list) {
     var all = readEvents();
@@ -487,15 +575,28 @@
     queue(id, { id: uuid(), type: "session", at: new Date(startedAt).toISOString(), pack: pack, world: world, seconds: seconds });
   }
 
-  /** Send the waiting events by batches; each batch received (202) leaves the queue.
-      @param {string} id @param {string} childId @returns {Promise<void>} */
+  /** The events of a batch the server refused (400, violations « events[3].given »); all of them when it does not say
+      which. @param {GameEvent[]} batch @param {any} body @returns {GameEvent[]} */
+  function refusedEvents(batch, body) {
+    var violations = body && Array.isArray(body.violations) ? body.violations : [];
+    /** @type {number[]} */
+    var at = [];
+    violations.forEach(function (/** @type {any} */ v) {
+      var m = /^events\[(\d+)\]/.exec(String(v && v.field));
+      if (m && Number(m[1]) < batch.length) at.push(Number(m[1]));
+    });
+    return at.length ? batch.filter(function (e, i) { return at.indexOf(i) !== -1; }) : batch;
+  }
+
+  /** Send the waiting events by batches; each batch received (202) leaves the queue. A refused event (400) leaves it
+      too, without the valid ones of its batch. @param {string} id @param {string} childId @returns {Promise<void>} */
   function flush(id, childId) {
     var batch = eventsOf(id).slice(0, BATCH);
     if (!batch.length) return Promise.resolve();
     return request("POST", "/children/" + childId + "/events", { events: batch }).then(function (r) {
       if (r.status === 401) { forgetAll(); return; }
       if (r.status !== 202 && r.status !== 400) return; // locked, offline, too many requests: sent next time
-      if (r.status === 400) console.error("Events refused by the server", r.body); // never sent again: the queue goes on
+      if (r.status === 400) { console.error("Events refused by the server", r.body); batch = refusedEvents(batch, r.body); } // never sent again
       var sent = batch.map(function (e) { return e.id; });
       setEvents(id, eventsOf(id).filter(function (e) { return sent.indexOf(e.id) === -1; }));
       return flush(id, childId);
@@ -527,7 +628,9 @@
     recordSession: recordSession,
     pendingEvents: function (profileId) { return eventsOf(profileId).length; },
     /** Used by the unit tests only. */
-    _reset: function () { deviceChildren = null; unlockedUntil = {}; available = false; started = false; status = "off"; listeners = []; lastSync = {}; running = {}; if (timer) clearTimeout(timer); timer = null; }
+    _reset: function () { deviceChildren = null; unlockedUntil = {}; available = false; started = false; status = "off"; listeners = []; lastSync = {}; running = {}; edits = {}; if (timer) clearTimeout(timer); timer = null; timerId = null; },
+    /** Used by the unit tests only. */
+    _keepAlive: keepAlive
   };
   window.Sync = Sync;
 })();

@@ -19,7 +19,9 @@ ChildProgress:
       items:
         $ref: '#/WorldRecord'
     mistakes:
-      description: Les erreurs détaillées, de la plus récente à la plus ancienne (200 au plus ; paramètre `before` pour la suite).
+      description: |
+        Les erreurs détaillées, de la plus récente à la plus ancienne : 200 au plus, parfois moins sans que ce soit la
+        fin. La suite avec le paramètre `before` ; la liste est finie quand `mistakes` revient vide.
       type: array
       maxItems: 200
       items:

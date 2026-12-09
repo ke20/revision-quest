@@ -292,7 +292,12 @@ progress:
       - name: before
         in: query
         required: false
-        description: Pour la suite des erreurs détaillées, celles d'avant cette date.
+        description: |
+          Pour la suite des erreurs détaillées : la date de la dernière erreur reçue. Les dates sont gardées à la
+          seconde : une page pleine s'arrête avant sa dernière seconde, que la page suivante rend en entier (une page
+          peut donc compter moins de 200 erreurs sans être la dernière ; la liste est finie quand `mistakes` revient
+          vide). Exception : si les 200 erreurs d'une page tombent dans la même seconde, les autres erreurs de cette
+          seconde ne sont pas rendues.
         schema:
           $ref: ../schemas/common.yaml#/DateTime
     responses:

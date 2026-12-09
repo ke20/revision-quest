@@ -85,10 +85,15 @@ garde sera décrit ici avant sa mise en ligne.
 - **Aucune donnée ne quitte l'appareil** dans le jeu publié : pas de compte, pas de suivi, aucun appel vers un autre
   site (même la police d'écriture est hébergée avec le jeu). Le serveur en préparation (voir plus haut) ne changera
   rien pour qui ne l'active pas : sur GitHub Pages, le jeu n'appelle aucun serveur ; servi par le serveur de Révision
-  Quest, il lui demande seulement s'il répond (`/api/health`), et n'envoie une progression que pour un joueur relié à
+  Quest, il lui demande seulement s'il répond (`/api/health`), et n'envoie des données que pour un joueur relié à
   un compte parent. La politique de sécurité du contenu limite les appels au site du jeu lui-même.
-- La progression (prénom choisi, avatar, réglages, XP, étoiles, badges) reste dans le navigateur. Le fichier `.save` sert
-  seulement à la déplacer ou à la garder de côté ; il protège contre les fichiers abîmés, pas contre la triche.
+- **Joueur relié à un compte parent** : le jeu envoie au serveur sa progression (réglages, XP, étoiles, badges), la
+  première réponse fausse de chaque exercice (le texte tapé ou choisi, 300 caractères au plus) et le temps de jeu par
+  monde. Ses parents les voient dans leur espace. Sur un poste partagé, la copie locale est effacée à la fin de la
+  session, sauf si elle n'a pas pu être envoyée.
+- La progression (prénom choisi, avatar, réglages, XP, étoiles, badges) reste dans le navigateur, sauf pour un joueur
+  relié. Le fichier `.save` sert seulement à la déplacer ou à la garder de côté ; il protège contre les fichiers
+  abîmés, pas contre la triche.
 - **Partager ma partie** (dans « Ma sauvegarde ») affiche un QR code et propose d'envoyer un lien. La progression est
   placée après le `#` du lien : cette partie n'est jamais envoyée au serveur qui héberge le jeu. Mais le lien contient le
   prénom et la progression : il reste lisible dans la messagerie qui l'a transporté. À l'ouverture, le jeu demande

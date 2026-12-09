@@ -24,9 +24,14 @@ function fakeServer(routes) {
   return { fetch, calls, routes };
 }
 
-function setup(routes = {}, hostname = "revision-quest.localhost") {
+/** Every Sync made by a test, reset after it: no timer keeps the test process alive. */
+const made = [];
+test.afterEach(() => { made.splice(0).forEach((Sync) => Sync._reset()); });
+
+function setup(routes = {}, hostname = "revision-quest.localhost", globals = {}) {
   const server = fakeServer(Object.assign({ "GET /api/health": [{ status: 200, body: { status: "ok" } }] }, routes));
-  const env = load({ globals: { fetch: server.fetch, crypto: require("crypto").webcrypto, location: { pathname: "/", protocol: "https:", search: "", hostname } } });
+  const env = load({ globals: Object.assign({ fetch: server.fetch, crypto: require("crypto").webcrypto, location: { pathname: "/", protocol: "https:", search: "", hostname } }, globals) });
+  made.push(env.window.Sync);
   return { env, E: env.window.Engine, Sync: env.window.Sync, server };
 }
 
@@ -255,6 +260,7 @@ function sharedPost(extra = {}, globals = {}) {
     "POST /api/devices/me/lock": [{ status: 204 }]
   }, extra));
   const env = load({ globals: Object.assign({ fetch: server.fetch, crypto: require("crypto").webcrypto, location: { pathname: "/", protocol: "https:", search: "", hostname: "ecole.example" } }, globals) });
+  made.push(env.window.Sync);
   return { E: env.window.Engine, Sync: env.window.Sync, server };
 }
 
@@ -387,4 +393,196 @@ test("events: kept when the server cannot take them (locked, offline), dropped w
   assert.strictEqual(Sync.pendingEvents(profileId), 1);
   await Sync.sync(profileId);
   assert.strictEqual(Sync.pendingEvents(profileId), 0);
+});
+
+/* ---------- review fixes (2026-12-08) ---------- */
+
+test("sameCopy: the key order of the server's copy (jsonb sorts them) does not count", () => {
+  const { E } = setup();
+  E.createProfile("Léa", "🦊");
+  const id = E.currentProfile().id;
+  E.setPack(PACK, makePack());
+  E.setPack("4e/maths/autre", makePack());
+  playWorld(E, 1);
+  const copy = j(E.saveCopy(id));
+  const sorted = (x) => Array.isArray(x) ? x.map(sorted) : x && typeof x === "object"
+    ? Object.fromEntries(Object.keys(x).sort((a, b) => a.length - b.length || (a < b ? 1 : -1)).map((k) => [k, sorted(x[k])])) : x;
+
+  assert.ok(E.sameCopy(id, sorted(copy)));
+});
+
+test("switching player: the sync waiting for the one before is sent, not dropped", async () => {
+  const { E, Sync, server } = linkedFamily([{ status: 202, body: { accepted: 0, duplicates: 0 } }]);
+  await Sync.detect();
+  const { profileId } = await Sync.pair({ pairingCode: "K7MP4QXR" }, null);
+  playWorld(E, 1); // a save: a sync is waiting for Léo
+  assert.strictEqual(Sync.status(), "pending");
+  const before = server.calls.filter((c) => c.key.startsWith("PUT")).length;
+
+  E.createProfile("Zoé", "🐼"); // another player: Léo's sync goes now
+  await new Promise((r) => setTimeout(r, 0));
+
+  assert.strictEqual(server.calls.filter((c) => c.key.startsWith("PUT")).length, before + 1);
+  assert.ok(Sync.isLinked(profileId));
+});
+
+test("shared post: a copy not sent yet is never wiped, and nobody plays it without its code", async () => {
+  const time = clock(Date.UTC(2026, 11, 8, 10));
+  const { E, Sync } = sharedPost({ ["PUT /api/sync/" + CHILD]: [{ status: 200, body: { version: 1, updatedAt: "2026-12-08T10:00:00Z" } }, "network"] }, { Date: time.Date });
+  await Sync.detect();
+  const { profileId } = await Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+  playWorld(E, 1);
+  await Sync.sync(profileId); // offline: the world is not on the server
+
+  time.move(11 * 60000);
+  assert.strictEqual(Sync.checkExpiry(), true);
+  assert.deepStrictEqual(j(E.profiles().map((p) => p.name)), ["Léo"]);
+  assert.ok(Sync.isLinked(profileId));
+  assert.strictEqual(E.currentProfile(), null); // kept, locked: back to the players, where it types its code
+});
+
+test("ending the session: locked here even offline; « kept » when the copy could not be sent", async () => {
+  const offlineLock = sharedPost({ "POST /api/devices/me/lock": ["network"] });
+  await offlineLock.Sync.detect();
+  await offlineLock.Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+  assert.strictEqual(await offlineLock.Sync.endSession(), "ended");
+  assert.strictEqual(offlineLock.E.profiles().length, 0); // sent before: wiped
+  assert.ok(!offlineLock.Sync.deviceChildren() || offlineLock.Sync.deviceChildren().every((c) => !c.unlocked));
+
+  const offline = sharedPost({ ["PUT /api/sync/" + CHILD]: [{ status: 200, body: { version: 1, updatedAt: "2026-12-08T10:00:00Z" } }, "network"] });
+  await offline.Sync.detect();
+  await offline.Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+  playWorld(offline.E, 1);
+  assert.strictEqual(await offline.Sync.endSession(), "kept");
+  assert.strictEqual(offline.E.profiles().length, 1);
+  assert.strictEqual(offline.E.currentProfile(), null);
+});
+
+test("pair: the linked player stays protected until its first write", async () => {
+  const { E, Sync } = sharedPost({ ["GET /api/sync/" + CHILD]: ["network"] });
+  await Sync.detect();
+  E.createProfile("Léa", "🦊");
+  playWorld(E, 1); // progress made before linking
+  await Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, E.currentProfile().id);
+
+  assert.strictEqual(await Sync.endSession(), "kept");
+  assert.deepStrictEqual(j(E.profiles().map((p) => p.name)), ["Léo"]);
+});
+
+test("events: they leave with the link (child removed from a family device, device forgotten)", async () => {
+  const { Sync } = setup({
+    "POST /api/devices/pairings": [{ status: 201, body: { deviceId: CHILD, shared: false, child: LEO, save: null } }],
+    ["GET /api/sync/" + CHILD]: [{ status: 204 }],
+    ["PUT /api/sync/" + CHILD]: [{ status: 200, body: { version: 1, updatedAt: "2026-12-08T10:00:00Z" } }],
+    ["POST /api/children/" + CHILD + "/events"]: [{ status: 429, body: {} }],
+    ["DELETE /api/devices/me/children/" + CHILD]: [{ status: 204 }],
+    "GET /api/devices/me/children": [{ status: 200, body: [] }],
+    "DELETE /api/devices/me": [{ status: 204 }]
+  });
+  await Sync.detect();
+  const { profileId } = await Sync.pair({ pairingCode: "K7MP4QXR" }, null);
+  Sync.recordMistake(profileId, PACK, EXERCISE, "3/4");
+  assert.ok(await Sync.removeChild(profileId));
+  assert.strictEqual(Sync.pendingEvents(profileId), 0);
+
+  await Sync.pair({ pairingCode: "K7MP4QXR" }, profileId);
+  Sync.recordMistake(profileId, PACK, EXERCISE, "3/4");
+  assert.ok(await Sync.forgetDevice());
+  assert.strictEqual(Sync.pendingEvents(profileId), 0);
+});
+
+test("unlock: the player before is synced first while unlocked here; a locked one never closes the code dialog", async () => {
+  const unlockTom = { ["POST /api/devices/me/children/" + TOM.id + "/unlock"]: [{ status: 200, body: Object.assign({}, TOM, { unlocked: true }) }], ["GET /api/sync/" + TOM.id]: [{ status: 204 }], ["PUT /api/sync/" + TOM.id]: [{ status: 200, body: { version: 1, updatedAt: "2026-12-08T10:00:00Z" } }] };
+  const a = sharedPost(unlockTom);
+  await a.Sync.detect();
+  await a.Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+  playWorld(a.E, 1); // Léo's sync waits
+  await a.Sync.unlock(TOM.id, "🐶🐰");
+  const keys = a.server.calls.map((c) => c.key);
+  assert.ok(keys.lastIndexOf("PUT /api/sync/" + CHILD) < keys.indexOf("POST /api/devices/me/children/" + TOM.id + "/unlock"));
+
+  const time = clock(Date.UTC(2026, 11, 8, 10));
+  const b = sharedPost(Object.assign({ ["PUT /api/sync/" + CHILD]: [{ status: 200, body: { version: 1, updatedAt: "2026-12-08T10:00:00Z" } }, "network"] }, unlockTom), { Date: time.Date });
+  await b.Sync.detect();
+  await b.Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+  playWorld(b.E, 1);
+  time.move(11 * 60000);
+  b.Sync.checkExpiry(); // Léo locked, kept
+  const statuses = [];
+  b.Sync.onStatus((st) => statuses.push(st));
+  const before = b.server.calls.length;
+  assert.ok((await b.Sync.unlock(TOM.id, "🐶🐰")).ok);
+  assert.ok(!b.server.calls.slice(before).some((c) => c.key.endsWith("/sync/" + CHILD)));
+  assert.ok(!statuses.includes("locked"));
+});
+
+test("a 429, or 3 conflicts in a row: a new try is scheduled", async () => {
+  const delays = [];
+  const spy = { setTimeout: (fn, ms) => { delays.push(ms); return setTimeout(() => {}, 0); } };
+  const busy = setup({
+    "POST /api/devices/pairings": [{ status: 201, body: { deviceId: CHILD, shared: false, child: LEO, save: null } }],
+    ["GET /api/sync/" + CHILD]: [{ status: 429, body: {} }]
+  }, undefined, spy);
+  await busy.Sync.detect();
+  await busy.Sync.pair({ pairingCode: "K7MP4QXR" }, null);
+  assert.ok(delays.includes(120000));
+  assert.strictEqual(busy.Sync.status(), "pending");
+
+  delays.length = 0;
+  const conflict = { status: 409, body: { type: "/problems/save-conflict", current: { version: 4, data: null, updatedAt: "2026-12-08T10:01:00Z" } } };
+  const racing = setup({
+    "POST /api/devices/pairings": [{ status: 201, body: { deviceId: CHILD, shared: false, child: LEO, save: null } }],
+    ["GET /api/sync/" + CHILD]: [{ status: 204 }],
+    ["PUT /api/sync/" + CHILD]: [conflict]
+  }, undefined, spy);
+  await racing.Sync.detect();
+  const { profileId } = await racing.Sync.pair({ pairingCode: "K7MP4QXR" }, null);
+  racing.server.routes["PUT /api/sync/" + CHILD] = [Object.assign({}, conflict, { body: Object.assign({}, conflict.body, { current: { version: 4, data: j(racing.E.saveCopy(profileId)), updatedAt: "2026-12-08T10:01:00Z" } }) })];
+  delays.length = 0;
+  const before = racing.server.calls.length;
+  await racing.Sync.sync(profileId);
+  assert.strictEqual(racing.server.calls.slice(before).filter((c) => c.key.startsWith("PUT")).length, 3);
+  assert.deepStrictEqual(delays, [15000]);
+});
+
+test("events: a refused event (400) leaves the queue alone; the valid ones of its batch are sent", async () => {
+  const { Sync, server } = linkedFamily([
+    { status: 400, body: { type: "/problems/validation", violations: [{ field: "events[1].given", message: "Trop long." }] } },
+    { status: 202, body: { accepted: 2, duplicates: 0 } }
+  ]);
+  await Sync.detect();
+  const { profileId } = await Sync.pair({ pairingCode: "K7MP4QXR" }, null);
+  ["a", "b", "c"].forEach((g) => Sync.recordMistake(profileId, PACK, EXERCISE, g));
+
+  await Sync.sync(profileId);
+
+  const posts = server.calls.filter((c) => c.key.endsWith("/events"));
+  assert.deepStrictEqual(posts.map((c) => c.body.events.map((e) => e.given)), [["a", "b", "c"], ["a", "c"]]);
+  assert.strictEqual(Sync.pendingEvents(profileId), 0);
+});
+
+test("a long world where the code is asked: the copy is written before the unlock ends, never for a world left open", async () => {
+  const time = clock(Date.UTC(2026, 11, 8, 10));
+  const { E, Sync, server } = sharedPost({}, { Date: time.Date });
+  await Sync.detect();
+  await Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+  E.setPack(PACK, makePack());
+  E.startWorld(1);
+  E.answer({ correct: true, attempts: 1 }); // a save during the world
+  const puts = () => server.calls.filter((c) => c.key.startsWith("PUT")).length;
+  const before = puts();
+
+  time.move(5 * 60000);
+  Sync._keepAlive();
+  assert.strictEqual(puts(), before); // 5 min left: nothing yet
+  time.move(3 * 60000);
+  Sync._keepAlive();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.strictEqual(puts(), before + 1);
+  assert.strictEqual(Sync.minutesLeft(), 10);
+
+  time.move(8 * 60000); // nothing played since: the unlock ends
+  Sync._keepAlive();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.strictEqual(puts(), before + 1);
 });

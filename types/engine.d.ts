@@ -293,6 +293,8 @@ interface EngineApi {
   createProfile(name: string, avatar: string, comfortYes: boolean, grade?: string): { ok: boolean; profile?: Profile; error?: string };
   selectProfile(id: string): boolean;
   deleteProfile(id: string): void;
+  /** No current player any more (the players stay). */
+  leaveProfile(): void;
   leaderboard(id?: string | Array<{ id: string; worldCount: number }>, worldCount?: number): ProfileSummary[];
   exportProfile(id?: string): { filename: string; content: string } | null;
   parseImport(text: string): ImportResult;

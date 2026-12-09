@@ -16,6 +16,7 @@ use App\Application\Command\Progress\RecordEvents\RecordEventsOutput;
 use App\Application\Command\Sync\PutSave\PutSaveInput;
 use App\Application\Query\Account\Export\ExportInput;
 use App\Application\Query\Progress\EventOutput;
+use App\Application\Query\Progress\GetChildProgress\GetChildProgressHandler;
 use App\Application\Query\Progress\GetChildProgress\GetChildProgressInput;
 use App\Application\Query\Progress\WorldRecordOutput;
 use App\Domain\Account\AdultId;
@@ -26,6 +27,7 @@ use App\Domain\Family\ChildId;
 use App\Domain\Family\Exception\ChildNotFoundException;
 use App\Domain\Family\Level;
 use App\Domain\Family\Pseudo;
+use App\Domain\Progress\ChildEvent;
 use App\Domain\Progress\EventId;
 use App\Domain\Sync\SaveData;
 use App\Tests\Integration\IntegrationTestCase;
@@ -92,10 +94,51 @@ final class ProgressTest extends IntegrationTestCase
 
         $next = $this->queryBus()->ask(new GetChildProgressInput($parent, $leo, new \DateTimeImmutable('2026-12-07 09:00:00')));
         self::assertSame(['2026-12-06 09:00:00'], $this->dates($next->mistakes));
+        // la même date dans un autre fuseau (10 h à Paris = 9 h UTC)
+        $paris = $this->queryBus()->ask(new GetChildProgressInput($parent, $leo, new \DateTimeImmutable('2026-12-07T10:00:00+01:00')));
+        self::assertSame(['2026-12-06 09:00:00'], $this->dates($paris->mistakes));
 
         // un autre adulte ne voit rien
         $this->expectException(ChildNotFoundException::class);
         $this->queryBus()->ask(new GetChildProgressInput($this->adult('autre@example.org'), $leo));
+    }
+
+    public function testAPageOfMistakesNeverCutsASecondInTwo(): void
+    {
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $tablet = $this->pair($parent, $leo);
+        // les plus anciennes : 3 erreurs dans la même seconde, à cheval sur la fin de la première page
+        $events = [$this->mistake('2026-12-07 09:00:00'), $this->mistake('2026-12-07 09:00:00'), $this->mistake('2026-12-07 09:00:00')];
+        for ($i = 0; $i < GetChildProgressHandler::MISTAKES - 2; ++$i) {
+            $events[] = $this->mistake('2026-12-07 10:00:00 +'.$i.' seconds');
+        }
+        foreach (array_chunk($events, 100) as $batch) {
+            $this->record($tablet, $leo, $batch);
+        }
+
+        $first = $this->queryBus()->ask(new GetChildProgressInput($parent, $leo))->mistakes;
+        self::assertCount(GetChildProgressHandler::MISTAKES - 2, $first);
+        $next = $this->queryBus()->ask(new GetChildProgressInput($parent, $leo, $first[\count($first) - 1]->occurredAt))->mistakes;
+        self::assertSame(array_fill(0, 3, '2026-12-07 09:00:00'), $this->dates($next));
+    }
+
+    public function testAPackPathOfTheLongestLengthTheContractAllowsIsStored(): void
+    {
+        $pack = str_repeat('a', 30).'/'.str_repeat('b', 30).'/'.str_repeat('c', 60).'/'.str_repeat('d', 30);
+        self::assertSame(ChildEvent::PACK_MAX_LENGTH, \strlen($pack));
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $tablet = $this->pair($parent, $leo);
+
+        $mistake = EventInput::mistake(EventId::generate(), new \DateTimeImmutable('2026-12-07 10:00:00'), $pack, self::EXERCISE, '3/4');
+        self::assertEquals(new RecordEventsOutput(1, 0), $this->record($tablet, $leo, [$mistake]));
+        $save = SaveExample::data();
+        $save['state']['packs'] = [$pack => ['worlds' => ['1' => ['stars' => 3, 'accuracy' => 1, 'completed' => true]], 'lastPlayed' => 1765100500000]];
+        $this->commandBus()->dispatch(new PutSaveInput($tablet->deviceKey, $leo, 0, SaveData::fromJson((string) json_encode($save))));
+
+        $this->entityManager()->clear();
+        self::assertSame([$pack], array_map(static fn (WorldRecordOutput $world): string => $world->pack, $this->queryBus()->ask(new GetChildProgressInput($parent, $leo))->worlds));
     }
 
     public function testTheWorldHistoryKeepsTheBestResultAfterAReset(): void

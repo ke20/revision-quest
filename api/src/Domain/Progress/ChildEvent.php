@@ -21,7 +21,7 @@ class ChildEvent
 {
     use TimestampsTrait;
 
-    public const int PACK_MAX_LENGTH = 130;
+    public const int PACK_MAX_LENGTH = 153;
 
     public const int GIVEN_MAX_LENGTH = 300;
 

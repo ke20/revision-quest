@@ -75,11 +75,33 @@ final readonly class DoctrineChildEventRepository extends DoctrineRepository imp
             ->addOrderBy('event.id', 'DESC')
             ->setMaxResults($limit);
         if ($before instanceof \DateTimeImmutable) {
-            $query->andWhere('event.occurredAt < :before')->setParameter('before', $before);
+            // la colonne est en UTC : une date reçue avec un autre fuseau est convertie avant d'être comparée
+            $query->andWhere('event.occurredAt < :before')->setParameter('before', $before->setTimezone(new \DateTimeZone('UTC')));
         }
+        /** @var list<ChildEvent> $events */
+        $events = $query->getQuery()->getResult();
 
-        /** @var list<ChildEvent> */
-        return $query->getQuery()->getResult();
+        return $this->endOnWholeSecond($events, $limit);
+    }
+
+    /**
+     * Les dates sont gardées à la seconde, et la page suivante demande celles d'avant la dernière date rendue : une page
+     * pleine s'arrête avant sa dernière seconde, que la page suivante rend en entier. Une page dont toutes les erreurs
+     * tombent dans la même seconde reste entière.
+     *
+     * @param list<ChildEvent> $events
+     *
+     * @return list<ChildEvent>
+     */
+    private function endOnWholeSecond(array $events, int $limit): array
+    {
+        if ([] === $events || \count($events) < $limit) {
+            return $events;
+        }
+        $last = $events[\count($events) - 1]->occurredAt()->getTimestamp();
+        $kept = array_values(array_filter($events, static fn (ChildEvent $event): bool => $event->occurredAt()->getTimestamp() !== $last));
+
+        return [] === $kept ? $events : $kept;
     }
 
     public function playTimeByDay(ChildId $childId, int $days): array

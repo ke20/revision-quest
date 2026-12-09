@@ -13,6 +13,17 @@
     return JSON.parse(JSON.stringify({ createdAt: p.createdAt, epoch: p.epoch, settings: p.settings, settingsAt: p.settingsAt, state: p.state }));
   }
 
+  /** JSON with the keys of every object sorted: PostgreSQL (jsonb) gives them back in its own order.
+      @param {unknown} x @returns {string} */
+  function stable(x) {
+    if (Array.isArray(x)) return "[" + x.map(stable).join(",") + "]";
+    if (x && typeof x === "object") {
+      var o = /** @type {Record<string, unknown>} */ (x);
+      return "{" + Object.keys(o).sort().map(function (k) { return JSON.stringify(k) + ":" + stable(o[k]); }).join(",") + "}";
+    }
+    return JSON.stringify(x);
+  }
+
   /** @param {Profile} next */
   function replace(next) {
     E.db.profiles = E.db.profiles.map(function (q) { return q.id === next.id ? next : q; });
@@ -42,7 +53,7 @@
     sameCopy: function (id, data) {
       var p = findProfile(id);
       var other = p && data && typeof data === "object" ? normalizeProfile(Object.assign({}, data, { id: p.id, name: p.name, avatar: p.avatar })) : null;
-      return !!(p && other) && JSON.stringify(copyOf(p)) === JSON.stringify(copyOf(/** @type {Profile} */ (other)));
+      return !!(p && other) && stable(copyOf(p)) === stable(copyOf(/** @type {Profile} */ (other)));
     },
 
     /** Name, avatar and class chosen by a parent on the server. A name already used here gets « (2) ». */
