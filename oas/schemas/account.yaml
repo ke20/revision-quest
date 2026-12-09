@@ -56,6 +56,7 @@ Export:
           worlds:
             description: L'historique par monde (voir `ChildProgress.worlds`).
             type: array
+            maxItems: 2000
             items:
               $ref: progress.yaml#/WorldRecord
           devices:

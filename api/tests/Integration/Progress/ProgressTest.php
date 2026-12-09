@@ -29,6 +29,7 @@ use App\Domain\Family\Level;
 use App\Domain\Family\Pseudo;
 use App\Domain\Progress\ChildEvent;
 use App\Domain\Progress\EventId;
+use App\Domain\Progress\WorldProgress;
 use App\Domain\Sync\SaveData;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\SaveExample;
@@ -141,6 +142,31 @@ final class ProgressTest extends IntegrationTestCase
         self::assertSame([$pack], array_map(static fn (WorldRecordOutput $world): string => $world->pack, $this->queryBus()->ask(new GetChildProgressInput($parent, $leo))->worlds));
     }
 
+    public function testTheWorldHistoryStopsAtItsLimitButKnownWorldsStillImprove(): void
+    {
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $tablet = $this->pair($parent, $leo);
+        // 21 chapitres de 100 mondes : 100 de plus que la limite
+        $save = SaveExample::data();
+        $save['state']['packs'] = [];
+        for ($p = 0; $p < 21; ++$p) {
+            $worlds = [];
+            for ($w = 1; $w <= 100; ++$w) {
+                $worlds['m-'.$w] = ['stars' => 1, 'accuracy' => 0.5, 'completed' => false];
+            }
+            $save['state']['packs']['5e/maths/chapitre-'.$p] = ['worlds' => $worlds, 'lastPlayed' => 1765100500000];
+        }
+        $this->commandBus()->dispatch(new PutSaveInput($tablet->deviceKey, $leo, 0, SaveData::fromJson((string) json_encode($save))));
+        self::assertSame(WorldProgress::MAX_PER_CHILD, $this->worldCount());
+
+        // un monde connu s'améliore encore ; un nouveau reste ignoré
+        $save['state']['packs']['5e/maths/chapitre-0']['worlds']['m-1'] = ['stars' => 4, 'accuracy' => 0.9, 'completed' => true];
+        $this->commandBus()->dispatch(new PutSaveInput($tablet->deviceKey, $leo, 1, SaveData::fromJson((string) json_encode($save))));
+        self::assertSame(WorldProgress::MAX_PER_CHILD, $this->worldCount());
+        self::assertSame(4, (int) $this->entityManager()->getConnection()->fetchOne("SELECT stars FROM world_progress WHERE pack = '5e/maths/chapitre-0' AND world = 'm-1'"));
+    }
+
     public function testTheWorldHistoryKeepsTheBestResultAfterAReset(): void
     {
         self::mockTime('2026-12-07 10:00:00');
@@ -195,6 +221,14 @@ final class ProgressTest extends IntegrationTestCase
     private function session(string $at, int $seconds): EventInput
     {
         return EventInput::session(EventId::generate(), new \DateTimeImmutable($at), '5e/maths/fractions', 'monde-1', $seconds);
+    }
+
+    /**
+     * @phpstan-impure relu en base à chaque appel
+     */
+    private function worldCount(): int
+    {
+        return (int) $this->entityManager()->getConnection()->fetchOne('SELECT COUNT(*) FROM world_progress');
     }
 
     /**

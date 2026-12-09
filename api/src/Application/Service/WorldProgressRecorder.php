@@ -11,7 +11,9 @@ use App\Domain\Sync\SaveData;
 
 /**
  * Reporte une sauvegarde écrite dans l'historique par monde (WorldProgress) : le meilleur résultat de chaque monde et
- * la date de première réussite. Ce qui manque dans la sauvegarde (remise à zéro, import) ne change rien.
+ * la date de première réussite. Ce qui manque dans la sauvegarde (remise à zéro, import) ne change rien. Au plus
+ * WorldProgress::MAX_PER_CHILD mondes par enfant : au-delà, un nouveau monde est ignoré, les mondes connus restent
+ * mis à jour (un appareil qui inventerait des noms de chapitres ne gonfle pas la base).
  */
 final readonly class WorldProgressRecorder
 {
@@ -30,8 +32,12 @@ final readonly class WorldProgressRecorder
         foreach ($this->worldsOf($save) as [$pack, $world, $stars, $accuracy, $completed]) {
             $progress = $known[$pack."\n".$world] ?? null;
             if (!$progress instanceof WorldProgress) {
+                if (\count($known) >= WorldProgress::MAX_PER_CHILD) {
+                    continue;
+                }
                 $progress = WorldProgress::start($child, $pack, $world);
                 $this->worlds->add($progress);
+                $known[$pack."\n".$world] = $progress;
             }
             $progress->record($stars, $accuracy, $completed);
         }

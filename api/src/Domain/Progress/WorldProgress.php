@@ -23,6 +23,9 @@ class WorldProgress
 
     public const int MAX_STARS = 5;
 
+    /** Mondes gardés par enfant (le catalogue en compte environ 460) : au-delà, un nouveau monde est ignoré. */
+    public const int MAX_PER_CHILD = 2000;
+
     #[ORM\Column]
     private int $stars = 0;
 

@@ -14,8 +14,10 @@ ChildProgress:
     worlds:
       description: |
         L'historique par monde, du résultat amélioré le plus récemment au plus ancien. Garde ce que la sauvegarde perd
-        après une remise à zéro ou un import.
+        après une remise à zéro ou un import. Au plus 2000 mondes par enfant : au-delà, un nouveau monde n'est pas
+        gardé.
       type: array
+      maxItems: 2000
       items:
         $ref: '#/WorldRecord'
     mistakes:
