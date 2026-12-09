@@ -26,6 +26,20 @@
 		php_server
 	}
 
+	# L'espace adulte (app/, Vue) : fichiers construits par Vite, sous /suivi. Une page inconnue rend index.html : le
+	# routeur de Vue l'affiche (/suivi/enfants/…) ; un fichier de assets/ qui manque reste un 404.
+	redir /suivi /suivi/ 308
+	handle_path /suivi/* {
+		root * /srv/app
+		handle /assets/* {
+			file_server
+		}
+		handle {
+			try_files {path} /index.html
+			file_server
+		}
+	}
+
 	# Le jeu : fichiers statiques (le dépôt monté en lecture seule)
 	handle {
 		root * /srv/game

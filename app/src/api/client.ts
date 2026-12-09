@@ -1,0 +1,59 @@
+// Client de l'API (sous /api, `servers` du contrat), typé depuis oas/ (openapi-typescript, puis openapi-fetch). Même
+// domaine : le cookie de session (rq_session, HttpOnly) part tout seul.
+import createClient from "openapi-fetch";
+import type { components, paths } from "./schema";
+
+export type Schemas = components["schemas"];
+export type Adult = Schemas["Adult"];
+export type Child = Schemas["Child"];
+export type ChildCreate = Schemas["ChildCreate"];
+export type ChildUpdate = Schemas["ChildUpdate"];
+export type ChildProgress = Schemas["ChildProgress"];
+export type WorldRecord = Schemas["WorldRecord"];
+export type MistakeEvent = Schemas["MistakeEvent"];
+export type Level = Schemas["Level"];
+export type Avatar = Schemas["Avatar"];
+
+export const api = createClient<paths>({ baseUrl: "/api", credentials: "same-origin", cache: "no-store" });
+
+/** Une réponse d'erreur de l'API (Problem Details), ou une panne réseau (status 0). */
+export interface ApiError {
+  status: number;
+  type: string;
+  title: string;
+  /** Champ refusé → message (400). */
+  fields: Record<string, string>;
+}
+
+/** L'erreur d'une réponse openapi-fetch, ou null si elle a réussi. */
+export function apiError(response: Response | undefined, error: unknown): ApiError | null {
+  if (response?.ok) return null;
+  const body = (error && typeof error === "object" ? error : {}) as Partial<Schemas["ValidationProblem"]>;
+  const fields: Record<string, string> = {};
+  for (const v of Array.isArray(body.violations) ? body.violations : []) {
+    if (v && typeof v.field === "string" && typeof v.message === "string" && !(v.field in fields)) fields[v.field] = v.message;
+  }
+  return {
+    status: response?.status ?? 0,
+    type: typeof body.type === "string" ? body.type : "about:blank",
+    title: typeof body.title === "string" ? body.title : "",
+    fields,
+  };
+}
+
+/** Le message à montrer pour une erreur inattendue. */
+export function errorMessage(e: ApiError): string {
+  if (e.status === 0) return "Pas de connexion. Réessayez quand le réseau revient.";
+  if (e.status === 429) return "Trop de demandes. Réessayez dans quelques minutes.";
+  if (e.title) return e.title;
+  return "Le serveur ne répond pas comme prévu. Réessayez plus tard.";
+}
+
+/** Un appel qui échoue sur le réseau ne rejette pas : il rend une erreur de statut 0. */
+export async function call<T extends { response: Response; error?: unknown; data?: unknown }>(request: Promise<T>): Promise<T | { response: undefined; error: undefined; data: undefined }> {
+  try {
+    return await request;
+  } catch {
+    return { response: undefined, error: undefined, data: undefined };
+  }
+}

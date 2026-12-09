@@ -50,6 +50,12 @@ children:
           application/problem+json:
             schema:
               $ref: ../schemas/problem.yaml#/Problem
+      '409':
+        description: Cet adulte suit déjà 20 enfants, type `/problems/too-many-children`.
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
       '415':
         $ref: ../responses/problems.yaml#/UnsupportedMediaType
 child:

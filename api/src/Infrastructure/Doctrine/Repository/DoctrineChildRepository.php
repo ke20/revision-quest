@@ -44,6 +44,17 @@ final readonly class DoctrineChildRepository extends DoctrineRepository implemen
             ->getResult();
     }
 
+    public function countByGuardian(AdultId $adultId): int
+    {
+        return (int) $this->entityManager->createQueryBuilder()
+            ->select('COUNT(IDENTITY(g.child))')
+            ->from(Guardian::class, 'g')
+            ->where('g.adult = :adult')
+            ->setParameter('adult', $adultId->value)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     public function findDeletionsRequestedBefore(\DateTimeImmutable $date): array
     {
         /** @var list<Child> */

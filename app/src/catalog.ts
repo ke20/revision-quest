@@ -1,0 +1,145 @@
+// Les chapitres du jeu, lus là où le jeu les lit (/packs/catalog.js, puis /packs/<chemin>.js) : titres des chapitres
+// et des mondes, énoncé d'un exercice raté. Ce sont des scripts du site (relus par Pull Request, comme pour le jeu) ;
+// leur texte ne s'affiche jamais en HTML.
+
+export interface CatalogGroup { id: string; label: string; worldCount: number }
+export interface CatalogEntry { path: string; title: string; icon?: string; worldCount?: number; groups?: CatalogGroup[] }
+export interface Catalog { packs: CatalogEntry[] }
+
+/** Un chapitre (ou un groupe de chapitre) tel que l'espace adulte le montre. */
+export interface Chapter { path: string; title: string; icon: string; worldCount: number | null }
+
+export interface PackExercise { id: string; prompt: string }
+export interface PackWorld { id: string; title: string; exercises: PackExercise[] }
+export interface Pack { path: string; worlds: PackWorld[] }
+
+declare global {
+  interface Window {
+    CATALOG?: unknown;
+    registerPack?: (data: unknown) => void;
+  }
+}
+
+const str = (x: unknown): string => (typeof x === "string" ? x : typeof x === "number" ? String(x) : "");
+const num = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
+
+/** Le catalogue brut (window.CATALOG) vérifié champ par champ. */
+export function readCatalog(raw: unknown): Catalog {
+  const packs = raw && typeof raw === "object" && Array.isArray((raw as { packs?: unknown }).packs) ? (raw as { packs: unknown[] }).packs : [];
+  return {
+    packs: packs.flatMap((p): CatalogEntry[] => {
+      if (!p || typeof p !== "object") return [];
+      const e = p as Record<string, unknown>;
+      if (!str(e.path) || !str(e.title)) return [];
+      const groups = Array.isArray(e.groups)
+        ? e.groups.flatMap((g): CatalogGroup[] => {
+          const r = g && typeof g === "object" ? (g as Record<string, unknown>) : {};
+          return str(r.id) ? [{ id: str(r.id), label: str(r.label) || str(r.id), worldCount: num(r.worldCount) ?? 0 }] : [];
+        })
+        : undefined;
+      return [{ path: str(e.path), title: str(e.title), icon: str(e.icon) || undefined, worldCount: num(e.worldCount) ?? undefined, groups }];
+    }),
+  };
+}
+
+/** Le chapitre d'un chemin de pack : un chapitre, ou le groupe d'un chapitre par groupes (`<chapitre>/<groupe>`). */
+export function chapterOf(catalog: Catalog, path: string): Chapter {
+  const direct = catalog.packs.find((p) => p.path === path);
+  if (direct) return { path, title: direct.title, icon: direct.icon ?? "📘", worldCount: direct.worldCount ?? null };
+  const cut = path.lastIndexOf("/");
+  const parent = catalog.packs.find((p) => p.path === path.slice(0, cut));
+  const group = parent?.groups?.find((g) => g.id === path.slice(cut + 1));
+  if (parent && group) return { path, title: parent.title + " · " + group.label, icon: parent.icon ?? "📘", worldCount: group.worldCount };
+  // un chapitre retiré du catalogue, ou un cours personnel (« Mes cours ») : seulement son chemin
+  return { path, title: path, icon: "📘", worldCount: null };
+}
+
+/** Le texte d'un fragment HTML d'un pack (gras, retours à la ligne…), sans balise. */
+export function plainText(html: string): string {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return (doc.body.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
+/** Un pack brut (registerPack) réduit à ce que l'espace adulte montre. */
+export function readPack(raw: unknown): Pack | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  if (!str(r.path) || !Array.isArray(r.worlds)) return null;
+  return {
+    path: str(r.path),
+    worlds: r.worlds.flatMap((w): PackWorld[] => {
+      const x = w && typeof w === "object" ? (w as Record<string, unknown>) : {};
+      if (!str(x.id)) return [];
+      const exercises = Array.isArray(x.exercises)
+        ? x.exercises.flatMap((e): PackExercise[] => {
+          const y = e && typeof e === "object" ? (e as Record<string, unknown>) : {};
+          return str(y.id) ? [{ id: str(y.id), prompt: plainText(str(y.prompt)) }] : [];
+        })
+        : [];
+      return [{ id: str(x.id), title: plainText(str(x.title)), exercises }];
+    }),
+  };
+}
+
+function script(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = () => { s.remove(); resolve(); };
+    s.onerror = () => { s.remove(); reject(new Error("not loaded: " + src)); };
+    document.head.appendChild(s);
+  });
+}
+
+let catalog: Promise<Catalog> | null = null;
+/** Le catalogue, chargé une fois ; vide si le fichier manque. */
+export function loadCatalog(): Promise<Catalog> {
+  catalog ??= script("/packs/catalog.js").then(() => readCatalog(window.CATALOG), () => ({ packs: [] }));
+  return catalog;
+}
+
+const PATH = /^[a-z0-9-]{1,30}\/[a-z0-9-]{1,30}\/[a-z0-9-]{1,60}(\/[a-z0-9-]{1,30})?$/;
+const packs = new Map<string, Promise<Pack | null>>();
+const waiting = new Map<string, (pack: Pack | null) => void>();
+
+/** Un pack du catalogue, chargé une fois ; null s'il manque (cours personnel, chapitre retiré). */
+export function loadPack(path: string): Promise<Pack | null> {
+  if (!PATH.test(path)) return Promise.resolve(null);
+  const known = packs.get(path);
+  if (known) return known;
+  window.registerPack = (data: unknown) => {
+    const pack = readPack(data);
+    const done = pack ? waiting.get(pack.path) : undefined;
+    if (pack && done) { waiting.delete(pack.path); done(pack); }
+  };
+  const loading = new Promise<Pack | null>((resolve) => {
+    waiting.set(path, resolve);
+    script("/packs/" + path + ".js").then(
+      () => { if (waiting.get(path) === resolve) { waiting.delete(path); resolve(null); } },
+      () => { waiting.delete(path); resolve(null); },
+    );
+  });
+  packs.set(path, loading);
+  return loading;
+}
+
+/** L'énoncé d'un exercice d'un pack, et le titre de son monde. */
+export function exerciseOf(pack: Pack | null, id: string): { world: string; prompt: string } | null {
+  for (const w of pack?.worlds ?? []) {
+    const e = w.exercises.find((x) => x.id === id);
+    if (e) return { world: w.title, prompt: e.prompt };
+  }
+  return null;
+}
+
+/** Les mondes dans l'ordre du pack (ceux qu'il ne connaît pas à la fin, dans leur ordre). */
+export function inPackOrder<T extends { world: string }>(worlds: T[], pack: Pack | null): T[] {
+  if (!pack) return worlds;
+  const at = new Map(pack.worlds.map((w, i) => [w.id, i]));
+  return [...worlds].sort((a, b) => (at.get(a.world) ?? Infinity) - (at.get(b.world) ?? Infinity));
+}
+
+/** Le titre d'un monde d'un pack (son id, s'il n'est pas trouvé). */
+export function worldTitle(pack: Pack | null, id: string): string {
+  return pack?.worlds.find((w) => w.id === id)?.title || "Monde " + id;
+}

@@ -6,8 +6,9 @@ Présentation du jeu et installation : voir le [README](README.md). Pour écrire
 
 ## Avant d'ouvrir une pull request
 
-- Lancer la QA de ce qui a changé : `mise run qa:front` (jeu, packs), `mise run qa:back` (API, contrat), `mise run qa`
-  pour les deux. La CI refait ces contrôles et ajoute les tests de bout en bout.
+- Lancer la QA de ce qui a changé : `mise run qa:front` (jeu, packs), `mise run qa:app` (espace parents, `app/`),
+  `mise run qa:back` (API, contrat), `mise run qa` pour les trois. La CI refait ces contrôles et ajoute les tests de
+  bout en bout.
 - Un chapitre est chargé par le jeu comme du JavaScript : il suit le **format strict** (`window.registerPack(` + JSON pur
   + `);`, vérifié sans exécution par le validateur) et il est **relu avant d'être fusionné**.
 - Une faille de sécurité se signale en privé, pas dans un ticket : voir [SECURITY.md](SECURITY.md).
@@ -97,8 +98,9 @@ Avec mise (recommandé) : installation une fois, puis les contrôles de ce qui a
 mise install          # Node.js épinglé dans mise.toml
 mise run install      # npm ci + navigateur Chromium de Playwright
 mise run qa:front     # jeu : lint, types, validate, tests unitaires (s'arrête au premier échec)
+mise run qa:app       # espace parents (app/) : lint, types, tests unitaires (mise run app:install une fois)
 mise run qa:back      # API : lint du contrat, puis api:qa (conteneurs Docker démarrés)
-mise run qa           # les deux, sans les tests de bout en bout
+mise run qa           # les trois, sans les tests de bout en bout
 ```
 
 Sans mise (Node.js ≥ 20) :
@@ -122,7 +124,11 @@ npm run qa:front      # = npm run lint && npm run typecheck && npm test
 | `mise run test` | `npm test` | validate, puis tests unitaires |
 | `mise run qa:front` | `npm run qa:front` | jeu : lint, types, puis `test` |
 | `mise run qa:back` | — | API : `oas:lint`, puis `api:qa` (Docker) |
-| `mise run qa` | — | `qa:front` puis `qa:back`, sans tests de bout en bout |
+| `mise run qa:app` | `npm --prefix app run qa` | espace parents : ESLint, types (générés depuis `oas/`, vérifiés par vue-tsc), tests Vitest |
+| `mise run app:e2e` | `npm --prefix app run test:e2e` | espace parents, API simulée (réponses typées par le contrat) : Playwright, bureau + téléphone |
+| `mise run app:e2e:api` | — | parcours d'un parent contre la vraie API (Docker, `mise run up`), e-mail de connexion lu dans Mailpit |
+| `mise run app:watch` | `npm --prefix app run watch` | reconstruit l'espace parents à chaque modification (servi sous `/suivi` par `mise run up`) |
+| `mise run qa` | — | `qa:front`, `qa:app` puis `qa:back`, sans tests de bout en bout |
 | `mise run api:pun` | — | essai de PunPHP sur l'API (`pun check`, configuration équivalente à nos outils) : informatif, hors `qa` |
 | `mise run report` | `npx playwright show-report` | ouvre le rapport HTML du dernier passage (`playwright-report/`) |
 | `mise run ci` | — | ce que fait le job du jeu dans la CI : `install`, `audit`, `qa:front`, `oas:lint`, `test:e2e` |
@@ -137,7 +143,8 @@ npm run qa:front      # = npm run lint && npm run typecheck && npm test
 - **CI** (`.github/workflows/ci.yml`) : à chaque push, pull request ou lancement manuel, sur Ubuntu 24.04,
   `jdx/mise-action` installe Node.js depuis `mise.toml`, puis `mise run ci` (npm ci, Chromium avec ses dépendances
   système, audit, `qa:front`, lint du contrat, tests e2e avec 2 essais en cas d'échec). Le job `api` lance `composer qa`
-  avec PostgreSQL. Le rapport Playwright est publié comme artefact (7 jours) si quelque chose échoue. Permissions en
+  avec PostgreSQL. Le job `app` (espace parents) lance sa QA, ses tests e2e avec l'API simulée, puis le parcours d'un
+  parent contre l'API démarrée dans Docker. Le rapport Playwright est publié comme artefact (7 jours) si quelque chose échoue. Permissions en
   lecture seule.
 - **Cours proposé depuis un fork** : la pull request d'un contributeur extérieur ajoute seulement son fichier dans
   `packs/`. Avant `mise run ci`, `tools/ci-proposed-packs.sh` passe chaque fichier de

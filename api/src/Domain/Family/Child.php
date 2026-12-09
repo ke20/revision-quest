@@ -25,6 +25,9 @@ class Child
 {
     use TimestampsTrait;
 
+    /** Enfants suivis au plus par un adulte (une famille, même recomposée, en a bien moins). */
+    public const int MAX_PER_GUARDIAN = 20;
+
     #[ORM\Id]
     #[ORM\Column(type: 'child_id')]
     private ChildId $id;

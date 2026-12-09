@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Security;
 
-use App\Infrastructure\Http\Problem\Problem;
-use App\Infrastructure\Http\Problem\ProblemType;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\Authentication\AuthenticationFailureHandlerInterface;
 
 /**
- * Lien expiré, déjà utilisé ou modifié : 400, sans dire lequel des trois.
+ * Lien expiré, déjà utilisé ou modifié : retour à la page de connexion de l'espace adulte, qui propose d'en demander un
+ * nouveau, sans dire lequel des trois. Le lien s'ouvre depuis un e-mail : une page, jamais du JSON.
  */
 final readonly class LoginLinkFailureHandler implements AuthenticationFailureHandlerInterface
 {
-    public function onAuthenticationFailure(Request $request, AuthenticationException $exception): JsonResponse
+    public const string TARGET = '/suivi/connexion?lien=invalide';
+
+    public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
-        return Problem::of(ProblemType::InvalidLoginLink, ['violations' => []]);
+        // sans corps (RedirectResponse en écrit un en HTML)
+        return new Response('', Response::HTTP_FOUND, ['Location' => self::TARGET, 'Cache-Control' => 'no-store']);
     }
 }

@@ -66,6 +66,20 @@ final class ChildrenTest extends ApiTestCase
         self::assertSame('/problems/privacy-not-accepted', $this->json()['type']);
     }
 
+    public function testAnAdultFollowsAtMostTwentyChildren(): void
+    {
+        $this->newParent('parent@example.org');
+        for ($i = 0; $i < Child::MAX_PER_GUARDIAN; ++$i) {
+            $this->call('POST', '/api/children', ['pseudo' => 'Enfant '.$i, 'level' => 'cm2', 'avatar' => '🦊']);
+            self::assertResponseStatusCodeSame(201);
+        }
+
+        $this->call('POST', '/api/children', ['pseudo' => 'Un de trop', 'level' => 'cm2', 'avatar' => '🦊']);
+
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame('/problems/too-many-children', $this->json()['type']);
+    }
+
     public function testAnInvalidChild(): void
     {
         $this->newParent('parent@example.org');

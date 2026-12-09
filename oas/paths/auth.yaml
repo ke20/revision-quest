@@ -27,7 +27,10 @@ check:
     tags: [auth]
     operationId: checkLoginLink
     summary: Ouvrir la session depuis le lien reçu
-    description: Vérifie le lien (login_link de Symfony), pose le cookie de session et redirige vers la page de suivi.
+    description: |
+      Vérifie le lien (login_link de Symfony), pose le cookie de session et redirige vers l'espace adulte. Lien expiré,
+      déjà utilisé ou modifié : redirige vers la page de connexion (`/suivi/connexion?lien=invalide`), sans dire
+      lequel des trois. Le lien s'ouvre depuis un e-mail : jamais de JSON.
     security: []
     parameters:
       - name: user
@@ -47,7 +50,7 @@ check:
           type: string
     responses:
       '302':
-        description: Session ouverte (cookie `rq_session`), redirection vers `/suivi`.
+        description: Session ouverte (cookie `rq_session`) et redirection vers `/suivi` ; ou lien refusé et redirection vers `/suivi/connexion?lien=invalide`.
         headers:
           Set-Cookie:
             schema:
@@ -55,9 +58,6 @@ check:
           Location:
             schema:
               type: string
-      '400':
-        description: Lien expiré, déjà utilisé ou modifié, type `/problems/invalid-login-link` (`violations` vide).
-        $ref: ../responses/problems.yaml#/BadRequest
 logout:
   post:
     tags: [auth]

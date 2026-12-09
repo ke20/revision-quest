@@ -79,6 +79,67 @@ jobs:
       - name: Install the dependencies and run composer qa
         run: docker compose run --rm -e APP_ENV=test php sh -c "composer install --no-interaction --no-progress && composer qa"
 
+  # Adult space (app/, Vue): lint, types generated from oas/, unit tests, end-to-end tests with the API mocked, then a
+  # parent's journey against the real API in Docker (login e-mail read in Mailpit).
+  app:
+    name: Adult space (lint, types, unit and end-to-end tests, journey against the API)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: "true"
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+        with:
+          cache: true
+
+      - name: Cache npm downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.npm
+          key: npm-app-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}
+
+      - name: Install, audit
+        run: |
+          npm ci
+          npm audit --audit-level=moderate
+          npx playwright install --with-deps chromium
+
+      - name: Lint, types, unit tests
+        run: npm run qa
+
+      - name: End-to-end tests, API mocked
+        run: npm run test:e2e
+
+      # the local server of `mise run up`: game, API, adult space and Mailpit behind Caddy (tls internal)
+      - name: Start the API in Docker
+        working-directory: .
+        run: |
+          node tools/catalog.js
+          docker compose build php
+          docker compose run --rm --no-deps php composer install --no-interaction --no-progress
+          docker compose up -d --wait php mailer
+          docker compose exec -T php bin/console doctrine:migrations:migrate --no-interaction
+
+      - name: Journey against the real API
+        run: npx playwright test -c playwright.api.config.ts
+
+      - name: Upload Playwright reports
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report-app
+          path: |
+            app/playwright-report/
+            app/playwright-report-api/
+          retention-days: 7
+
   # PunPHP trial (https://punphp.com): the same checks as PHP-CS-Fixer, Rector and PHPStan, with an equivalent
   # api/pun.toml, to compare them later. Informational: never blocks, and publishing does not wait for it.
   pun:
@@ -114,7 +175,7 @@ jobs:
   # One-time setup: Settings → Pages → Source: « GitHub Actions ».
   pages-build:
     name: Build the Pages site (game files only)
-    needs: [test, api]   # publish only when the game and the API are green
+    needs: [test, api, app]   # publish only when the game, the API and the adult space are green
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5

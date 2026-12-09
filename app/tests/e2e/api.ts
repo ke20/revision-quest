@@ -1,0 +1,88 @@
+// L'API simulée des tests de bout en bout : un petit état en mémoire, des réponses typées par le contrat (une réponse
+// qui s'en écarte ne compile pas : vue-tsc vérifie aussi les tests). Un appel non prévu fait échouer le test.
+import { expect, type Page, type Route } from "@playwright/test";
+import type { components } from "../../src/api/schema";
+
+type S = components["schemas"];
+
+export const ADULT: S["Adult"] = { id: "6f1c2d3e-4b5a-4c6d-8e7f-9a0b1c2d3e4f", email: "parent@example.org", createdAt: "2026-12-01T09:00:00Z", privacyAcceptedAt: "2026-12-01T09:01:00Z" };
+
+export function child(id: string, pseudo: string, level: S["Level"] = "cm2", avatar: S["Avatar"] = "🦊"): S["Child"] {
+  return { id, pseudo, level, avatar, hasPin: false, pinKind: "digits", createdAt: "2026-12-01T09:02:00Z", guardians: [{ adultId: ADULT.id, email: ADULT.email, since: "2026-12-01T09:02:00Z" }], classrooms: [], pendingDeletion: null };
+}
+
+export const LEO = child("0b8c5a1e-3f2d-4c6b-9a7e-1d2c3b4a5f60", "Léo");
+
+/** Un exercice réel du jeu (packs/cm2/francais/accord-sujet-verbe.js, premier monde). */
+export const PACK = "cm2/francais/accord-sujet-verbe";
+export const EXERCISE = "ae931ff5-fbc7-4387-8239-94f8b18750c9";
+
+export function progressOf(c: S["Child"], today: string): S["ChildProgress"] {
+  return {
+    child: c,
+    save: null,
+    worlds: [
+      { pack: PACK, world: "nom-noyau", stars: 3, accuracy: 0.75, completed: true, firstCompletedAt: today + "T08:10:00Z", updatedAt: today + "T08:10:00Z" },
+      { pack: PACK, world: "sujet-simple", stars: 5, accuracy: 1, completed: true, firstCompletedAt: today + "T08:00:00Z", updatedAt: today + "T08:00:00Z" },
+    ],
+    mistakes: [{ id: "5d2c1b0a-9e8f-4a7b-8c6d-5e4f3a2b1c0d", type: "mistake", at: today + "T08:05:00Z", pack: PACK, exercise: EXERCISE, given: "le canapé" }],
+    playTime: [{ day: today, seconds: 1500 }],
+  };
+}
+
+export interface ApiState {
+  adult: S["Adult"] | null;
+  children: S["Child"][];
+  progress: Record<string, S["ChildProgress"]>;
+  /** Les erreurs plus anciennes, rendues par `before`. */
+  older: Record<string, S["MistakeEvent"][]>;
+  requests: { method: string; path: string; body: unknown }[];
+}
+
+const json = (route: Route, status: number, body?: unknown) =>
+  route.fulfill({ status, contentType: status >= 400 ? "application/problem+json" : "application/json", body: body === undefined ? "" : JSON.stringify(body) });
+const problem = (status: number, type = "about:blank", extra: object = {}) => ({ type, title: "Erreur", status, ...extra });
+
+/** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
+export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
+  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, requests: [], ...init };
+  await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname.slice("/api".length);
+    const body = req.postData() ? JSON.parse(req.postData() as string) : undefined;
+    state.requests.push({ method: req.method(), path, body });
+    const key = req.method() + " " + path.replace(/[0-9a-f-]{36}/g, "{id}");
+    const id = path.match(/[0-9a-f-]{36}/)?.[0] ?? "";
+
+    if (key === "POST /auth/link") return json(route, 202);
+    if (!state.adult) return json(route, 401, problem(401));
+    switch (key) {
+      case "GET /me": return json(route, 200, state.adult);
+      case "PATCH /me": state.adult = { ...state.adult, privacyAcceptedAt: "2026-12-09T08:00:00Z" }; return json(route, 200, state.adult);
+      case "POST /auth/logout": state.adult = null; return json(route, 204);
+      case "GET /children": return json(route, 200, state.children);
+      case "POST /children": {
+        if (state.children.length >= 20) return json(route, 409, problem(409, "/problems/too-many-children"));
+        if (!body.pseudo) return json(route, 400, problem(400, "/problems/validation", { violations: [{ field: "pseudo", message: "Le pseudo est obligatoire." }] }));
+        const created = child(crypto.randomUUID(), body.pseudo, body.level, body.avatar);
+        state.children.push(created);
+        return json(route, 201, created);
+      }
+      case "PATCH /children/{id}": {
+        const i = state.children.findIndex((c) => c.id === id);
+        if (i < 0) return json(route, 404, problem(404));
+        state.children[i] = { ...(state.children[i] as S["Child"]), ...body };
+        return json(route, 200, state.children[i]);
+      }
+      case "GET /children/{id}/progress": {
+        const p = state.progress[id];
+        if (!p) return json(route, 404, problem(404));
+        const before = new URL(req.url()).searchParams.get("before");
+        return json(route, 200, before ? { ...p, mistakes: (state.older[id] ?? []).filter((m) => m.at < before) } : p);
+      }
+    }
+    expect.soft(key, "appel non simulé").toBe("(aucun)");
+    return json(route, 500, problem(500));
+  });
+  return state;
+}

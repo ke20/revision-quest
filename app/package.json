@@ -1,0 +1,46 @@
+{
+  "name": "revision-quest-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Révision Quest — espace adulte (Vue 3, Vite, TypeScript), servi sous /suivi par le serveur du jeu.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "api:types": "openapi-typescript ../oas/openapi.yaml -o src/api/schema.d.ts",
+    "build": "npm run api:types && vite build",
+    "watch": "npm run api:types && vite build --watch",
+    "typecheck": "npm run api:types && vue-tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test:unit": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "qa": "npm run lint && npm run typecheck && npm run test:unit"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0",
+    "pinia": "4.1.0",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@vitejs/plugin-vue": "6.1.1",
+    "eslint": "10.15.0",
+    "eslint-plugin-vue": "10.13.0",
+    "globals": "17.14.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.1"
+  },
+  "overrides": {
+    "minimatch": "11.0.10"
+  }
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Auth;
 
+use App\Infrastructure\Security\LoginLinkFailureHandler;
 use App\Tests\Contract\OpenApiContract;
 use App\Tests\Functional\ApiTestCase;
 
@@ -28,8 +29,8 @@ final class LoginLinkTest extends ApiTestCase
         $this->client->getCookieJar()->clear();
         $this->client->request('GET', $link);
         OpenApiContract::get()->assertResponse('GET', '/api/auth/check', $this->client->getResponse());
-        self::assertResponseStatusCodeSame(400);
-        self::assertSame('/problems/invalid-login-link', $this->json()['type']);
+        self::assertResponseRedirects(LoginLinkFailureHandler::TARGET);
+        self::assertNull($this->client->getCookieJar()->get('rq_session'));
     }
 
     public function testAnEarlierLinkStopsWorkingAfterALogin(): void
@@ -41,7 +42,7 @@ final class LoginLinkTest extends ApiTestCase
         $this->client->request('GET', $second);
         self::assertResponseRedirects('/suivi');
         $this->client->request('GET', $first);
-        self::assertResponseStatusCodeSame(400);
+        self::assertResponseRedirects(LoginLinkFailureHandler::TARGET);
     }
 
     public function testAUsedLinkStaysUsedAfterTheAccountIsDeleted(): void
@@ -52,7 +53,7 @@ final class LoginLinkTest extends ApiTestCase
         self::assertResponseIsSuccessful();
 
         $this->client->request('GET', $link);
-        self::assertResponseStatusCodeSame(400);
+        self::assertResponseRedirects(LoginLinkFailureHandler::TARGET);
     }
 
     public function testATamperedLinkIsRefused(): void
@@ -62,7 +63,7 @@ final class LoginLinkTest extends ApiTestCase
         $tampered = preg_replace('/([?&]user=)[^&]+/', '$1intrus%40example.org', $link);
         self::assertNotSame($link, $tampered);
         $this->client->request('GET', (string) $tampered);
-        self::assertResponseStatusCodeSame(400);
+        self::assertResponseRedirects(LoginLinkFailureHandler::TARGET);
     }
 
     public function testAnInvalidEmailIsAValidationProblem(): void

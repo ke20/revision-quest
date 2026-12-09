@@ -1,0 +1,44 @@
+// La session de l'adulte : son compte (GET /api/me), la demande d'un lien de connexion, la confidentialité, la sortie.
+import { defineStore } from "pinia";
+import { ref } from "vue";
+import { api, apiError, call, type Adult, type ApiError } from "../api/client";
+
+export const useSession = defineStore("session", () => {
+  /** null : pas connecté (ou pas encore demandé). */
+  const adult = ref<Adult | null>(null);
+  const loaded = ref(false);
+
+  /** Le compte, une fois par page ; false si la session manque ou si le serveur ne répond pas. */
+  async function load(force = false): Promise<boolean> {
+    if (loaded.value && !force) return adult.value !== null;
+    const { data, response } = await call(api.GET("/me"));
+    adult.value = response?.ok && data ? data : null;
+    loaded.value = true;
+    return adult.value !== null;
+  }
+
+  /** Envoie un lien de connexion (le serveur répond pareil pour une adresse inconnue). */
+  async function requestLink(email: string): Promise<ApiError | null> {
+    const { response, error } = await call(api.POST("/auth/link", { body: { email } }));
+    return apiError(response, error);
+  }
+
+  async function acceptPrivacy(): Promise<ApiError | null> {
+    const { data, response, error } = await call(api.PATCH("/me", { body: { privacyAccepted: true } }));
+    if (response?.ok && data) adult.value = data;
+    return apiError(response, error);
+  }
+
+  async function logout(): Promise<void> {
+    await call(api.POST("/auth/logout"));
+    forget();
+  }
+
+  /** La session a expiré (401 sur un autre appel). */
+  function forget(): void {
+    adult.value = null;
+    loaded.value = true;
+  }
+
+  return { adult, loaded, load, requestLink, acceptPrivacy, logout, forget };
+});

@@ -15,6 +15,7 @@ use App\Domain\Family\Exception\InvalidPinException;
 use App\Domain\Family\Exception\LastGuardianException;
 use App\Domain\Family\Exception\PinNotSetException;
 use App\Domain\Family\Exception\PrivacyNotAcceptedException;
+use App\Domain\Family\Exception\TooManyChildrenException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -97,6 +98,7 @@ final readonly class ProblemExceptionListener
             $exception instanceof InvalidPinException => Problem::of(ProblemType::Validation, ['violations' => [['field' => 'pin', 'message' => $exception->getMessage()]]]),
             $exception instanceof PrivacyNotAcceptedException => Problem::of(ProblemType::PrivacyNotAccepted),
             $exception instanceof LastGuardianException => Problem::of(ProblemType::LastGuardian),
+            $exception instanceof TooManyChildrenException => Problem::of(ProblemType::TooManyChildren),
             default => null,
         };
     }

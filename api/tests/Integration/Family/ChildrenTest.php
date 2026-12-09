@@ -22,6 +22,7 @@ use App\Domain\Family\ChildId;
 use App\Domain\Family\ChildRepository;
 use App\Domain\Family\Exception\ChildNotFoundException;
 use App\Domain\Family\Exception\LastGuardianException;
+use App\Domain\Family\Exception\TooManyChildrenException;
 use App\Domain\Family\Guardian;
 use App\Domain\Family\Level;
 use App\Domain\Family\Pseudo;
@@ -47,6 +48,17 @@ final class ChildrenTest extends IntegrationTestCase
         self::assertEquals($child->createdAt(), $child->updatedAt());
         self::assertTrue($child->isOnlyGuardian($parent));
         self::assertEquals($child->createdAt(), $child->guardians()[0]->createdAt());
+    }
+
+    public function testAnAdultFollowsAtMostTwentyChildren(): void
+    {
+        $parent = $this->adult('parent@example.org');
+        for ($i = 0; $i < Child::MAX_PER_GUARDIAN; ++$i) {
+            $this->createChild($parent);
+        }
+
+        $this->expectException(TooManyChildrenException::class);
+        $this->createChild($parent);
     }
 
     public function testAChangeMovesUpdatedAtForward(): void

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+# généré depuis ../oas par openapi-typescript (npm run api:types)
+src/api/schema.d.ts
+playwright-report-api/

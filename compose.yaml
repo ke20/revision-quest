@@ -25,6 +25,7 @@ services:
       - ./css:/srv/game/css:ro
       - ./fonts:/srv/game/fonts:ro
       - ./packs:/srv/game/packs:ro
+      - ./app/dist:/srv/app:ro             # l'espace adulte construit (mise run app:build, ou app:watch)
       - ./docker/caddy:/etc/caddy/dev:ro   # sites de développement (Mailpit, AdminNeo)
       - caddy_data:/data
       - caddy_config:/config

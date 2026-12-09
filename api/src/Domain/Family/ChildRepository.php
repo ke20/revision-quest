@@ -26,6 +26,8 @@ interface ChildRepository
      */
     public function findByGuardian(AdultId $adultId): array;
 
+    public function countByGuardian(AdultId $adultId): int;
+
     /**
      * @return list<Child> les enfants dont la suppression a été demandée au plus tard à cette date
      */
