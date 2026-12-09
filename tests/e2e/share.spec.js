@@ -136,19 +136,26 @@ test("scan: no button without the browser's QR detector", async ({ page }) => {
   await expect(page.locator("[data-act=scan]")).toHaveCount(0);
 });
 
+/** Chapters of the big game whose QR code must read back: about 50 fit in QR_MAX_VERSION (js/app/screens/save.js). */
+const N_CHAPTERS = 40;
+
 test("share: the QR code drawn on screen reads back as the link (browser detector, where available)", async ({ page }) => {
   await page.goto(BASE);
   const has = await page.evaluate(async () => "BarcodeDetector" in window && (await BarcodeDetector.getSupportedFormats()).includes("qr_code"));
   test.skip(!has, "no native QR detector in this browser");
   await shareFrom(page, "Relecture");
-  // a big game (every pack of the catalogue, 8 worlds each, all stars): the QR code must still be readable
-  await page.evaluate(() => {
-    Packs.list().forEach((u) => { const w = {}; for (let i = 1; i <= 8; i++) w[i] = { stars: 5, accuracy: 1, completed: true }; Engine.state.packs[u.path || u.id] = { worlds: w, lastPlayed: Date.now() }; });
-    Engine.setSound(true);
-  });
-  await page.locator(".modal-backdrop:not(.out) [data-act=close]").click();
-  await tap(page, "[data-act=save]"); await wait(page, 300);
-  await tap(page, "[data-act=share]");
+  /** Play every world (8 each, all stars) of the first n chapters of the catalogue, then open « Partager ». */
+  const bigGame = async (n) => {
+    await page.evaluate((n) => {
+      Packs.list().slice(0, n).forEach((u) => { const w = {}; for (let i = 1; i <= 8; i++) w[i] = { stars: 5, accuracy: 1, completed: true }; Engine.state.packs[u.path || u.id] = { worlds: w, lastPlayed: Date.now() }; });
+      Engine.setSound(true);
+    }, n);
+    await page.locator(".modal-backdrop:not(.out) [data-act=close]").click();
+    await tap(page, "[data-act=save]"); await wait(page, 300);
+    await tap(page, "[data-act=share]");
+  };
+  // a big game (N chapters fixed here: the catalogue keeps growing): the QR code must still be readable
+  await bigGame(N_CHAPTERS);
   await expect(page.locator("svg.share-qr")).toBeVisible();
   await tap(page, "[data-act=sendlink]");
   const link = await page.evaluate(() => window.__shared[window.__shared.length - 1].url);
@@ -163,4 +170,9 @@ test("share: the QR code drawn on screen reads back as the link (browser detecto
     return codes.map((x) => x.rawValue);
   });
   expect(read).toEqual([link]);
+
+  // the whole catalogue (it keeps growing): too big for a QR code, the link is offered instead
+  await bigGame(Infinity);
+  await expect(page.locator(".modal-backdrop:not(.out) .modal")).toContainText("trop grande pour un QR code");
+  await expect(page.locator("svg.share-qr")).toHaveCount(0);
 });
