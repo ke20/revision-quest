@@ -567,12 +567,16 @@
     queue(id, { id: uuid(), type: "mistake", at: new Date().toISOString(), pack: pack, exercise: exercise, given: Array.from(String(given)).slice(0, 300).join("") });
   }
 
-  /** A world played, from its start to its end (finished, lost or left).
-      @param {string} id @param {string} pack @param {string} world @param {number} startedAt @param {number} endedAt */
-  function recordSession(id, pack, world, startedAt, endedAt) {
+  /** A world played, from its start to its end (finished, lost or left), with the exercises answered and those right
+      at the first try (for the parents: where the child succeeds, where it struggles).
+      @param {string} id @param {string} pack @param {string} world @param {number} startedAt @param {number} endedAt
+      @param {number} answered @param {number} correct */
+  function recordSession(id, pack, world, startedAt, endedAt, answered, correct) {
     var seconds = Math.min(14400, Math.round((endedAt - startedAt) / 1000));
     if (!(seconds >= 1)) return;
-    queue(id, { id: uuid(), type: "session", at: new Date(startedAt).toISOString(), pack: pack, world: world, seconds: seconds });
+    var n = Math.max(0, Math.min(500, Math.floor(answered) || 0));
+    queue(id, { id: uuid(), type: "session", at: new Date(startedAt).toISOString(), pack: pack, world: world, seconds: seconds,
+      answered: n, correct: Math.max(0, Math.min(n, Math.floor(correct) || 0)) });
   }
 
   /** The events of a batch the server refused (400, violations « events[3].given »); all of them when it does not say

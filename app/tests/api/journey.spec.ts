@@ -47,8 +47,8 @@ test("a parent signs in by e-mail, accepts the privacy policy, creates a child a
   await page.getByLabel("Classe").selectOption("cm2");
   await page.getByRole("button", { name: "Créer le profil" }).click();
   await expect(page.getByRole("heading", { name: "Léo" })).toBeVisible();
-  await expect(page.getByText("Rien encore.")).toBeVisible();
-  await expect(page.getByText("Aucune erreur enregistrée.")).toBeVisible();
+  await expect(page.getByText("Rien sur les 30 derniers jours.")).toBeVisible();
+  await expect(page.getByText("Rien joué sur cette période.")).toBeVisible(); // réussites et points à travailler : vide
 
   // son code (CM2 : des chiffres), sa carte, puis un appareil relié avec la carte et le code, comme le jeu
   await page.getByRole("link", { name: "Choisir son code" }).click();

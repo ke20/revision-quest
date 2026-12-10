@@ -55,6 +55,21 @@ SessionEvent:
       type: integer
       minimum: 1
       maximum: 14400
+    answered:
+      description: |
+        Exercices répondus pendant la session (un exercice passé faute de voix ne compte pas). Avec `correct`, ou ni
+        l'un ni l'autre (jeu d'avant ce champ). Au plus 500.
+      type: integer
+      minimum: 0
+      maximum: 500
+    correct:
+      description: Exercices justes du premier coup, parmi `answered` (au plus `answered`, vérifié par le serveur).
+      type: integer
+      minimum: 0
+      maximum: 500
+  dependentRequired:
+    answered: [correct]
+    correct: [answered]
 EventBatch:
   type: object
   additionalProperties: false

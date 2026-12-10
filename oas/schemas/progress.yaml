@@ -44,6 +44,99 @@ ChildProgress:
           seconds:
             type: integer
             minimum: 0
+ChapterStats:
+  description: |
+    Par chapitre, sur une période : les erreurs, la réussite et le temps de jeu, pour voir où l'enfant a du mal et où il
+    réussit. La réussite vient des sessions qui comptent les exercices (`answered`, `correct`) : 0 répondu = pas
+    encore mesurée.
+  type: object
+  required: [days, chapters]
+  properties:
+    days:
+      description: La période, en jours jusqu'à maintenant (7 ou 30) ; null = tout l'historique.
+      oneOf:
+        - type: integer
+          enum: [7, 30]
+        - type: 'null'
+    chapters:
+      description: Les chapitres joués ou ratés pendant la période (dans un ordre quelconque).
+      type: array
+      items:
+        $ref: '#/ChapterStat'
+ChapterStat:
+  type: object
+  required: [pack, mistakes, repeatedExercises, answered, correct, seconds, previous]
+  properties:
+    pack:
+      $ref: common.yaml#/PackPath
+    mistakes:
+      description: Erreurs pendant la période.
+      type: integer
+      minimum: 0
+    repeatedExercises:
+      description: Exercices ratés au moins deux fois pendant la période.
+      type: integer
+      minimum: 0
+    answered:
+      description: Exercices répondus pendant la période (sessions qui les comptent).
+      type: integer
+      minimum: 0
+    correct:
+      description: Parmi eux, justes du premier coup.
+      type: integer
+      minimum: 0
+    seconds:
+      description: Temps de jeu pendant la période.
+      type: integer
+      minimum: 0
+    previous:
+      description: La période d'avant, de même durée (pour la tendance) ; null pour tout l'historique.
+      oneOf:
+        - type: object
+          required: [mistakes, answered, correct]
+          properties:
+            mistakes:
+              type: integer
+              minimum: 0
+            answered:
+              type: integer
+              minimum: 0
+            correct:
+              type: integer
+              minimum: 0
+        - type: 'null'
+ChildActivity:
+  description: |
+    Le temps de jeu par jour sur une période, pour les graphiques du suivi (barres, calendrier). Jours à Paris
+    (Europe/Paris) ; une session compte pour le jour où elle commence.
+  type: object
+  required: [days]
+  properties:
+    days:
+      description: Les jours joués pendant la période (temps de jeu en secondes), du plus ancien au plus récent.
+      type: array
+      items:
+        type: object
+        required: [day, seconds]
+        properties:
+          day:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+          seconds:
+            type: integer
+            minimum: 0
+MistakePage:
+  description: |
+    Les erreurs d'un chapitre, de la plus récente à la plus ancienne : 200 au plus, parfois moins sans que ce soit la
+    fin (voir `before`). La liste est finie quand `mistakes` revient vide.
+  type: object
+  required: [mistakes]
+  properties:
+    mistakes:
+      type: array
+      maxItems: 200
+      items:
+        $ref: event.yaml#/MistakeEvent
 WorldRecord:
   description: |
     Le meilleur résultat jamais vu sur un monde (dans les sauvegardes écrites sur le serveur), jamais effacé par une

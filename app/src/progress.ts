@@ -29,21 +29,6 @@ export function byChapter(worlds: WorldRecord[]): ChapterProgress[] {
     .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
 }
 
-export interface Day { day: string; seconds: number }
-
-/** Les `count` derniers jours jusqu'à `today` (AAAA-MM-JJ), du plus ancien au plus récent, à 0 s'ils n'ont pas été joués. */
-export function lastDays(playTime: Day[], today: string, count: number): Day[] {
-  const seconds = new Map(playTime.map((d) => [d.day, d.seconds]));
-  const [y, m, d] = today.split("-").map(Number);
-  const out: Day[] = [];
-  for (let i = count - 1; i >= 0; i--) {
-    const date = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) - i));
-    const day = date.toISOString().slice(0, 10);
-    out.push({ day, seconds: seconds.get(day) ?? 0 });
-  }
-  return out;
-}
-
 /** Aujourd'hui à Paris (AAAA-MM-JJ), comme les jours du serveur. */
 export function todayInParis(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);

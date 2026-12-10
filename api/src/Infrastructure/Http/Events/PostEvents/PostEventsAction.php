@@ -65,10 +65,16 @@ final readonly class PostEventsAction
                 $violations[] = ['field' => \sprintf('events[%d].at', $index), 'message' => 'La date est dans le futur : l\'horloge de l\'appareil est sans doute fausse.'];
                 continue;
             }
+            $answered = isset($event['answered']) ? (int) $event['answered'] : null;
+            $correct = isset($event['correct']) ? (int) $event['correct'] : null;
+            if (null !== $answered && $correct > $answered) {
+                $violations[] = ['field' => \sprintf('events[%d].correct', $index), 'message' => 'Pas plus de réponses justes que de réponses.'];
+                continue;
+            }
             $id = EventId::fromString((string) $event['id']);
             $events[] = 'mistake' === $event['type']
                 ? EventInput::mistake($id, $at, (string) $event['pack'], (string) $event['exercise'], (string) $event['given'])
-                : EventInput::session($id, $at, (string) $event['pack'], (string) $event['world'], (int) $event['seconds']);
+                : EventInput::session($id, $at, (string) $event['pack'], (string) $event['world'], (int) $event['seconds'], $answered, $correct);
         }
         if ([] !== $violations) {
             return Problem::of(ProblemType::Validation, ['violations' => $violations]);

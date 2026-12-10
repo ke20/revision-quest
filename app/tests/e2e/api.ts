@@ -36,9 +36,13 @@ export interface ApiState {
   progress: Record<string, S["ChildProgress"]>;
   /** Les erreurs plus anciennes, rendues par `before`. */
   older: Record<string, S["MistakeEvent"][]>;
+  /** Par enfant, les chiffres par chapitre rendus par GET /chapter-stats (quelle que soit la période). */
+  stats: Record<string, S["ChapterStat"][]>;
+  /** Par enfant, le temps de jeu par jour rendu par GET /activity (par défaut : celui du suivi). */
+  activity: Record<string, S["ChildActivity"]>;
   /** Les appareils reliés, par enfant. */
   devices: Record<string, S["Device"][]>;
-  requests: { method: string; path: string; body: unknown }[];
+  requests: { method: string; path: string; query: string; body: unknown }[];
 }
 
 const json = (route: Route, status: number, body?: unknown) =>
@@ -50,7 +54,7 @@ export const OTHER: S["Guardian"] = { adultId: "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b
 
 /** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
 export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
-  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, devices: {}, requests: [], ...init };
+  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, requests: [], ...init };
   /** Change un enfant dans la liste et dans son suivi. */
   const setChild = (id: string, change: Partial<S["Child"]>) => {
     state.children = state.children.map((c) => (c.id === id ? { ...c, ...change } : c));
@@ -61,7 +65,7 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
     const req = route.request();
     const path = new URL(req.url()).pathname.slice("/api".length);
     const body = req.postData() ? JSON.parse(req.postData() as string) : undefined;
-    state.requests.push({ method: req.method(), path, body });
+    state.requests.push({ method: req.method(), path, query: new URL(req.url()).search, body });
     const key = req.method() + " " + path.replace(/[0-9a-f-]{36}/g, "{id}");
     const id = path.match(/[0-9a-f-]{36}/)?.[0] ?? "";
 
@@ -123,6 +127,26 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
         state.adult = null;
         state.children = [];
         return json(route, 200, result);
+      }
+      case "GET /children/{id}/chapter-stats": {
+        if (!state.progress[id]) return json(route, 404, problem(404));
+        const days = new URL(req.url()).searchParams.get("days");
+        const result: S["ChapterStats"] = { days: days === "7" ? 7 : days === "30" ? 30 : null, chapters: state.stats[id] ?? [] };
+        return json(route, 200, result);
+      }
+      case "GET /children/{id}/activity": {
+        if (!state.progress[id]) return json(route, 404, problem(404));
+        const activity: S["ChildActivity"] = state.activity[id] ?? { days: [...(state.progress[id]?.playTime ?? [])].sort((a, b) => (a.day < b.day ? -1 : 1)) };
+        return json(route, 200, activity);
+      }
+      case "GET /children/{id}/mistakes": {
+        const p = state.progress[id];
+        if (!p) return json(route, 404, problem(404));
+        const q = new URL(req.url()).searchParams;
+        const before = q.get("before");
+        const all = [...p.mistakes, ...(state.older[id] ?? [])].filter((m) => m.pack === q.get("pack") && (!before || m.at < before));
+        const page: S["MistakePage"] = { mistakes: all };
+        return json(route, 200, page);
       }
       case "GET /children/{id}/devices": return json(route, 200, state.devices[id] ?? []);
       case "PUT /children/{id}/pin": {

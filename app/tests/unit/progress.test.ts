@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { WorldRecord } from "../../src/api/client";
-import { byChapter, duration, lastDays, stars, todayInParis } from "../../src/progress";
+import { byChapter, duration, stars, todayInParis } from "../../src/progress";
 
 const world = (pack: string, w: string, starsCount: number, completed: boolean, updatedAt: string): WorldRecord =>
   ({ pack, world: w, stars: starsCount, accuracy: 0.8, completed, firstCompletedAt: completed ? updatedAt : null, updatedAt });
@@ -19,19 +19,8 @@ describe("byChapter", () => {
   });
 });
 
-describe("lastDays", () => {
-  test("the days before today, oldest first, 0 when not played (month boundary)", () => {
-    expect(lastDays([{ day: "2026-12-01", seconds: 300 }, { day: "2026-11-29", seconds: 60 }], "2026-12-01", 4)).toEqual([
-      { day: "2026-11-28", seconds: 0 },
-      { day: "2026-11-29", seconds: 60 },
-      { day: "2026-11-30", seconds: 0 },
-      { day: "2026-12-01", seconds: 300 },
-    ]);
-  });
-
-  test("today is the day in Paris, as on the server", () => {
-    expect(todayInParis(new Date("2026-12-08T23:30:00Z"))).toBe("2026-12-09");
-  });
+test("today is the day in Paris, as on the server", () => {
+  expect(todayInParis(new Date("2026-12-08T23:30:00Z"))).toBe("2026-12-09");
 });
 
 test("duration and stars", () => {

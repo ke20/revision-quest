@@ -319,3 +319,88 @@ progress:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
+chapterStats:
+  parameters:
+    - $ref: parameters.yaml#/childId
+  get:
+    tags: [children]
+    operationId: getChildChapterStats
+    summary: Erreurs, réussite et temps de jeu par chapitre, sur une période (parents)
+    security:
+      - adultSession: []
+    parameters:
+      - $ref: parameters.yaml#/days
+    responses:
+      '200':
+        description: Les chapitres de la période.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/progress.yaml#/ChapterStats
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+mistakes:
+  parameters:
+    - $ref: parameters.yaml#/childId
+  get:
+    tags: [children]
+    operationId: listChildMistakes
+    summary: Les erreurs d'un chapitre, sur une période (parents)
+    security:
+      - adultSession: []
+    parameters:
+      - name: pack
+        in: query
+        required: true
+        description: Le chapitre.
+        schema:
+          $ref: ../schemas/common.yaml#/PackPath
+      - $ref: parameters.yaml#/days
+      - name: before
+        in: query
+        required: false
+        description: |
+          La suite : la date de la dernière erreur reçue (comme pour `GET /children/{childId}/progress`).
+        schema:
+          $ref: ../schemas/common.yaml#/DateTime
+    responses:
+      '200':
+        description: Les erreurs.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/progress.yaml#/MistakePage
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+activity:
+  parameters:
+    - $ref: parameters.yaml#/childId
+  get:
+    tags: [children]
+    operationId: getChildActivity
+    summary: Le temps de jeu par jour sur une période, pour les graphiques (parents)
+    security:
+      - adultSession: []
+    parameters:
+      - $ref: parameters.yaml#/days
+    responses:
+      '200':
+        description: L'activité.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/progress.yaml#/ChildActivity
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound

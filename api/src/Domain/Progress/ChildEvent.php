@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Un événement envoyé par le jeu : une mauvaise réponse (chapitre, exercice, réponse donnée) ou une session (chapitre,
- * monde, durée). Jamais dans la sauvegarde. Son id vient du jeu : un événement déjà reçu est ignoré. Gardé tant que
+ * monde, durée, et exercices répondus et justes du premier coup pour un jeu qui les compte). Jamais dans la sauvegarde. Son id vient du jeu : un événement déjà reçu est ignoré. Gardé tant que
  * l'enfant existe ; created_at est la date de réception.
  */
 #[ORM\Entity]
@@ -29,6 +29,9 @@ class ChildEvent
 
     /** Une session plus longue : l'onglet était sans doute oublié ouvert. */
     public const int MAX_SECONDS = 14400;
+
+    /** Exercices répondus en une session, au plus. */
+    public const int MAX_ANSWERED = 500;
 
     private function __construct(
         #[ORM\Id]
@@ -57,6 +60,12 @@ class ChildEvent
         /** Session : durée en secondes. */
         #[ORM\Column(nullable: true)]
         private ?int $seconds = null,
+        /** Session : exercices répondus (null pour un jeu qui ne les comptait pas). */
+        #[ORM\Column(nullable: true)]
+        private ?int $answered = null,
+        /** Session : parmi eux, justes du premier coup. */
+        #[ORM\Column(nullable: true)]
+        private ?int $correct = null,
     ) {
         $this->stampCreation();
     }
@@ -70,13 +79,19 @@ class ChildEvent
         return new self($id, $child, EventType::Mistake, $occurredAt, $pack, exercise: $exercise, given: $given);
     }
 
-    public static function session(EventId $id, Child $child, \DateTimeImmutable $occurredAt, string $pack, string $world, int $seconds): self
+    public static function session(EventId $id, Child $child, \DateTimeImmutable $occurredAt, string $pack, string $world, int $seconds, ?int $answered = null, ?int $correct = null): self
     {
         if ($seconds < 1 || $seconds > self::MAX_SECONDS) {
             throw new \InvalidArgumentException(\sprintf('A session lasts from 1 to %d seconds.', self::MAX_SECONDS));
         }
+        if ((null === $answered) !== (null === $correct)) {
+            throw new \InvalidArgumentException('The answered and correct counts go together.');
+        }
+        if (null !== $answered && ($answered < 0 || $answered > self::MAX_ANSWERED || $correct < 0 || $correct > $answered)) {
+            throw new \InvalidArgumentException(\sprintf('From 0 to %d answered, and at most as many correct.', self::MAX_ANSWERED));
+        }
 
-        return new self($id, $child, EventType::Session, $occurredAt, $pack, world: $world, seconds: $seconds);
+        return new self($id, $child, EventType::Session, $occurredAt, $pack, world: $world, seconds: $seconds, answered: $answered, correct: $correct);
     }
 
     public function id(): EventId
@@ -122,5 +137,15 @@ class ChildEvent
     public function seconds(): ?int
     {
         return $this->seconds;
+    }
+
+    public function answered(): ?int
+    {
+        return $this->answered;
+    }
+
+    public function correct(): ?int
+    {
+        return $this->correct;
     }
 }

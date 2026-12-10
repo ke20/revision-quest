@@ -281,6 +281,9 @@ interface GameEvent {
   given?: string;
   world?: string;
   seconds?: number;
+  /** Session: exercises answered, and right at the first try (absent in events queued by an older game). */
+  answered?: number;
+  correct?: number;
 }
 interface SyncApi {
   /** The pictures of an emoji2 / emoji3 code, in grid order. */
@@ -313,7 +316,7 @@ interface SyncApi {
   /** Queue a wrong answer of a linked player (nothing for a player that is not linked). */
   recordMistake(profileId: string, pack: string, exercise: string, given: string): void;
   /** Queue a world played by a linked player (startedAt, endedAt: ms). */
-  recordSession(profileId: string, pack: string, world: string, startedAt: number, endedAt: number): void;
+  recordSession(profileId: string, pack: string, world: string, startedAt: number, endedAt: number, answered: number, correct: number): void;
   /** Events waiting to be sent for this player. */
   pendingEvents(profileId: string): number;
   _reset(): void;

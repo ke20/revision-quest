@@ -17,14 +17,15 @@ import { E, must, pick, plainText, R, safeColor, T } from "../ui/util.js";
  * @typedef {{ node: HTMLElement, progress: HTMLElement, hearts: HTMLElement, combo: HTMLElement, xp: HTMLElement,
  *   container: HTMLElement, bar: HTMLElement, feedback: HTMLElement, btn: HTMLButtonElement, readDoc?: string }} PlayUi */
 
-/** When the world being played started (a reload starts the count again). */
-let worldStartedAt = 0;
+/** When the world being played started, its exercises answered and those right at the first try (a reload starts
+    the count again). */
+let worldStartedAt = 0, worldAnswered = 0, worldCorrect = 0;
 
 /** The world played ends (finished, lost or left): its duration for the parents, when the player is linked.
     @param {World} w */
 function recordWorld(w) {
   var me = Engine.currentProfile(), pack = Engine.currentPackId();
-  if (me && pack && worldStartedAt) Sync.recordSession(me.id, pack, String(w.id), worldStartedAt, Date.now());
+  if (me && pack && worldStartedAt) Sync.recordSession(me.id, pack, String(w.id), worldStartedAt, Date.now(), worldAnswered, worldCorrect);
   worldStartedAt = 0;
 }
 
@@ -35,6 +36,8 @@ export function startWorld(w, resume) {
   if (!w.exercises || !w.exercises.length) { toast(T("noExercises")); return; }
   if (!(resume && Engine.resumeWorld(resume))) Engine.startWorld(w.id);
   worldStartedAt = Date.now();
+  worldAnswered = 0;
+  worldCorrect = 0;
   route(worldPath(w) + "/jeu");
   saveRun();
   var node = h('<section class="screen play" style="--c:' + safeColor(w.color) + '">' +
@@ -144,6 +147,8 @@ export function playExercise(w, ui) {
     var me = Engine.currentProfile(), pack = Engine.currentPackId();
     // a wrong answer, kept for the parents when the player is linked (exercise id: its UUID in the pack)
     if (res.given && !res.skipped && me && pack && ex.id) Sync.recordMistake(me.id, pack, String(ex.id), res.given);
+    // right at the first try: no wrong answer given before (a 2nd try that is right still has one)
+    if (!res.skipped) { worldAnswered++; if (res.correct && !res.given) worldCorrect++; }
     var r = Engine.answer(res);
     saveRun();
     if (r.skipped) { // broken exercise or listening without a voice: neutral, no XP, no heart lost

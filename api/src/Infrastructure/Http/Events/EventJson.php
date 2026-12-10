@@ -20,8 +20,12 @@ final class EventJson
     {
         $json = ['id' => $event->id, 'type' => $event->type, 'at' => JsonDate::format($event->occurredAt), 'pack' => $event->pack];
 
-        return EventType::Mistake->value === $event->type
-            ? $json + ['exercise' => $event->exercise, 'given' => $event->given]
-            : $json + ['world' => $event->world, 'seconds' => $event->seconds];
+        if (EventType::Mistake->value === $event->type) {
+            return $json + ['exercise' => $event->exercise, 'given' => $event->given];
+        }
+        $json += ['world' => $event->world, 'seconds' => $event->seconds];
+
+        // une session d'un jeu qui ne comptait pas les exercices : ni l'un ni l'autre
+        return null === $event->answered ? $json : $json + ['answered' => $event->answered, 'correct' => $event->correct];
     }
 }

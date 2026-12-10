@@ -369,15 +369,15 @@ test("events: a linked player's mistakes and sessions are sent with the next syn
 
   Sync.recordMistake(profileId, PACK, EXERCISE, "é".repeat(400));
   Sync.recordMistake(profileId, PACK, "not-a-uuid", "x"); // an exercise without its UUID: not kept
-  Sync.recordSession(profileId, PACK, "1", Date.now() - 125400, Date.now());
-  Sync.recordSession(profileId, PACK, "2", Date.now(), Date.now()); // under a second: not kept
+  Sync.recordSession(profileId, PACK, "1", Date.now() - 125400, Date.now(), 12, 15); // never more right than answered
+  Sync.recordSession(profileId, PACK, "2", Date.now(), Date.now(), 1, 1); // under a second: not kept
   assert.strictEqual(Sync.pendingEvents(profileId), 2);
   await Sync.sync(profileId);
 
   const sent = server.calls.find((c) => c.key === "POST /api/children/" + CHILD + "/events").body.events;
   assert.deepStrictEqual(sent.map((e) => e.type), ["mistake", "session"]);
   assert.strictEqual([...sent[0].given].length, 300);
-  assert.deepStrictEqual([sent[0].exercise, sent[1].world, sent[1].seconds], [EXERCISE, "1", 125]);
+  assert.deepStrictEqual([sent[0].exercise, sent[1].world, sent[1].seconds, sent[1].answered, sent[1].correct], [EXERCISE, "1", 125, 12, 12]);
   assert.match(sent[0].id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   assert.strictEqual(Sync.pendingEvents(profileId), 0);
   assert.ok(E);
@@ -387,7 +387,7 @@ test("events: kept when the server cannot take them (locked, offline), dropped w
   const { Sync } = linkedFamily([{ status: 429, body: {} }, { status: 400, body: { type: "/problems/validation" } }]);
   await Sync.detect();
   const { profileId } = await Sync.pair({ pairingCode: "K7MP4QXR" }, null);
-  Sync.recordSession(profileId, PACK, "1", Date.now() - 60000, Date.now());
+  Sync.recordSession(profileId, PACK, "1", Date.now() - 60000, Date.now(), 0, 0);
 
   await Sync.sync(profileId);
   assert.strictEqual(Sync.pendingEvents(profileId), 1);

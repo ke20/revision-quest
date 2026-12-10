@@ -17,7 +17,10 @@ qa:app`, `app:watch`, `app:e2e`, `app:e2e:api`).
 - Un écran par fichier dans `src/views/`, routé dans `src/router.ts`. Sans session : `/connexion` ; politique de
   confidentialité pas acceptée : `/confidentialite` d'abord (le serveur refuse sinon toute action sur un enfant).
 - Ce qui se calcule sans Vue (regroupements, dates, durées, réponse attendue et diff) vit dans un module TypeScript
-  testé par Vitest (`src/progress.ts`, `src/catalog.ts`, `src/answers.ts`).
+  testé par Vitest (`src/progress.ts`, `src/catalog.ts`, `src/answers.ts`, `src/skills.ts` : seuils des priorités et
+  des réussites, `src/charts.ts` : données des graphiques).
+- Graphiques : SVG ou HTML dessinés à la main (`src/components/*Chart.vue`, `ActivityCalendar.vue`), sans
+  bibliothèque ; chacun a son équivalent en texte (tableau, légende, `aria-label`).
 - La réponse attendue d'une erreur se lit dans le pack, au format de la réponse donnée que le jeu envoie
   (`js/exercises/types/*.js`) : un nouveau type d'exercice ou un format de `given` qui change se suit dans
   `src/answers.ts`.

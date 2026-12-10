@@ -139,6 +139,8 @@ test("a linked player's wrong answer and time played are sent to the parents", a
   const mistake = events.find((e) => e.type === "mistake"), session = events.find((e) => e.type === "session");
   R.ok(mistake && mistake.pack === H.EN && wrong.trim().endsWith(mistake.given) && /^[0-9a-f-]{36}$/.test(mistake.exercise), "the wrong answer is sent " + JSON.stringify(mistake));
   R.ok(session && session.world === "1" && session.seconds >= 1, "the time played is sent " + JSON.stringify(session));
+  // the answers counted: all right at the first try but the wrong one
+  R.ok(session && session.answered >= 1 && session.correct === session.answered - 1, "the answers are counted " + JSON.stringify(session));
   R.ok(await page.evaluate(() => Sync.pendingEvents(Engine.currentProfile().id)) === 0, "the queue is empty once sent");
   R.done();
 });

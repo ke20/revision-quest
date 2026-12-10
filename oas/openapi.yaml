@@ -73,6 +73,12 @@ paths:
     $ref: paths/children.yaml#/devices
   /children/{childId}/progress:
     $ref: paths/children.yaml#/progress
+  /children/{childId}/chapter-stats:
+    $ref: paths/children.yaml#/chapterStats
+  /children/{childId}/mistakes:
+    $ref: paths/children.yaml#/mistakes
+  /children/{childId}/activity:
+    $ref: paths/children.yaml#/activity
   /children/{childId}/invitations:
     $ref: paths/invitations.yaml#/create
   /invitations/{token}/accept:

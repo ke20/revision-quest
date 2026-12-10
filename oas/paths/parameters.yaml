@@ -16,3 +16,11 @@ deviceId:
   required: true
   schema:
     $ref: ../schemas/common.yaml#/Uuid
+days:
+  name: days
+  in: query
+  required: false
+  description: La période, en jours jusqu'à maintenant (7 ou 30) ; absent = tout l'historique.
+  schema:
+    type: integer
+    enum: [7, 30]

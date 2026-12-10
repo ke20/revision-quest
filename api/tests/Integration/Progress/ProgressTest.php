@@ -16,6 +16,9 @@ use App\Application\Command\Progress\RecordEvents\RecordEventsOutput;
 use App\Application\Command\Sync\PutSave\PutSaveInput;
 use App\Application\Query\Account\Export\ExportInput;
 use App\Application\Query\Progress\EventOutput;
+use App\Application\Query\Progress\GetChildActivity\GetChildActivityInput;
+use App\Application\Query\Progress\GetChildChapterStats\GetChildChapterStatsInput;
+use App\Application\Query\Progress\GetChildMistakes\GetChildMistakesInput;
 use App\Application\Query\Progress\GetChildProgress\GetChildProgressHandler;
 use App\Application\Query\Progress\GetChildProgress\GetChildProgressInput;
 use App\Application\Query\Progress\WorldRecordOutput;
@@ -29,6 +32,7 @@ use App\Domain\Family\Level;
 use App\Domain\Family\Pseudo;
 use App\Domain\Progress\ChildEvent;
 use App\Domain\Progress\EventId;
+use App\Domain\Progress\PackStats;
 use App\Domain\Progress\WorldProgress;
 use App\Domain\Sync\SaveData;
 use App\Tests\Integration\IntegrationTestCase;
@@ -102,6 +106,66 @@ final class ProgressTest extends IntegrationTestCase
         // un autre adulte ne voit rien
         $this->expectException(ChildNotFoundException::class);
         $this->queryBus()->ask(new GetChildProgressInput($this->adult('autre@example.org'), $leo));
+    }
+
+    public function testEachChapterOverAPeriodComparedWithThePeriodBefore(): void
+    {
+        self::mockTime('2026-12-10 12:00:00');
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $tablet = $this->pair($parent, $leo);
+        $other = 'ae931ff5-fbc7-4387-8239-94f8b18750c9';
+        $this->record($tablet, $leo, [
+            // les 7 derniers jours : le même exercice raté 3 fois, un autre une fois
+            $this->mistake('2026-12-09 10:00:00'),
+            $this->mistake('2026-12-08 10:00:00'),
+            $this->mistake('2026-12-04 10:00:00'),
+            EventInput::mistake(EventId::generate(), new \DateTimeImmutable('2026-12-04 11:00:00'), '5e/maths/fractions', $other, '1/2'),
+            $this->session('2026-12-09 10:00:00', 600, 12, 9),
+            $this->session('2026-12-08 10:00:00', 300),
+            // les 7 jours d'avant (du 26/11 12 h au 3/12 12 h)
+            $this->mistake('2026-12-01 10:00:00'),
+            $this->session('2026-11-27 10:00:00', 900, 10, 4),
+            // avant : seulement dans tout l'historique
+            $this->session('2026-11-01 10:00:00', 60, 5, 5),
+        ]);
+
+        $week = $this->queryBus()->ask(new GetChildChapterStatsInput($parent, $leo, 7));
+        self::assertEquals([new PackStats('5e/maths/fractions', 4, 1, 12, 9, 900)], $week->chapters);
+        self::assertEquals(['5e/maths/fractions' => new PackStats('5e/maths/fractions', 1, 0, 10, 4, 900)], $week->previous);
+
+        $all = $this->queryBus()->ask(new GetChildChapterStatsInput($parent, $leo));
+        self::assertEquals([new PackStats('5e/maths/fractions', 5, 1, 27, 18, 1860)], $all->chapters);
+        self::assertNull($all->previous);
+
+        // les erreurs d'un chapitre sur la période ; un autre chapitre n'en a pas
+        self::assertCount(4, $this->queryBus()->ask(new GetChildMistakesInput($parent, $leo, '5e/maths/fractions', 7))->mistakes);
+        self::assertCount(5, $this->queryBus()->ask(new GetChildMistakesInput($parent, $leo, '5e/maths/fractions'))->mistakes);
+        self::assertSame([], $this->queryBus()->ask(new GetChildMistakesInput($parent, $leo, '4e/anglais/present-simple'))->mistakes);
+
+        $this->expectException(ChildNotFoundException::class);
+        $this->queryBus()->ask(new GetChildChapterStatsInput($this->adult('autre@example.org'), $leo, 7));
+    }
+
+    public function testThePlayTimeByDayOverAPeriodInParis(): void
+    {
+        self::mockTime('2026-12-10 12:00:00');
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $tablet = $this->pair($parent, $leo);
+        $this->record($tablet, $leo, [
+            $this->session('2026-12-09 10:00:00', 600, 10, 8),
+            $this->session('2026-12-09 15:00:00', 300),
+            // 3 décembre à 23 h 30 UTC : déjà le 4 à Paris, premier des 7 jours (4 au 10)
+            $this->session('2026-12-03 23:30:00', 120),
+            $this->session('2026-12-03 10:00:00', 60),
+            $this->mistake('2026-12-09 10:00:00'),
+        ]);
+
+        $week = $this->queryBus()->ask(new GetChildActivityInput($parent, $leo, 7));
+        self::assertSame(['2026-12-04' => 120, '2026-12-09' => 900], $week->days);
+        $all = $this->queryBus()->ask(new GetChildActivityInput($parent, $leo));
+        self::assertSame(['2026-12-03' => 60, '2026-12-04' => 120, '2026-12-09' => 900], $all->days);
     }
 
     public function testAPageOfMistakesNeverCutsASecondInTwo(): void
@@ -218,9 +282,9 @@ final class ProgressTest extends IntegrationTestCase
         return EventInput::mistake(EventId::generate(), new \DateTimeImmutable($at), '5e/maths/fractions', self::EXERCISE, '3/4');
     }
 
-    private function session(string $at, int $seconds): EventInput
+    private function session(string $at, int $seconds, ?int $answered = null, ?int $correct = null): EventInput
     {
-        return EventInput::session(EventId::generate(), new \DateTimeImmutable($at), '5e/maths/fractions', 'monde-1', $seconds);
+        return EventInput::session(EventId::generate(), new \DateTimeImmutable($at), '5e/maths/fractions', 'monde-1', $seconds, $answered, $correct);
     }
 
     /**

@@ -5,7 +5,8 @@ import { expectedOf, type Expected } from "./answers";
 
 export interface CatalogGroup { id: string; label: string; worldCount: number }
 export interface CatalogEntry { path: string; title: string; icon?: string; worldCount?: number; groups?: CatalogGroup[] }
-export interface Catalog { packs: CatalogEntry[] }
+export interface CatalogSubject { id: string; label: string; icon: string; color: string }
+export interface Catalog { packs: CatalogEntry[]; subjects?: CatalogSubject[] }
 
 /** Un chapitre (ou un groupe de chapitre) tel que l'espace adulte le montre. */
 export interface Chapter { path: string; title: string; icon: string; worldCount: number | null }
@@ -27,7 +28,13 @@ const num = (x: unknown): number | null => (typeof x === "number" && Number.isFi
 /** Le catalogue brut (window.CATALOG) vérifié champ par champ. */
 export function readCatalog(raw: unknown): Catalog {
   const packs = raw && typeof raw === "object" && Array.isArray((raw as { packs?: unknown }).packs) ? (raw as { packs: unknown[] }).packs : [];
+  const subjects = raw && typeof raw === "object" && Array.isArray((raw as { subjects?: unknown }).subjects) ? (raw as { subjects: unknown[] }).subjects : [];
   return {
+    subjects: subjects.flatMap((x): CatalogSubject[] => {
+      const r = x && typeof x === "object" ? (x as Record<string, unknown>) : {};
+      // une couleur venue d'un fichier ne passe que si c'est bien une couleur (#RRGGBB)
+      return str(r.id) ? [{ id: str(r.id), label: str(r.label) || str(r.id), icon: str(r.icon) || "📘", color: /^#[0-9A-Fa-f]{6}$/.test(str(r.color)) ? str(r.color) : "#7C3AED" }] : [];
+    }),
     packs: packs.flatMap((p): CatalogEntry[] => {
       if (!p || typeof p !== "object") return [];
       const e = p as Record<string, unknown>;

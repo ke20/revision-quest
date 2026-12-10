@@ -1,59 +1,55 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef } from "vue";
-import { api, apiError, call, errorMessage, type ChildProgress, type MistakeEvent } from "../api/client";
-import { diff, expectedAnswer, type DiffPart } from "../answers";
+import { computed, onMounted, ref, shallowRef, watch } from "vue";
+import { api, apiError, call, errorMessage, type ChildProgress, type Schemas } from "../api/client";
+import { periodFirstDay, playBars, timeBySubject } from "../charts";
+import ActivityCalendar from "../components/ActivityCalendar.vue";
 import ChildAccess from "../components/ChildAccess.vue";
-import { chapterOf, exerciseOf, inPackOrder, loadCatalog, loadPack, worldTitle, type Catalog, type Pack } from "../catalog";
+import ChildSkills from "../components/ChildSkills.vue";
+import PeriodPicker from "../components/PeriodPicker.vue";
+import PlayTimeChart from "../components/PlayTimeChart.vue";
+import SubjectTimeChart from "../components/SubjectTimeChart.vue";
+import { chapterOf, inPackOrder, loadCatalog, loadPack, worldTitle, type Catalog, type Pack } from "../catalog";
 import { LEVEL_LABELS } from "../levels";
-import { byChapter, dateTime, duration, lastDays, shortDay, stars, todayInParis } from "../progress";
+import { periodText, usePeriod } from "../period";
+import { byChapter, dateTime, duration, stars, todayInParis } from "../progress";
 import { sessionExpired } from "../session-expired";
 import { useChildren } from "../stores/children";
 import { useSession } from "../stores/session";
+import { periodStart, type ChapterStat } from "../skills";
 
 const props = defineProps<{ id: string }>();
 const progress = shallowRef<ChildProgress | null>(null);
-const mistakes = ref<MistakeEvent[]>([]);
-const moreMistakes = ref(false);
-const loadingMore = ref(false);
 const error = ref("");
+/** La période de toute la page (?jours=) : chiffres, temps de jeu, calendrier, chapitres, réussites et points à travailler. */
+const period = usePeriod();
+/** Le temps de jeu par jour depuis le début (null tant que l'API n'a pas répondu) : la période en est tirée ici. */
+const activity = shallowRef<Schemas["ChildActivity"] | null>(null);
+/** Les chiffres par chapitre de la période (rendus par la section des réussites). */
+const stats = shallowRef<ChapterStat[] | null>(null);
+const today = todayInParis();
 const catalog = shallowRef<Catalog>({ packs: [] });
-/** Les packs déjà lus (énoncés des erreurs, titres des mondes), par chemin. */
+/** Les packs déjà lus (titres des mondes), par chemin. */
 const packs = ref<Record<string, Pack | null>>({});
 const session = useSession();
 const children = useChildren();
 const cancelling = ref(false);
 const cancelError = ref("");
 
-const chapters = computed(() => byChapter(progress.value?.worlds ?? []));
-const days = computed(() => lastDays(progress.value?.playTime ?? [], todayInParis(), 14));
-const maxSeconds = computed(() => Math.max(60, ...days.value.map((d) => d.seconds)));
-const weekSeconds = computed(() => days.value.slice(-7).reduce((s, d) => s + d.seconds, 0));
-const completed = computed(() => chapters.value.reduce((s, c) => s + c.completed, 0));
+const since = computed(() => periodStart(period.value));
+/** Les mondes améliorés pendant la période, rangés par chapitre. */
+const chapters = computed(() => byChapter((progress.value?.worlds ?? []).filter((w) => since.value === null || Date.parse(w.updatedAt) >= since.value.getTime())));
+const allDays = computed(() => activity.value?.days ?? []);
+const firstDay = computed(() => periodFirstDay(period.value, today, allDays.value));
+/** Les jours joués de la période. */
+const played = computed(() => allDays.value.filter((d) => d.day >= firstDay.value));
+const bars = computed(() => playBars(played.value, period.value, today));
+const totalSeconds = computed(() => played.value.reduce((s, d) => s + d.seconds, 0));
+/** Mondes terminés pour la première fois pendant la période. */
+const completed = computed(() => (progress.value?.worlds ?? []).filter((w) => w.completed && w.firstCompletedAt && (since.value === null || Date.parse(w.firstCompletedAt) >= since.value.getTime())).length);
+const playedChapters = computed(() => (stats.value ?? []).filter((c) => c.seconds > 0).length);
 
-/** Une erreur avec son exercice (lu dans le pack) et le diff entre la réponse donnée et l'attendue. */
-interface MistakeRow {
-  m: MistakeEvent;
-  world: string;
-  prompt: string;
-  given: DiffPart[];
-  /** null : le pack ne dit pas la bonne réponse (exercice introuvable, type sans réponse écrite). */
-  expected: DiffPart[] | null;
-}
-const rows = computed<MistakeRow[]>(() => mistakes.value.map((m) => {
-  const ex = exerciseOf(packs.value[m.pack] ?? null, m.exercise);
-  const answer = ex?.expected ? expectedAnswer(ex.expected, m.given) : null;
-  const base = { m, world: ex?.world ?? "", prompt: ex?.prompt ?? "Exercice introuvable (chapitre modifié ou cours personnel)." };
-  if (answer === null) return { ...base, given: [{ text: m.given, changed: false }], expected: null };
-  // spot : l'enfant a touché un mot, la réponse attendue est une correction ; rien à aligner
-  if (ex?.expected?.kind === "spot") return { ...base, given: [{ text: m.given, changed: true }], expected: [{ text: answer, changed: false }] };
-  const d = diff(m.given, answer);
-  return { ...base, given: d.a, expected: d.b };
-}));
-
-async function fetchProgress(before?: string): Promise<ChildProgress | null> {
-  const { data, response, error: raw } = await call(api.GET("/children/{childId}/progress", {
-    params: { path: { childId: props.id }, query: before ? { before } : {} },
-  }));
+async function fetchProgress(): Promise<ChildProgress | null> {
+  const { data, response, error: raw } = await call(api.GET("/children/{childId}/progress", { params: { path: { childId: props.id } } }));
   const e = apiError(response, raw);
   if (!e && data) return data;
   if (e && !sessionExpired(e)) error.value = e.status === 404 ? "Ce profil n'existe pas, ou vous n'en êtes pas le parent." : errorMessage(e);
@@ -73,10 +69,17 @@ onMounted(async () => {
   const p = await fetchProgress();
   if (!p) return;
   progress.value = p;
-  mistakes.value = p.mistakes;
-  moreMistakes.value = p.mistakes.length > 0;
-  readPacks([...p.mistakes.map((m) => m.pack), ...p.worlds.map((w) => w.pack)]);
+  readPacks(p.worlds.map((w) => w.pack));
+  await loadActivity();
 });
+
+async function loadActivity(): Promise<void> {
+  const a = await call(api.GET("/children/{childId}/activity", { params: { path: { childId: props.id } } }));
+  const e = apiError(a.response, a.error);
+  if (e) { sessionExpired(e); return; }
+  activity.value = a.data ?? null;
+}
+watch(period, () => { stats.value = null; });
 
 /** S'oppose à la suppression demandée (ou annule la sienne). */
 async function cancelDeletion(): Promise<void> {
@@ -90,18 +93,6 @@ async function cancelDeletion(): Promise<void> {
   if (!sessionExpired(e)) cancelError.value = errorMessage(e);
 }
 
-async function showMore(): Promise<void> {
-  const last = mistakes.value[mistakes.value.length - 1];
-  if (!last || loadingMore.value) return;
-  loadingMore.value = true;
-  const p = await fetchProgress(last.at);
-  loadingMore.value = false;
-  if (!p) return;
-  const seen = new Set(mistakes.value.map((m) => m.id));
-  mistakes.value = [...mistakes.value, ...p.mistakes.filter((m) => !seen.has(m.id))];
-  moreMistakes.value = p.mistakes.length > 0;
-  readPacks(p.mistakes.map((m) => m.pack));
-}
 </script>
 
 <template>
@@ -128,34 +119,33 @@ async function showMore(): Promise<void> {
       <p v-if="cancelError" role="alert">{{ cancelError }}</p>
       <button type="button" class="btn small" :disabled="cancelling" @click="cancelDeletion">{{ progress.child.pendingDeletion.requestedBy === session.adult?.id ? "Annuler la suppression" : "M'opposer à la suppression" }}</button>
     </div>
-    <p v-if="!chapters.length && !progress.playTime.length" class="note info">
+    <p v-if="!progress.worlds.length && !progress.playTime.length" class="note info">
       Pour suivre {{ progress.child.pseudo }}, reliez l'appareil où il joue :
       <RouterLink :to="{ hash: '#appareils' }">relier un appareil</RouterLink>.
     </p>
 
+    <section class="card"><ActivityCalendar :days="allDays" :today="today" :created-at="progress.child.createdAt" /></section>
+
+    <div class="period-bar">
+      <PeriodPicker v-model="period" />
+    </div>
+
     <div class="stats">
-      <div class="stat"><b>{{ duration(weekSeconds) }}</b><span>de jeu ces 7 derniers jours</span></div>
+      <div class="stat"><b>{{ activity ? duration(totalSeconds) : "…" }}</b><span>de jeu {{ periodText(period) }}</span></div>
       <div class="stat"><b>{{ completed }}</b><span>monde{{ completed > 1 ? "s" : "" }} terminé{{ completed > 1 ? "s" : "" }}</span></div>
-      <div class="stat"><b>{{ chapters.length }}</b><span>chapitre{{ chapters.length > 1 ? "s" : "" }} commencé{{ chapters.length > 1 ? "s" : "" }}</span></div>
+      <div class="stat"><b>{{ stats ? playedChapters : "…" }}</b><span>chapitre{{ playedChapters > 1 ? "s" : "" }} joué{{ playedChapters > 1 ? "s" : "" }}</span></div>
     </div>
 
     <section class="card">
-      <h2>Temps de jeu</h2>
-      <p class="muted small">Les 14 derniers jours (heure de Paris).</p>
-      <ol class="bars" aria-label="Temps de jeu par jour">
-        <li v-for="(d, i) in days" :key="d.day" tabindex="0" :class="{ 'tip-start': i < 3, 'tip-end': i >= days.length - 3 }">
-          <span class="bar" :style="{ height: Math.round((d.seconds / maxSeconds) * 100) + '%' }">
-            <span class="tip" aria-hidden="true"><b>{{ shortDay(d.day) }}</b>{{ d.seconds ? duration(d.seconds) + " de jeu" : "Pas de jeu" }}</span>
-          </span>
-          <span class="bar-day" aria-hidden="true">{{ d.day.slice(8).replace(/^0/, "") }}</span>
-          <span class="sr-only">{{ shortDay(d.day) }} : {{ duration(d.seconds) }}</span>
-        </li>
-      </ol>
+      <PlayTimeChart :bars="bars" :days="period" />
     </section>
+
+    <section class="card"><SubjectTimeChart :subjects="timeBySubject(stats ?? [], catalog)" :caption="periodText(period)" /></section>
 
     <section class="card">
       <h2>Chapitres</h2>
-      <p v-if="!chapters.length" class="muted">Rien encore. La progression arrive quand l'appareil de l'enfant est relié et qu'il joue.</p>
+      <p class="muted small">Les mondes joués {{ periodText(period) }}, avec leur meilleur résultat.</p>
+      <p v-if="!chapters.length" class="muted">Rien {{ periodText(period) }}. La progression arrive quand l'appareil de l'enfant est relié et qu'il joue.</p>
       <details v-for="c in chapters" :key="c.path" class="chapter">
         <summary>
           <span class="chapter-icon" aria-hidden="true">{{ chapterOf(catalog, c.path).icon }}</span>
@@ -174,30 +164,7 @@ async function showMore(): Promise<void> {
       </details>
     </section>
 
-    <section class="card">
-      <h2>Erreurs récentes</h2>
-      <p class="muted small">La première réponse fausse de chaque exercice, pour savoir quoi revoir ensemble.</p>
-      <p v-if="!mistakes.length" class="muted">Aucune erreur enregistrée.</p>
-      <ul class="mistakes">
-        <li v-for="r in rows" :key="r.m.id">
-          <p class="muted small">{{ dateTime(r.m.at) }} · {{ chapterOf(catalog, r.m.pack).title }}<template v-if="r.world"> · {{ r.world }}</template></p>
-          <p class="question">{{ r.prompt }}</p>
-          <div class="answer">
-            <p class="diff del">
-              <span class="diff-sign" aria-hidden="true">−</span>
-              <span class="diff-label">Sa réponse</span>
-              <span class="diff-text given"><template v-for="(p, i) in r.given" :key="i"><del v-if="p.changed">{{ p.text }}</del><template v-else>{{ p.text }}</template></template></span>
-            </p>
-            <p v-if="r.expected" class="diff add">
-              <span class="diff-sign" aria-hidden="true">+</span>
-              <span class="diff-label">Réponse attendue</span>
-              <span class="diff-text expected"><template v-for="(p, i) in r.expected" :key="i"><ins v-if="p.changed">{{ p.text }}</ins><template v-else>{{ p.text }}</template></template></span>
-            </p>
-          </div>
-        </li>
-      </ul>
-      <button v-if="moreMistakes" type="button" class="btn ghost" :disabled="loadingMore" @click="showMore">{{ loadingMore ? "Chargement…" : "Voir les erreurs plus anciennes" }}</button>
-    </section>
+    <ChildSkills v-model:days="period" :child-id="progress.child.id" :worlds="progress.worlds" :catalog="catalog" hide-period @loaded="(s) => (stats = s)" />
 
     <ChildAccess :child="progress.child" />
   </template>

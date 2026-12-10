@@ -4,6 +4,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useSession } from "./stores/session";
 import AccountView from "./views/AccountView.vue";
 import CardView from "./views/CardView.vue";
+import ChildReportView from "./views/ChildReportView.vue";
 import ChildFormView from "./views/ChildFormView.vue";
 import ChildrenView from "./views/ChildrenView.vue";
 import ChildView from "./views/ChildView.vue";
@@ -20,6 +21,8 @@ export const router = createRouter({
     { path: "/enfants/nouveau", name: "child-new", component: ChildFormView, meta: { title: "Nouveau profil" } },
     { path: "/enfants/:id", name: "child", component: ChildView, props: true, meta: { title: "Suivi" } },
     { path: "/enfants/:id/modifier", name: "child-edit", component: ChildFormView, props: true, meta: { title: "Modifier le profil" } },
+    { path: "/enfants/:id/a-travailler", name: "child-work", component: ChildReportView, props: (r) => ({ id: r.params.id, view: "travailler" }), meta: { title: "À travailler" } },
+    { path: "/enfants/:id/reussites", name: "child-wins", component: ChildReportView, props: (r) => ({ id: r.params.id, view: "reussites" }), meta: { title: "Réussites" } },
     { path: "/enfants/:id/code", name: "child-pin", component: PinView, props: true, meta: { title: "Code de l'enfant" } },
     { path: "/enfants/:id/carte", name: "child-card", component: CardView, props: true, meta: { title: "Carte de connexion" } },
     { path: "/compte", name: "account", component: AccountView, meta: { title: "Mon compte" } },

@@ -18,6 +18,8 @@ final class EventsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(401);
         $this->call('GET', '/api/children/'.self::UNKNOWN.'/progress');
         self::assertResponseStatusCodeSame(401);
+        $this->call('GET', '/api/children/'.self::UNKNOWN.'/activity');
+        self::assertResponseStatusCodeSame(401);
     }
 
     public function testTheGameSendsEventsAndTheParentFollows(): void
@@ -78,6 +80,88 @@ final class EventsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(415);
     }
 
+    public function testTheParentSeesEachChapterOverAPeriod(): void
+    {
+        $this->newParent();
+        $leo = $this->createChild('Léo');
+        $this->pair($leo);
+        $ago = static fn (string $time): string => new \DateTimeImmutable($time)->format('Y-m-d\TH:i:s\Z');
+        $other = 'ae931ff5-fbc7-4387-8239-94f8b18750c9';
+        $events = [
+            // cette semaine : 2 erreurs sur le même exercice, 1 sur un autre, 10 réponses dont 6 justes
+            $this->mistake($ago('-1 day')),
+            $this->mistake($ago('-2 days')),
+            ['exercise' => $other] + $this->mistake($ago('-3 days')),
+            $this->session($ago('-1 day'), 600, 10, 6),
+            // une session d'un jeu d'avant les comptes : du temps de jeu, pas de réussite
+            $this->session($ago('-2 days'), 300),
+            // la semaine d'avant
+            $this->mistake($ago('-10 days')),
+            $this->session($ago('-10 days'), 900, 20, 10),
+            // un autre chapitre, il y a longtemps
+            ['pack' => '4e/anglais/present-simple'] + $this->mistake($ago('-60 days')),
+        ];
+        $this->call('POST', '/api/children/'.$leo.'/events', ['events' => $events]);
+        self::assertSame(['accepted' => 8, 'duplicates' => 0], $this->json());
+
+        $this->call('GET', '/api/children/'.$leo.'/chapter-stats?days=7');
+        self::assertResponseIsSuccessful();
+        self::assertSame(['days' => 7, 'chapters' => [[
+            'pack' => '5e/maths/fractions', 'mistakes' => 3, 'repeatedExercises' => 1, 'answered' => 10, 'correct' => 6, 'seconds' => 900,
+            'previous' => ['mistakes' => 1, 'answered' => 20, 'correct' => 10],
+        ]]], $this->json());
+
+        $this->call('GET', '/api/children/'.$leo.'/chapter-stats');
+        $all = $this->json();
+        self::assertNull($all['days']);
+        self::assertSame(['4e/anglais/present-simple' => [1, null], '5e/maths/fractions' => [4, null]], array_column(array_map(static fn (array $c): array => [$c['pack'], [$c['mistakes'], $c['previous']]], $all['chapters']), 1, 0));
+
+        $this->call('GET', '/api/children/'.$leo.'/mistakes?pack=5e/maths/fractions&days=7');
+        self::assertResponseIsSuccessful();
+        self::assertCount(3, $this->json()['mistakes']);
+        $this->call('GET', '/api/children/'.$leo.'/mistakes?pack=5e/maths/fractions&before='.rawurlencode($ago('-2 days')));
+        self::assertCount(2, $this->json()['mistakes']); // il y a 3 jours et 10 jours
+
+        $this->call('GET', '/api/me/export');
+        $sessions = array_values(array_filter($this->json()['children'][0]['events'], static fn (array $e): bool => 'session' === $e['type']));
+        self::assertSame([[20, 10], [null, null], [10, 6]], array_map(static fn (array $e): array => [$e['answered'] ?? null, $e['correct'] ?? null], $sessions));
+
+        foreach (['/chapter-stats?days=14', '/mistakes', '/mistakes?pack=fractions', '/mistakes?pack=5e/maths/fractions&days=1', '/mistakes?pack=5e/maths/fractions&before=hier'] as $query) {
+            $this->call('GET', '/api/children/'.$leo.$query);
+            self::assertResponseStatusCodeSame(400, $query);
+        }
+        $this->call('GET', '/api/children/'.$leo.'/activity?days=7');
+        self::assertResponseIsSuccessful();
+        self::assertSame(600 + 300, array_sum(array_column($this->json()['days'], 'seconds')));
+        $this->call('GET', '/api/children/'.$leo.'/activity');
+        self::assertSame(600 + 300 + 900, array_sum(array_column($this->json()['days'], 'seconds')));
+        $this->call('GET', '/api/children/'.$leo.'/activity?days=14');
+        self::assertResponseStatusCodeSame(400);
+
+        $this->call('GET', '/api/children/'.self::UNKNOWN.'/chapter-stats');
+        self::assertResponseStatusCodeSame(404);
+        $this->call('GET', '/api/children/'.self::UNKNOWN.'/activity');
+        self::assertResponseStatusCodeSame(404);
+        $this->call('GET', '/api/children/'.self::UNKNOWN.'/mistakes?pack=5e/maths/fractions');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testASessionCountsAtMostAsManyRightAnswersAsAnswers(): void
+    {
+        $this->newParent();
+        $leo = $this->createChild('Léo');
+        $this->pair($leo);
+        $events = '/api/children/'.$leo.'/events';
+
+        $this->call('POST', $events, ['events' => [$this->session('2026-12-07T09:50:00Z', 600, 5, 6)]]);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame('events[0].correct', $this->json()['violations'][0]['field']);
+        $this->call('POST', $events, ['events' => [['answered' => 5] + $this->session('2026-12-07T09:50:00Z', 600)]]);
+        self::assertResponseStatusCodeSame(400); // l'un sans l'autre
+        $this->call('POST', $events, ['events' => [$this->session('2026-12-07T09:50:00Z', 600, 501, 0)]]);
+        self::assertResponseStatusCodeSame(400);
+    }
+
     public function testALockedChildKeepsItsEvents(): void
     {
         $this->newParent();
@@ -110,6 +194,16 @@ final class EventsTest extends ApiTestCase
     private function mistake(string $at = '2026-12-07T10:00:00Z'): array
     {
         return ['id' => Uuid::v4()->toRfc4122(), 'type' => 'mistake', 'at' => $at, 'pack' => '5e/maths/fractions', 'exercise' => self::UNKNOWN, 'given' => '3/4'];
+    }
+
+    /**
+     * @return array<string, int|string>
+     */
+    private function session(string $at, int $seconds, ?int $answered = null, ?int $correct = null): array
+    {
+        $session = ['id' => Uuid::v4()->toRfc4122(), 'type' => 'session', 'at' => $at, 'pack' => '5e/maths/fractions', 'world' => 'monde-1', 'seconds' => $seconds];
+
+        return null === $answered ? $session : $session + ['answered' => $answered, 'correct' => (int) $correct];
     }
 
     private function newParent(): void

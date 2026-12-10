@@ -34,7 +34,7 @@ final readonly class RecordEventsHandler implements CommandHandler
         foreach ($input->events as $event) {
             $unique[$event->id->value] ??= EventType::Mistake === $event->type
                 ? ChildEvent::mistake($event->id, $child, $event->occurredAt, $event->pack, (string) $event->exercise, (string) $event->given)
-                : ChildEvent::session($event->id, $child, $event->occurredAt, $event->pack, (string) $event->world, (int) $event->seconds);
+                : ChildEvent::session($event->id, $child, $event->occurredAt, $event->pack, (string) $event->world, (int) $event->seconds, $event->answered, $event->correct);
         }
         $accepted = $this->events->addNew(array_values($unique));
 
