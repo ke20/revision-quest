@@ -45,9 +45,18 @@ const json = (route: Route, status: number, body?: unknown) =>
   route.fulfill({ status, contentType: status >= 400 ? "application/problem+json" : "application/json", body: body === undefined ? "" : JSON.stringify(body) });
 const problem = (status: number, type = "about:blank", extra: object = {}) => ({ type, title: "Erreur", status, ...extra });
 
+/** Un autre parent, pour un enfant suivi à deux. */
+export const OTHER: S["Guardian"] = { adultId: "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d", email: "autre@example.org", since: "2026-12-02T09:00:00Z" };
+
 /** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
 export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
   const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, devices: {}, requests: [], ...init };
+  /** Change un enfant dans la liste et dans son suivi. */
+  const setChild = (id: string, change: Partial<S["Child"]>) => {
+    state.children = state.children.map((c) => (c.id === id ? { ...c, ...change } : c));
+    const p = state.progress[id];
+    if (p) state.progress[id] = { ...p, child: { ...p.child, ...change } };
+  };
   await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname.slice("/api".length);
@@ -81,6 +90,39 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
         if (!p) return json(route, 404, problem(404));
         const before = new URL(req.url()).searchParams.get("before");
         return json(route, 200, before ? { ...p, mistakes: (state.older[id] ?? []).filter((m) => m.at < before) } : p);
+      }
+      case "DELETE /children/{id}": {
+        const c = state.children.find((x) => x.id === id);
+        if (!c) return json(route, 404, problem(404));
+        if (c.guardians.length > 1) {
+          const pending: S["PendingDeletion"] = { requestedBy: state.adult.id, requestedAt: "2026-12-09T10:00:00Z", deleteAt: "2026-12-23T10:00:00Z" };
+          setChild(id, { pendingDeletion: pending });
+          return json(route, 202, pending);
+        }
+        state.children = state.children.filter((x) => x.id !== id);
+        delete state.progress[id];
+        return json(route, 204);
+      }
+      case "POST /children/{id}/deletion/cancel": setChild(id, { pendingDeletion: null }); return json(route, 204);
+      case "DELETE /children/{id}/guardians/me": {
+        const c = state.children.find((x) => x.id === id);
+        if (!c) return json(route, 404, problem(404));
+        if (c.guardians.length < 2) return json(route, 409, problem(409, "/problems/last-guardian"));
+        state.children = state.children.filter((x) => x.id !== id);
+        return json(route, 204);
+      }
+      case "GET /me/export": {
+        const data: S["Export"] = { exportedAt: "2026-12-09T10:00:00Z", adult: state.adult, children: [], classrooms: [] };
+        return route.fulfill({ status: 200, contentType: "application/json", headers: { "Content-Disposition": 'attachment; filename="revision-quest-export.json"' }, body: JSON.stringify(data) });
+      }
+      case "DELETE /me": {
+        const result: S["AccountDeletion"] = {
+          deletedChildren: state.children.filter((c) => c.guardians.length === 1).map((c) => c.id),
+          keptChildren: state.children.filter((c) => c.guardians.length > 1).map((c) => c.id),
+        };
+        state.adult = null;
+        state.children = [];
+        return json(route, 200, result);
       }
       case "GET /children/{id}/devices": return json(route, 200, state.devices[id] ?? []);
       case "PUT /children/{id}/pin": {

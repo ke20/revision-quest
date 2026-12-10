@@ -1,6 +1,7 @@
 // Le parcours d'un parent contre la vraie API : lien de connexion reçu par e-mail (Mailpit), confidentialité, profil
-// d'un enfant, suivi vide, code et carte de l'enfant, appareil relié avec la carte, déconnexion. Le compte créé est
-// supprimé à la fin.
+// d'un enfant, suivi vide, code et carte de l'enfant, appareil relié avec la carte, déconnexion, profil supprimé, export
+// des données, puis le compte supprimé par l'écran « Mon compte ».
+import { readFileSync } from "node:fs";
 import { expect, request, test, type Page } from "@playwright/test";
 
 const MAILPIT = "https://mail.revision-quest.localhost";
@@ -80,10 +81,30 @@ test("a parent signs in by e-mail, accepts the privacy policy, creates a child a
   await expect(page.getByRole("alert")).toContainText("ne marche plus");
   await page.getByLabel("Adresse e-mail").fill(email);
 
-  // nettoyage : un nouveau lien, puis le compte et l'enfant de ce parcours supprimés
+  // un nouveau lien ; un deuxième profil, supprimé tout de suite (seul parent)
   await page.getByRole("button", { name: "Recevoir un lien" }).click();
   const again = await loginLink(page, email, link);
   await page.goto(again);
-  const deleted = await page.request.delete("/api/me", { headers: { Origin: "https://revision-quest.localhost" } });
-  expect(deleted.status()).toBe(200);
+  await page.getByRole("link", { name: "Ajouter un enfant" }).click();
+  await page.getByLabel("Pseudo").fill("Tom");
+  await page.getByRole("button", { name: "Créer le profil" }).click();
+  await page.getByRole("link", { name: "Modifier" }).click();
+  await page.getByRole("button", { name: "Supprimer le profil" }).click();
+  await page.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await expect(page.locator(".note.ok")).toHaveText("Profil supprimé.");
+  await expect(page.locator(".child-card")).toHaveCount(1);
+
+  // ses données exportées, puis le compte supprimé avec Léo (le compte de ce parcours ne reste pas)
+  await page.getByRole("link", { name: "Mon compte" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Télécharger mes données" }).click();
+  const file = await (await download).path();
+  const data = JSON.parse(readFileSync(file, "utf8")) as { adult: { email: string }; children: { child: { pseudo: string } }[] };
+  expect(data.adult.email).toBe(email);
+  expect(data.children.map((c) => c.child.pseudo)).toEqual(["Léo"]);
+  await expect(page.getByText("Supprimés aussi")).toContainText("Léo");
+  await page.getByLabel("Je comprends que c'est définitif.").check();
+  await page.getByRole("button", { name: "Supprimer mon compte" }).click();
+  await expect(page.locator(".note.ok")).toContainText("Votre compte est supprimé.");
+  expect((await page.request.get("/api/me")).status()).toBe(401);
 });

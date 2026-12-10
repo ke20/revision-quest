@@ -1,6 +1,7 @@
 // Les chapitres du jeu, lus là où le jeu les lit (/packs/catalog.js, puis /packs/<chemin>.js) : titres des chapitres
 // et des mondes, énoncé d'un exercice raté. Ce sont des scripts du site (relus par Pull Request, comme pour le jeu) ;
 // leur texte ne s'affiche jamais en HTML.
+import { expectedOf, type Expected } from "./answers";
 
 export interface CatalogGroup { id: string; label: string; worldCount: number }
 export interface CatalogEntry { path: string; title: string; icon?: string; worldCount?: number; groups?: CatalogGroup[] }
@@ -9,7 +10,7 @@ export interface Catalog { packs: CatalogEntry[] }
 /** Un chapitre (ou un groupe de chapitre) tel que l'espace adulte le montre. */
 export interface Chapter { path: string; title: string; icon: string; worldCount: number | null }
 
-export interface PackExercise { id: string; prompt: string }
+export interface PackExercise { id: string; prompt: string; expected: Expected | null }
 export interface PackWorld { id: string; title: string; exercises: PackExercise[] }
 export interface Pack { path: string; worlds: PackWorld[] }
 
@@ -54,6 +55,12 @@ export function chapterOf(catalog: Catalog, path: string): Chapter {
   return { path, title: path, icon: "📘", worldCount: null };
 }
 
+/** Le texte d'un pack sans sa mise en forme (js/core/pack-rules.js) : **gras** → gras, [[mot|traduction]] → mot
+    (traduction), comme l'infobulle du jeu. */
+export function packMarkup(text: string): string {
+  return text.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, "$1 ($2)").replace(/\*\*(.+?)\*\*/g, "$1");
+}
+
 /** Le texte d'un fragment HTML d'un pack (gras, retours à la ligne…), sans balise. */
 export function plainText(html: string): string {
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -73,10 +80,12 @@ export function readPack(raw: unknown): Pack | null {
       const exercises = Array.isArray(x.exercises)
         ? x.exercises.flatMap((e): PackExercise[] => {
           const y = e && typeof e === "object" ? (e as Record<string, unknown>) : {};
-          return str(y.id) ? [{ id: str(y.id), prompt: plainText(str(y.prompt)) }] : [];
+          // un texte à trous (fill) : la consigne seule (« Complète. ») ne dit pas quel exercice c'était
+          const prompt = [str(y.prompt), str(y.sentence)].filter(Boolean).join(" ");
+          return str(y.id) ? [{ id: str(y.id), prompt: plainText(packMarkup(prompt)), expected: expectedOf(y) }] : [];
         })
         : [];
-      return [{ id: str(x.id), title: plainText(str(x.title)), exercises }];
+      return [{ id: str(x.id), title: plainText(packMarkup(str(x.title))), exercises }];
     }),
   };
 }
@@ -124,11 +133,11 @@ export function loadPack(path: string): Promise<Pack | null> {
   return loading;
 }
 
-/** L'énoncé d'un exercice d'un pack, et le titre de son monde. */
-export function exerciseOf(pack: Pack | null, id: string): { world: string; prompt: string } | null {
+/** L'énoncé d'un exercice d'un pack, sa bonne réponse et le titre de son monde. */
+export function exerciseOf(pack: Pack | null, id: string): { world: string; prompt: string; expected: Expected | null } | null {
   for (const w of pack?.worlds ?? []) {
     const e = w.exercises.find((x) => x.id === id);
-    if (e) return { world: w.title, prompt: e.prompt };
+    if (e) return { world: w.title, prompt: e.prompt, expected: e.expected };
   }
   return null;
 }

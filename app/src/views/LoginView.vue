@@ -11,6 +11,7 @@ const sending = ref(false);
 const sentTo = ref("");
 const error = ref("");
 const invalidLink = computed(() => route.query.lien === "invalide" && !sentTo.value);
+const deleted = computed(() => route.query.compte === "supprime" && !sentTo.value);
 
 async function send(): Promise<void> {
   if (sending.value) return;
@@ -26,6 +27,7 @@ async function send(): Promise<void> {
 <template>
   <section class="card narrow">
     <h1>Connexion</h1>
+    <p v-if="deleted" class="note ok" role="status">Votre compte est supprimé. Merci d'avoir utilisé Révision Quest.</p>
     <p v-if="invalidLink" class="note warn" role="alert">Ce lien de connexion ne marche plus : il a expiré ou a déjà servi. Demandez-en un nouveau.</p>
     <template v-if="sentTo">
       <p class="note ok" role="status">📬 Un lien de connexion vient de partir à <b>{{ sentTo }}</b>. Il marche une seule fois, pendant 10 minutes.</p>

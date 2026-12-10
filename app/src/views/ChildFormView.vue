@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
-import { errorMessage, type Avatar, type Level } from "../api/client";
+import { errorMessage, type Avatar, type Child, type Level } from "../api/client";
 import { AVATARS, LEVEL_LABELS, LEVELS } from "../levels";
 import { sessionExpired } from "../session-expired";
 import { useChildren } from "../stores/children";
@@ -14,6 +14,12 @@ const fields = ref<Record<string, string>>({});
 const error = ref("");
 const busy = ref(false);
 const editing = computed(() => !!props.id);
+/** Le profil modifié, pour sa suppression. */
+const child = ref<Child | null>(null);
+/** « remove » : supprimer le profil ; « leave » : ne plus le suivre ; en attente de confirmation. */
+const confirming = ref<"remove" | "leave" | null>(null);
+const removeError = ref("");
+const others = computed(() => (child.value?.guardians.length ?? 1) - 1);
 
 onMounted(async () => {
   if (!props.id) return;
@@ -21,10 +27,30 @@ onMounted(async () => {
     const e = await children.load();
     if (sessionExpired(e)) return;
   }
-  const child = children.byId(props.id);
-  if (!child) { await router.replace({ name: "children" }); return; }
-  Object.assign(form, { pseudo: child.pseudo, level: child.level, avatar: child.avatar });
+  const found = children.byId(props.id);
+  if (!found) { await router.replace({ name: "children" }); return; }
+  Object.assign(form, { pseudo: found.pseudo, level: found.level, avatar: found.avatar });
+  child.value = found;
 });
+
+async function confirm(): Promise<void> {
+  if (!child.value || busy.value || !confirming.value) return;
+  busy.value = true;
+  removeError.value = "";
+  const id = child.value.id;
+  if (confirming.value === "leave") {
+    const e = await children.leave(id);
+    busy.value = false;
+    if (!e) { await router.push({ name: "children", query: { fait: "retire" } }); return; }
+    if (!sessionExpired(e)) removeError.value = e.type === "/problems/last-guardian" ? "Vous êtes son seul parent : supprimez plutôt le profil." : errorMessage(e);
+    return;
+  }
+  const { pending, error: e } = await children.remove(id);
+  busy.value = false;
+  if (e) { if (!sessionExpired(e)) removeError.value = errorMessage(e); return; }
+  if (pending) await router.push({ name: "child", params: { id } });
+  else await router.push({ name: "children", query: { fait: "supprime" } });
+}
 
 async function save(): Promise<void> {
   if (busy.value) return;
@@ -73,5 +99,25 @@ async function save(): Promise<void> {
         <button type="submit" class="btn" :disabled="busy || !form.pseudo.trim()">{{ busy ? "Enregistrement…" : editing ? "Enregistrer" : "Créer le profil" }}</button>
       </div>
     </form>
+  </section>
+
+  <section v-if="child" class="card narrow">
+    <h2>Supprimer le profil</h2>
+    <p class="muted small">
+      Profil, progression, erreurs, temps de jeu et appareils reliés : tout est effacé, définitivement. Le jeu reste
+      jouable sur ses appareils, sans synchro.
+      <template v-if="others"> Les autres parents sont prévenus par e-mail et peuvent s'y opposer pendant 14 jours.</template>
+    </p>
+    <p v-if="removeError" class="note warn" role="alert">{{ removeError }}</p>
+    <p v-if="confirming" class="confirm">
+      <span v-if="confirming === 'remove'">Supprimer le profil de {{ child.pseudo }} ?</span>
+      <span v-else>Ne plus suivre {{ child.pseudo }} ? Les autres parents le gardent.</span>
+      <button type="button" class="btn ghost small" @click="confirming = null">Annuler</button>
+      <button type="button" class="btn small danger" :disabled="busy" @click="confirm">{{ confirming === "remove" ? "Supprimer" : "Ne plus suivre" }}</button>
+    </p>
+    <p v-else class="row-actions">
+      <button type="button" class="btn ghost small" @click="confirming = 'remove'">Supprimer le profil</button>
+      <button v-if="others" type="button" class="btn ghost small" @click="confirming = 'leave'">Ne plus suivre cet enfant</button>
+    </p>
   </section>
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
 import { errorMessage } from "../api/client";
 import { LEVEL_LABELS } from "../levels";
 import { sessionExpired } from "../session-expired";
@@ -7,6 +8,8 @@ import { MAX_CHILDREN, useChildren } from "../stores/children";
 
 const children = useChildren();
 const error = ref("");
+const route = useRoute();
+const done = computed(() => (route.query.fait === "supprime" ? "Profil supprimé." : route.query.fait === "retire" ? "Vous ne suivez plus cet enfant." : ""));
 
 onMounted(async () => {
   const e = await children.load();
@@ -20,6 +23,7 @@ onMounted(async () => {
       <h1>Mes enfants</h1>
       <RouterLink v-if="children.list.length < MAX_CHILDREN" :to="{ name: 'child-new' }" class="btn">＋ Ajouter un enfant</RouterLink>
     </div>
+    <p v-if="done" class="note ok" role="status">{{ done }}</p>
     <p v-if="error" class="note warn" role="alert">{{ error }}</p>
     <p v-else-if="!children.loaded" class="muted">Chargement…</p>
     <div v-else-if="!children.list.length" class="card empty">

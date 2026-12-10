@@ -40,7 +40,7 @@ h2 { font-size: 1.2rem; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .8rem 1.2rem; background: var(--card); border-bottom: 1px solid var(--line); }
 .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
 .brand small { font-weight: 400; color: var(--ink-soft); }
-.who { display: flex; align-items: center; gap: .8rem; font-size: .9rem; }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; font-size: .9rem; }
 .email { color: var(--ink-soft); overflow-wrap: anywhere; }
 .page { max-width: 760px; margin: 0 auto; padding: 1.2rem 1rem 3rem; }
 .foot { text-align: center; padding: 0 1rem 2rem; font-size: .9rem; }
@@ -102,6 +102,22 @@ form .btn[type="submit"] { margin-top: 1rem; }
 .bars li { min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .2rem; }
 .bar { width: 100%; min-height: 2px; background: var(--purple); border-radius: 6px 6px 2px 2px; }
 .bar-day { font-size: .7rem; color: var(--ink-soft); white-space: nowrap; }
+.bars li { cursor: default; outline: none; }
+.bar { position: relative; }
+.bars li:hover .bar, .bars li:focus-visible .bar { background: var(--purple-dark); }
+.bars li:focus-visible .bar-day { color: var(--purple-dark); font-weight: 700; }
+/* l'infobulle d'une barre : au survol (le toucher compte comme un survol) ou au clavier, jamais figée par un clic ;
+   absente sinon (rien ne déborde) */
+.tip { display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 1; flex-direction: column; align-items: center; gap: .1rem; padding: .4rem .65rem; border-radius: 10px; background: var(--ink); color: #fff; font-size: .82rem; line-height: 1.25; white-space: nowrap; box-shadow: 0 6px 18px rgba(42, 27, 61, .25); pointer-events: none; }
+.tip b { font-weight: 600; color: #E9DDFD; text-transform: capitalize; }
+.tip::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--ink); }
+.bars li:hover .tip, .bars li:focus-visible .tip { display: flex; }
+.bars:hover li:not(:hover) .tip { display: none; } /* la souris passe sur une autre barre : une seule infobulle */
+.bars:hover li:not(:hover) .bar { background: var(--purple); }
+.bars .tip-start .tip { left: 0; transform: none; align-items: flex-start; }
+.bars .tip-start .tip::after { left: 1rem; }
+.bars .tip-end .tip { left: auto; right: 0; transform: none; align-items: flex-end; }
+.bars .tip-end .tip::after { left: auto; right: 1rem; margin-left: 0; margin-right: -6px; }
 
 .chapter { border-top: 1px solid var(--line); padding: .6rem 0; }
 .chapter summary { display: flex; align-items: center; gap: .7rem; cursor: pointer; list-style: none; }
@@ -117,7 +133,19 @@ form .btn[type="submit"] { margin-top: 1rem; }
 .mistakes li { border-top: 1px solid var(--line); padding: .7rem 0; }
 .mistakes p { margin: .15rem 0; }
 .question { font-weight: 600; }
-.given { color: var(--red); overflow-wrap: anywhere; }
+/* réponse donnée et réponse attendue, comme un diff : − en rouge, + en vert, les morceaux qui diffèrent surlignés */
+.answer { display: grid; gap: .25rem; margin-top: .4rem; }
+.diff { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); align-items: baseline; margin: 0; padding: .35rem .6rem .4rem 0; border-radius: 8px; }
+.diff.del { background: #FEF2F2; }
+.diff.add { background: #F0FDF4; }
+.diff-sign { grid-row: span 2; text-align: center; font-weight: 700; }
+.diff.del .diff-sign { color: var(--red); }
+.diff.add .diff-sign { color: var(--green); }
+.diff-label { font-size: .75rem; color: var(--ink-soft); }
+.diff-text { font-weight: 600; overflow-wrap: anywhere; white-space: pre-wrap; }
+.diff del, .diff ins { text-decoration: none; border-radius: 4px; padding: 0 .1em; }
+.diff del { background: #FECACA; color: #991B1B; }
+.diff ins { background: #BBF7D0; color: #166534; }
 h3 { font-size: 1rem; margin: 1.2rem 0 .3rem; }
 h2 + h3 { margin-top: .4rem; }
 .btn.danger { background: var(--red); }
@@ -127,6 +155,10 @@ h2 + h3 { margin-top: .4rem; }
 .confirm span { flex: 1 1 100%; }
 label.inline { display: flex; align-items: center; gap: .5rem; margin: 0; }
 label.inline select { width: auto; }
+label.check { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+label.check input { width: 1.2rem; height: 1.2rem; }
+.note p { margin: 0 0 .5rem; }
+.email-value { overflow-wrap: anywhere; }
 
 /* code de l'enfant : le clavier du jeu (images en 5 × 5, chiffres en 3 colonnes) */
 .pin-typed { display: flex; justify-content: center; gap: .5rem; min-height: 3.2rem; margin: .8rem 0; font-size: 1.8rem; }

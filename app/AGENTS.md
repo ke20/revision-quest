@@ -16,8 +16,11 @@ qa:app`, `app:watch`, `app:e2e`, `app:e2e:api`).
 
 - Un écran par fichier dans `src/views/`, routé dans `src/router.ts`. Sans session : `/connexion` ; politique de
   confidentialité pas acceptée : `/confidentialite` d'abord (le serveur refuse sinon toute action sur un enfant).
-- Ce qui se calcule sans Vue (regroupements, dates, durées) vit dans un module TypeScript testé par Vitest
-  (`src/progress.ts`, `src/catalog.ts`).
+- Ce qui se calcule sans Vue (regroupements, dates, durées, réponse attendue et diff) vit dans un module TypeScript
+  testé par Vitest (`src/progress.ts`, `src/catalog.ts`, `src/answers.ts`).
+- La réponse attendue d'une erreur se lit dans le pack, au format de la réponse donnée que le jeu envoie
+  (`js/exercises/types/*.js`) : un nouveau type d'exercice ou un format de `given` qui change se suit dans
+  `src/answers.ts`.
 - Les chapitres se lisent comme dans le jeu (`/packs/catalog.js`, `/packs/<chemin>.js`) : leur texte s'affiche en
   texte (`plainText()`, interpolation de Vue), jamais par `v-html` (interdit par ESLint).
 - CSP dans `index.html` : scripts, styles et appels du même site seulement, aucun style ni script inline.

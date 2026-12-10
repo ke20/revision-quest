@@ -2,6 +2,7 @@
 // acceptée : elle d'abord (le serveur refuse sinon toute action sur les enfants).
 import { createRouter, createWebHistory } from "vue-router";
 import { useSession } from "./stores/session";
+import AccountView from "./views/AccountView.vue";
 import CardView from "./views/CardView.vue";
 import ChildFormView from "./views/ChildFormView.vue";
 import ChildrenView from "./views/ChildrenView.vue";
@@ -21,6 +22,7 @@ export const router = createRouter({
     { path: "/enfants/:id/modifier", name: "child-edit", component: ChildFormView, props: true, meta: { title: "Modifier le profil" } },
     { path: "/enfants/:id/code", name: "child-pin", component: PinView, props: true, meta: { title: "Code de l'enfant" } },
     { path: "/enfants/:id/carte", name: "child-card", component: CardView, props: true, meta: { title: "Carte de connexion" } },
+    { path: "/compte", name: "account", component: AccountView, meta: { title: "Mon compte" } },
     { path: "/:rest(.*)*", redirect: "/" },
   ],
   scrollBehavior: (to) => (to.hash ? { el: to.hash } : { top: 0 }),

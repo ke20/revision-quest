@@ -1,7 +1,7 @@
 // Les enfants de l'adulte connecté (GET/POST/PATCH /api/children).
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { api, apiError, call, type ApiError, type Child, type ChildCreate, type ChildUpdate } from "../api/client";
+import { api, apiError, call, type ApiError, type Child, type ChildCreate, type ChildUpdate, type PendingDeletion } from "../api/client";
 
 /** Le plafond du serveur (Child::MAX_PER_GUARDIAN, 409 au-delà). */
 export const MAX_CHILDREN = 20;
@@ -49,5 +49,41 @@ export const useChildren = defineStore("children", () => {
     return e;
   }
 
-  return { list, loaded, load, byId, get, create, update, setPin };
+  /** Supprime le profil : tout de suite si l'adulte en est le seul parent (204), sinon une demande que les autres
+      parents peuvent refuser pendant 14 jours (202). */
+  async function remove(id: string): Promise<{ pending: PendingDeletion | null; error: ApiError | null }> {
+    const { data, response, error } = await call(api.DELETE("/children/{childId}", { params: { path: { childId: id } } }));
+    const e = apiError(response, error);
+    if (e) return { pending: null, error: e };
+    if (response?.status === 202 && data) {
+      list.value = list.value.map((c) => (c.id === id ? { ...c, pendingDeletion: data } : c));
+      return { pending: data, error: null };
+    }
+    list.value = list.value.filter((c) => c.id !== id);
+    return { pending: null, error: null };
+  }
+
+  /** S'oppose à la suppression demandée (ou annule la sienne). */
+  async function cancelDeletion(id: string): Promise<ApiError | null> {
+    const { response, error } = await call(api.POST("/children/{childId}/deletion/cancel", { params: { path: { childId: id } } }));
+    const e = apiError(response, error);
+    if (!e) list.value = list.value.map((c) => (c.id === id ? { ...c, pendingDeletion: null } : c));
+    return e;
+  }
+
+  /** Ne plus suivre cet enfant (409 si l'adulte en est le seul parent). */
+  async function leave(id: string): Promise<ApiError | null> {
+    const { response, error } = await call(api.DELETE("/children/{childId}/guardians/me", { params: { path: { childId: id } } }));
+    const e = apiError(response, error);
+    if (!e) list.value = list.value.filter((c) => c.id !== id);
+    return e;
+  }
+
+  /** Oublie les enfants (fin de session : un autre adulte peut se connecter ensuite). */
+  function clear(): void {
+    list.value = [];
+    loaded.value = false;
+  }
+
+  return { list, loaded, load, byId, get, create, update, setPin, remove, cancelDeletion, leave, clear };
 });

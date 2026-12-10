@@ -18,8 +18,23 @@ test("the progress of a child: play time, chapters from the catalogue, mistakes 
   const mistake = page.locator(".mistakes li").first();
   await expect(mistake).toContainText("Quel est le sujet du verbe dans « Le chat dort sur le canapé » ?");
   await expect(mistake.locator(".given")).toHaveText("le canapé");
+  await expect(mistake.locator(".expected")).toHaveText("Le chat"); // la bonne option du QCM, lue dans le pack
+  await expect(mistake.locator(".given del")).toHaveText(["le", "canapé"]);
+  await expect(mistake.locator(".expected ins")).toHaveText(["Le", "chat"]);
   // rien ne déborde sur un téléphone (le navigateur dézoomerait la page)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // l'infobulle d'une barre : au survol ou au toucher, même au bord du graphique, sans déborder
+  const todayBar = page.locator(".bars li").last();
+  await expect(todayBar.locator(".tip")).toBeHidden();
+  await todayBar.click();
+  await expect(todayBar.locator(".tip")).toBeVisible();
+  await expect(todayBar.locator(".tip")).toContainText("25 min de jeu");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator(".bars li").first().hover();
+  await expect(page.locator(".bars li").first().locator(".tip")).toContainText("Pas de jeu");
+  await expect(todayBar.locator(".tip")).toBeHidden(); // le clic ne fige pas l'infobulle
+  await page.getByRole("heading", { name: "Temps de jeu" }).hover();
+  await expect(page.locator(".bars .tip:visible")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Voir les erreurs plus anciennes" }).click();
   await expect(page.locator(".mistakes li")).toHaveCount(2);

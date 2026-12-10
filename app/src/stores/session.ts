@@ -1,7 +1,8 @@
 // La session de l'adulte : son compte (GET /api/me), la demande d'un lien de connexion, la confidentialité, la sortie.
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { api, apiError, call, type Adult, type ApiError } from "../api/client";
+import { api, apiError, call, type AccountDeletion, type Adult, type ApiError } from "../api/client";
+import { useChildren } from "./children";
 
 export const useSession = defineStore("session", () => {
   /** null : pas connecté (ou pas encore demandé). */
@@ -34,11 +35,21 @@ export const useSession = defineStore("session", () => {
     forget();
   }
 
-  /** La session a expiré (401 sur un autre appel). */
+  /** Supprime le compte et la session : les enfants dont l'adulte était le seul parent partent avec. */
+  async function deleteAccount(): Promise<{ result: AccountDeletion | null; error: ApiError | null }> {
+    const { data, response, error } = await call(api.DELETE("/me"));
+    const e = apiError(response, error);
+    if (e || !data) return { result: null, error: e };
+    forget();
+    return { result: data, error: null };
+  }
+
+  /** Fin de session : déconnexion, compte supprimé, ou session expirée (401 sur un autre appel). */
   function forget(): void {
     adult.value = null;
     loaded.value = true;
+    useChildren().clear();
   }
 
-  return { adult, loaded, load, requestLink, acceptPrivacy, logout, forget };
+  return { adult, loaded, load, requestLink, acceptPrivacy, logout, deleteAccount, forget };
 });

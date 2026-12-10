@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { chapterOf, exerciseOf, inPackOrder, readCatalog, worldTitle, type Pack } from "../../src/catalog";
+import { chapterOf, exerciseOf, inPackOrder, packMarkup, readCatalog, worldTitle, type Pack } from "../../src/catalog";
 
 const catalog = readCatalog({
   packs: [
@@ -23,8 +23,8 @@ test("a chapter, the group of a chapter by groups, or only its path", () => {
 });
 
 test("an exercise and a world of a pack", () => {
-  const pack: Pack = { path: "5e/maths/fractions", worlds: [{ id: "1", title: "Simplifier", exercises: [{ id: "e1", prompt: "Simplifie 6/8" }] }] };
-  expect(exerciseOf(pack, "e1")).toEqual({ world: "Simplifier", prompt: "Simplifie 6/8" });
+  const pack: Pack = { path: "5e/maths/fractions", worlds: [{ id: "1", title: "Simplifier", exercises: [{ id: "e1", prompt: "Simplifie 6/8", expected: { kind: "text", texts: ["3/4"] } }] }] };
+  expect(exerciseOf(pack, "e1")).toEqual({ world: "Simplifier", prompt: "Simplifie 6/8", expected: { kind: "text", texts: ["3/4"] } });
   expect(exerciseOf(pack, "e2")).toBeNull();
   expect(exerciseOf(null, "e1")).toBeNull();
   expect([worldTitle(pack, "1"), worldTitle(pack, "9"), worldTitle(null, "boss")]).toEqual(["Simplifier", "Monde 9", "Monde boss"]);
@@ -35,4 +35,10 @@ test("worlds in the order of the pack, unknown ones last", () => {
   const worlds = [{ world: "boss" }, { world: "old" }, { world: "intro" }];
   expect(inPackOrder(worlds, pack).map((w) => w.world)).toEqual(["intro", "boss", "old"]);
   expect(inPackOrder(worlds, null)).toBe(worlds);
+});
+
+test("the markup of a pack is removed: bold, and a word with its translation", () => {
+  expect(packMarkup("Dans 2 064 539, quel est le **nombre de milliers** ?")).toBe("Dans 2 064 539, quel est le nombre de milliers ?");
+  expect(packMarkup('"Vosotros ____ mucho." Verbe : [[comer|manger]].')).toBe('"Vosotros ____ mucho." Verbe : comer (manger).');
+  expect(packMarkup("Rien à changer.")).toBe("Rien à changer.");
 });

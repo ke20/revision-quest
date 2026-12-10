@@ -16,6 +16,7 @@ async function logout(): Promise<void> {
     <RouterLink to="/" class="brand"><span aria-hidden="true">🎓</span> Révision Quest <small>espace parents</small></RouterLink>
     <nav v-if="session.adult" class="who">
       <span class="email">{{ session.adult.email }}</span>
+      <RouterLink :to="{ name: 'account' }">Mon compte</RouterLink>
       <button type="button" class="link" @click="logout">Se déconnecter</button>
     </nav>
   </header>

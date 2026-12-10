@@ -16,6 +16,8 @@ export type Avatar = Schemas["Avatar"];
 export type Device = Schemas["Device"];
 export type PairingCode = Schemas["PairingCode"];
 export type LoginCard = Schemas["LoginCard"];
+export type PendingDeletion = Schemas["PendingDeletion"];
+export type AccountDeletion = Schemas["AccountDeletion"];
 
 export const api = createClient<paths>({ baseUrl: "/api", credentials: "same-origin", cache: "no-store" });
 
