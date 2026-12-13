@@ -121,7 +121,7 @@ export interface SubjectTime {
   share: number;
 }
 
-/** Le temps de jeu par matière (chapitres d'une période, ou lignes par semaine), la plus jouée d'abord. */
+/** Le temps de jeu par matière des chapitres de la période (/chapter-stats), la plus jouée d'abord. */
 export function timeBySubject(items: { pack: string; seconds: number }[], catalog: Catalog): SubjectTime[] {
   const total = items.reduce((n, c) => n + c.seconds, 0);
   const seconds = new Map<string, number>();

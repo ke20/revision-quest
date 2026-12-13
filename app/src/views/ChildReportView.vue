@@ -12,7 +12,7 @@ import PeriodPicker from "../components/PeriodPicker.vue";
 import SubjectTrendChart from "../components/SubjectTrendChart.vue";
 import { loadCatalog, type Catalog } from "../catalog";
 import { sessionExpired } from "../session-expired";
-import { usePeriod } from "../period";
+import { periodQuery, usePeriod } from "../period";
 import { chapterSkills, type ChapterSkill, type View } from "../skills";
 
 const props = defineProps<{ id: string; view: View }>();
@@ -46,7 +46,7 @@ onMounted(async () => {
   </section>
   <p v-else-if="!progress" class="muted">Chargement…</p>
   <template v-else>
-    <RouterLink :to="{ name: 'child', params: { id } }" class="back">← {{ progress.child.pseudo }}</RouterLink>
+    <RouterLink :to="{ name: 'child', params: { id }, query: { jours: periodQuery(days) } }" class="back">← {{ progress.child.pseudo }}</RouterLink>
     <header class="head-row">
       <h1><span aria-hidden="true">{{ view === "travailler" ? "🎯" : "🌟" }}</span> {{ title }} <small class="muted">· {{ progress.child.avatar }} {{ progress.child.pseudo }}</small></h1>
       <RouterLink :to="{ name: view === 'travailler' ? 'child-wins' : 'child-work', params: { id }, query: route.query }" class="btn ghost small">

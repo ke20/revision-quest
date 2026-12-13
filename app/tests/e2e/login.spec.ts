@@ -1,4 +1,4 @@
-import { mockApi } from "./api";
+import { ADULT, mockApi } from "./api";
 import { expect, test } from "./fixtures";
 
 test("without a session: the login page asks for an e-mail and sends a link", async ({ page }) => {
@@ -56,4 +56,13 @@ test("an account the server could not give is asked again at the next page", asy
   const others = consoleErrors.filter((e) => !/status of 503/.test(e));
   expect(others.length).toBeLessThan(consoleErrors.length);
   consoleErrors.splice(0, consoleErrors.length, ...others);
+});
+
+test("accepting the privacy summary once the session has expired goes back to the login", async ({ page }) => {
+  const api = await mockApi(page, { adult: { ...ADULT, privacyAcceptedAt: null } });
+  await page.goto("/suivi/");
+  await expect(page).toHaveURL(/\/suivi\/confidentialite$/);
+  api.adult = null;
+  await page.getByRole("button", { name: "J'accepte et je continue" }).click();
+  await expect(page).toHaveURL(/\/suivi\/connexion$/);
 });

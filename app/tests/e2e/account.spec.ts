@@ -90,3 +90,15 @@ test("my account: an export asked once the session has expired goes back to the 
   await page.getByRole("button", { name: "Télécharger mes données" }).click();
   await expect(page).toHaveURL(/\/suivi\/connexion$/);
 });
+
+test("my account: without the list of children, deleting the account is not offered", async ({ page, consoleErrors }) => {
+  await mockApi(page, { children: [LEO] });
+  await page.route("/api/children", (route) => route.fulfill({ status: 503, contentType: "application/problem+json", body: JSON.stringify({ type: "about:blank", title: "", status: 503 }) }));
+  await page.goto("/suivi/compte");
+  await expect(page.getByRole("alert")).toContainText("La suppression du compte attend la liste de vos enfants.");
+  await expect(page.getByRole("button", { name: "Supprimer mon compte" })).toHaveCount(0);
+  // Le 503 attendu s'affiche dans la console : seul celui-là est retiré.
+  const expected = consoleErrors.findIndex((e) => /status of 503/.test(e));
+  expect(expected).toBeGreaterThanOrEqual(0);
+  consoleErrors.splice(expected, 1);
+});

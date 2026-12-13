@@ -43,7 +43,8 @@ async function downloadExport(): Promise<void> {
 }
 
 async function deleteAccount(): Promise<void> {
-  if (busy.value || !sure.value) return;
+  // sans la liste, le parent ne saurait pas quels enfants partent avec son compte
+  if (busy.value || !sure.value || !children.loaded) return;
   busy.value = true;
   error.value = "";
   const { error: e } = await session.deleteAccount();
@@ -60,8 +61,8 @@ async function deleteAccount(): Promise<void> {
 
     <h2>Mes données</h2>
     <p class="muted small">
-      Tout ce que le serveur garde sur vous et sur les enfants que vous suivez (profils, progression, erreurs, temps de
-      jeu, appareils), en un fichier JSON.
+      Votre compte et les enfants que vous suivez (profils, progression, erreurs, temps de jeu, appareils), en un
+      fichier JSON.
     </p>
     <p v-if="exportError" class="note warn" role="alert">{{ exportError }}</p>
     <p><button type="button" class="btn ghost" :disabled="exporting" @click="downloadExport">{{ exporting ? "Préparation…" : "Télécharger mes données" }}</button></p>
@@ -70,6 +71,7 @@ async function deleteAccount(): Promise<void> {
   <section class="card narrow">
     <h2>Supprimer mon compte</h2>
     <p v-if="!children.loaded && !error" class="muted">Chargement…</p>
+    <p v-else-if="!children.loaded" class="note warn" role="alert">{{ error }} La suppression du compte attend la liste de vos enfants.</p>
     <template v-else>
       <p>Votre compte et votre session sont supprimés tout de suite. C'est définitif.</p>
       <p v-if="alone.length">

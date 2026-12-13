@@ -23,11 +23,8 @@ const others = computed(() => (child.value?.guardians.length ?? 1) - 1);
 
 onMounted(async () => {
   if (!props.id) return;
-  if (!children.loaded) {
-    const e = await children.load();
-    if (sessionExpired(e)) return;
-  }
-  const found = children.byId(props.id);
+  const { child: found, error: e } = await children.get(props.id);
+  if (e) { if (!sessionExpired(e)) error.value = errorMessage(e); return; }
   if (!found) { await router.replace({ name: "children" }); return; }
   Object.assign(form, { pseudo: found.pseudo, level: found.level, avatar: found.avatar });
   child.value = found;

@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { errorMessage } from "../api/client";
+import { sessionExpired } from "../session-expired";
 import { useSession } from "../stores/session";
 
 const session = useSession();
@@ -13,7 +14,7 @@ async function accept(): Promise<void> {
   busy.value = true;
   const e = await session.acceptPrivacy();
   busy.value = false;
-  if (e) { error.value = errorMessage(e); return; }
+  if (e) { if (!sessionExpired(e)) error.value = errorMessage(e); return; }
   await router.push({ name: "children" });
 }
 </script>

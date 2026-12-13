@@ -30,7 +30,8 @@ async function logout(): Promise<void> {
     </nav>
   </header>
   <main class="page">
-    <RouterView />
+    <!-- une autre page pour un autre enfant : sans clé, Vue garderait celle du précédent (même composant) -->
+    <RouterView :key="String($route.params.id ?? '')" />
   </main>
   <footer class="foot">
     <a href="/">Ouvrir le jeu</a>

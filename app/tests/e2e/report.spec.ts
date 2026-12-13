@@ -56,6 +56,10 @@ test("the summary leads to the page « À travailler »: charts, every chapter b
   await page.getByRole("group", { name: "Période" }).getByRole("button", { name: "7 jours" }).click();
   await expect(page).toHaveURL(/\?jours=7$/);
   expect(api.requests.filter((r) => r.path.endsWith("/chapter-stats")).map((r) => r.query)).toEqual(["?days=30", "?days=30", "?days=7"]);
+  // le retour à la page de l'enfant garde la période
+  await page.getByRole("link", { name: "← Léo" }).click();
+  await expect(page).toHaveURL(new RegExp("/suivi/enfants/" + LEO.id + "\\?jours=7$"));
+  await expect(page.getByRole("group", { name: "Période" }).getByRole("button", { name: "7 jours" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the child page shows the days played and the time by subject; the page « Réussites » only what succeeds", async ({ page }) => {

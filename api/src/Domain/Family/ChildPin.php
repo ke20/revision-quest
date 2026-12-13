@@ -54,7 +54,7 @@ final readonly class ChildPin
             throw InvalidPinException::because(\sprintf('Le code fait %d images de la liste.', $length));
         }
         if (1 === \count(array_unique($symbols))) {
-            throw InvalidPinException::because('Ce code est trop facile à deviner : choisis des images différentes.');
+            throw InvalidPinException::because('Ce code est trop facile à deviner : il faut des images différentes.');
         }
 
         return implode('', $symbols);
