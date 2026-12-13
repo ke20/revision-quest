@@ -111,7 +111,9 @@ child:
     summary: Demander la suppression du profil
     description: |
       Seul parent rattaché : suppression immédiate (204). Sinon, les autres parents sont prévenus par e-mail et peuvent
-      s'y opposer pendant 14 jours (202) ; sans opposition, tout est supprimé (profil, sauvegarde, événements, liens).
+      s'y opposer pendant 14 jours (202) ; sans opposition, tout est supprimé (profil, sauvegarde, événements, liens)
+      et ils en sont prévenus. Demandes et oppositions envoient des e-mails : 5 par heure au plus, par parent et par
+      enfant.
     security:
       - adultSession: []
     responses:
@@ -127,6 +129,8 @@ child:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests
 deletionCancel:
   parameters:
     - $ref: parameters.yaml#/childId
@@ -134,7 +138,9 @@ deletionCancel:
     tags: [children]
     operationId: cancelChildDeletion
     summary: S'opposer à la suppression demandée par un autre parent
-    description: N'importe quel parent, l'auteur de la demande compris. Sans suppression en attente, rien ne change (204).
+    description: |
+      N'importe quel parent, l'auteur de la demande compris ; les autres parents en sont prévenus par e-mail. Sans
+      suppression en attente, rien ne change (204). Même limite que la demande (5 par heure, par parent et par enfant).
     security:
       - adultSession: []
     responses:
@@ -144,6 +150,8 @@ deletionCancel:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests
 leave:
   parameters:
     - $ref: parameters.yaml#/childId
@@ -153,7 +161,8 @@ leave:
     summary: Ne plus suivre cet enfant (se retirer soi-même)
     description: |
       Un parent ne peut retirer que lui-même, jamais un autre parent. Le dernier parent ne peut pas se retirer (il
-      supprime le profil). Sa demande de suppression en cours, s'il en a fait une, tombe avec lui.
+      supprime le profil). Sa demande de suppression en cours, s'il en a fait une, tombe avec lui : les autres parents en
+      sont prévenus par e-mail.
     security:
       - adultSession: []
     responses:

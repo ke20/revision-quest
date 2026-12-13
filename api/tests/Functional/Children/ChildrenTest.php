@@ -41,7 +41,7 @@ final class ChildrenTest extends ApiTestCase
         $child = $this->json();
         self::assertSame('/api/children/'.$child['id'], $this->client->getResponse()->headers->get('Location'));
         self::assertSame('Léo', $child['pseudo']);
-        self::assertSame('parent@example.org', $child['guardians'][0]['email']);
+        self::assertSame('p•••@example.org', $child['guardians'][0]['emailHint']);
         self::assertSame($child['createdAt'], $child['guardians'][0]['since']);
         self::assertSame([], $child['classrooms']);
         self::assertNull($child['pendingDeletion']);
@@ -202,6 +202,29 @@ final class ChildrenTest extends ApiTestCase
         self::assertNull($this->json()['pendingDeletion']);
     }
 
+    public function testDeletionRequestsAndOppositionsAreLimited(): void
+    {
+        $this->newParent('autre@example.org');
+        $this->newParent('parent@example.org');
+        $id = $this->createChild();
+        $this->addGuardian($id, 'autre@example.org');
+
+        for ($i = 0; $i < 5; ++$i) {
+            $this->request(0 === $i % 2 ? 'DELETE' : 'POST', '/api/children/'.$id.(0 === $i % 2 ? '' : '/deletion/cancel'));
+            self::assertResponseStatusCodeSame(0 === $i % 2 ? 202 : 204);
+        }
+        $this->call('POST', '/api/children/'.$id.'/deletion/cancel');
+        self::assertResponseStatusCodeSame(429);
+        $this->call('DELETE', '/api/children/'.$id);
+        self::assertResponseStatusCodeSame(429);
+        self::assertTrue($this->client->getResponse()->headers->has('Retry-After'));
+
+        // l'autre parent a sa propre limite
+        $this->logIn('autre@example.org');
+        $this->call('POST', '/api/children/'.$id.'/deletion/cancel');
+        self::assertResponseStatusCodeSame(204);
+    }
+
     public function testLeaveAChild(): void
     {
         $this->newParent('autre@example.org');
@@ -220,7 +243,7 @@ final class ChildrenTest extends ApiTestCase
 
         $this->logIn('autre@example.org');
         $this->call('GET', '/api/children/'.$id);
-        self::assertSame(['autre@example.org'], array_column($this->json()['guardians'], 'email'));
+        self::assertSame(['a•••@example.org'], array_column($this->json()['guardians'], 'emailHint'));
     }
 
     public function testTheAccountExportAndDeletionIncludeTheChildren(): void
@@ -233,6 +256,8 @@ final class ChildrenTest extends ApiTestCase
 
         $this->call('GET', '/api/me/export');
         self::assertResponseIsSuccessful();
+        // l'autre parent n'y figure que par son adresse masquée
+        self::assertStringNotContainsString('autre@example.org', (string) $this->client->getResponse()->getContent());
         $children = $this->json()['children'];
         self::assertEqualsCanonicalizing([$alone, $shared], array_map(static fn (array $child): string => $child['child']['id'], $children));
         self::assertSame([null, null], array_column($children, 'save'));

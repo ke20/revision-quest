@@ -28,6 +28,14 @@ final class EmailTest extends TestCase
         Email::fromString($value);
     }
 
+    public function testTheHintKeepsOnlyTheFirstLetterAndTheDomain(): void
+    {
+        self::assertSame('p•••@example.org', Email::fromString('Parent.Dupont@Example.org')->hint());
+        self::assertSame('é•••@exemple.fr', Email::fromString('élodie@exemple.fr')->hint());
+        // relue en base sans être revalidée : rien de plus que la première lettre
+        self::assertSame('a•••', Email::fromDatabase('abc')->hint());
+    }
+
     public function testTooLong(): void
     {
         $this->expectException(\InvalidArgumentException::class);

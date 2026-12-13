@@ -37,7 +37,9 @@ AccountDeletion:
       items:
         $ref: common.yaml#/Uuid
 Export:
-  description: Toutes les données liées au compte (droit d'accès et de portabilité), en un seul document JSON.
+  description: >-
+    Toutes les données liées au compte (droit d'accès et de portabilité), en un seul document JSON. Les autres parents
+    des enfants n'y figurent que par leur adresse masquée (`Guardian.emailHint`).
   type: object
   required: [adult, children, classrooms, exportedAt]
   properties:

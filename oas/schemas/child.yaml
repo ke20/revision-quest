@@ -36,12 +36,17 @@ Child:
         - type: 'null'
 Guardian:
   type: object
-  required: [adultId, email, since]
+  required: [adultId, emailHint, since]
   properties:
     adultId:
       $ref: common.yaml#/Uuid
-    email:
-      $ref: common.yaml#/Email
+    emailHint:
+      description: >-
+        L'adresse e-mail masquée, assez pour reconnaître le parent sans la donner aux autres : première lettre, puis le
+        domaine (« p•••@example.org »).
+      type: string
+      maxLength: 254
+      examples: [p•••@example.org]
     since:
       $ref: common.yaml#/DateTime
 ChildClassroom:

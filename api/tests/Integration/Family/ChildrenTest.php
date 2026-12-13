@@ -136,7 +136,25 @@ final class ChildrenTest extends IntegrationTestCase
         $this->commandBus()->dispatch(new LeaveChildInput($parent, $childId));
     }
 
-    public function testAnyGuardianCancelsADeletionRequest(): void
+    public function testLeavingDropsMyDeletionRequestAndWarnsTheOthers(): void
+    {
+        $parent = $this->adult('parent@example.org');
+        $other = $this->adult('autre@example.org');
+        $childId = $this->createChild($parent);
+        $this->addGuardian($childId, $other);
+        $this->commandBus()->dispatch(new RequestChildDeletionInput($parent, $childId));
+
+        $this->commandBus()->dispatch(new LeaveChildInput($parent, $childId));
+
+        self::assertNull($this->reload($childId)->pendingDeletion());
+        self::assertEmailCount(2);
+        $email = self::getMailerMessage(1);
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', 'autre@example.org');
+        self::assertEmailTextBodyContains($email, 'est annulée');
+    }
+
+    public function testAnyGuardianCancelsADeletionRequestAndTheOthersAreWarned(): void
     {
         $parent = $this->adult('parent@example.org');
         $other = $this->adult('autre@example.org');
@@ -147,6 +165,16 @@ final class ChildrenTest extends IntegrationTestCase
         $this->commandBus()->dispatch(new CancelChildDeletionInput($other, $childId));
 
         self::assertNull($this->reload($childId)->pendingDeletion());
+        self::assertEmailCount(2);
+        $email = self::getMailerMessage(1);
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', 'parent@example.org');
+        self::assertEmailTextBodyContains($email, 'Léo');
+        self::assertEmailTextBodyContains($email, 'est annulée');
+
+        // sans demande en cours : rien ne change, aucun e-mail
+        $this->commandBus()->dispatch(new CancelChildDeletionInput($other, $childId));
+        self::assertEmailCount(2);
     }
 
     public function testGetAndListOnlyTheChildrenOfTheAdult(): void
@@ -157,7 +185,7 @@ final class ChildrenTest extends IntegrationTestCase
         $this->createChild($stranger);
 
         $child = $this->queryBus()->ask(new GetChildInput($parent, $childId));
-        self::assertSame([$childId->value, 'Léo', 'parent@example.org'], [$child->id, $child->pseudo, $child->guardians[0]->email]);
+        self::assertSame([$childId->value, 'Léo', 'p•••@example.org'], [$child->id, $child->pseudo, $child->guardians[0]->emailHint]);
         self::assertSame([$childId->value], array_map(static fn (ChildOutput $child): string => $child->id, $this->queryBus()->ask(new ListChildrenInput($parent))->children));
 
         $this->expectException(ChildNotFoundException::class);
@@ -181,7 +209,7 @@ final class ChildrenTest extends IntegrationTestCase
         self::assertNotNull($email);
         self::assertEmailAddressContains($email, 'To', 'autre@example.org');
         self::assertEmailTextBodyContains($email, 'Léo');
-        self::assertEmailTextBodyContains($email, '15/12/2026');
+        self::assertEmailTextBodyContains($email, '15/12/2026 à 11 h 00');
 
         // une 2e demande garde la première, sans nouvel e-mail
         self::mockTime('2026-12-02 10:00:00');
@@ -210,6 +238,12 @@ final class ChildrenTest extends IntegrationTestCase
         $output = $this->commandBus()->dispatch(new DeleteExpiredChildrenInput());
 
         self::assertSame(1, $output->deleted);
+        // les deux demandes, puis le profil supprimé : seul l'autre parent que l'auteur de la demande est prévenu
+        self::assertEmailCount(3);
+        $email = self::getMailerMessage(2);
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', 'autre@example.org');
+        self::assertEmailTextBodyContains($email, 'a été supprimé');
         $this->entityManager()->clear();
         self::assertNull($this->entityManager()->find(Child::class, $expired->value));
         self::assertNotNull($this->entityManager()->find(Child::class, $pending->value));
@@ -223,6 +257,7 @@ final class ChildrenTest extends IntegrationTestCase
         $alone = $this->createChild($parent);
         $shared = $this->createChild($parent);
         $this->addGuardian($shared, $other);
+        $this->commandBus()->dispatch(new RequestChildDeletionInput($parent, $shared));
 
         $output = $this->commandBus()->dispatch(new DeleteAccountInput($parent));
 
@@ -232,6 +267,13 @@ final class ChildrenTest extends IntegrationTestCase
         self::assertNull($this->entityManager()->find(Adult::class, $parent->value));
         self::assertNull($this->entityManager()->find(Child::class, $alone->value));
         self::assertTrue($this->reload($shared)->isOnlyGuardian($other));
+        // sa demande sur l'enfant gardé tombe avec lui : l'autre parent en est prévenu
+        self::assertNull($this->reload($shared)->pendingDeletion());
+        self::assertEmailCount(2);
+        $email = self::getMailerMessage(1);
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', 'autre@example.org');
+        self::assertEmailTextBodyContains($email, 'est annulée');
     }
 
     private function createChild(AdultId $parent): ChildId

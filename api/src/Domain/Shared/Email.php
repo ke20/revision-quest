@@ -37,6 +37,16 @@ final readonly class Email implements \Stringable
         return new self($value);
     }
 
+    /**
+     * L'adresse masquée, pour la montrer à un autre adulte : première lettre, puis le domaine (« p•••@example.org »).
+     */
+    public function hint(): string
+    {
+        $at = mb_strrpos($this->value, '@');
+
+        return mb_substr($this->value, 0, 1).'•••'.(false === $at ? '' : mb_substr($this->value, $at));
+    }
+
     public function equals(self $other): bool
     {
         return $this->value === $other->value;

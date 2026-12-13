@@ -10,6 +10,7 @@ use App\Domain\Family\ChildId;
 use App\Domain\Family\ChildRepository;
 use App\Domain\Family\Exception\ChildNotFoundException;
 use App\Domain\Family\Guardian;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 
 /**
@@ -26,6 +27,36 @@ final readonly class DoctrineChildRepository extends DoctrineRepository implemen
             ->getOneOrNullResult();
 
         return $child instanceof Child ? $child : throw ChildNotFoundException::withId($id);
+    }
+
+    public function lockForGuardian(ChildId $id, AdultId $adultId): Child
+    {
+        $this->entityManager->getConnection()->executeQuery('SELECT id FROM child WHERE id = :id FOR UPDATE', ['id' => $id->value]);
+        $child = $this->withGuardiansOf($adultId)
+            ->andWhere('c.id = :id')
+            ->setParameter('id', $id->value)
+            ->getQuery()
+            // un enfant déjà chargé dans cette requête HTTP serait rendu tel quel, sans les parents écrits avant le verrou
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getOneOrNullResult();
+
+        return $child instanceof Child ? $child : throw ChildNotFoundException::withId($id);
+    }
+
+    public function lockByGuardian(AdultId $adultId): array
+    {
+        $this->entityManager->getConnection()->executeQuery(
+            'SELECT c.id FROM child c JOIN child_guardian g ON g.child_id = c.id WHERE g.adult_id = :adult ORDER BY c.id FOR UPDATE OF c',
+            ['adult' => $adultId->value],
+        );
+
+        /** @var list<Child> */
+        return $this->withGuardiansOf($adultId)
+            ->orderBy('c.id', 'ASC')
+            ->addOrderBy('g.createdAt', 'ASC')
+            ->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getResult();
     }
 
     public function find(ChildId $id): ?Child

@@ -17,6 +17,23 @@ interface ChildRepository
     public function getForGuardian(ChildId $id, AdultId $adultId): Child;
 
     /**
+     * Comme getForGuardian(), avec la ligne de l'enfant verrouillée jusqu'à la fin de la transaction, et relue après le
+     * verrou : les commandes qui changent ses parents ou sa suppression passent l'une après l'autre (deux parents qui
+     * partent en même temps ne laissent pas l'enfant sans parent).
+     *
+     * @throws ChildNotFoundException inconnu ou invisible
+     */
+    public function lockForGuardian(ChildId $id, AdultId $adultId): Child;
+
+    /**
+     * Comme findByGuardian(), avec les lignes des enfants verrouillées par id croissant (deux comptes qui ont des enfants
+     * en commun, supprimés en même temps, ne se bloquent pas l'un l'autre), et relues après le verrou.
+     *
+     * @return list<Child>
+     */
+    public function lockByGuardian(AdultId $adultId): array;
+
+    /**
      * L'enfant, sans contrôle d'accès (traitements internes : événements, tâches planifiées).
      */
     public function find(ChildId $id): ?Child;

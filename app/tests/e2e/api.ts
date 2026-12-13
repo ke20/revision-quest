@@ -8,7 +8,7 @@ type S = components["schemas"];
 export const ADULT: S["Adult"] = { id: "6f1c2d3e-4b5a-4c6d-8e7f-9a0b1c2d3e4f", email: "parent@example.org", createdAt: "2026-12-01T09:00:00Z", privacyAcceptedAt: "2026-12-01T09:01:00Z" };
 
 export function child(id: string, pseudo: string, level: S["Level"] = "cm2", avatar: S["Avatar"] = "🦊"): S["Child"] {
-  return { id, pseudo, level, avatar, hasPin: false, pinKind: "digits", createdAt: "2026-12-01T09:02:00Z", guardians: [{ adultId: ADULT.id, email: ADULT.email, since: "2026-12-01T09:02:00Z" }], classrooms: [], pendingDeletion: null };
+  return { id, pseudo, level, avatar, hasPin: false, pinKind: "digits", createdAt: "2026-12-01T09:02:00Z", guardians: [{ adultId: ADULT.id, emailHint: "p•••@example.org", since: "2026-12-01T09:02:00Z" }], classrooms: [], pendingDeletion: null };
 }
 
 export const LEO = child("0b8c5a1e-3f2d-4c6b-9a7e-1d2c3b4a5f60", "Léo");
@@ -50,7 +50,7 @@ const json = (route: Route, status: number, body?: unknown) =>
 const problem = (status: number, type = "about:blank", extra: object = {}) => ({ type, title: "Erreur", status, ...extra });
 
 /** Un autre parent, pour un enfant suivi à deux. */
-export const OTHER: S["Guardian"] = { adultId: "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d", email: "autre@example.org", since: "2026-12-02T09:00:00Z" };
+export const OTHER: S["Guardian"] = { adultId: "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d", emailHint: "a•••@example.org", since: "2026-12-02T09:00:00Z" };
 
 /** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
 export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
