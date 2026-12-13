@@ -3,16 +3,21 @@
    Source : programme d'histoire de 4e (cycle 4, BO n° 31 du 30 juillet 2020), thème 1, « La Révolution française et
    l'Empire : nouvel ordre politique et société révolutionnée en France et en Europe » (apports politiques,
    économiques et sociaux, guerres républicaines et impériales). Suite du chapitre « 1789, l'année de la rupture ».
-   Pas encore de cours de la classe sur cette partie : chapitre écrit d'après le programme, à comparer au cours quand
-   il arrivera. Faits vérifiés : vie-publique.fr (droit de vote : suffrage censitaire en 1791, Convention élue en 1792,
+   Complété avec le cours de la classe « Une révolution politique (1789-1793) » : manuel (serment du Jeu de
+   paume, discours de Louis XV du 3 mars 1766, Constitution de 1791, déclaration de Louis XVI du 20 juin 1791,
+   décret du 21 septembre 1792, exécution du roi), cours sur la monarchie constitutionnelle (manifeste de
+   Brunswick, 10 août 1792) et fiche sur La Marseillaise.
+   Faits vérifiés : vie-publique.fr (droit de vote : suffrage censitaire en 1791, Convention élue en 1792,
    retour du cens en 1795), Wikipédia et napoleon.org (fuite à Varennes, Constitution du 3 septembre 1791, 10 août
-   1792, Valmy, abolition de l'esclavage le 16 pluviôse an II, loi du 20 mai 1802). */
+   1792, Valmy, abolition de l'esclavage le 16 pluviôse an II, loi du 20 mai 1802), Wikipédia (manifeste de
+   Brunswick, publié à Paris début août 1792 ; La Marseillaise : 25-26 avril 1792, paroles de Rouget de Lisle,
+   musique d'attribution discutée, chant national en 1795, hymne national en 1879). */
 window.registerPack({
   "path": "4e/histoire/revolution-et-empire",
   "lang": "fr",
   "meta": {
     "title": "De la monarchie constitutionnelle à l'Empire (1789-1815)",
-    "description": "Après 1789 : la monarchie constitutionnelle, la République et la Terreur, Bonaparte au pouvoir, l'Empire, et ce que la Révolution laisse à la France et à l'Europe.",
+    "description": "Après 1789 : la monarchie constitutionnelle, la République et la Terreur, Bonaparte, l'Empire, ce que la Révolution laisse, trois façons de gouverner et La Marseillaise.",
     "icon": "🦅",
     "color": "#1E40AF"
   },
@@ -246,13 +251,26 @@ window.registerPack({
       "lesson": {
         "title": "La fin de la monarchie",
         "points": [
-          "Le **10 août 1792**, les [[sans-culottes|Parisiens du peuple, qui portent le pantalon et non la culotte des riches]] prennent le palais des **Tuileries** : le roi est suspendu, puis emprisonné. Une nouvelle assemblée, la **Convention**, est élue au **suffrage universel masculin** : tous les hommes votent.",
+          "Début août 1792, Paris apprend le **manifeste de Brunswick** : au nom du chef de l'armée prussienne, il menace la ville d'une « exécution militaire » si la famille royale subit la moindre violence. Les Parisiens se révoltent. Le **10 août 1792**, les [[sans-culottes|Parisiens du peuple, qui portent le pantalon et non la culotte des riches]] prennent le palais des **Tuileries** : le roi est suspendu, puis emprisonné. Une nouvelle assemblée, la **Convention**, est élue au **suffrage universel masculin** : tous les hommes votent.",
           "Le **20 septembre 1792**, l'armée française gagne à **Valmy**. Le **21 septembre 1792**, la Convention **abolit la royauté** : la **République** commence (l'[[an I|1re année du calendrier républicain, créé en 1793]]).",
           "Accusé de **trahison**, **Louis XVI** est jugé, puis **guillotiné** le **21 janvier 1793**.",
           "Menacée par la guerre et par des révoltes (la **Vendée**), la République installe la **Terreur** (1793-1794) :\n- le **Comité de salut public**, mené par **Robespierre**, dirige le pays\n- les [[suspects|personnes soupçonnées d'être ennemies de la Révolution]] sont arrêtés, des milliers sont guillotinés\n- Robespierre est guillotiné à son tour en **juillet 1794**"
         ]
       },
       "exercises": [
+        {
+          "id": "2cc331f3-2891-4b3c-9706-7dfac96fc3aa",
+          "type": "mcq",
+          "prompt": "Que dit le manifeste de Brunswick, à l'été 1792 ?",
+          "options": [
+            "Les privilèges sont abolis",
+            "La royauté est abolie",
+            "Paris sera puni si la famille royale subit la moindre violence",
+            "La France déclare la guerre à l'Autriche"
+          ],
+          "answer": 2,
+          "explanation": "Le **manifeste de Brunswick** menace Paris. Les Parisiens, furieux, prennent les Tuileries le **10 août 1792**."
+        },
         {
           "id": "c1ff3753-11e4-4113-a762-97cc21be8d2e",
           "type": "mcq",
@@ -1083,6 +1101,346 @@ window.registerPack({
       ]
     },
     {
+      "id": "trois-regimes",
+      "title": "Trois façons de gouverner",
+      "subtitle": "1789-1792 : qui a le pouvoir ?",
+      "icon": "⚖️",
+      "color": "#0F766E",
+      "lesson": {
+        "title": "Comment la Révolution transforme la manière de gouverner",
+        "points": [
+          "La [[souveraineté|le droit d'exercer tout le pouvoir politique]] passe du **roi** à la **nation**.",
+          "Trois régimes se suivent :\n1. jusqu'en 1789 : la **monarchie absolue**, le roi a tous les pouvoirs\n2. de septembre 1791 à septembre 1792 : la **monarchie constitutionnelle**, le roi partage le pouvoir avec une assemblée élue\n3. à partir du **21 septembre 1792** : la **République**, il n'y a plus de roi",
+          "Une **Constitution** est le texte de loi fondamental : elle fixe le régime et l'organisation des pouvoirs. Celle de **1791** dit que la souveraineté appartient à la **Nation**.",
+          "En 1766, Louis XV disait : « C'est à moi seul qu'appartient le pouvoir législatif sans dépendance et sans partage. » En 1791, l'**Assemblée** fait les lois ; le roi garde le pouvoir **exécutif** et un droit de **veto**."
+        ],
+        "examples": [
+          "Le serment du Jeu de paume (20 juin 1789) est un bouleversement : sans l'accord du roi, les députés jurent de donner une Constitution à la France."
+        ]
+      },
+      "exercises": [
+        {
+          "id": "101cc34a-ef04-4766-bed2-81e6603b6ff1",
+          "type": "match",
+          "prompt": "Relie chaque mot à sa définition.",
+          "pairs": [
+            {
+              "left": "Constitution",
+              "right": "texte de loi fondamental"
+            },
+            {
+              "left": "souveraineté",
+              "right": "droit d'exercer tout le pouvoir politique"
+            },
+            {
+              "left": "monarchie absolue",
+              "right": "le roi a tous les pouvoirs"
+            },
+            {
+              "left": "monarchie constitutionnelle",
+              "right": "le roi partage le pouvoir avec une assemblée"
+            },
+            {
+              "left": "République",
+              "right": "un régime sans roi"
+            }
+          ],
+          "explanation": "Une **Constitution** fixe le régime : monarchie absolue, monarchie constitutionnelle ou **République**."
+        },
+        {
+          "id": "0a114c03-d59e-4dc0-bf36-47cc9d3b70bf",
+          "type": "order",
+          "prompt": "Range les régimes de la France dans l'ordre.",
+          "words": [
+            "monarchie absolue",
+            "monarchie constitutionnelle",
+            "République"
+          ],
+          "translation": "avant 1789 → 1791-1792 → à partir de septembre 1792",
+          "explanation": "Le roi a tous les pouvoirs, puis il les partage, puis il n'y a plus de roi."
+        },
+        {
+          "id": "c25611b9-c505-4cb8-ab56-568e2491b65c",
+          "type": "mcq",
+          "prompt": "Selon la Constitution de 1791, à qui appartient la souveraineté ?",
+          "options": [
+            "au roi",
+            "au clergé",
+            "à la noblesse",
+            "à la Nation"
+          ],
+          "answer": 3,
+          "explanation": "« La souveraineté appartient à la **Nation** » : elle ne vient plus du roi."
+        },
+        {
+          "id": "9a314e96-442a-4095-be02-f78b24112571",
+          "type": "sort",
+          "prompt": "Qui fait les lois ?",
+          "categories": [
+            {
+              "id": "roi",
+              "label": "👑 Le roi seul"
+            },
+            {
+              "id": "assemblee",
+              "label": "🏛️ Une assemblée élue"
+            }
+          ],
+          "items": [
+            {
+              "text": "Louis XV en 1766",
+              "cat": "roi"
+            },
+            {
+              "text": "Louis XVI avant 1789",
+              "cat": "roi"
+            },
+            {
+              "text": "l'Assemblée en 1791",
+              "cat": "assemblee"
+            },
+            {
+              "text": "la Convention en 1792",
+              "cat": "assemblee"
+            }
+          ],
+          "explanation": "En monarchie absolue, le **roi seul** fait les lois ; à partir de 1791, c'est une **assemblée élue**."
+        },
+        {
+          "id": "4793c530-c5f8-4e74-ac2c-019e4fca753a",
+          "type": "mcq",
+          "prompt": "« C'est à moi seul qu'appartient le pouvoir législatif sans dépendance et sans partage. » Qui parle ainsi ?",
+          "options": [
+            "un député du Tiers état",
+            "Louis XV, un roi absolu",
+            "la Convention",
+            "Rouget de Lisle"
+          ],
+          "answer": 1,
+          "explanation": "Louis XV, en **1766** : le roi absolu ne partage pas le pouvoir de faire les lois."
+        },
+        {
+          "id": "2ce548e5-924f-4614-8c29-771dea4e657c",
+          "type": "mcq",
+          "prompt": "Pourquoi le serment du Jeu de paume est-il un bouleversement ?",
+          "options": [
+            "La Bastille est prise",
+            "La République est proclamée",
+            "Sans l'accord du roi, les députés jurent de donner une Constitution à la France",
+            "Le roi abdique"
+          ],
+          "answer": 2,
+          "explanation": "Le **20 juin 1789**, les députés décident seuls : le roi n'est plus le seul maître."
+        },
+        {
+          "id": "fe5b4c5e-96a9-4e51-b163-9940476c52f2",
+          "type": "mcq",
+          "prompt": "En 1791, pourquoi le roi n'est-il plus un monarque absolu ?",
+          "options": [
+            "Il a quitté la France",
+            "L'Assemblée fait les lois, le roi les fait seulement appliquer",
+            "Il a été guillotiné",
+            "Il n'a plus de droit de veto"
+          ],
+          "answer": 1,
+          "explanation": "La Constitution de **1791** sépare les pouvoirs : **législatif** à l'Assemblée, **exécutif** au roi."
+        },
+        {
+          "id": "79fb6cbf-21b4-4e01-9b33-56fe0b562d7b",
+          "type": "mcq",
+          "prompt": "Le 20 juin 1791, Louis XVI écrit qu'il ne peut pas gouverner « par les moyens établis par l'Assemblée ». Que montre ce texte ?",
+          "options": [
+            "Il veut la République",
+            "Il abolit les privilèges",
+            "Il rejette la Révolution et la Constitution",
+            "Il soutient l'Assemblée"
+          ],
+          "answer": 2,
+          "explanation": "Louis XVI **rejette** la Constitution : il tente de fuir le jour même (Varennes)."
+        },
+        {
+          "id": "889077a5-89a4-47bd-b04e-db5ab8a66b66",
+          "type": "fill",
+          "prompt": "Complète.",
+          "sentence": "Depuis le 21 septembre 1792, la France est une ___.",
+          "answers": [
+            "République"
+          ],
+          "explanation": "Le **21 septembre 1792**, la royauté est abolie : c'est la **République**."
+        },
+        {
+          "id": "499a69a2-f4b3-470f-aee9-6fb0354e20d8",
+          "type": "spot",
+          "prompt": "Touche le mot faux.",
+          "tokens": [
+            "En",
+            "1791",
+            ",",
+            "le",
+            "roi",
+            "garde",
+            "le",
+            "pouvoir",
+            "législatif",
+            "."
+          ],
+          "wrongIndex": 8,
+          "correction": "exécutif",
+          "explanation": "En 1791, le roi garde le pouvoir **exécutif** (faire appliquer les lois) ; l'Assemblée a le pouvoir législatif."
+        }
+      ]
+    },
+    {
+      "id": "marseillaise",
+      "title": "La Marseillaise",
+      "subtitle": "1792 : un chant de guerre devenu hymne",
+      "icon": "🎶",
+      "color": "#BE123C",
+      "lesson": {
+        "title": "Un chant de guerre devenu hymne",
+        "points": [
+          "Le **20 avril 1792**, la France déclare la **guerre** à l'Autriche. Le maire de **Strasbourg** demande un chant pour donner du courage aux soldats qui partent vers le Rhin.",
+          "Dans la nuit du **25 au 26 avril 1792**, à **Strasbourg**, **Rouget de Lisle**, capitaine du génie, en écrit les paroles. Son premier nom : « **Chant de guerre pour l'armée du Rhin** ».",
+          "En **juillet 1792**, des **volontaires marseillais** le chantent en entrant dans Paris. Les Parisiens l'appellent « la chanson des Marseillais », puis **La Marseillaise**.",
+          "C'est d'abord un chant de guerre **patriotique**. Il devient :\n- **chant national** en **1795**\n- **hymne national** en **1879**"
+        ],
+        "examples": [
+          "« Aux armes, citoyens ! » : la chanson appelle les citoyens à défendre la patrie et la Révolution."
+        ]
+      },
+      "exercises": [
+        {
+          "id": "3bd4425d-0e75-4b5e-a7c5-9d499a2917ef",
+          "type": "mcq",
+          "prompt": "Qui a écrit La Marseillaise ?",
+          "options": [
+            "Robespierre",
+            "Danton",
+            "Louis XVI",
+            "Rouget de Lisle"
+          ],
+          "answer": 3,
+          "explanation": "**Rouget de Lisle**, capitaine du génie à Strasbourg, en écrit les paroles."
+        },
+        {
+          "id": "65ab86b4-e987-4c00-9ae9-9ab4e6b7606e",
+          "type": "mcq",
+          "prompt": "Pourquoi La Marseillaise a-t-elle été composée ?",
+          "options": [
+            "Pour l'exécution du roi",
+            "Pour donner du courage aux soldats qui partent à la guerre",
+            "Pour le sacre de Napoléon",
+            "Pour fêter la prise de la Bastille"
+          ],
+          "answer": 1,
+          "explanation": "La France vient de déclarer la **guerre** à l'Autriche (20 avril 1792) : c'est un **chant de guerre**."
+        },
+        {
+          "id": "34834bc0-3aa1-4ef7-8ed8-1539426eb6ff",
+          "type": "mcq",
+          "prompt": "Quel était son premier nom ?",
+          "options": [
+            "Hymne de la République",
+            "Chanson de Paris",
+            "Chant de guerre pour l'armée du Rhin",
+            "Chant de la liberté"
+          ],
+          "answer": 2,
+          "explanation": "Elle est écrite pour l'**armée du Rhin**, qui part de Strasbourg."
+        },
+        {
+          "id": "0e3a3447-6448-45d8-be4a-8b658c6900b8",
+          "type": "fill",
+          "prompt": "Complète avec le nom de la ville.",
+          "sentence": "La Marseillaise est composée à ___ en avril 1792.",
+          "answers": [
+            "Strasbourg"
+          ],
+          "explanation": "À **Strasbourg**, dans la nuit du 25 au 26 avril 1792.",
+          "hint": "Une ville près du Rhin."
+        },
+        {
+          "id": "08dd1fcb-3e2b-475f-a1cf-22d7b1fdce90",
+          "type": "mcq",
+          "prompt": "Pourquoi s'appelle-t-elle « La Marseillaise » ?",
+          "options": [
+            "Elle a été écrite à Marseille",
+            "Le maire de Marseille l'a demandée",
+            "Son auteur est né à Marseille",
+            "Des volontaires marseillais la chantent en entrant dans Paris"
+          ],
+          "answer": 3,
+          "explanation": "En **juillet 1792**, les Parisiens l'entendent chanter par des **volontaires marseillais**."
+        },
+        {
+          "id": "6363ce3f-7bbc-47ec-8d82-07d64b6b9f41",
+          "type": "match",
+          "prompt": "Relie chaque date à ce qui se passe.",
+          "pairs": [
+            {
+              "left": "20 avril 1792",
+              "right": "la France déclare la guerre"
+            },
+            {
+              "left": "25-26 avril 1792",
+              "right": "le chant est composé"
+            },
+            {
+              "left": "1795",
+              "right": "chant national"
+            },
+            {
+              "left": "1879",
+              "right": "hymne national"
+            }
+          ],
+          "explanation": "D'abord un chant de guerre (1792), puis un **chant national** (1795) et l'**hymne national** (1879)."
+        },
+        {
+          "id": "bbb6a890-5699-4b09-a560-945426a31460",
+          "type": "mcq",
+          "prompt": "« Aux armes, citoyens ! » : qui la chanson appelle-t-elle à se battre ?",
+          "options": [
+            "les prêtres, pour défendre l'Église",
+            "les citoyens, pour défendre la patrie",
+            "les nobles, pour défendre le roi",
+            "les soldats autrichiens"
+          ],
+          "answer": 1,
+          "explanation": "La Marseillaise appelle les **citoyens** à défendre la **patrie** et la Révolution."
+        },
+        {
+          "id": "b6741b33-51c0-46dd-a240-b3dbef0bee69",
+          "type": "fill",
+          "prompt": "Complète avec la bonne année.",
+          "sentence": "La Marseillaise devient l'hymne national en ___.",
+          "answers": [
+            "1879"
+          ],
+          "explanation": "**Hymne national** en **1879** (chant national dès 1795)."
+        },
+        {
+          "id": "e656a3da-fefc-4a4e-97f6-30b554ab0987",
+          "type": "spot",
+          "prompt": "Touche le mot faux.",
+          "tokens": [
+            "Rouget",
+            "de",
+            "Lisle",
+            "compose",
+            "La",
+            "Marseillaise",
+            "à",
+            "Marseille",
+            "."
+          ],
+          "wrongIndex": 7,
+          "correction": "Strasbourg",
+          "explanation": "Elle est composée à **Strasbourg** ; son nom vient des volontaires marseillais."
+        }
+      ]
+    },
+    {
       "id": "controle",
       "title": "Boss : le contrôle",
       "subtitle": "De 1790 à 1815, en questions",
@@ -1451,6 +1809,89 @@ window.registerPack({
             "Marseillaise"
           ],
           "explanation": "**La Marseillaise** (monde 5)."
+        },
+        {
+          "id": "f33da224-523c-43bd-849e-5f76fa7136fd",
+          "type": "question",
+          "prompt": "Quel texte, connu à Paris début août 1792, menace la ville si la famille royale subit la moindre violence ?",
+          "answers": [
+            "le manifeste de Brunswick",
+            "manifeste de Brunswick",
+            "Brunswick"
+          ],
+          "explanation": "Le **manifeste de Brunswick** (monde 2)."
+        },
+        {
+          "id": "696b4345-5723-4796-8a3c-7f9e84c8a1ef",
+          "type": "question",
+          "prompt": "Comment appelle-t-on le texte de loi fondamental qui fixe le régime d'un pays ?",
+          "answers": [
+            "une Constitution",
+            "Constitution",
+            "la Constitution"
+          ],
+          "explanation": "Une **Constitution** (monde 6)."
+        },
+        {
+          "id": "ea5fc93b-f8cf-49a1-ba3b-45c42d549a66",
+          "type": "question",
+          "prompt": "Selon la Constitution de 1791, à qui appartient la souveraineté ?",
+          "answers": [
+            "à la Nation",
+            "la Nation",
+            "Nation"
+          ],
+          "explanation": "La souveraineté appartient à la **Nation** (monde 6)."
+        },
+        {
+          "id": "580a5d58-3382-451d-86d9-32697f4081fb",
+          "type": "question",
+          "prompt": "Comment appelle-t-on le régime où le roi a tous les pouvoirs ?",
+          "answers": [
+            "la monarchie absolue",
+            "monarchie absolue"
+          ],
+          "explanation": "La **monarchie absolue** (monde 6)."
+        },
+        {
+          "id": "e63bbe48-9568-4217-b6e6-9fce6f5a6a06",
+          "type": "question",
+          "prompt": "Comment appelle-t-on le droit d'exercer tout le pouvoir politique ?",
+          "answers": [
+            "la souveraineté",
+            "souveraineté"
+          ],
+          "explanation": "La **souveraineté** (monde 6)."
+        },
+        {
+          "id": "fd18a413-bfdd-45d5-89b2-86be0c6b31c1",
+          "type": "question",
+          "prompt": "Qui écrit La Marseillaise en 1792 ?",
+          "answers": [
+            "Rouget de Lisle",
+            "Claude Joseph Rouget de Lisle"
+          ],
+          "explanation": "**Rouget de Lisle** (monde 7)."
+        },
+        {
+          "id": "657f8fcf-5453-4091-b2eb-ccd3219644c1",
+          "type": "question",
+          "prompt": "Dans quelle ville La Marseillaise est-elle composée ?",
+          "answers": [
+            "Strasbourg",
+            "à Strasbourg"
+          ],
+          "explanation": "À **Strasbourg** (monde 7)."
+        },
+        {
+          "id": "10b4178b-d4e3-4e7b-8aa0-da9a93fd45ea",
+          "type": "question",
+          "prompt": "En quelle année La Marseillaise devient-elle l'hymne national ?",
+          "answers": [
+            "1879",
+            "en 1879"
+          ],
+          "explanation": "En **1879** (monde 7)."
         }
       ]
     }
