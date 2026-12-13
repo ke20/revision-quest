@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http\Children\GetChildMistakes;
+namespace App\Infrastructure\Http\Children\ListChildMistakes;
 
 use App\Application\Bus\QueryBus;
 use App\Application\Query\Progress\GetChildMistakes\GetChildMistakesInput;
@@ -22,7 +22,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  */
 #[AsController]
 #[IsGranted('ROLE_ADULT')]
-final readonly class GetChildMistakesAction
+final readonly class ListChildMistakesAction
 {
     public function __construct(
         private QueryBus $queryBus,

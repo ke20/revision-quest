@@ -9,6 +9,7 @@ use App\Application\Query\Progress\EventOutput;
 use App\Application\Query\Progress\GetChildProgress\GetChildProgressHandler;
 use App\Domain\Family\ChildRepository;
 use App\Domain\Progress\ChildEventRepository;
+use App\Domain\Progress\PlayPeriod;
 use Symfony\Component\Clock\Clock;
 
 /**
@@ -25,7 +26,7 @@ final readonly class GetChildMistakesHandler implements QueryHandler
     public function __invoke(GetChildMistakesInput $input): GetChildMistakesOutput
     {
         $child = $this->children->getForGuardian($input->childId, $input->adultId);
-        $since = null === $input->days ? null : Clock::get()->now()->modify(\sprintf('-%d days', $input->days));
+        $since = null === $input->days ? null : PlayPeriod::since($input->days, Clock::get()->now());
 
         return new GetChildMistakesOutput(array_map(
             EventOutput::of(...),

@@ -7,11 +7,13 @@ namespace App\Application\Query\Progress\GetChildChapterStats;
 use App\Application\Bus\QueryHandler;
 use App\Domain\Family\ChildRepository;
 use App\Domain\Progress\ChildEventRepository;
+use App\Domain\Progress\PackStats;
+use App\Domain\Progress\PlayPeriod;
 use Symfony\Component\Clock\Clock;
 
 /**
- * Par chapitre, sur une période jusqu'à maintenant : erreurs, réussite et temps de jeu ; et la période d'avant, de même
- * durée, pour la tendance.
+ * Par chapitre, sur une période (PlayPeriod) : erreurs, réussite et temps de jeu ; et autant de jours avant elle, pour
+ * la tendance. La période n'a pas de fin, comme le temps de jeu (GetChildActivity) : un appareil en avance y compte.
  */
 final readonly class GetChildChapterStatsHandler implements QueryHandler
 {
@@ -24,16 +26,18 @@ final readonly class GetChildChapterStatsHandler implements QueryHandler
     public function __invoke(GetChildChapterStatsInput $input): GetChildChapterStatsOutput
     {
         $child = $this->children->getForGuardian($input->childId, $input->adultId);
-        $now = Clock::get()->now();
         if (null === $input->days) {
-            return new GetChildChapterStatsOutput(null, array_values($this->events->statsByPack($child->id(), null, $now)), null);
+            $chapters = $this->events->statsByPack($child->id(), null, null);
+            $before = null;
+        } else {
+            $since = PlayPeriod::since($input->days, Clock::get()->now());
+            $chapters = $this->events->statsByPack($child->id(), $since, null);
+            $before = $this->events->statsByPack($child->id(), PlayPeriod::before($input->days, $since), $since);
         }
-        $since = $now->modify(\sprintf('-%d days', $input->days));
 
         return new GetChildChapterStatsOutput(
             $input->days,
-            array_values($this->events->statsByPack($child->id(), $since, $now)),
-            $this->events->statsByPack($child->id(), $since->modify(\sprintf('-%d days', $input->days)), $since),
+            array_values(array_map(static fn (PackStats $stats): ChapterStatOutput => ChapterStatOutput::of($stats, $before), $chapters)),
         );
     }
 }

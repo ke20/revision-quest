@@ -36,7 +36,7 @@ async function send(): Promise<void> {
     <form v-else novalidate @submit.prevent="send">
       <p class="muted">Pas de mot de passe : entrez votre adresse e-mail, vous recevrez un lien pour vous connecter. Le compte se crée à la première connexion.</p>
       <label for="email">Adresse e-mail</label>
-      <input id="email" v-model="email" type="email" autocomplete="email" inputmode="email" required maxlength="180" :aria-invalid="!!error" aria-describedby="email-error">
+      <input id="email" v-model="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" :aria-invalid="!!error" aria-describedby="email-error">
       <p v-if="error" id="email-error" class="field-error" role="alert">{{ error }}</p>
       <button type="submit" class="btn" :disabled="sending || !email.trim()">{{ sending ? "Envoi…" : "Recevoir un lien" }}</button>
     </form>

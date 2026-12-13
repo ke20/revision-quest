@@ -88,9 +88,10 @@ garde sera décrit ici avant sa mise en ligne.
   Quest, il lui demande seulement s'il répond (`/api/health`), et n'envoie des données que pour un joueur relié à
   un compte parent. La politique de sécurité du contenu limite les appels au site du jeu lui-même.
 - **Joueur relié à un compte parent** : le jeu envoie au serveur sa progression (réglages, XP, étoiles, badges), la
-  première réponse fausse de chaque exercice (le texte tapé ou choisi, 300 caractères au plus) et le temps de jeu par
-  monde. Ses parents les voient dans leur espace. Sur un poste partagé, la copie locale est effacée à la fin de la
-  session, sauf si elle n'a pas pu être envoyée.
+  première réponse fausse de chaque exercice (le texte tapé ou choisi, 300 caractères au plus) et, pour chaque monde
+  joué, le temps de jeu et le nombre d'exercices faits et réussis du premier coup. Ses parents les voient dans leur
+  espace. Sur un poste partagé, la copie locale est effacée à la fin de la session, sauf si elle n'a pas pu être
+  envoyée.
 - La progression (prénom choisi, avatar, réglages, XP, étoiles, badges) reste dans le navigateur, sauf pour un joueur
   relié. Le fichier `.save` sert seulement à la déplacer ou à la garder de côté ; il protège contre les fichiers
   abîmés, pas contre la triche.

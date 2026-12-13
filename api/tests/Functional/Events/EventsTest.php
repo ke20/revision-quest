@@ -16,10 +16,11 @@ final class EventsTest extends ApiTestCase
     {
         $this->call('POST', '/api/children/'.self::UNKNOWN.'/events', ['events' => [$this->mistake()]]);
         self::assertResponseStatusCodeSame(401);
-        $this->call('GET', '/api/children/'.self::UNKNOWN.'/progress');
-        self::assertResponseStatusCodeSame(401);
-        $this->call('GET', '/api/children/'.self::UNKNOWN.'/activity');
-        self::assertResponseStatusCodeSame(401);
+        // le chapitre est donné, pour que le 401 ne dépende pas de la validation de la requête
+        foreach (['/progress', '/activity', '/chapter-stats', '/mistakes?pack=5e/maths/fractions'] as $query) {
+            $this->call('GET', '/api/children/'.self::UNKNOWN.$query);
+            self::assertResponseStatusCodeSame(401, $query);
+        }
     }
 
     public function testTheGameSendsEventsAndTheParentFollows(): void

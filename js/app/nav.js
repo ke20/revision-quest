@@ -3,9 +3,10 @@
 import { S } from "./state.js";
 import { isGhost } from "./state.js";
 import { showBadges } from "./screens/badges.js";
-import { openPack, showCatalog, showGroups } from "./screens/catalog.js";
+import { openPack, resetCatalogFilters, showCatalog, showGroups } from "./screens/catalog.js";
 import { showGhost } from "./screens/ghost.js";
 import { showHome } from "./screens/home.js";
+import { showLinkDialog, takeCardSecret } from "./screens/link.js";
 import { showLesson, showMap } from "./screens/map.js";
 import { startWorld } from "./screens/play.js";
 import { showLeaderboard, showProfiles } from "./screens/profiles.js";
@@ -96,6 +97,14 @@ export function setNav(back, again) {
   rerender = again || null;
   if (backAction) pushTrap();
 }
+/** The QR code of a child's login card (#carte=<secret>): linking, with only the child's code left to type.
+    @param {string} secret "" for a damaged link @param {boolean} available */
+export function openCard(secret, available) {
+  if (!available) { toast("🪪 Le serveur ne répond pas : scanne à nouveau ta carte plus tard."); return; }
+  if (Engine.session) { toast("Termine ton monde, puis scanne à nouveau ta carte."); return; }
+  if (!secret) { toast("🪪 Ce QR code est abîmé : tape le code de ta carte dans « Relier à un compte parent »."); return; }
+  showLinkDialog(function () { resetCatalogFilters(); showHome(); }, secret);
+}
 window.addEventListener("popstate", function () {
   trapped = false;
   // a game link (#partie=…) opened in this tab is not a "back": import it (takeSharedCode cleans the address)
@@ -103,6 +112,8 @@ window.addEventListener("popstate", function () {
   if (shared) { pushTrap(); importShared(shared); return; }
   var course = takeCourseCode(); // same for a course link (#cours=…)
   if (course) { pushTrap(); importCourse(course); return; }
+  var card = takeCardSecret(); // and for a login card (#carte=…)
+  if (card !== null) { pushTrap(); openCard(card, Sync.available()); return; }
   if (openModals.length) { openModals[openModals.length - 1](); pushTrap(); return; }
   if (backAction) { var f = backAction; pushTrap(); f(); }
   // on the root screen the next "back" leaves the app, as expected

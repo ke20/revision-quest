@@ -88,3 +88,22 @@ test("nothing measured yet: a note, the ranking follows the mistakes; nothing pl
   await page.getByRole("group", { name: "Période" }).getByRole("button", { name: "Tout" }).click();
   await expect(skills).toContainText("Rien joué sur cette période.");
 });
+
+test("mistakes that could not be loaded: a message, then a retry", async ({ page, consoleErrors }) => {
+  const stats = [{ pack: PACK, mistakes: 3, repeatedExercises: 1, answered: 20, correct: 10, seconds: 1500, previous: null }];
+  await mockApi(page, { children: [LEO], progress: { [LEO.id]: progressOf(LEO, today()) }, stats: { [LEO.id]: stats } });
+  await page.route((url) => url.pathname.endsWith("/mistakes"), (route) => route.fulfill({ status: 503, contentType: "application/problem+json", body: JSON.stringify({ type: "about:blank", title: "", status: 503 }) }), { times: 1 });
+  await page.goto("/suivi/enfants/" + LEO.id);
+
+  const skills = page.locator("section.skills");
+  await skills.locator(".focus-card.todo").getByRole("button", { name: /L'accord du verbe/ }).click();
+  const chapter = skills.locator(".chapter-skill[open]");
+  await expect(chapter.getByRole("alert")).toContainText("Le serveur ne répond pas comme prévu.");
+  await chapter.getByRole("button", { name: "Réessayer" }).click();
+  await expect(chapter.locator(".mistake").first()).toBeVisible();
+  await expect(chapter.getByRole("alert")).toHaveCount(0);
+  // Le 503 attendu s'affiche dans la console : seul celui-là est retiré.
+  const expected = consoleErrors.findIndex((e) => /status of 503/.test(e));
+  expect(expected).toBeGreaterThanOrEqual(0);
+  consoleErrors.splice(expected, 1);
+});

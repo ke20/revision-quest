@@ -1,12 +1,12 @@
 // @ts-check
 /* Révision Quest — Entry point: boot, fatal error screens, window.App (used by the tests). */
 import { S } from "./state.js";
-import { openPack, resetCatalogFilters, showCatalog } from "./screens/catalog.js";
+import { openPack, showCatalog } from "./screens/catalog.js";
 import { Confetti } from "./ui/confetti.js";
 import { showHome } from "./screens/home.js";
-import { showLinkDialog, takeCardSecret } from "./screens/link.js";
+import { takeCardSecret } from "./screens/link.js";
 import { showMap } from "./screens/map.js";
-import { goRoute, parseRoute, rerender } from "./nav.js";
+import { goRoute, openCard, parseRoute, rerender } from "./nav.js";
 import { pauseGuard, showPause } from "./screens/play.js";
 import { showProfiles } from "./screens/profiles.js";
 import { importCourse, takeCourseCode } from "./screens/receive.js";
@@ -76,15 +76,6 @@ export function boot() {
     var k = takeCourseCode(); if (k) importCourse(k);
     var secret = takeCardSecret(); if (secret !== null) openCard(secret, Sync.available());
   });
-}
-
-/** The QR code of a child's login card (#carte=<secret>): linking, with only the child's code left to type.
-    @param {string} secret "" for a damaged link @param {boolean} available */
-function openCard(secret, available) {
-  if (!available) { toast("🪪 Le serveur ne répond pas : scanne à nouveau ta carte plus tard."); return; }
-  if (Engine.session) { toast("Termine ton monde, puis scanne à nouveau ta carte."); return; }
-  if (!secret) { toast("🪪 Ce QR code est abîmé : tape le code de ta carte dans « Relier à un compte parent »."); return; }
-  showLinkDialog(function () { resetCatalogFilters(); showHome(); }, secret);
 }
 
 /** The current player is locked on this device: back to the players, where it types its code. */

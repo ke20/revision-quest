@@ -24,8 +24,9 @@ async function accept(): Promise<void> {
     <p>Révision Quest garde le moins de données possible. Voici ce que le serveur conserve, et pourquoi.</p>
     <ul class="facts">
       <li><b>Votre compte</b> : votre adresse e-mail, pour vous envoyer les liens de connexion. Pas de mot de passe.</li>
-      <li><b>Chaque enfant</b> : un pseudo (plutôt qu'un prénom, jamais le nom de famille), son niveau et un avatar du jeu.</li>
-      <li><b>Sa progression</b>, quand un appareil est relié : étoiles et mondes terminés, la première réponse fausse de chaque exercice et le temps de jeu, pour que vous suiviez ses révisions.</li>
+      <li><b>Chaque enfant</b> : un pseudo (plutôt qu'un prénom, jamais le nom de famille), son niveau et un avatar du jeu. Son code et sa carte de connexion sont gardés sous forme d'empreinte, jamais en clair.</li>
+      <li><b>Sa progression</b>, quand un appareil est relié : réglages du jeu, XP, étoiles, badges et mondes terminés, la première réponse fausse de chaque exercice, et pour chaque partie le temps de jeu et le nombre d'exercices faits et réussis du premier coup, pour que vous suiviez ses révisions.</li>
+      <li><b>Les appareils reliés</b> : le nom que vous leur donnez, s'ils sont partagés, et la date de leur dernier envoi.</li>
       <li><b>Pas de publicité, pas de revente, pas de suivi</b> en dehors du jeu. Serveur en Europe.</li>
       <li>Vous pouvez <b>tout télécharger ou tout supprimer</b> à tout moment. Un compte sans connexion pendant 2 ans est supprimé, après un e-mail d'avertissement.</li>
     </ul>

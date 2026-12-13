@@ -8,6 +8,14 @@ export interface CatalogEntry { path: string; title: string; icon?: string; worl
 export interface CatalogSubject { id: string; label: string; icon: string; color: string }
 export interface Catalog { packs: CatalogEntry[]; subjects?: CatalogSubject[] }
 
+/** L'icône et la couleur d'une matière que le catalogue ne décrit pas (ou décrit mal). */
+export const DEFAULT_SUBJECT = { icon: "📘", color: "#7C3AED" };
+
+/** Une matière du catalogue ; une matière inconnue (cours personnel) prend son id pour libellé. */
+export function subjectInfo(catalog: Catalog, id: string): CatalogSubject {
+  return catalog.subjects?.find((s) => s.id === id) ?? { id, label: id, ...DEFAULT_SUBJECT };
+}
+
 /** Un chapitre (ou un groupe de chapitre) tel que l'espace adulte le montre. */
 export interface Chapter { path: string; title: string; icon: string; worldCount: number | null }
 
@@ -33,7 +41,7 @@ export function readCatalog(raw: unknown): Catalog {
     subjects: subjects.flatMap((x): CatalogSubject[] => {
       const r = x && typeof x === "object" ? (x as Record<string, unknown>) : {};
       // une couleur venue d'un fichier ne passe que si c'est bien une couleur (#RRGGBB)
-      return str(r.id) ? [{ id: str(r.id), label: str(r.label) || str(r.id), icon: str(r.icon) || "📘", color: /^#[0-9A-Fa-f]{6}$/.test(str(r.color)) ? str(r.color) : "#7C3AED" }] : [];
+      return str(r.id) ? [{ id: str(r.id), label: str(r.label) || str(r.id), icon: str(r.icon) || DEFAULT_SUBJECT.icon, color: /^#[0-9A-Fa-f]{6}$/.test(str(r.color)) ? str(r.color) : DEFAULT_SUBJECT.color }] : [];
     }),
     packs: packs.flatMap((p): CatalogEntry[] => {
       if (!p || typeof p !== "object") return [];

@@ -53,7 +53,8 @@ ChapterStats:
   required: [days, chapters]
   properties:
     days:
-      description: La période, en jours jusqu'à maintenant (7 ou 30) ; null = tout l'historique.
+      description: >-
+        La période en jours (7 ou 30), en jours entiers à Paris, aujourd'hui compris ; null = tout l'historique.
       oneOf:
         - type: integer
           enum: [7, 30]
@@ -90,7 +91,7 @@ ChapterStat:
       type: integer
       minimum: 0
     previous:
-      description: La période d'avant, de même durée (pour la tendance) ; null pour tout l'historique.
+      description: Les jours d'avant la période, autant qu'elle (pour la tendance) ; null pour tout l'historique.
       oneOf:
         - type: object
           required: [mistakes, answered, correct]

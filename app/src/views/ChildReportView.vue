@@ -4,6 +4,7 @@
 import { computed, onMounted, ref, shallowRef, useTemplateRef } from "vue";
 import { useRoute } from "vue-router";
 import { api, apiError, call, errorMessage, type ChildProgress } from "../api/client";
+import { useChapterStats } from "../chapter-stats";
 import { subjectTrends } from "../charts";
 import ChapterBars from "../components/ChapterBars.vue";
 import ChildSkills from "../components/ChildSkills.vue";
@@ -12,19 +13,21 @@ import SubjectTrendChart from "../components/SubjectTrendChart.vue";
 import { loadCatalog, type Catalog } from "../catalog";
 import { sessionExpired } from "../session-expired";
 import { usePeriod } from "../period";
-import { chapterSkills, type ChapterSkill, type ChapterStat, type View } from "../skills";
+import { chapterSkills, type ChapterSkill, type View } from "../skills";
 
 const props = defineProps<{ id: string; view: View }>();
 const route = useRoute();
 const progress = shallowRef<ChildProgress | null>(null);
-const stats = shallowRef<ChapterStat[]>([]);
 const catalog = shallowRef<Catalog>({ packs: [] });
 const error = ref("");
 const skills = useTemplateRef<{ reveal: (c: ChapterSkill) => Promise<void> }>("skills");
 
 const days = usePeriod();
-const chapters = computed(() => chapterSkills(stats.value, catalog.value));
-const trends = computed(() => subjectTrends(stats.value, catalog.value));
+/** Les chiffres par chapitre de la période (null pendant un chargement ou après une erreur), pour les graphiques et la
+    liste ; gardés quand on passe d'une vue à l'autre. */
+const { stats, error: statsError } = useChapterStats(props.id, days);
+const chapters = computed(() => chapterSkills(stats.value ?? [], catalog.value));
+const trends = computed(() => subjectTrends(stats.value ?? [], catalog.value));
 const title = computed(() => (props.view === "travailler" ? "À travailler" : "Ses réussites"));
 
 onMounted(async () => {
@@ -54,11 +57,12 @@ onMounted(async () => {
       <PeriodPicker v-model="days" />
     </div>
 
-    <div class="charts">
+    <!-- les graphiques attendent les chiffres de la période : jamais ceux d'une autre -->
+    <div v-if="stats" class="charts">
       <section class="card wide"><SubjectTrendChart :trends="trends" :days="days" :view="view" /></section>
       <section class="card wide"><ChapterBars :chapters="chapters" :view="view" @select="(c) => skills?.reveal(c)" /></section>
     </div>
 
-    <ChildSkills ref="skills" :key="view" v-model:days="days" :child-id="id" :worlds="progress.worlds" :catalog="catalog" :fixed-view="view" full hide-period @loaded="(s) => (stats = s)" />
+    <ChildSkills ref="skills" :key="view" :days="days" :stats="stats" :error="statsError" :child-id="id" :worlds="progress.worlds" :catalog="catalog" :fixed-view="view" full />
   </template>
 </template>

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http\Children\GetChildMistakes;
+namespace App\Infrastructure\Http\Children\ListChildMistakes;
 
-use App\Infrastructure\Http\Children\GetChildChapterStats\ChapterStatsQuery;
+use App\Infrastructure\Http\Children\PeriodQuery;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -16,7 +16,7 @@ final readonly class MistakesQuery
         #[Assert\NotBlank(message: 'Le chapitre est obligatoire.')]
         #[Assert\Regex(pattern: '#^[a-z0-9-]{1,30}/[a-z0-9-]{1,30}/[a-z0-9-]{1,60}(/[a-z0-9-]{1,30})?$#', message: 'Chemin de chapitre attendu (4e/anglais/present-simple).')]
         public string $pack = '',
-        #[Assert\Choice(choices: ChapterStatsQuery::DAYS, message: 'Période de 7 ou 30 jours.')]
+        #[Assert\Choice(choices: PeriodQuery::DAYS, message: 'Période de 7 ou 30 jours.')]
         public ?int $days = null,
         public ?\DateTimeImmutable $before = null,
     ) {

@@ -20,7 +20,9 @@ days:
   name: days
   in: query
   required: false
-  description: La période, en jours jusqu'à maintenant (7 ou 30) ; absent = tout l'historique.
+  description: >-
+    La période en jours (7 ou 30), en jours entiers à Paris, aujourd'hui compris (7 = aujourd'hui et les 6 jours
+    d'avant) ; absent = tout l'historique.
   schema:
     type: integer
     enum: [7, 30]

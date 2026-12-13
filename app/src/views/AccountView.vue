@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { errorMessage } from "../api/client";
+import { api, apiError, call, errorMessage } from "../api/client";
 import { sessionExpired } from "../session-expired";
 import { useChildren } from "../stores/children";
 import { useSession } from "../stores/session";
@@ -12,6 +12,8 @@ const router = useRouter();
 const error = ref("");
 const sure = ref(false);
 const busy = ref(false);
+const exporting = ref(false);
+const exportError = ref("");
 
 /** Les enfants dont cet adulte est le seul parent : supprimés avec le compte. */
 const alone = computed(() => children.list.filter((c) => c.guardians.length === 1));
@@ -21,6 +23,24 @@ onMounted(async () => {
   const e = await children.load();
   if (e && !sessionExpired(e)) error.value = errorMessage(e);
 });
+
+/** Le fichier passe par le client de l'API : une session expirée ramène à la connexion, une erreur s'affiche. */
+async function downloadExport(): Promise<void> {
+  if (exporting.value) return;
+  exporting.value = true;
+  exportError.value = "";
+  const { data, response, error: raw } = await call(api.GET("/me/export", { parseAs: "blob" }));
+  exporting.value = false;
+  const e = apiError(response, raw);
+  if (e || !data) { if (e && !sessionExpired(e)) exportError.value = errorMessage(e); return; }
+  const url = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "revision-quest-export.json";
+  link.click();
+  // le navigateur a commencé le téléchargement : l'adresse temporaire se libère un peu plus tard
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
 
 async function deleteAccount(): Promise<void> {
   if (busy.value || !sure.value) return;
@@ -43,7 +63,8 @@ async function deleteAccount(): Promise<void> {
       Tout ce que le serveur garde sur vous et sur les enfants que vous suivez (profils, progression, erreurs, temps de
       jeu, appareils), en un fichier JSON.
     </p>
-    <p><a href="/api/me/export" download="revision-quest-export.json" class="btn ghost">Télécharger mes données</a></p>
+    <p v-if="exportError" class="note warn" role="alert">{{ exportError }}</p>
+    <p><button type="button" class="btn ghost" :disabled="exporting" @click="downloadExport">{{ exporting ? "Préparation…" : "Télécharger mes données" }}</button></p>
   </section>
 
   <section class="card narrow">

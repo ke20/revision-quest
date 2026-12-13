@@ -17,7 +17,9 @@ use App\Application\Command\Sync\PutSave\PutSaveInput;
 use App\Application\Query\Account\Export\ExportInput;
 use App\Application\Query\Progress\EventOutput;
 use App\Application\Query\Progress\GetChildActivity\GetChildActivityInput;
+use App\Application\Query\Progress\GetChildChapterStats\ChapterStatOutput;
 use App\Application\Query\Progress\GetChildChapterStats\GetChildChapterStatsInput;
+use App\Application\Query\Progress\GetChildChapterStats\PreviousPeriodOutput;
 use App\Application\Query\Progress\GetChildMistakes\GetChildMistakesInput;
 use App\Application\Query\Progress\GetChildProgress\GetChildProgressHandler;
 use App\Application\Query\Progress\GetChildProgress\GetChildProgressInput;
@@ -32,7 +34,6 @@ use App\Domain\Family\Level;
 use App\Domain\Family\Pseudo;
 use App\Domain\Progress\ChildEvent;
 use App\Domain\Progress\EventId;
-use App\Domain\Progress\PackStats;
 use App\Domain\Progress\WorldProgress;
 use App\Domain\Sync\SaveData;
 use App\Tests\Integration\IntegrationTestCase;
@@ -123,7 +124,14 @@ final class ProgressTest extends IntegrationTestCase
             EventInput::mistake(EventId::generate(), new \DateTimeImmutable('2026-12-04 11:00:00'), '5e/maths/fractions', $other, '1/2'),
             $this->session('2026-12-09 10:00:00', 600, 12, 9),
             $this->session('2026-12-08 10:00:00', 300),
-            // les 7 jours d'avant (du 26/11 12 h au 3/12 12 h)
+            // une tablette en avance d'une heure : comptée, comme dans le temps de jeu
+            $this->session('2026-12-10 13:00:00', 60, 2, 2),
+            // un autre chapitre, seulement cette semaine : 0 pour les jours d'avant
+            EventInput::session(EventId::generate(), new \DateTimeImmutable('2026-12-09 16:00:00'), '4e/anglais/present-simple', 'monde-1', 120, 4, 3),
+            // 3 décembre à 23 h 30 UTC : déjà le 4 à Paris, premier des 7 jours (4 au 10)
+            $this->session('2026-12-03 23:30:00', 30),
+            // les 7 jours d'avant (27/11 au 3/12 à Paris) ; le 3 à 13 h UTC est à moins de 7 × 24 h, mais plus dans les 7 jours
+            $this->mistake('2026-12-03 13:00:00'),
             $this->mistake('2026-12-01 10:00:00'),
             $this->session('2026-11-27 10:00:00', 900, 10, 4),
             // avant : seulement dans tout l'historique
@@ -131,16 +139,20 @@ final class ProgressTest extends IntegrationTestCase
         ]);
 
         $week = $this->queryBus()->ask(new GetChildChapterStatsInput($parent, $leo, 7));
-        self::assertEquals([new PackStats('5e/maths/fractions', 4, 1, 12, 9, 900)], $week->chapters);
-        self::assertEquals(['5e/maths/fractions' => new PackStats('5e/maths/fractions', 1, 0, 10, 4, 900)], $week->previous);
+        self::assertEquals([
+            '5e/maths/fractions' => new ChapterStatOutput('5e/maths/fractions', 4, 1, 14, 11, 990, new PreviousPeriodOutput(2, 10, 4)),
+            '4e/anglais/present-simple' => new ChapterStatOutput('4e/anglais/present-simple', 0, 0, 4, 3, 120, new PreviousPeriodOutput(0, 0, 0)),
+        ], array_column($week->chapters, null, 'pack'));
 
         $all = $this->queryBus()->ask(new GetChildChapterStatsInput($parent, $leo));
-        self::assertEquals([new PackStats('5e/maths/fractions', 5, 1, 27, 18, 1860)], $all->chapters);
-        self::assertNull($all->previous);
+        self::assertEquals([
+            '5e/maths/fractions' => new ChapterStatOutput('5e/maths/fractions', 6, 1, 29, 20, 1950, null),
+            '4e/anglais/present-simple' => new ChapterStatOutput('4e/anglais/present-simple', 0, 0, 4, 3, 120, null),
+        ], array_column($all->chapters, null, 'pack'));
 
         // les erreurs d'un chapitre sur la période ; un autre chapitre n'en a pas
         self::assertCount(4, $this->queryBus()->ask(new GetChildMistakesInput($parent, $leo, '5e/maths/fractions', 7))->mistakes);
-        self::assertCount(5, $this->queryBus()->ask(new GetChildMistakesInput($parent, $leo, '5e/maths/fractions'))->mistakes);
+        self::assertCount(6, $this->queryBus()->ask(new GetChildMistakesInput($parent, $leo, '5e/maths/fractions'))->mistakes);
         self::assertSame([], $this->queryBus()->ask(new GetChildMistakesInput($parent, $leo, '4e/anglais/present-simple'))->mistakes);
 
         $this->expectException(ChildNotFoundException::class);

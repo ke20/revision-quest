@@ -24,11 +24,12 @@ interface ChildEventRepository
     public function findMistakes(ChildId $childId, ?\DateTimeImmutable $before, int $limit, ?string $pack = null, ?\DateTimeImmutable $since = null): array;
 
     /**
-     * Les chapitres qui ont des événements entre $since (null : depuis toujours) et $until (exclu).
+     * Les chapitres qui ont des événements entre $since (null : depuis toujours) et $until (exclu ; null : sans fin,
+     * comme le temps de jeu, qui compte aussi un appareil en avance).
      *
      * @return array<string, PackStats> par chemin de chapitre
      */
-    public function statsByPack(ChildId $childId, ?\DateTimeImmutable $since, \DateTimeImmutable $until): array;
+    public function statsByPack(ChildId $childId, ?\DateTimeImmutable $since, ?\DateTimeImmutable $until): array;
 
     /**
      * Le temps de jeu par jour joué depuis $since (null : depuis toujours), jour à Paris.

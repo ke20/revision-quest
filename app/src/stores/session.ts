@@ -9,12 +9,13 @@ export const useSession = defineStore("session", () => {
   const adult = ref<Adult | null>(null);
   const loaded = ref(false);
 
-  /** Le compte, une fois par page ; false si la session manque ou si le serveur ne répond pas. */
+  /** Le compte, une fois par page ; false si la session manque ou si le serveur ne répond pas. Après une panne (réseau,
+      5xx), la navigation suivante redemande. */
   async function load(force = false): Promise<boolean> {
     if (loaded.value && !force) return adult.value !== null;
     const { data, response } = await call(api.GET("/me"));
     adult.value = response?.ok && data ? data : null;
-    loaded.value = true;
+    loaded.value = response?.ok === true || response?.status === 401;
     return adult.value !== null;
   }
 
@@ -30,9 +31,13 @@ export const useSession = defineStore("session", () => {
     return apiError(response, error);
   }
 
-  async function logout(): Promise<void> {
-    await call(api.POST("/auth/logout"));
+  /** Ferme la session ; si le serveur ne l'a pas fermée (réseau, 5xx), elle reste affichée et l'erreur est rendue. */
+  async function logout(): Promise<ApiError | null> {
+    const { response, error } = await call(api.POST("/auth/logout"));
+    const e = apiError(response, error);
+    if (e && e.status !== 401) return e;
     forget();
+    return null;
   }
 
   /** Supprime le compte et la session : les enfants dont l'adulte était le seul parent partent avec. */

@@ -7,7 +7,7 @@ namespace App\Infrastructure\Http\Children\GetChildActivity;
 use App\Application\Bus\QueryBus;
 use App\Application\Query\Progress\GetChildActivity\GetChildActivityInput;
 use App\Domain\Family\ChildId;
-use App\Infrastructure\Http\Children\GetChildChapterStats\ChapterStatsQuery;
+use App\Infrastructure\Http\Children\PeriodQuery;
 use App\Infrastructure\Http\Children\ProgressJson;
 use App\Infrastructure\Security\AdultUser;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -31,7 +31,7 @@ final readonly class GetChildActivityAction
     }
 
     #[Route('/children/{childId}/activity', name: 'children_activity', requirements: ['childId' => Requirement::UUID_V4], methods: ['GET'])]
-    public function __invoke(ChildId $childId, #[CurrentUser] AdultUser $user, #[MapQueryString(validationFailedStatusCode: 400)] ChapterStatsQuery $query = new ChapterStatsQuery()): JsonResponse
+    public function __invoke(ChildId $childId, #[CurrentUser] AdultUser $user, #[MapQueryString(validationFailedStatusCode: 400)] PeriodQuery $query = new PeriodQuery()): JsonResponse
     {
         $activity = $this->queryBus->ask(new GetChildActivityInput($user->id(), $childId, $query->days));
 

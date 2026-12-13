@@ -14,6 +14,7 @@ use App\Domain\Progress\EventId;
 use App\Domain\Progress\EventType;
 use App\Domain\Progress\WorldProgress;
 use App\Domain\Shared\Email;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
@@ -56,6 +57,37 @@ final class ProgressTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
         ChildEvent::session(EventId::generate(), $this->child(), new \DateTimeImmutable(), '5e/maths/fractions', 'monde-1', ChildEvent::MAX_SECONDS + 1);
+    }
+
+    public function testASessionCountsItsAnsweredAndCorrectExercisesOrNeither(): void
+    {
+        $counted = ChildEvent::session(EventId::generate(), $this->child(), new \DateTimeImmutable(), '5e/maths/fractions', 'monde-1', 300, ChildEvent::MAX_ANSWERED, ChildEvent::MAX_ANSWERED);
+        $old = ChildEvent::session(EventId::generate(), $this->child(), new \DateTimeImmutable(), '5e/maths/fractions', 'monde-1', 300);
+        $none = ChildEvent::session(EventId::generate(), $this->child(), new \DateTimeImmutable(), '5e/maths/fractions', 'monde-1', 300, 0, 0);
+
+        self::assertSame([ChildEvent::MAX_ANSWERED, ChildEvent::MAX_ANSWERED], [$counted->answered(), $counted->correct()]);
+        self::assertSame([null, null], [$old->answered(), $old->correct()]);
+        self::assertSame([0, 0], [$none->answered(), $none->correct()]);
+    }
+
+    /**
+     * @return iterable<string, array{?int, ?int}>
+     */
+    public static function invalidCounts(): iterable
+    {
+        yield 'answered without correct' => [3, null];
+        yield 'correct without answered' => [null, 3];
+        yield 'negative answered' => [-1, 0];
+        yield 'negative correct' => [3, -1];
+        yield 'too many answered' => [ChildEvent::MAX_ANSWERED + 1, 0];
+        yield 'more correct than answered' => [3, 4];
+    }
+
+    #[DataProvider('invalidCounts')]
+    public function testASessionRefusesCountsThatDoNotHoldTogether(?int $answered, ?int $correct): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        ChildEvent::session(EventId::generate(), $this->child(), new \DateTimeImmutable(), '5e/maths/fractions', 'monde-1', 300, $answered, $correct);
     }
 
     public function testAGivenAnswerHasAtMost300Characters(): void

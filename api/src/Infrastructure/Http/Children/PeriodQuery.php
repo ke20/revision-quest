@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http\Children\GetChildChapterStats;
+namespace App\Infrastructure\Http\Children;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * La chaîne de requête : `days`, la période (7 ou 30 jours ; absente = tout l'historique).
+ * La période (`days`) de la chaîne de requête : 7 ou 30 jours ; absente = tout l'historique. Partagée par les lectures
+ * du suivi sur une période.
  */
-final readonly class ChapterStatsQuery
+final readonly class PeriodQuery
 {
     public const array DAYS = [7, 30];
 

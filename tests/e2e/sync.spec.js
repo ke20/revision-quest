@@ -180,3 +180,21 @@ test("a child's card scanned (#carte=…): only its code is typed, with the keyp
   R.ok(pairings.length === 2 && pairings[1].card === SECRET && pairings[1].pin === "🐶🐰", "the card and the code are sent " + JSON.stringify(pairings));
   R.done();
 });
+
+test("a card link opened in the game's tab opens the card, without going back", async ({ page }) => {
+  const R = H.makeReporter();
+  R.watch(page, "[card in the tab]");
+  const SECRET = "Zx8_kP3-mQ7vT2nW9yB4cD6fH1jL5sR0";
+  await page.route((url) => url.pathname.startsWith("/api/"), (route) =>
+    route.fulfill({ status: route.request().url().endsWith("/api/health") ? 200 : 404, contentType: "application/json", body: JSON.stringify({ status: "ok" }) }));
+  await page.goto(BASE);
+  await page.evaluate(() => { Engine.createProfile("Léa", "🦊"); App.showHome(); });
+  await page.waitForFunction(() => Sync.available());
+  await page.evaluate(() => App.showCatalog()); // « retour » ramène à l'accueil
+  await expect(page.locator(".screen.catalog")).toHaveCount(1);
+  await page.evaluate((s) => { location.hash = "#carte=" + s; }, SECRET);
+  await expect(page.locator(".modal .link-scanned")).toHaveText("🪪 Carte scannée");
+  R.ok(await page.locator(".screen.catalog").count() === 1, "still on the catalog behind the dialog: no « back »");
+  R.ok(!(await page.evaluate(() => location.hash)), "the secret leaves the address");
+  R.done();
+});

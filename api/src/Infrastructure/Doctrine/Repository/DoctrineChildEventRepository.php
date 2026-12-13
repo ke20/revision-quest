@@ -9,6 +9,7 @@ use App\Domain\Progress\ChildEvent;
 use App\Domain\Progress\ChildEventRepository;
 use App\Domain\Progress\EventType;
 use App\Domain\Progress\PackStats;
+use App\Domain\Progress\PlayPeriod;
 use Doctrine\DBAL\ParameterType;
 
 /**
@@ -16,9 +17,6 @@ use Doctrine\DBAL\ParameterType;
  */
 final readonly class DoctrineChildEventRepository extends DoctrineRepository implements ChildEventRepository
 {
-    /** Le jour d'un événement : à Paris (les dates sont gardées en UTC). */
-    private const string TIME_ZONE = 'Europe/Paris';
-
     /**
      * Une seule requête, sans passer par l'unité de travail : un id déjà connu est ignoré par PostgreSQL
      * (ON CONFLICT DO NOTHING), même reçu en même temps par une autre requête.
@@ -115,7 +113,7 @@ final readonly class DoctrineChildEventRepository extends DoctrineRepository imp
         return [] === $kept ? $events : $kept;
     }
 
-    public function statsByPack(ChildId $childId, ?\DateTimeImmutable $since, \DateTimeImmutable $until): array
+    public function statsByPack(ChildId $childId, ?\DateTimeImmutable $since, ?\DateTimeImmutable $until): array
     {
         $utc = new \DateTimeZone('UTC');
         $rows = $this->entityManager->getConnection()->fetchAllAssociative(
@@ -141,7 +139,8 @@ final readonly class DoctrineChildEventRepository extends DoctrineRepository imp
                 'child' => $childId->value,
                 // les dates sont gardées en UTC
                 'since' => ($since ?? new \DateTimeImmutable('@0'))->setTimezone($utc)->format('Y-m-d H:i:s'),
-                'until' => $until->setTimezone($utc)->format('Y-m-d H:i:s'),
+                // sans fin : la date « infinity » de PostgreSQL, après toutes les autres
+                'until' => $until?->setTimezone($utc)->format('Y-m-d H:i:s') ?? 'infinity',
                 'mistake' => EventType::Mistake->value,
                 'session' => EventType::Session->value,
             ],
@@ -167,7 +166,7 @@ final readonly class DoctrineChildEventRepository extends DoctrineRepository imp
                 ORDER BY day
                 SQL,
             [
-                'zone' => self::TIME_ZONE,
+                'zone' => PlayPeriod::TIME_ZONE,
                 'child' => $childId->value,
                 'type' => EventType::Session->value,
                 // les dates sont gardées en UTC
@@ -194,7 +193,7 @@ final readonly class DoctrineChildEventRepository extends DoctrineRepository imp
                 ORDER BY day DESC
                 LIMIT :days
                 SQL,
-            ['zone' => self::TIME_ZONE, 'child' => $childId->value, 'type' => EventType::Session->value, 'days' => $days],
+            ['zone' => PlayPeriod::TIME_ZONE, 'child' => $childId->value, 'type' => EventType::Session->value, 'days' => $days],
             ['days' => ParameterType::INTEGER],
         );
 

@@ -97,7 +97,7 @@ test("a parent signs in by e-mail, accepts the privacy policy, creates a child a
   // ses données exportées, puis le compte supprimé avec Léo (le compte de ce parcours ne reste pas)
   await page.getByRole("link", { name: "Mon compte" }).click();
   const download = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Télécharger mes données" }).click();
+  await page.getByRole("button", { name: "Télécharger mes données" }).click();
   const file = await (await download).path();
   const data = JSON.parse(readFileSync(file, "utf8")) as { adult: { email: string }; children: { child: { pseudo: string } }[] };
   expect(data.adult.email).toBe(email);

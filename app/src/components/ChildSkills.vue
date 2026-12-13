@@ -2,21 +2,19 @@
 // Réussites et points à travailler, sur une période, en deux vues qui ne se mélangent pas : « À travailler » (les
 // chapitres à revoir en priorité, puis chaque matière avec ses erreurs regroupées par exercice et ses mondes à refaire)
 // et « Réussites » (ce qu'il réussit et ses progrès, pour l'encourager).
-import { computed, nextTick, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { api, apiError, call, errorMessage, type MistakeEvent, type WorldRecord } from "../api/client";
 import { chapterOf, loadPack, worldTitle, type Catalog, type Pack } from "../catalog";
+import { periodQuery } from "../period";
 import { duration } from "../progress";
 import { sessionExpired } from "../session-expired";
-import { byExercise, bySubject, chapterSkills, percent, periodStart, priorities, starWorlds, strengths, subjectOf, WEAK_RATE, weakWorlds, type ChapterSkill, type ChapterStat, type Period, type View } from "../skills";
+import { byExercise, bySubject, chapterSkills, percent, periodSince, priorities, rateLevel, starWorlds, strengths, subjectOf, TREND_POINTS, trendText, WEAK_RATE, weakWorlds, type ChapterSkill, type ChapterStat, type Period, type View } from "../skills";
 import MistakeItem from "./MistakeItem.vue";
 
-/** fixedView : une page dédiée (une seule vue, sans bouton pour changer) ; full : toutes les lignes, par pages de 10,
-    et un filtre par matière (sinon un résumé de 3 lignes et un lien « Voir tout »). */
-const props = defineProps<{ childId: string; worlds: WorldRecord[]; catalog: Catalog; fixedView?: View; full?: boolean; hidePeriod?: boolean }>();
-const emit = defineEmits<{ loaded: [stats: ChapterStat[]] }>();
-const days = defineModel<Period>("days", { default: 30 });
-
-const PERIODS: { value: Period; label: string }[] = [{ value: 7, label: "7 jours" }, { value: 30, label: "30 jours" }, { value: null, label: "Tout" }];
+/** days : la période, choisie par la page ; stats et error : ses chiffres par chapitre, chargés par la page
+    (useChapterStats) ; fixedView : une page dédiée (une seule vue, sans bouton pour changer) ; full : toutes les
+    lignes, par pages de 10, et un filtre par matière (sinon un résumé de 3 lignes et un lien « Voir tout »). */
+const props = defineProps<{ childId: string; days: Period; stats: ChapterStat[] | null; error: string; worlds: WorldRecord[]; catalog: Catalog; fixedView?: View; full?: boolean }>();
 const VIEWS: { value: View; label: string }[] = [{ value: "travailler", label: "🎯 À travailler" }, { value: "reussites", label: "🌟 Réussites" }];
 
 const view = ref<View>(props.fixedView ?? "travailler");
@@ -26,18 +24,16 @@ const counts = ref<Record<string, number>>({});
 const subjectFilter = ref<string | null>(null);
 const limit = (list: string): number => (props.full ? (counts.value[list] ?? PAGE) : 3);
 const more = (list: string): void => { counts.value = { ...counts.value, [list]: limit(list) + PAGE }; };
-const stats = shallowRef<ChapterStat[] | null>(null);
-const error = ref("");
 const packs = ref<Record<string, Pack | null>>({});
 /** Les matières et chapitres ouverts. */
 const opened = ref(new Set<string>());
 /** Les erreurs chargées d'un chapitre ouvert (période en cours). */
 const loaded = ref<Record<string, { list: MistakeEvent[]; more: boolean; loading: boolean; error: string }>>({});
 
-const allChapters = computed(() => chapterSkills(stats.value ?? [], props.catalog));
+const allChapters = computed(() => chapterSkills(props.stats ?? [], props.catalog));
 const chapters = computed(() => allChapters.value.filter((c) => subjectFilter.value === null || c.subject === subjectFilter.value));
 const filters = computed(() => bySubject(allChapters.value, props.catalog, "reussites").map((s) => ({ id: s.id, label: s.label, icon: s.icon })).sort((a, b) => a.label.localeCompare(b.label, "fr")));
-const since = computed(() => periodStart(days.value));
+const since = computed(() => periodSince(props.days));
 /** Les chapitres de la vue : ceux qui ont quelque chose à travailler, ou quelque chose de réussi. */
 const shown = computed(() => chapters.value.filter((c) => (view.value === "travailler"
   ? c.mistakes > 0 || (c.rate !== null && c.rate < WEAK_RATE) || weakWorlds(props.worlds, c.pack).length > 0
@@ -48,20 +44,14 @@ const wins = computed(() => strengths(chapters.value, props.worlds.filter((w) =>
 const measured = computed(() => chapters.value.some((c) => c.rate !== null));
 const hasWins = computed(() => wins.value.strong.length + wins.value.rising.length + wins.value.worlds.length > 0);
 
-async function load(): Promise<void> {
-  stats.value = null;
-  error.value = "";
+// d'autres chiffres (la période a changé) : les erreurs chargées étaient celles de l'ancienne période, celles des
+// chapitres ouverts se rechargent
+watch(() => props.stats, (stats) => {
   loaded.value = {};
-  const query = days.value === null ? {} : { days: days.value };
-  const { data, response, error: raw } = await call(api.GET("/children/{childId}/chapter-stats", { params: { path: { childId: props.childId }, query } }));
-  const e = apiError(response, raw);
-  if (e) { if (!sessionExpired(e)) error.value = errorMessage(e); return; }
-  stats.value = data?.chapters ?? [];
-  emit("loaded", stats.value);
-  for (const c of stats.value) readPack(c.pack);
+  if (!stats) return;
+  for (const c of stats) readPack(c.pack);
   if (view.value === "travailler") for (const pack of opened.value) if (pack.includes("/")) void loadMistakes(pack);
-}
-onMounted(load);
+}, { immediate: true });
 
 function readPack(path: string): void {
   if (path in packs.value) return;
@@ -75,22 +65,26 @@ function setView(value: View): void {
   if (value === "travailler") for (const pack of opened.value) if (pack.includes("/")) void loadMistakes(pack);
 }
 
-function setDays(value: Period): void {
-  days.value = value;
-}
-// la période change ici ou dans l'adresse de la page : tout se recharge
-watch(days, () => { counts.value = {}; void load(); });
+// la période change dans l'adresse de la page : le filtre par matière repart de zéro (la matière choisie peut ne plus
+// être jouée sur la nouvelle période)
+watch(() => props.days, () => { counts.value = {}; subjectFilter.value = null; });
 
+/** Les erreurs d'un chapitre (before : la page d'avant cette date) ; déjà chargées, elles ne se rechargent qu'après un
+    échec. */
 async function loadMistakes(pack: string, before?: string): Promise<void> {
   const current = loaded.value[pack];
-  if (current?.loading || (current && !before)) return;
+  if (current?.loading || (current && !current.error && !before)) return;
+  const stats = props.stats;
   loaded.value[pack] = { list: current?.list ?? [], more: false, loading: true, error: "" };
-  const query = { pack, ...(days.value === null ? {} : { days: days.value }), ...(before ? { before } : {}) };
+  const query = { pack, ...(props.days === null ? {} : { days: props.days }), ...(before ? { before } : {}) };
   const { data, response, error: raw } = await call(api.GET("/children/{childId}/mistakes", { params: { path: { childId: props.childId }, query } }));
+  // la période a changé pendant le chargement : la réponse est celle de l'ancienne
+  if (props.stats !== stats) return;
   const e = apiError(response, raw);
   const list = loaded.value[pack]?.list ?? [];
   if (e) {
-    if (!sessionExpired(e)) loaded.value[pack] = { list, more: false, loading: false, error: errorMessage(e) };
+    // la liste déjà chargée reste, et le bouton des plus anciennes aussi, pour réessayer
+    if (!sessionExpired(e)) loaded.value[pack] = { list, more: before !== undefined, loading: false, error: errorMessage(e) };
     return;
   }
   const page = data?.mistakes ?? [];
@@ -130,16 +124,9 @@ function olderMistakes(pack: string): void {
 
 defineExpose({ reveal });
 
-const level = (rate: number | null): string => (rate === null ? "none" : rate >= 0.8 ? "good" : rate >= 0.6 ? "mid" : "low");
 /** « 1 erreur », « 3 erreurs » ; many : le pluriel quand il ne suffit pas d'un « s » final (« mondes réussis »). */
 const plural = (n: number, word: string, many = word + "s"): string => n + " " + (n > 1 ? many : word);
 
-function trendText(trend: number | null): string {
-  if (trend === null) return "";
-  if (trend >= 3) return "↗ +" + trend + " pts";
-  if (trend <= -3) return "↘ −" + -trend + " pts";
-  return "→ stable";
-}
 const stars = (n: number): string => "⭐".repeat(n);
 /** Les mondes réussis d'une matière pendant la période. */
 const subjectStars = (packs: ChapterSkill[]): number => packs.reduce((n, c) => n + starWorlds(props.worlds, c.pack, since.value).length, 0);
@@ -148,12 +135,9 @@ const subjectStars = (packs: ChapterSkill[]): number => packs.reduce((n, c) => n
 <template>
   <section class="card skills" aria-labelledby="skills-title">
     <h2 id="skills-title">{{ fixedView ? "Chapitre par chapitre" : "Réussites et points à travailler" }}</h2>
-    <div class="skills-controls">
-      <div v-if="!fixedView" class="seg views" role="group" aria-label="Afficher">
+    <div v-if="!fixedView" class="skills-controls">
+      <div class="seg views" role="group" aria-label="Afficher">
         <button v-for="v in VIEWS" :key="v.value" type="button" class="seg-btn" :aria-pressed="view === v.value" @click="setView(v.value)">{{ v.label }}</button>
-      </div>
-      <div v-if="!hidePeriod" class="seg" role="group" aria-label="Période">
-        <button v-for="p in PERIODS" :key="String(p.value)" type="button" class="seg-btn" :aria-pressed="days === p.value" @click="setDays(p.value)">{{ p.label }}</button>
       </div>
     </div>
 
@@ -179,13 +163,13 @@ const subjectStars = (packs: ChapterSkill[]): number => packs.reduce((n, c) => n
               <button type="button" class="link focus-name" @click="reveal(c)">{{ c.chapter.icon }} {{ c.chapter.title }}</button>
               <span class="muted small">
                 <template v-if="c.rate !== null">{{ percent(c.rate) }} de réussite · </template>{{ plural(c.mistakes, "erreur") }}
-                <span v-if="c.trend !== null && c.trend <= -3" class="trend down"> · en baisse : {{ trendText(c.trend) }}</span>
+                <span v-if="c.trend !== null && c.trend <= -TREND_POINTS" class="trend down"> · en baisse : {{ trendText(c.trend) }}</span>
               </span>
             </li>
           </ol>
-          <p v-else class="muted small">Rien ne coince sur cette période. 👏</p>
+          <p v-else class="muted small">Rien d'urgent sur cette période. 👏</p>
           <button v-if="full && todo.length > limit('todo')" type="button" class="btn ghost small" @click="more('todo')">Voir plus ({{ todo.length - limit("todo") }})</button>
-          <RouterLink v-if="!full" class="see-all" :to="{ name: 'child-work', params: { id: childId }, query: { jours: days ?? 'tout' } }">Voir tout ce qui est à travailler →</RouterLink>
+          <RouterLink v-if="!full" class="see-all" :to="{ name: 'child-work', params: { id: childId }, query: { jours: periodQuery(days) } }">Voir tout ce qui est à travailler →</RouterLink>
         </div>
 
         <h3>Par matière</h3>
@@ -195,10 +179,10 @@ const subjectStars = (packs: ChapterSkill[]): number => packs.reduce((n, c) => n
             <span class="subject-icon" aria-hidden="true">{{ s.icon }}</span>
             <span class="subject-main">
               <b>{{ s.label }}</b>
-              <span v-if="s.rate !== null" class="meter" aria-hidden="true"><span class="meter-fill" :class="level(s.rate)" :style="{ width: Math.round(s.rate * 100) + '%' }"></span></span>
+              <span v-if="s.rate !== null" class="meter" aria-hidden="true"><span class="meter-fill" :class="rateLevel(s.rate)" :style="{ width: Math.round(s.rate * 100) + '%' }"></span></span>
             </span>
             <span class="figures">
-              <b :class="'rate ' + level(s.rate)">{{ percent(s.rate) }}</b>
+              <b :class="'rate ' + rateLevel(s.rate)">{{ percent(s.rate) }}</b>
               <small>{{ plural(s.mistakes, "erreur") }}</small>
             </span>
           </summary>
@@ -209,7 +193,7 @@ const subjectStars = (packs: ChapterSkill[]): number => packs.reduce((n, c) => n
                 <b>{{ c.chapter.title }}</b>
                 <small>
                   <template v-if="c.rate !== null">{{ percent(c.rate) }} de réussite · </template>{{ plural(c.mistakes, "erreur") }}
-                  <span v-if="c.trend !== null && c.trend <= -3" class="trend down"> · en baisse : {{ trendText(c.trend) }}</span>
+                  <span v-if="c.trend !== null && c.trend <= -TREND_POINTS" class="trend down"> · en baisse : {{ trendText(c.trend) }}</span>
                 </small>
                 <span v-if="c.repeated" class="tag warn">{{ plural(c.repeated, "exercice") }} raté{{ c.repeated > 1 ? "s" : "" }} plusieurs fois</span>
               </span>
@@ -219,12 +203,13 @@ const subjectStars = (packs: ChapterSkill[]): number => packs.reduce((n, c) => n
                 <b>Mondes à refaire :</b>
                 <template v-for="(w, i) in weakWorlds(worlds, c.pack)" :key="w.world">{{ i ? ", " : " " }}{{ worldTitle(packs[c.pack] ?? null, w.world) }} ({{ w.completed ? stars(w.stars) || "0 étoile" : "pas terminé" }})</template>
               </p>
-              <p v-if="loaded[c.pack]?.error" class="note warn" role="alert">{{ loaded[c.pack]?.error }}</p>
-              <p v-else-if="!loaded[c.pack] || (loaded[c.pack]?.loading && !loaded[c.pack]?.list.length)" class="muted small">Chargement…</p>
-              <p v-else-if="!loaded[c.pack]?.list.length" class="muted small">Aucune erreur sur cette période.</p>
-              <ul v-else class="mistakes">
+              <p v-if="!loaded[c.pack] || (loaded[c.pack]?.loading && !loaded[c.pack]?.list.length)" class="muted small">Chargement…</p>
+              <ul v-else-if="loaded[c.pack]?.list.length" class="mistakes">
                 <MistakeItem v-for="g in byExercise(loaded[c.pack]?.list ?? [])" :key="g.exercise" :mistake="g.latest" :pack="packs[c.pack] ?? null" :count="g.count" />
               </ul>
+              <p v-else-if="!loaded[c.pack]?.error" class="muted small">Aucune erreur sur cette période.</p>
+              <p v-if="loaded[c.pack]?.error" class="note warn" role="alert">{{ loaded[c.pack]?.error }}</p>
+              <button v-if="loaded[c.pack]?.error && !loaded[c.pack]?.list.length" type="button" class="btn ghost small" @click="loadMistakes(c.pack)">Réessayer</button>
               <button v-if="loaded[c.pack]?.more" type="button" class="btn ghost small" :disabled="loaded[c.pack]?.loading" @click="olderMistakes(c.pack)">Voir les erreurs plus anciennes</button>
             </div>
           </details>
@@ -251,7 +236,7 @@ const subjectStars = (packs: ChapterSkill[]): number => packs.reduce((n, c) => n
           </ul>
           <p v-else class="muted small">Pas encore de réussite marquante sur cette période : quelques parties de plus et elles viendront.</p>
           <button v-if="full && (wins.strong.length > limit('strong') || wins.rising.length > limit('rising') || wins.worlds.length > limit('worlds'))" type="button" class="btn ghost small" @click="more('strong'); more('rising'); more('worlds')">Voir plus</button>
-          <RouterLink v-if="!full" class="see-all" :to="{ name: 'child-wins', params: { id: childId }, query: { jours: days ?? 'tout' } }">Voir toutes ses réussites →</RouterLink>
+          <RouterLink v-if="!full" class="see-all" :to="{ name: 'child-wins', params: { id: childId }, query: { jours: periodQuery(days) } }">Voir toutes ses réussites →</RouterLink>
         </div>
 
         <h3>Par matière</h3>
@@ -275,7 +260,7 @@ const subjectStars = (packs: ChapterSkill[]): number => packs.reduce((n, c) => n
                 <b>{{ c.chapter.title }}</b>
                 <small>
                   <template v-if="c.rate !== null">{{ percent(c.rate) }} de réussite · </template>{{ duration(c.seconds) }} de jeu
-                  <span v-if="c.trend !== null && c.trend >= 3" class="trend up"> · en progrès : {{ trendText(c.trend) }}</span>
+                  <span v-if="c.trend !== null && c.trend >= TREND_POINTS" class="trend up"> · en progrès : {{ trendText(c.trend) }}</span>
                 </small>
                 <span v-if="starWorlds(worlds, c.pack, since).length" class="tag ok">{{ plural(starWorlds(worlds, c.pack, since).length, "monde réussi", "mondes réussis") }}</span>
               </span>

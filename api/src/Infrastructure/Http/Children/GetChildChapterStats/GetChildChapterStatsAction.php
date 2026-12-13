@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Children\GetChildChapterStats;
 
 use App\Application\Bus\QueryBus;
+use App\Application\Query\Progress\GetChildChapterStats\ChapterStatOutput;
 use App\Application\Query\Progress\GetChildChapterStats\GetChildChapterStatsInput;
+use App\Application\Query\Progress\GetChildChapterStats\PreviousPeriodOutput;
 use App\Domain\Family\ChildId;
-use App\Domain\Progress\PackStats;
+use App\Infrastructure\Http\Children\PeriodQuery;
 use App\Infrastructure\Security\AdultUser;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -30,26 +32,25 @@ final readonly class GetChildChapterStatsAction
     }
 
     #[Route('/children/{childId}/chapter-stats', name: 'children_chapter_stats', requirements: ['childId' => Requirement::UUID_V4], methods: ['GET'])]
-    public function __invoke(ChildId $childId, #[CurrentUser] AdultUser $user, #[MapQueryString(validationFailedStatusCode: 400)] ChapterStatsQuery $query = new ChapterStatsQuery()): JsonResponse
+    public function __invoke(ChildId $childId, #[CurrentUser] AdultUser $user, #[MapQueryString(validationFailedStatusCode: 400)] PeriodQuery $query = new PeriodQuery()): JsonResponse
     {
         $stats = $this->queryBus->ask(new GetChildChapterStatsInput($user->id(), $childId, $query->days));
-        $previous = $stats->previous;
 
         return new JsonResponse(
             [
                 'days' => $stats->days,
-                'chapters' => array_map(static fn (PackStats $chapter): array => [
+                'chapters' => array_map(static fn (ChapterStatOutput $chapter): array => [
                     'pack' => $chapter->pack,
                     'mistakes' => $chapter->mistakes,
                     'repeatedExercises' => $chapter->repeatedExercises,
                     'answered' => $chapter->answered,
                     'correct' => $chapter->correct,
                     'seconds' => $chapter->seconds,
-                    'previous' => null === $previous ? null : [
-                        'mistakes' => ($previous[$chapter->pack] ?? null)->mistakes ?? 0,
-                        'answered' => ($previous[$chapter->pack] ?? null)->answered ?? 0,
-                        'correct' => ($previous[$chapter->pack] ?? null)->correct ?? 0,
-                    ],
+                    'previous' => $chapter->previous instanceof PreviousPeriodOutput ? [
+                        'mistakes' => $chapter->previous->mistakes,
+                        'answered' => $chapter->previous->answered,
+                        'correct' => $chapter->previous->correct,
+                    ] : null,
                 ], $stats->chapters),
             ],
             headers: ['Cache-Control' => 'no-store'],

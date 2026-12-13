@@ -13,7 +13,7 @@ Un seul projet Compose (`revision-quest`), un seul réseau (`revision-quest`) :
 
 | Service | Rôle | Adresse |
 |---|---|---|
-| `php` | FrankenPHP (Caddy + PHP) : le jeu en fichiers statiques et l'API sous `/api` | https://revision-quest.localhost |
+| `php` | FrankenPHP (Caddy + PHP) : le jeu en fichiers statiques, l'espace parents sous `/suivi` (`app/dist`, construit par `mise run up`) et l'API sous `/api` | https://revision-quest.localhost |
 | `database` | PostgreSQL 19 | interne au réseau Docker |
 | `mailer` | Mailpit : attrape les e-mails envoyés en local (aucun ne part vraiment) | https://mail.revision-quest.localhost |
 | `adminneo` | AdminNeo : administration de la base | https://db.revision-quest.localhost |
@@ -24,8 +24,9 @@ open https://revision-quest.localhost
 mise run logs          # journaux ; mise run down pour arrêter (la base est gardée dans un volume)
 ```
 
-- Seuls les fichiers publiés du jeu sont servis (`index.html`, `editeur.html`, `voix.html`, `js/`, `css/`, `fonts/`,
-  `packs/`) : jamais `specs/`, `resources/`, `api/` ni les `.env`. Les ports n'écoutent que sur cette machine.
+- Seuls les fichiers publiés du jeu (`index.html`, `editeur.html`, `voix.html`, `js/`, `css/`, `fonts/`, `packs/`) et
+  l'espace parents construit (`app/dist`, sous `/suivi`) sont servis : jamais `specs/`, `resources/`, `api/` ni les
+  `.env`. Les ports n'écoutent que sur cette machine.
 - Après l'ajout d'un chapitre : `mise run catalog` (le catalogue est un fichier statique ici).
 - Base : utilisateur `app`, mot de passe `POSTGRES_PASSWORD` de `.env.local` (racine), sinon `app-dev-only`.
 - macOS : `up` ajoute au besoin l'autorité HTTPS de Caddy au trousseau de session (`dev:trust`).

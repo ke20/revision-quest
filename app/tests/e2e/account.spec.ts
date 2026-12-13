@@ -65,7 +65,7 @@ test("my account: the export is downloaded; deleting it says which children go a
   await expect(page.getByRole("heading", { name: "Mon compte", exact: true })).toBeVisible();
 
   const download = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Télécharger mes données" }).click();
+  await page.getByRole("button", { name: "Télécharger mes données" }).click();
   expect((await download).suggestedFilename()).toBe("revision-quest-export.json");
 
   await expect(page.getByText("Supprimés aussi")).toContainText("Léo");
@@ -80,4 +80,13 @@ test("my account: the export is downloaded; deleting it says which children go a
   await expect(page.locator(".note.ok")).toContainText("Votre compte est supprimé.");
   await expect(page.getByRole("link", { name: "Mon compte" })).toHaveCount(0);
   expect(api.requests.some((r) => r.method === "DELETE" && r.path === "/me")).toBe(true);
+});
+
+test("my account: an export asked once the session has expired goes back to the login", async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto("/suivi/compte");
+  await expect(page.getByRole("heading", { name: "Mon compte", exact: true })).toBeVisible();
+  api.adult = null;
+  await page.getByRole("button", { name: "Télécharger mes données" }).click();
+  await expect(page).toHaveURL(/\/suivi\/connexion$/);
 });

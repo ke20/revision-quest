@@ -59,7 +59,7 @@ test("the summary leads to the page « À travailler »: charts, every chapter b
 });
 
 test("the child page shows the days played and the time by subject; the page « Réussites » only what succeeds", async ({ page }) => {
-  await mockApi(page, {
+  const api = await mockApi(page, {
     children: [LEO],
     progress: { [LEO.id]: progressOf(LEO, today()) },
     stats: { [LEO.id]: [stat(PACK, 4, 20, 18, 1200), stat("cm2/maths/grands-nombres", 0, 20, 19, 600)] },
@@ -87,4 +87,7 @@ test("the child page shows the days played and the time by subject; the page « 
   expect(await page.evaluate(noOverflow)).toBe(true);
   await page.getByRole("link", { name: "🎯 Voir ce qui est à travailler" }).click();
   await expect(page).toHaveURL(/\/a-travailler\?jours=tout$/);
+  await expect(page.locator(".focus-card.todo")).toBeVisible();
+  // l'autre vue garde les chiffres de la période : pas de nouvelle demande
+  expect(api.requests.filter((r) => r.path.endsWith("/chapter-stats")).map((r) => r.query)).toEqual(["?days=30", ""]);
 });

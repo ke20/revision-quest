@@ -10,8 +10,9 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Un événement envoyé par le jeu : une mauvaise réponse (chapitre, exercice, réponse donnée) ou une session (chapitre,
- * monde, durée, et exercices répondus et justes du premier coup pour un jeu qui les compte). Jamais dans la sauvegarde. Son id vient du jeu : un événement déjà reçu est ignoré. Gardé tant que
- * l'enfant existe ; created_at est la date de réception.
+ * monde, durée, et exercices répondus et justes du premier coup pour un jeu qui les compte). Jamais dans la
+ * sauvegarde. Son id vient du jeu : un événement déjà reçu est ignoré. Gardé tant que l'enfant existe ; created_at est
+ * la date de réception.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'child_event')]

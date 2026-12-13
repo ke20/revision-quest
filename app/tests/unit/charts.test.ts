@@ -54,6 +54,4 @@ test("the weeks of a period, up to the week of today, at most 53", () => {
   expect(periodWeeks(7, "2026-12-10", [])).toEqual(["2026-11-30", "2026-12-07"]);
   expect(periodWeeks(null, "2026-12-10", [{ day: "2026-11-25", seconds: 60 }])).toEqual(["2026-11-23", "2026-11-30", "2026-12-07"]);
   expect(periodWeeks(null, "2026-12-10", [{ day: "2020-01-01", seconds: 60 }])).toHaveLength(53);
-  // la semaine du 30/11 dans une période qui commence le 4/12 : les jours d'avant restent vides
-  expect(calendar([], ["2026-11-30"], "2026-12-10", "2026-12-04")[0]?.map((d) => d.future)).toEqual([true, true, true, true, false, false, false]);
 });

@@ -27,3 +27,33 @@ test("the privacy summary comes first, then the empty list; logging out goes bac
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL(/\/suivi\/connexion$/);
 });
+
+test("a logout the server did not confirm keeps the session shown, with a message", async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  await page.route("/api/auth/logout", (route) => route.fulfill({ status: 503, contentType: "application/problem+json", body: JSON.stringify({ type: "about:blank", title: "", status: 503 }) }));
+  await page.goto("/suivi/");
+  await expect(page.getByRole("heading", { name: "Mes enfants" })).toBeVisible();
+  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await expect(page.getByRole("alert")).toContainText("La déconnexion n'a pas abouti.");
+  await expect(page).toHaveURL(/\/suivi\/$/);
+  await expect(page.getByRole("button", { name: "Se déconnecter" })).toBeVisible();
+  // Le 503 attendu s'affiche dans la console : seul celui-là est retiré.
+  const expected = consoleErrors.findIndex((e) => /status of 503/.test(e));
+  expect(expected).toBeGreaterThanOrEqual(0);
+  consoleErrors.splice(expected, 1);
+});
+
+test("an account the server could not give is asked again at the next page", async ({ page, consoleErrors }) => {
+  await mockApi(page);
+  let down = true;
+  await page.route("/api/me", (route) => (down ? route.fulfill({ status: 503, contentType: "application/problem+json", body: JSON.stringify({ type: "about:blank", title: "", status: 503 }) }) : route.fallback()));
+  await page.goto("/suivi/");
+  await expect(page).toHaveURL(/\/suivi\/connexion$/);
+  down = false;
+  await page.getByRole("link", { name: /Révision Quest/ }).click();
+  await expect(page.getByRole("heading", { name: "Mes enfants" })).toBeVisible();
+  // Les 503 attendus s'affichent dans la console : seuls ceux-là sont retirés.
+  const others = consoleErrors.filter((e) => !/status of 503/.test(e));
+  expect(others.length).toBeLessThan(consoleErrors.length);
+  consoleErrors.splice(0, consoleErrors.length, ...others);
+});

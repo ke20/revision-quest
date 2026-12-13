@@ -36,6 +36,19 @@ test("a child that is not mine: a message, nothing else", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("pas le parent");
 });
 
+test("play time that could not be loaded: a message, not empty bars", async ({ page, consoleErrors }) => {
+  await mockApi(page, { children: [LEO], progress: { [LEO.id]: progressOf(LEO, today()) } });
+  await page.route("/api/children/*/activity", (route) => route.fulfill({ status: 503, contentType: "application/problem+json", body: JSON.stringify({ type: "about:blank", title: "", status: 503 }) }));
+  await page.goto("/suivi/enfants/" + LEO.id);
+  await expect(page.getByRole("alert")).toContainText("Le temps de jeu n'a pas pu être chargé.");
+  await expect(page.locator(".stat").first()).toContainText("—");
+  await expect(page.locator(".bars")).toHaveCount(0);
+  // Le 503 attendu s'affiche dans la console : seul celui-là est retiré.
+  const expected = consoleErrors.findIndex((e) => /status of 503/.test(e));
+  expect(expected).toBeGreaterThanOrEqual(0);
+  consoleErrors.splice(expected, 1);
+});
+
 test("a session that expires on the way: back to the login page", async ({ page }) => {
   const api = await mockApi(page, { children: [LEO], progress: { [LEO.id]: progressOf(LEO, today()) } });
   await page.goto("/suivi/");
