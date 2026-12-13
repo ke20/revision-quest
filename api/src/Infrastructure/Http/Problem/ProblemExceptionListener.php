@@ -10,12 +10,15 @@ use App\Domain\Device\Exception\DeviceActionRefusedException;
 use App\Domain\Device\Exception\DeviceNotFoundException;
 use App\Domain\Device\Exception\PairingNotFoundException;
 use App\Domain\Device\Exception\UnknownDeviceException;
+use App\Domain\Family\Exception\AlreadyGuardianException;
 use App\Domain\Family\Exception\ChildNotFoundException;
 use App\Domain\Family\Exception\InvalidPinException;
+use App\Domain\Family\Exception\InvitationNotFoundException;
 use App\Domain\Family\Exception\LastGuardianException;
 use App\Domain\Family\Exception\PinNotSetException;
 use App\Domain\Family\Exception\PrivacyNotAcceptedException;
 use App\Domain\Family\Exception\TooManyChildrenException;
+use App\Domain\Family\Exception\TooManyGuardiansException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -99,6 +102,10 @@ final readonly class ProblemExceptionListener
             $exception instanceof PrivacyNotAcceptedException => Problem::of(ProblemType::PrivacyNotAccepted),
             $exception instanceof LastGuardianException => Problem::of(ProblemType::LastGuardian),
             $exception instanceof TooManyChildrenException => Problem::of(ProblemType::TooManyChildren),
+            // invitation inconnue, échue, ou pour une autre adresse : même réponse dans tous les cas
+            $exception instanceof InvitationNotFoundException => Problem::response(404),
+            $exception instanceof AlreadyGuardianException => Problem::of(ProblemType::AlreadyGuardian),
+            $exception instanceof TooManyGuardiansException => Problem::of(ProblemType::TooManyGuardians),
             default => null,
         };
     }

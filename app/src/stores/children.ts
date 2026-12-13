@@ -29,6 +29,13 @@ export const useChildren = defineStore("children", () => {
     return { child: byId(id) ?? null, error: null };
   }
 
+  /** Accepte une invitation reçue : l'enfant rejoint la liste. */
+  async function accept(invitationId: string): Promise<{ child: Child | null; error: ApiError | null }> {
+    const { data, response, error } = await call(api.POST("/invitations/{invitationId}/accept", { params: { path: { invitationId } } }));
+    if (response?.ok && data) { list.value = [...list.value.filter((c) => c.id !== data.id), data]; return { child: data, error: null }; }
+    return { child: null, error: apiError(response, error) };
+  }
+
   async function create(body: ChildCreate): Promise<{ child: Child | null; error: ApiError | null }> {
     const { data, response, error } = await call(api.POST("/children", { body }));
     if (response?.ok && data) { list.value = [...list.value, data]; return { child: data, error: null }; }
@@ -85,5 +92,5 @@ export const useChildren = defineStore("children", () => {
     loaded.value = false;
   }
 
-  return { list, loaded, load, byId, get, create, update, setPin, remove, cancelDeletion, leave, clear };
+  return { list, loaded, load, byId, get, accept, create, update, setPin, remove, cancelDeletion, leave, clear };
 });

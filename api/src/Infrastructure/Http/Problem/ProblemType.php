@@ -19,13 +19,15 @@ enum ProblemType: string
     case PinNotSet = '/problems/pin-not-set';
     case SaveConflict = '/problems/save-conflict';
     case TooManyChildren = '/problems/too-many-children';
+    case AlreadyGuardian = '/problems/already-guardian';
+    case TooManyGuardians = '/problems/too-many-guardians';
 
     public function status(): int
     {
         return match ($this) {
             self::Validation => 400,
             self::PrivacyNotAccepted, self::WrongPin => 403,
-            self::LastGuardian, self::PinNotSet, self::SaveConflict, self::TooManyChildren => 409,
+            self::LastGuardian, self::PinNotSet, self::SaveConflict, self::TooManyChildren, self::AlreadyGuardian, self::TooManyGuardians => 409,
         };
     }
 
@@ -39,6 +41,8 @@ enum ProblemType: string
             self::PinNotSet => 'Pas encore de code.',
             self::SaveConflict => 'La sauvegarde a changé sur un autre appareil.',
             self::TooManyChildren => 'Trop de profils d\'enfants.',
+            self::AlreadyGuardian => 'Cette adresse est déjà celle d\'un parent de l\'enfant.',
+            self::TooManyGuardians => 'Trop de parents pour cet enfant.',
         };
     }
 
@@ -52,6 +56,8 @@ enum ProblemType: string
             self::PinNotSet => 'Un parent fait d\'abord choisir son code à l\'enfant.',
             self::SaveConflict => 'Fusionner la copie actuelle (current) avec la sienne, puis la renvoyer.',
             self::TooManyChildren => \sprintf('Un adulte suit au plus %d enfants.', Child::MAX_PER_GUARDIAN),
+            self::AlreadyGuardian => null,
+            self::TooManyGuardians => \sprintf('Un enfant a au plus %d parents, invitations en attente comprises.', Child::MAX_GUARDIANS),
         };
     }
 }

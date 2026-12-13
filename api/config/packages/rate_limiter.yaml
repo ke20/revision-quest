@@ -3,8 +3,8 @@
 # par adresse IP, assez large pour une classe entière derrière la même adresse ; codes de liaison créés limités par
 # adulte. Codes enfant : 5 essais faux de suite par profil et par appareil (DeviceChild), plus une limite par IP et par
 # appareil. Synchro et événements : par enfant et par appareil. Demandes et oppositions de suppression d'un enfant
-# (elles envoient des e-mails aux autres parents) : par parent et par enfant. Clé IP : l'IPv4, ou le préfixe /64 d'une
-# IPv6 (RateLimit::clientKey()).
+# (elles envoient des e-mails aux autres parents) : par parent et par enfant. Invitations (un e-mail à une adresse
+# choisie par l'adulte) : par adulte. Clé IP : l'IPv4, ou le préfixe /64 d'une IPv6 (RateLimit::clientKey()).
 framework:
     rate_limiter:
         login_link_ip:
@@ -43,6 +43,11 @@ framework:
             policy: sliding_window
             limit: 30
             interval: '15 minutes'
+            cache_pool: rate_limiter.cache
+        invitation_adult:
+            policy: sliding_window
+            limit: 10
+            interval: '1 day'
             cache_pool: rate_limiter.cache
         child_deletion_adult_child:
             policy: sliding_window

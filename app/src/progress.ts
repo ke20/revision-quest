@@ -47,6 +47,11 @@ export function dateTime(iso: string): string {
   return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 }
 
+/** Une date ISO en français, à Paris, sans l'heure : « 9 décembre 2026 ». */
+export function longDate(iso: string): string {
+  return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+}
+
 /** « 2026-12-09 » → « mar. 9 » (jour du graphique de temps de jeu). */
 export function shortDay(day: string): string {
   return new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric" }).format(new Date(day + "T00:00:00Z"));

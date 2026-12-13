@@ -288,11 +288,11 @@ label.check input { width: 1.2rem; height: 1.2rem; }
 /* code parent, appareils */
 .pairing { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; }
 .pairing-code { font-size: 2rem; font-weight: 700; letter-spacing: .08em; color: var(--purple-dark); }
-.devices { list-style: none; padding: 0; margin: 0; }
-.devices li { border-top: 1px solid var(--line); padding: .7rem 0; }
+.devices, .guardians { list-style: none; padding: 0; margin: 0; }
+.devices li, .guardians li { border-top: 1px solid var(--line); padding: .7rem 0; }
 .device-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
 .device-main .muted { flex: 1 1 100%; }
-.devices .row-actions, .devices .confirm { margin: .5rem 0 0; }
+.devices .row-actions, .devices .confirm, .guardians .row-actions { margin: .5rem 0 0; }
 .rename { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .rename input { flex: 1 1 12rem; width: auto; }
 .rename .field-error { flex: 1 1 100%; }

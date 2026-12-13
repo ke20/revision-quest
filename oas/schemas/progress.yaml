@@ -217,21 +217,3 @@ ClassroomProgress:
                 seconds:
                   type: integer
                   minimum: 0
-Invitation:
-  description: Invitation d'un autre parent, envoyée par e-mail (lien valable 7 jours).
-  type: object
-  required: [id, email, expiresAt]
-  properties:
-    id:
-      $ref: common.yaml#/Uuid
-    email:
-      $ref: common.yaml#/Email
-    expiresAt:
-      $ref: common.yaml#/DateTime
-InvitationCreate:
-  type: object
-  additionalProperties: false
-  required: [email]
-  properties:
-    email:
-      $ref: common.yaml#/Email

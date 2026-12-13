@@ -42,6 +42,10 @@ export interface ApiState {
   activity: Record<string, S["ChildActivity"]>;
   /** Les appareils reliés, par enfant. */
   devices: Record<string, S["Device"][]>;
+  /** Les invitations en attente envoyées pour chaque enfant. */
+  invitations: Record<string, S["Invitation"][]>;
+  /** Les invitations reçues à l'adresse du compte, et l'enfant que chacune fait suivre. */
+  received: { invitation: S["ReceivedInvitation"]; child: S["Child"] }[];
   requests: { method: string; path: string; query: string; body: unknown }[];
 }
 
@@ -49,12 +53,15 @@ const json = (route: Route, status: number, body?: unknown) =>
   route.fulfill({ status, contentType: status >= 400 ? "application/problem+json" : "application/json", body: body === undefined ? "" : JSON.stringify(body) });
 const problem = (status: number, type = "about:blank", extra: object = {}) => ({ type, title: "Erreur", status, ...extra });
 
+/** L'adresse masquée, comme le serveur (Email::hint()). */
+const hint = (email: string): string => email.slice(0, 1) + "•••" + email.slice(email.lastIndexOf("@"));
+
 /** Un autre parent, pour un enfant suivi à deux. */
 export const OTHER: S["Guardian"] = { adultId: "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d", emailHint: "a•••@example.org", since: "2026-12-02T09:00:00Z" };
 
 /** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
 export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
-  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, requests: [], ...init };
+  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], requests: [], ...init };
   /** Change un enfant dans la liste et dans son suivi. */
   const setChild = (id: string, change: Partial<S["Child"]>) => {
     state.children = state.children.map((c) => (c.id === id ? { ...c, ...change } : c));
@@ -149,6 +156,36 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
         return json(route, 200, page);
       }
       case "GET /children/{id}/devices": return json(route, 200, state.devices[id] ?? []);
+      case "GET /children/{id}/invitations": return json(route, 200, state.invitations[id] ?? []);
+      case "POST /children/{id}/invitations": {
+        const c = state.children.find((x) => x.id === id) ?? state.progress[id]?.child;
+        if (!c) return json(route, 404, problem(404));
+        const email = String(body.email).trim().toLowerCase();
+        if (!email.includes("@")) return json(route, 400, problem(400, "/problems/validation", { violations: [{ field: "email", message: "Cette valeur n'est pas une adresse email valide." }] }));
+        if (email === state.adult.email) return json(route, 409, problem(409, "/problems/already-guardian"));
+        const sent = state.invitations[id] ?? [];
+        const again = sent.find((i) => i.emailHint === hint(email));
+        if (!again && c.guardians.length + sent.length >= 4) return json(route, 409, problem(409, "/problems/too-many-guardians"));
+        const invitation: S["Invitation"] = { id: again?.id ?? crypto.randomUUID(), emailHint: hint(email), invitedBy: state.adult.id, createdAt: "2026-12-09T10:00:00Z", expiresAt: "2026-12-16T10:00:00Z" };
+        state.invitations[id] = [...sent.filter((i) => i.id !== invitation.id), invitation];
+        return json(route, 201, invitation);
+      }
+      case "GET /me/invitations": return json(route, 200, state.received.map((r) => r.invitation));
+      case "POST /invitations/{id}/accept": {
+        const r = state.received.find((x) => x.invitation.id === id);
+        if (!r) return json(route, 404, problem(404));
+        if (state.children.length >= 20) return json(route, 409, problem(409, "/problems/too-many-children"));
+        state.received = state.received.filter((x) => x !== r);
+        state.children.push(r.child);
+        return json(route, 200, r.child);
+      }
+      case "DELETE /invitations/{id}": {
+        const count = () => state.received.length + Object.values(state.invitations).flat().length;
+        const before = count();
+        state.received = state.received.filter((x) => x.invitation.id !== id);
+        for (const childId of Object.keys(state.invitations)) state.invitations[childId] = (state.invitations[childId] ?? []).filter((i) => i.id !== id);
+        return before === count() ? json(route, 404, problem(404)) : json(route, 204);
+      }
       case "PUT /children/{id}/pin": {
         if (body.pin === "1234") return json(route, 400, problem(400, "/problems/validation", { violations: [{ field: "pin", message: "Ce code est trop facile à deviner (une suite)." }] }));
         state.children = state.children.map((c) => (c.id === id ? { ...c, hasPin: true } : c));

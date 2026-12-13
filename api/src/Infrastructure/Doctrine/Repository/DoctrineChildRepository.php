@@ -43,6 +43,22 @@ final readonly class DoctrineChildRepository extends DoctrineRepository implemen
         return $child instanceof Child ? $child : throw ChildNotFoundException::withId($id);
     }
 
+    public function lock(ChildId $id): ?Child
+    {
+        $this->entityManager->getConnection()->executeQuery('SELECT id FROM child WHERE id = :id FOR UPDATE', ['id' => $id->value]);
+        $child = $this->createQueryBuilder('c')
+            ->addSelect('g', 'a')
+            ->join('c.guardians', 'g')
+            ->join('g.adult', 'a')
+            ->where('c.id = :id')
+            ->setParameter('id', $id->value)
+            ->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getOneOrNullResult();
+
+        return $child instanceof Child ? $child : null;
+    }
+
     public function lockByGuardian(AdultId $adultId): array
     {
         $this->entityManager->getConnection()->executeQuery(

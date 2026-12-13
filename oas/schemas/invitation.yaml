@@ -1,0 +1,52 @@
+# Invitations d'un autre parent : seul l'adulte connecté avec l'adresse invitée peut accepter (la connexion par lien
+# prouve l'adresse) ; pas de jeton. Les adresses sont montrées masquées (« p•••@example.org »).
+InvitationCreate:
+  type: object
+  additionalProperties: false
+  required: [email]
+  properties:
+    email:
+      $ref: common.yaml#/Email
+Invitation:
+  description: Une invitation envoyée pour un enfant, en attente (valable 7 jours, à usage unique).
+  type: object
+  required: [id, emailHint, invitedBy, createdAt, expiresAt]
+  properties:
+    id:
+      $ref: common.yaml#/Uuid
+    emailHint:
+      description: L'adresse invitée, masquée (première lettre, puis le domaine).
+      type: string
+      maxLength: 254
+      examples: [m•••@example.org]
+    invitedBy:
+      description: L'adulte qui a invité.
+      $ref: common.yaml#/Uuid
+    createdAt:
+      $ref: common.yaml#/DateTime
+    expiresAt:
+      $ref: common.yaml#/DateTime
+ReceivedInvitation:
+  description: Une invitation reçue par l'adulte connecté (à son adresse), en attente.
+  type: object
+  required: [id, child, invitedByHint, expiresAt]
+  properties:
+    id:
+      $ref: common.yaml#/Uuid
+    child:
+      type: object
+      required: [id, pseudo, avatar]
+      properties:
+        id:
+          $ref: common.yaml#/Uuid
+        pseudo:
+          $ref: common.yaml#/Pseudo
+        avatar:
+          $ref: common.yaml#/Avatar
+    invitedByHint:
+      description: L'adresse du parent qui invite, masquée.
+      type: string
+      maxLength: 254
+      examples: [p•••@example.org]
+    expiresAt:
+      $ref: common.yaml#/DateTime

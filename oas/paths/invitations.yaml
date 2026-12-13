@@ -1,11 +1,36 @@
-create:
+childInvitations:
   parameters:
     - $ref: parameters.yaml#/childId
+  get:
+    tags: [invitations]
+    operationId: listChildInvitations
+    summary: Les invitations en attente pour cet enfant
+    description: N'importe quel parent de l'enfant les voit, et peut les annuler. Les invitations échues n'y sont plus.
+    security:
+      - adultSession: []
+    responses:
+      '200':
+        description: Les invitations, de la plus ancienne à la plus récente.
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 3
+              items:
+                $ref: ../schemas/invitation.yaml#/Invitation
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
   post:
     tags: [invitations]
     operationId: inviteGuardian
     summary: Inviter un autre parent
-    description: Envoie un e-mail avec un lien valable 7 jours. L'invité devient parent avec les mêmes droits.
+    description: |
+      Envoie un e-mail à l'adresse invitée : connectée avec cette adresse, la personne trouve l'invitation dans l'espace
+      parents (valable 7 jours) et devient parent de l'enfant, avec les mêmes droits. Une adresse déjà invitée reçoit
+      une nouvelle invitation, qui remplace la précédente. Au plus 4 parents par enfant, invitations en attente
+      comprises. Chaque invitation envoie un e-mail : 10 par jour au plus, par adulte.
     security:
       - adultSession: []
     requestBody:
@@ -13,34 +38,62 @@ create:
       content:
         application/json:
           schema:
-            $ref: ../schemas/progress.yaml#/InvitationCreate
+            $ref: ../schemas/invitation.yaml#/InvitationCreate
     responses:
       '201':
         description: Invitation envoyée.
         content:
           application/json:
             schema:
-              $ref: ../schemas/progress.yaml#/Invitation
+              $ref: ../schemas/invitation.yaml#/Invitation
       '400':
         $ref: ../responses/problems.yaml#/BadRequest
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        description: |
+          Cette adresse est déjà celle d'un parent de l'enfant (type `/problems/already-guardian`), ou l'enfant a déjà 4
+          parents, invitations en attente comprises (type `/problems/too-many-guardians`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
       '429':
         $ref: ../responses/problems.yaml#/TooManyRequests
+received:
+  get:
+    tags: [invitations]
+    operationId: listReceivedInvitations
+    summary: Les invitations reçues par l'adulte connecté
+    description: Celles envoyées à l'adresse de son compte, en attente (les invitations échues n'y sont plus).
+    security:
+      - adultSession: []
+    responses:
+      '200':
+        description: Les invitations, de la plus ancienne à la plus récente.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/invitation.yaml#/ReceivedInvitation
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
 accept:
   parameters:
-    - name: token
-      in: path
-      required: true
-      schema:
-        type: string
-        pattern: '^[A-Za-z0-9_-]{32,64}$'
+    - $ref: parameters.yaml#/invitationId
   post:
     tags: [invitations]
     operationId: acceptInvitation
     summary: Accepter une invitation (l'adulte connecté devient parent de l'enfant)
+    description: |
+      Seulement une invitation envoyée à l'adresse du compte, et pas échue (sinon 404). Elle ne sert qu'une fois ; les
+      autres parents de l'enfant sont prévenus par e-mail. Un adulte déjà parent de l'enfant : l'invitation est retirée,
+      rien d'autre ne change.
     security:
       - adultSession: []
     responses:
@@ -50,6 +103,37 @@ accept:
           application/json:
             schema:
               $ref: ../schemas/child.yaml#/Child
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        description: Politique de confidentialité pas encore acceptée (`PATCH /me`), type `/problems/privacy-not-accepted`.
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        description: |
+          Cet adulte suit déjà 20 enfants (type `/problems/too-many-children`), ou l'enfant a déjà 4 parents (type
+          `/problems/too-many-guardians`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+invitation:
+  parameters:
+    - $ref: parameters.yaml#/invitationId
+  delete:
+    tags: [invitations]
+    operationId: deleteInvitation
+    summary: Refuser ou annuler une invitation
+    description: L'adulte invité la refuse, ou un parent de l'enfant l'annule. Personne n'est prévenu.
+    security:
+      - adultSession: []
+    responses:
+      '204':
+        description: Invitation retirée.
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':

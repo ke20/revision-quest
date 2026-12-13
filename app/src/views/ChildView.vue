@@ -5,6 +5,7 @@ import { useChapterStats } from "../chapter-stats";
 import { periodFirstDay, playBars, timeBySubject } from "../charts";
 import ActivityCalendar from "../components/ActivityCalendar.vue";
 import ChildAccess from "../components/ChildAccess.vue";
+import ChildGuardians from "../components/ChildGuardians.vue";
 import ChildSkills from "../components/ChildSkills.vue";
 import PeriodPicker from "../components/PeriodPicker.vue";
 import PlayTimeChart from "../components/PlayTimeChart.vue";
@@ -169,6 +170,8 @@ async function cancelDeletion(): Promise<void> {
     </section>
 
     <ChildSkills :days="period" :stats="stats" :error="statsError" :child-id="progress.child.id" :worlds="progress.worlds" :catalog="catalog" />
+
+    <ChildGuardians :child="progress.child" />
 
     <ChildAccess :child="progress.child" />
   </template>

@@ -26,6 +26,12 @@ interface ChildRepository
     public function lockForGuardian(ChildId $id, AdultId $adultId): Child;
 
     /**
+     * L'enfant, verrouillé comme par lockForGuardian(), sans contrôle d'accès : un adulte qui accepte une invitation
+     * n'en est pas encore parent.
+     */
+    public function lock(ChildId $id): ?Child;
+
+    /**
      * Comme findByGuardian(), avec les lignes des enfants verrouillées par id croissant (deux comptes qui ont des enfants
      * en commun, supprimés en même temps, ne se bloquent pas l'un l'autre), et relues après le verrou.
      *

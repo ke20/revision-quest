@@ -10,6 +10,12 @@ classroomId:
   required: true
   schema:
     $ref: ../schemas/common.yaml#/Uuid
+invitationId:
+  name: invitationId
+  in: path
+  required: true
+  schema:
+    $ref: ../schemas/common.yaml#/Uuid
 deviceId:
   name: deviceId
   in: path

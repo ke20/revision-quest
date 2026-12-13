@@ -28,6 +28,9 @@ class Child
     /** Enfants suivis au plus par un adulte (une famille, même recomposée, en a bien moins). */
     public const int MAX_PER_GUARDIAN = 20;
 
+    /** Parents au plus pour un enfant, invitations en attente comprises (deux parents et deux beaux-parents). */
+    public const int MAX_GUARDIANS = 4;
+
     #[ORM\Id]
     #[ORM\Column(type: 'child_id')]
     private ChildId $id;

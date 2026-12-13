@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { WorldRecord } from "../../src/api/client";
-import { byChapter, duration, stars, todayInParis } from "../../src/progress";
+import { byChapter, duration, longDate, stars, todayInParis } from "../../src/progress";
 
 const world = (pack: string, w: string, starsCount: number, completed: boolean, updatedAt: string): WorldRecord =>
   ({ pack, world: w, stars: starsCount, accuracy: 0.8, completed, firstCompletedAt: completed ? updatedAt : null, updatedAt });
@@ -26,4 +26,12 @@ test("today is the day in Paris, as on the server", () => {
 test("duration and stars", () => {
   expect([duration(0), duration(20), duration(125), duration(3725)]).toEqual(["0 min", "moins d'une minute", "2 min", "1 h 02"]);
   expect([stars(3), stars(7), stars(-1)]).toEqual(["★★★☆☆", "★★★★★", "☆☆☆☆☆"]);
+});
+
+describe("longDate", () => {
+  test("the day in Paris, without the hour", () => {
+    expect(longDate("2026-12-20T09:00:00Z")).toBe("20 décembre 2026");
+    // 23 h 30 UTC : déjà le lendemain à Paris
+    expect(longDate("2026-12-31T23:30:00Z")).toBe("1 janvier 2027");
+  });
 });

@@ -28,7 +28,7 @@ tags:
   - name: children
     description: Les profils des enfants, gérés par leurs parents (tous égaux).
   - name: invitations
-    description: Inviter un autre parent à suivre un enfant.
+    description: Inviter un autre parent à suivre un enfant ; seul l'adulte connecté avec l'adresse invitée accepte.
   - name: classrooms
     description: Les classes des enseignants ; un parent y rattache son enfant.
   - name: devices
@@ -80,9 +80,13 @@ paths:
   /children/{childId}/activity:
     $ref: paths/children.yaml#/activity
   /children/{childId}/invitations:
-    $ref: paths/invitations.yaml#/create
-  /invitations/{token}/accept:
+    $ref: paths/invitations.yaml#/childInvitations
+  /me/invitations:
+    $ref: paths/invitations.yaml#/received
+  /invitations/{invitationId}/accept:
     $ref: paths/invitations.yaml#/accept
+  /invitations/{invitationId}:
+    $ref: paths/invitations.yaml#/invitation
   /children/{childId}/classrooms:
     $ref: paths/classrooms.yaml#/childJoin
   /children/{childId}/classrooms/{classroomId}:
