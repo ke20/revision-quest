@@ -1,0 +1,1874 @@
+{
+  "_comment": "Données d'exemple de app:dev:seed, tirées des vrais packs par un script (graine fixe). Ne pas éditer à la main : chemins de chapitres, ids de mondes et UUID d'exercices réels.",
+  "children": [
+    {
+      "key": "leo",
+      "email": "maman@example.org",
+      "pseudo": "Léo",
+      "level": "cm2",
+      "avatar": "🦊",
+      "pin": "4826",
+      "device": "Tablette de Léo",
+      "packs": [
+        {
+          "path": "cm2/maths/tables-de-multiplication",
+          "worlds": [
+            {
+              "id": "1",
+              "stars": 3,
+              "accuracy": 0.8,
+              "completed": true
+            },
+            {
+              "id": "2",
+              "stars": 4,
+              "accuracy": 0.9,
+              "completed": true
+            },
+            {
+              "id": "3",
+              "stars": 4,
+              "accuracy": 0.9,
+              "completed": true
+            },
+            {
+              "id": "4",
+              "stars": 5,
+              "accuracy": 1.0,
+              "completed": true
+            },
+            {
+              "id": "5",
+              "stars": 4,
+              "accuracy": 0.9,
+              "completed": true
+            },
+            {
+              "id": "6",
+              "stars": 5,
+              "accuracy": 1.0,
+              "completed": true
+            },
+            {
+              "id": "7",
+              "stars": 4,
+              "accuracy": 0.9167,
+              "completed": true
+            }
+          ]
+        },
+        {
+          "path": "cm2/maths/perimetre",
+          "worlds": [
+            {
+              "id": "1",
+              "stars": 2,
+              "accuracy": 0.5556,
+              "completed": true
+            },
+            {
+              "id": "2",
+              "stars": 2,
+              "accuracy": 0.6,
+              "completed": true
+            },
+            {
+              "id": "3",
+              "stars": 3,
+              "accuracy": 0.7,
+              "completed": true
+            }
+          ]
+        },
+        {
+          "path": "cm2/francais/homophones-grammaticaux",
+          "worlds": [
+            {
+              "id": "a-ou-et",
+              "stars": 3,
+              "accuracy": 0.8,
+              "completed": true
+            },
+            {
+              "id": "son-on",
+              "stars": 3,
+              "accuracy": 0.7,
+              "completed": true
+            },
+            {
+              "id": "ce-ces",
+              "stars": 3,
+              "accuracy": 0.8,
+              "completed": true
+            },
+            {
+              "id": "c-est-leur",
+              "stars": 3,
+              "accuracy": 0.7,
+              "completed": true
+            }
+          ]
+        },
+        {
+          "path": "cm2/histoire/louis-ix-francois-ier-henri-iv",
+          "worlds": [
+            {
+              "id": "1",
+              "stars": 5,
+              "accuracy": 1.0,
+              "completed": true
+            },
+            {
+              "id": "2",
+              "stars": 3,
+              "accuracy": 0.8333,
+              "completed": true
+            },
+            {
+              "id": "3",
+              "stars": 3,
+              "accuracy": 0.8333,
+              "completed": true
+            },
+            {
+              "id": "4",
+              "stars": 3,
+              "accuracy": 0.8333,
+              "completed": true
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "daysAgo": 29,
+          "minute": 1080,
+          "type": "mistake",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "exercise": "b6c3fe5c-6b2d-4203-8c1c-c1876458baa0",
+          "given": "700"
+        },
+        {
+          "daysAgo": 29,
+          "minute": 1083,
+          "type": "mistake",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "exercise": "7dce0d26-d289-4440-acd6-fbef0b226e14",
+          "given": "6 × 5 → 6"
+        },
+        {
+          "daysAgo": 29,
+          "minute": 1087,
+          "type": "session",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "world": "1",
+          "seconds": 400,
+          "answered": 10,
+          "correct": 8
+        },
+        {
+          "daysAgo": 28,
+          "minute": 1080,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "6ce53a76-02fc-4279-b14a-2a006479c3f6",
+          "given": "la surface à l'intérieur"
+        },
+        {
+          "daysAgo": 28,
+          "minute": 1080,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "32d436cc-ec88-4974-bc2b-514a80e5745a",
+          "given": "le plus long côté"
+        },
+        {
+          "daysAgo": 28,
+          "minute": 1081,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "20b1f91a-f412-4d5c-82c6-83766d576714",
+          "given": "Oui : le bas suffit"
+        },
+        {
+          "daysAgo": 28,
+          "minute": 1082,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "f42a58cc-6a2f-4594-918f-78d30ec14715",
+          "given": "la minute (min)"
+        },
+        {
+          "daysAgo": 28,
+          "minute": 1083,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "f60ed238-0def-4a91-a1f9-3f00de4452f8",
+          "given": "La clôture autour d'un champ → 🟩 Aire"
+        },
+        {
+          "daysAgo": 28,
+          "minute": 1085,
+          "type": "session",
+          "pack": "cm2/maths/perimetre",
+          "world": "1",
+          "seconds": 243,
+          "answered": 9,
+          "correct": 4
+        },
+        {
+          "daysAgo": 28,
+          "minute": 1086,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "772790f1-4061-4b5a-9452-a40d114ded75",
+          "given": "était"
+        },
+        {
+          "daysAgo": 28,
+          "minute": 1089,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "986d0f65-9a53-479a-a916-86a2e222ee49",
+          "given": "as"
+        },
+        {
+          "daysAgo": 28,
+          "minute": 1093,
+          "type": "session",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "world": "a-ou-et",
+          "seconds": 380,
+          "answered": 10,
+          "correct": 8
+        },
+        {
+          "daysAgo": 26,
+          "minute": 874,
+          "type": "session",
+          "pack": "cm2/histoire/louis-ix-francois-ier-henri-iv",
+          "world": "1",
+          "seconds": 198,
+          "answered": 6,
+          "correct": 6
+        },
+        {
+          "daysAgo": 24,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "exercise": "93b348b6-1b81-4ad2-b231-ea11a1171ec9",
+          "given": "16"
+        },
+        {
+          "daysAgo": 24,
+          "minute": 875,
+          "type": "session",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "world": "2",
+          "seconds": 240,
+          "answered": 10,
+          "correct": 9
+        },
+        {
+          "daysAgo": 24,
+          "minute": 877,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "6ce53a76-02fc-4279-b14a-2a006479c3f6",
+          "given": "la surface à l'intérieur"
+        },
+        {
+          "daysAgo": 24,
+          "minute": 878,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "32d436cc-ec88-4974-bc2b-514a80e5745a",
+          "given": "le milieu de la figure"
+        },
+        {
+          "daysAgo": 24,
+          "minute": 879,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "20b1f91a-f412-4d5c-82c6-83766d576714",
+          "given": "Oui : c'est le périmètre"
+        },
+        {
+          "daysAgo": 24,
+          "minute": 880,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "f42a58cc-6a2f-4594-918f-78d30ec14715",
+          "given": "la minute (min)"
+        },
+        {
+          "daysAgo": 24,
+          "minute": 883,
+          "type": "session",
+          "pack": "cm2/maths/perimetre",
+          "world": "1",
+          "seconds": 315,
+          "answered": 9,
+          "correct": 5
+        },
+        {
+          "daysAgo": 22,
+          "minute": 1040,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "706179c5-c850-43d4-bb81-9d4bac2495bf",
+          "given": "avaient"
+        },
+        {
+          "daysAgo": 22,
+          "minute": 1041,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "2251f949-590b-4b98-8f64-012115794196",
+          "given": "Il mange ___ goûter. → sont (étaient)"
+        },
+        {
+          "daysAgo": 22,
+          "minute": 1042,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "ac9efd44-da2d-4072-81d2-fedb4a778c65",
+          "given": "sonts"
+        },
+        {
+          "daysAgo": 22,
+          "minute": 1043,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "e66a0aa1-64c7-4d11-91de-449e1b380a44",
+          "given": "Demain, ___ ira au cinéma. → ont (avaient)"
+        },
+        {
+          "daysAgo": 22,
+          "minute": 1045,
+          "type": "session",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "world": "son-on",
+          "seconds": 240,
+          "answered": 10,
+          "correct": 6
+        },
+        {
+          "daysAgo": 21,
+          "minute": 1040,
+          "type": "mistake",
+          "pack": "cm2/histoire/louis-ix-francois-ier-henri-iv",
+          "exercise": "4a8e824b-301d-4a3b-9e9a-26720f38850b",
+          "given": "La boussole → 🔬 Sciences"
+        },
+        {
+          "daysAgo": 21,
+          "minute": 1043,
+          "type": "session",
+          "pack": "cm2/histoire/louis-ix-francois-ier-henri-iv",
+          "world": "2",
+          "seconds": 138,
+          "answered": 6,
+          "correct": 5
+        },
+        {
+          "daysAgo": 19,
+          "minute": 1040,
+          "type": "mistake",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "exercise": "daa75d2f-02b3-4ed9-988e-46a820f91ffe",
+          "given": "42"
+        },
+        {
+          "daysAgo": 19,
+          "minute": 1046,
+          "type": "session",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "world": "3",
+          "seconds": 340,
+          "answered": 10,
+          "correct": 9
+        },
+        {
+          "daysAgo": 19,
+          "minute": 1050,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "9fc51c6a-32a0-40be-89fa-473cfdd6c8a8",
+          "given": "16 cm"
+        },
+        {
+          "daysAgo": 19,
+          "minute": 1051,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "564af7ea-1e3d-4dfa-9302-c0c9c237ee6c",
+          "given": "120 cm"
+        },
+        {
+          "daysAgo": 19,
+          "minute": 1052,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "24cfe7d2-9a03-4721-ac49-e02f0b490251",
+          "given": "19"
+        },
+        {
+          "daysAgo": 19,
+          "minute": 1053,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "d4263925-3ec2-401c-86d3-0294a829b585",
+          "given": "18 cm"
+        },
+        {
+          "daysAgo": 19,
+          "minute": 1054,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "f4326ccf-f094-47ba-a2f9-7456efda621e",
+          "given": "de"
+        },
+        {
+          "daysAgo": 19,
+          "minute": 1057,
+          "type": "session",
+          "pack": "cm2/maths/perimetre",
+          "world": "2",
+          "seconds": 380,
+          "answered": 10,
+          "correct": 5
+        },
+        {
+          "daysAgo": 15,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "706179c5-c850-43d4-bb81-9d4bac2495bf",
+          "given": "il"
+        },
+        {
+          "daysAgo": 15,
+          "minute": 871,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "2251f949-590b-4b98-8f64-012115794196",
+          "given": "Ces chiens ___ très calmes. → son (le sien)"
+        },
+        {
+          "daysAgo": 15,
+          "minute": 872,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "ac9efd44-da2d-4072-81d2-fedb4a778c65",
+          "given": "sonts"
+        },
+        {
+          "daysAgo": 15,
+          "minute": 874,
+          "type": "session",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "world": "son-on",
+          "seconds": 230,
+          "answered": 10,
+          "correct": 7
+        },
+        {
+          "daysAgo": 15,
+          "minute": 875,
+          "type": "mistake",
+          "pack": "cm2/histoire/louis-ix-francois-ier-henri-iv",
+          "exercise": "59631a1a-c3a5-4cdc-85ad-bc96db81231e",
+          "given": "Verdun"
+        },
+        {
+          "daysAgo": 15,
+          "minute": 878,
+          "type": "session",
+          "pack": "cm2/histoire/louis-ix-francois-ier-henri-iv",
+          "world": "3",
+          "seconds": 156,
+          "answered": 6,
+          "correct": 5
+        },
+        {
+          "daysAgo": 14,
+          "minute": 1020,
+          "type": "mistake",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "exercise": "01f40da7-db85-444e-aefb-8dbd2e4f0883",
+          "given": "24"
+        },
+        {
+          "daysAgo": 14,
+          "minute": 1023,
+          "type": "mistake",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "exercise": "f40bf44b-0829-4cfa-a252-9e4bf93e4cbd",
+          "given": "4 × 9 → 48"
+        },
+        {
+          "daysAgo": 14,
+          "minute": 1027,
+          "type": "session",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "world": "4",
+          "seconds": 370,
+          "answered": 10,
+          "correct": 8
+        },
+        {
+          "daysAgo": 12,
+          "minute": 1020,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "9fc51c6a-32a0-40be-89fa-473cfdd6c8a8",
+          "given": "16 cm"
+        },
+        {
+          "daysAgo": 12,
+          "minute": 1021,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "564af7ea-1e3d-4dfa-9302-c0c9c237ee6c",
+          "given": "30 cm"
+        },
+        {
+          "daysAgo": 12,
+          "minute": 1023,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "24cfe7d2-9a03-4721-ac49-e02f0b490251",
+          "given": "19"
+        },
+        {
+          "daysAgo": 12,
+          "minute": 1024,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "d4263925-3ec2-401c-86d3-0294a829b585",
+          "given": "26 cm"
+        },
+        {
+          "daysAgo": 12,
+          "minute": 1027,
+          "type": "session",
+          "pack": "cm2/maths/perimetre",
+          "world": "2",
+          "seconds": 390,
+          "answered": 10,
+          "correct": 6
+        },
+        {
+          "daysAgo": 12,
+          "minute": 1032,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "ea58f9a3-22c3-4245-ab2f-c68b1078d703",
+          "given": "ces"
+        },
+        {
+          "daysAgo": 12,
+          "minute": 1035,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "68942d85-5122-419a-a9a8-920c052a1781",
+          "given": "Il ___ lave les mains. → ce"
+        },
+        {
+          "daysAgo": 12,
+          "minute": 1039,
+          "type": "session",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "world": "ce-ces",
+          "seconds": 360,
+          "answered": 10,
+          "correct": 8
+        },
+        {
+          "daysAgo": 8,
+          "minute": 1020,
+          "type": "mistake",
+          "pack": "cm2/histoire/louis-ix-francois-ier-henri-iv",
+          "exercise": "38a9d3a3-a0d4-44e8-98b5-dc2839f9eff4",
+          "given": "L'espagnol"
+        },
+        {
+          "daysAgo": 8,
+          "minute": 1024,
+          "type": "session",
+          "pack": "cm2/histoire/louis-ix-francois-ier-henri-iv",
+          "world": "4",
+          "seconds": 180,
+          "answered": 6,
+          "correct": 5
+        },
+        {
+          "daysAgo": 7,
+          "minute": 875,
+          "type": "session",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "world": "4",
+          "seconds": 290,
+          "answered": 10,
+          "correct": 10
+        },
+        {
+          "daysAgo": 5,
+          "minute": 1080,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "0d567ac3-0a98-46df-a438-d4726a0c0747",
+          "given": "J'additionne 1 + 80 + 60"
+        },
+        {
+          "daysAgo": 5,
+          "minute": 1080,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "abf19804-2acb-444e-aff8-6634815d437f",
+          "given": "2 400 cm"
+        },
+        {
+          "daysAgo": 5,
+          "minute": 1081,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "bb4bcaf2-bd69-4cd8-9fa9-f7ffd0f8549b",
+          "given": "2 m → 3 000 m"
+        },
+        {
+          "daysAgo": 5,
+          "minute": 1082,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "1d8580df-a670-40c2-87c5-42f54b3a2430",
+          "given": "7 km, 3 km et 5 km → 🔄 Je convertis"
+        },
+        {
+          "daysAgo": 5,
+          "minute": 1084,
+          "type": "session",
+          "pack": "cm2/maths/perimetre",
+          "world": "3",
+          "seconds": 230,
+          "answered": 10,
+          "correct": 6
+        },
+        {
+          "daysAgo": 5,
+          "minute": 1088,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "4c8955ff-1019-456e-ab0c-00f937add3b6",
+          "given": "ces"
+        },
+        {
+          "daysAgo": 5,
+          "minute": 1090,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "4add4b7f-43dc-4734-b326-19e85a5ccf19",
+          "given": "Le vase ___ cassé. → c'est"
+        },
+        {
+          "daysAgo": 5,
+          "minute": 1092,
+          "type": "mistake",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "exercise": "6049106d-6c03-49ab-a3ec-33c9081d6831",
+          "given": "c'ertait"
+        },
+        {
+          "daysAgo": 5,
+          "minute": 1095,
+          "type": "session",
+          "pack": "cm2/francais/homophones-grammaticaux",
+          "world": "c-est-leur",
+          "seconds": 360,
+          "answered": 10,
+          "correct": 7
+        },
+        {
+          "daysAgo": 3,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "exercise": "847d3851-4f18-4219-a430-0184d01123d7",
+          "given": "7"
+        },
+        {
+          "daysAgo": 3,
+          "minute": 874,
+          "type": "session",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "world": "5",
+          "seconds": 230,
+          "answered": 10,
+          "correct": 9
+        },
+        {
+          "daysAgo": 3,
+          "minute": 878,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "0d567ac3-0a98-46df-a438-d4726a0c0747",
+          "given": "J'enlève le côté en mètres"
+        },
+        {
+          "daysAgo": 3,
+          "minute": 879,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "abf19804-2acb-444e-aff8-6634815d437f",
+          "given": "141 cm"
+        },
+        {
+          "daysAgo": 3,
+          "minute": 880,
+          "type": "mistake",
+          "pack": "cm2/maths/perimetre",
+          "exercise": "bb4bcaf2-bd69-4cd8-9fa9-f7ffd0f8549b",
+          "given": "1 m → 200 cm"
+        },
+        {
+          "daysAgo": 3,
+          "minute": 883,
+          "type": "session",
+          "pack": "cm2/maths/perimetre",
+          "world": "3",
+          "seconds": 260,
+          "answered": 10,
+          "correct": 7
+        },
+        {
+          "daysAgo": 2,
+          "minute": 875,
+          "type": "session",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "world": "6",
+          "seconds": 270,
+          "answered": 10,
+          "correct": 10
+        },
+        {
+          "daysAgo": 1,
+          "minute": 1080,
+          "type": "mistake",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "exercise": "61e87f6d-88b8-4a22-ae43-0eab727a0080",
+          "given": "43"
+        },
+        {
+          "daysAgo": 1,
+          "minute": 1085,
+          "type": "session",
+          "pack": "cm2/maths/tables-de-multiplication",
+          "world": "7",
+          "seconds": 288,
+          "answered": 12,
+          "correct": 11
+        }
+      ]
+    },
+    {
+      "key": "maelle",
+      "email": "maman@example.org",
+      "pseudo": "Maëlle",
+      "level": "4e",
+      "avatar": "🦄",
+      "pin": "lune42",
+      "device": "Téléphone de Maëlle",
+      "packs": [
+        {
+          "path": "4e/anglais/present-simple",
+          "worlds": [
+            {
+              "id": "1",
+              "stars": 4,
+              "accuracy": 0.9167,
+              "completed": true
+            },
+            {
+              "id": "2",
+              "stars": 4,
+              "accuracy": 0.875,
+              "completed": true
+            },
+            {
+              "id": "3",
+              "stars": 4,
+              "accuracy": 0.9091,
+              "completed": true
+            },
+            {
+              "id": "4",
+              "stars": 5,
+              "accuracy": 1.0,
+              "completed": true
+            },
+            {
+              "id": "5",
+              "stars": 4,
+              "accuracy": 0.875,
+              "completed": true
+            },
+            {
+              "id": "6",
+              "stars": 4,
+              "accuracy": 0.9167,
+              "completed": true
+            },
+            {
+              "id": "7",
+              "stars": 4,
+              "accuracy": 0.875,
+              "completed": true
+            },
+            {
+              "id": "words",
+              "stars": 4,
+              "accuracy": 0.9333,
+              "completed": true
+            },
+            {
+              "id": "8",
+              "stars": 4,
+              "accuracy": 0.9167,
+              "completed": true
+            }
+          ]
+        },
+        {
+          "path": "4e/anglais/will-future",
+          "worlds": [
+            {
+              "id": "1",
+              "stars": 3,
+              "accuracy": 0.7,
+              "completed": true
+            },
+            {
+              "id": "2",
+              "stars": 3,
+              "accuracy": 0.7,
+              "completed": true
+            },
+            {
+              "id": "3",
+              "stars": 2,
+              "accuracy": 0.6,
+              "completed": true
+            },
+            {
+              "id": "4",
+              "stars": 2,
+              "accuracy": 0.5455,
+              "completed": false
+            }
+          ]
+        },
+        {
+          "path": "4e/anglais/quantities",
+          "worlds": [
+            {
+              "id": "1",
+              "stars": 3,
+              "accuracy": 0.8182,
+              "completed": true
+            },
+            {
+              "id": "2",
+              "stars": 3,
+              "accuracy": 0.7273,
+              "completed": true
+            },
+            {
+              "id": "3",
+              "stars": 3,
+              "accuracy": 0.8,
+              "completed": true
+            }
+          ]
+        },
+        {
+          "path": "4e/maths/theoreme-de-pythagore",
+          "worlds": [
+            {
+              "id": "1",
+              "stars": 2,
+              "accuracy": 0.6,
+              "completed": true
+            },
+            {
+              "id": "2",
+              "stars": 2,
+              "accuracy": 0.5,
+              "completed": true
+            },
+            {
+              "id": "3",
+              "stars": 2,
+              "accuracy": 0.6,
+              "completed": true
+            }
+          ]
+        },
+        {
+          "path": "4e/histoire/revolution-francaise-1789",
+          "worlds": [
+            {
+              "id": "1",
+              "stars": 4,
+              "accuracy": 0.9,
+              "completed": true
+            },
+            {
+              "id": "2",
+              "stars": 4,
+              "accuracy": 0.9167,
+              "completed": true
+            },
+            {
+              "id": "3",
+              "stars": 4,
+              "accuracy": 0.9,
+              "completed": true
+            },
+            {
+              "id": "4",
+              "stars": 3,
+              "accuracy": 0.8182,
+              "completed": true
+            },
+            {
+              "id": "5",
+              "stars": 4,
+              "accuracy": 0.9,
+              "completed": true
+            },
+            {
+              "id": "6",
+              "stars": 3,
+              "accuracy": 0.8333,
+              "completed": true
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "daysAgo": 30,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "4e/anglais/present-simple",
+          "exercise": "bebbe68d-7b2d-4eef-aa3c-60cb7caaa88d",
+          "given": "usually → parfois"
+        },
+        {
+          "daysAgo": 30,
+          "minute": 876,
+          "type": "session",
+          "pack": "4e/anglais/present-simple",
+          "world": "1",
+          "seconds": 300,
+          "answered": 12,
+          "correct": 11
+        },
+        {
+          "daysAgo": 29,
+          "minute": 1040,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "05faa5cc-3207-4d32-83f7-8e0e3270d96e",
+          "given": "it will → she'll"
+        },
+        {
+          "daysAgo": 29,
+          "minute": 1041,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "c97ebc66-1320-4eab-8db2-f2b0b5b26234",
+          "given": "He will to bake cookies tomorrow."
+        },
+        {
+          "daysAgo": 29,
+          "minute": 1042,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "d1016007-d189-4443-ba5c-d4aee9b30bd7",
+          "given": "they'd"
+        },
+        {
+          "daysAgo": 29,
+          "minute": 1045,
+          "type": "session",
+          "pack": "4e/anglais/will-future",
+          "world": "1",
+          "seconds": 250,
+          "answered": 10,
+          "correct": 7
+        },
+        {
+          "daysAgo": 29,
+          "minute": 1046,
+          "type": "mistake",
+          "pack": "4e/anglais/quantities",
+          "exercise": "f98f3ce1-9b9a-4986-9b95-3596aae3ebc9",
+          "given": "milk → 🔢 countable"
+        },
+        {
+          "daysAgo": 29,
+          "minute": 1048,
+          "type": "mistake",
+          "pack": "4e/anglais/quantities",
+          "exercise": "f044987f-02a6-462b-bd56-8671c5153cc6",
+          "given": "money → 🔢 countable"
+        },
+        {
+          "daysAgo": 29,
+          "minute": 1052,
+          "type": "session",
+          "pack": "4e/anglais/quantities",
+          "world": "1",
+          "seconds": 341,
+          "answered": 11,
+          "correct": 9
+        },
+        {
+          "daysAgo": 27,
+          "minute": 1040,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "b57e7b4a-e492-4001-83fc-a39143319bf3",
+          "given": "[AB]"
+        },
+        {
+          "daysAgo": 27,
+          "minute": 1040,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "5cc9292c-c5a7-4767-9754-a9effe5a9f75",
+          "given": "[EF]"
+        },
+        {
+          "daysAgo": 27,
+          "minute": 1041,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "6a5e1543-3f3f-40cf-8232-d0da946fee2d",
+          "given": "la hauteur du triangle"
+        },
+        {
+          "daysAgo": 27,
+          "minute": 1041,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "2ff8937e-d9b4-492f-b0a9-5563f2447273",
+          "given": "[ST]"
+        },
+        {
+          "daysAgo": 27,
+          "minute": 1042,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "0af9c1f5-ad9e-4ae7-9d90-46b61c0fc49c",
+          "given": "[CA] → 📏 Hypoténuse"
+        },
+        {
+          "daysAgo": 27,
+          "minute": 1044,
+          "type": "session",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "world": "1",
+          "seconds": 230,
+          "answered": 10,
+          "correct": 5
+        },
+        {
+          "daysAgo": 27,
+          "minute": 1045,
+          "type": "mistake",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "exercise": "1b600194-b02d-4c77-8fe2-376296ece9f6",
+          "given": "Louis XIV"
+        },
+        {
+          "daysAgo": 27,
+          "minute": 1052,
+          "type": "session",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "world": "1",
+          "seconds": 400,
+          "answered": 10,
+          "correct": 9
+        },
+        {
+          "daysAgo": 26,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "4e/anglais/present-simple",
+          "exercise": "b68978ef-d0e8-4e6b-99f3-4b846dd07e1e",
+          "given": "They ___ tired. → is"
+        },
+        {
+          "daysAgo": 26,
+          "minute": 874,
+          "type": "session",
+          "pack": "4e/anglais/present-simple",
+          "world": "2",
+          "seconds": 200,
+          "answered": 8,
+          "correct": 7
+        },
+        {
+          "daysAgo": 26,
+          "minute": 879,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "9b457d1d-a366-4e12-800d-01b36a545f24",
+          "given": "would not"
+        },
+        {
+          "daysAgo": 26,
+          "minute": 880,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "e01f2375-c3d5-47e8-bee2-c1a2df6a9390",
+          "given": "I'll come. → Il pleuvra."
+        },
+        {
+          "daysAgo": 26,
+          "minute": 881,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "94315642-2f2b-4c70-a42b-e8feed135733",
+          "given": "won'ts"
+        },
+        {
+          "daysAgo": 26,
+          "minute": 882,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "e22cd2d1-ce89-4a78-b3a0-30095c7ed041",
+          "given": "won'ts"
+        },
+        {
+          "daysAgo": 26,
+          "minute": 884,
+          "type": "session",
+          "pack": "4e/anglais/will-future",
+          "world": "2",
+          "seconds": 250,
+          "answered": 10,
+          "correct": 6
+        },
+        {
+          "daysAgo": 25,
+          "minute": 1020,
+          "type": "mistake",
+          "pack": "4e/anglais/quantities",
+          "exercise": "3dba1404-470b-47e7-ae4b-3a654510cf07",
+          "given": "water → 🔢 How many…?"
+        },
+        {
+          "daysAgo": 25,
+          "minute": 1022,
+          "type": "mistake",
+          "pack": "4e/anglais/quantities",
+          "exercise": "76379586-1e4a-44e5-8312-b746fe972554",
+          "given": "How a lot"
+        },
+        {
+          "daysAgo": 25,
+          "minute": 1024,
+          "type": "mistake",
+          "pack": "4e/anglais/quantities",
+          "exercise": "fdd1d943-52c4-4d53-99af-ed0bbb4b5491",
+          "given": "manys"
+        },
+        {
+          "daysAgo": 25,
+          "minute": 1027,
+          "type": "session",
+          "pack": "4e/anglais/quantities",
+          "world": "2",
+          "seconds": 374,
+          "answered": 11,
+          "correct": 8
+        },
+        {
+          "daysAgo": 23,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "b57e7b4a-e492-4001-83fc-a39143319bf3",
+          "given": "[AB]"
+        },
+        {
+          "daysAgo": 23,
+          "minute": 871,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "5cc9292c-c5a7-4767-9754-a9effe5a9f75",
+          "given": "[EF]"
+        },
+        {
+          "daysAgo": 23,
+          "minute": 872,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "6a5e1543-3f3f-40cf-8232-d0da946fee2d",
+          "given": "la hauteur du triangle"
+        },
+        {
+          "daysAgo": 23,
+          "minute": 873,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "2ff8937e-d9b4-492f-b0a9-5563f2447273",
+          "given": "[RS]"
+        },
+        {
+          "daysAgo": 23,
+          "minute": 875,
+          "type": "session",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "world": "1",
+          "seconds": 290,
+          "answered": 10,
+          "correct": 6
+        },
+        {
+          "daysAgo": 23,
+          "minute": 879,
+          "type": "mistake",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "exercise": "43290c4d-361a-4125-b646-0dd297f9ff91",
+          "given": "Le roi, qui vote à la place des députés"
+        },
+        {
+          "daysAgo": 23,
+          "minute": 886,
+          "type": "session",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "world": "2",
+          "seconds": 396,
+          "answered": 12,
+          "correct": 11
+        },
+        {
+          "daysAgo": 23,
+          "minute": 891,
+          "type": "mistake",
+          "pack": "4e/anglais/present-simple",
+          "exercise": "a0cc0e64-3084-4d12-bda3-aa9aa800916c",
+          "given": "have → does"
+        },
+        {
+          "daysAgo": 23,
+          "minute": 897,
+          "type": "session",
+          "pack": "4e/anglais/present-simple",
+          "world": "3",
+          "seconds": 352,
+          "answered": 11,
+          "correct": 10
+        },
+        {
+          "daysAgo": 22,
+          "minute": 1080,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "9b457d1d-a366-4e12-800d-01b36a545f24",
+          "given": "would not"
+        },
+        {
+          "daysAgo": 22,
+          "minute": 1082,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "e01f2375-c3d5-47e8-bee2-c1a2df6a9390",
+          "given": "I won't come. → Je viendrai."
+        },
+        {
+          "daysAgo": 22,
+          "minute": 1084,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "94315642-2f2b-4c70-a42b-e8feed135733",
+          "given": "won'ts"
+        },
+        {
+          "daysAgo": 22,
+          "minute": 1087,
+          "type": "session",
+          "pack": "4e/anglais/will-future",
+          "world": "2",
+          "seconds": 360,
+          "answered": 10,
+          "correct": 7
+        },
+        {
+          "daysAgo": 20,
+          "minute": 1040,
+          "type": "mistake",
+          "pack": "4e/anglais/quantities",
+          "exercise": "25c483dd-8b1b-412e-a40a-3b4d3cc79588",
+          "given": "a lot"
+        },
+        {
+          "daysAgo": 20,
+          "minute": 1042,
+          "type": "mistake",
+          "pack": "4e/anglais/quantities",
+          "exercise": "d22b953b-b8fd-48da-b26b-5f172bf4e3db",
+          "given": "a lot"
+        },
+        {
+          "daysAgo": 20,
+          "minute": 1044,
+          "type": "mistake",
+          "pack": "4e/anglais/quantities",
+          "exercise": "71abcb52-9771-4062-b9c4-105da0a1afc3",
+          "given": "eggs → 💧 not much"
+        },
+        {
+          "daysAgo": 20,
+          "minute": 1047,
+          "type": "session",
+          "pack": "4e/anglais/quantities",
+          "world": "3",
+          "seconds": 380,
+          "answered": 10,
+          "correct": 7
+        },
+        {
+          "daysAgo": 20,
+          "minute": 1049,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "88a4f262-298b-4bc0-96b8-f8e476537daa",
+          "given": "AC = AB + BC"
+        },
+        {
+          "daysAgo": 20,
+          "minute": 1050,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "985b7f99-3286-4859-ada8-0f1be79eb0d4",
+          "given": "EF² = EG² + FG²"
+        },
+        {
+          "daysAgo": 20,
+          "minute": 1051,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "4aa92732-2236-4389-96ad-46447cd97b5c",
+          "given": "AB + AB"
+        },
+        {
+          "daysAgo": 20,
+          "minute": 1052,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "7eb9dc14-9e5f-4a6a-b65d-6a5b3369214f",
+          "given": "NP²s"
+        },
+        {
+          "daysAgo": 20,
+          "minute": 1053,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "450c52f1-d48c-4f7f-bbc4-50af4aaf4a02",
+          "given": "ST²s"
+        },
+        {
+          "daysAgo": 20,
+          "minute": 1055,
+          "type": "session",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "world": "2",
+          "seconds": 350,
+          "answered": 10,
+          "correct": 5
+        },
+        {
+          "daysAgo": 18,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "exercise": "85557683-ee82-473b-861e-49b6e16c0e27",
+          "given": "fin juillet 1789 → le roi ramené à Paris"
+        },
+        {
+          "daysAgo": 18,
+          "minute": 875,
+          "type": "session",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "world": "3",
+          "seconds": 270,
+          "answered": 10,
+          "correct": 9
+        },
+        {
+          "daysAgo": 18,
+          "minute": 883,
+          "type": "session",
+          "pack": "4e/anglais/present-simple",
+          "world": "4",
+          "seconds": 272,
+          "answered": 8,
+          "correct": 8
+        },
+        {
+          "daysAgo": 17,
+          "minute": 1080,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "0edfe213-3319-4ada-82af-41b777644525",
+          "given": "Yes, I am."
+        },
+        {
+          "daysAgo": 17,
+          "minute": 1081,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "463eca54-192a-42e8-b398-1a0c262cf29d",
+          "given": "No, they don't."
+        },
+        {
+          "daysAgo": 17,
+          "minute": 1082,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "27982c4e-1388-4cea-add3-3dfd5c84c940",
+          "given": "wil"
+        },
+        {
+          "daysAgo": 17,
+          "minute": 1083,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "ced67742-8df2-4537-9881-5552dce41b15",
+          "given": "won'ts"
+        },
+        {
+          "daysAgo": 17,
+          "minute": 1086,
+          "type": "session",
+          "pack": "4e/anglais/will-future",
+          "world": "3",
+          "seconds": 350,
+          "answered": 10,
+          "correct": 6
+        },
+        {
+          "daysAgo": 16,
+          "minute": 1020,
+          "type": "mistake",
+          "pack": "4e/anglais/quantities",
+          "exercise": "25c483dd-8b1b-412e-a40a-3b4d3cc79588",
+          "given": "a lot"
+        },
+        {
+          "daysAgo": 16,
+          "minute": 1022,
+          "type": "mistake",
+          "pack": "4e/anglais/quantities",
+          "exercise": "d22b953b-b8fd-48da-b26b-5f172bf4e3db",
+          "given": "lots"
+        },
+        {
+          "daysAgo": 16,
+          "minute": 1026,
+          "type": "session",
+          "pack": "4e/anglais/quantities",
+          "world": "3",
+          "seconds": 330,
+          "answered": 10,
+          "correct": 8
+        },
+        {
+          "daysAgo": 13,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "1813950e-7494-4e41-8102-73a81f53658f",
+          "given": "le théorème de Pythagore"
+        },
+        {
+          "daysAgo": 13,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "5be199d2-dd2d-442d-8799-5ef5a4a6b2df",
+          "given": "le théorème de Pythagore"
+        },
+        {
+          "daysAgo": 13,
+          "minute": 871,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "c0600288-37d1-4863-9a2c-64613eeaf9b5",
+          "given": "[KM]"
+        },
+        {
+          "daysAgo": 13,
+          "minute": 872,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "83a46365-6463-432a-a16b-3603873d514f",
+          "given": "Oui, en T"
+        },
+        {
+          "daysAgo": 13,
+          "minute": 873,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "a6012538-3aa5-40e3-9d60-d0336f80044f",
+          "given": "290"
+        },
+        {
+          "daysAgo": 13,
+          "minute": 875,
+          "type": "session",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "world": "3",
+          "seconds": 280,
+          "answered": 10,
+          "correct": 5
+        },
+        {
+          "daysAgo": 13,
+          "minute": 878,
+          "type": "mistake",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "exercise": "1ad76c04-98d7-4e38-9966-a021d03cc9d1",
+          "given": "Le 4 août 1789"
+        },
+        {
+          "daysAgo": 13,
+          "minute": 881,
+          "type": "mistake",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "exercise": "fee0f645-1e26-4342-bc85-7a1a4cfc6f02",
+          "given": "Le clergé"
+        },
+        {
+          "daysAgo": 13,
+          "minute": 886,
+          "type": "session",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "world": "4",
+          "seconds": 429,
+          "answered": 11,
+          "correct": 9
+        },
+        {
+          "daysAgo": 11,
+          "minute": 1040,
+          "type": "mistake",
+          "pack": "4e/anglais/present-simple",
+          "exercise": "1046fbd4-6895-4f16-be76-3f236e3331f1",
+          "given": "they → doesn't"
+        },
+        {
+          "daysAgo": 11,
+          "minute": 1045,
+          "type": "session",
+          "pack": "4e/anglais/present-simple",
+          "world": "5",
+          "seconds": 264,
+          "answered": 8,
+          "correct": 7
+        },
+        {
+          "daysAgo": 10,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "0d706d03-1143-4c94-a1ad-766ed7e01416",
+          "given": "Those bags look heavy: I'll help you. → ⚡ décision"
+        },
+        {
+          "daysAgo": 10,
+          "minute": 871,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "339f74cb-5788-4350-930d-64b309012757",
+          "given": "I'm sure you'll win the match. → 📅 fait certain"
+        },
+        {
+          "daysAgo": 10,
+          "minute": 872,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "51292153-37ba-4f37-9153-528e98ef5c8f",
+          "given": "un refus"
+        },
+        {
+          "daysAgo": 10,
+          "minute": 873,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "e2388e73-bae3-433a-bb92-7ef1d0b39e0e",
+          "given": "un refus"
+        },
+        {
+          "daysAgo": 10,
+          "minute": 874,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "49d7cb1b-0a2d-47b9-a58e-ab888d66e7e6",
+          "given": "wil"
+        },
+        {
+          "daysAgo": 10,
+          "minute": 877,
+          "type": "session",
+          "pack": "4e/anglais/will-future",
+          "world": "4",
+          "seconds": 374,
+          "answered": 11,
+          "correct": 6
+        },
+        {
+          "daysAgo": 9,
+          "minute": 870,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "1813950e-7494-4e41-8102-73a81f53658f",
+          "given": "la contraposée du théorème de Pythagore"
+        },
+        {
+          "daysAgo": 9,
+          "minute": 871,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "5be199d2-dd2d-442d-8799-5ef5a4a6b2df",
+          "given": "le théorème de Pythagore"
+        },
+        {
+          "daysAgo": 9,
+          "minute": 872,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "c0600288-37d1-4863-9a2c-64613eeaf9b5",
+          "given": "[LM]"
+        },
+        {
+          "daysAgo": 9,
+          "minute": 873,
+          "type": "mistake",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "exercise": "83a46365-6463-432a-a16b-3603873d514f",
+          "given": "Oui, en T"
+        },
+        {
+          "daysAgo": 9,
+          "minute": 875,
+          "type": "session",
+          "pack": "4e/maths/theoreme-de-pythagore",
+          "world": "3",
+          "seconds": 260,
+          "answered": 10,
+          "correct": 6
+        },
+        {
+          "daysAgo": 6,
+          "minute": 1020,
+          "type": "mistake",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "exercise": "66ac0f96-faf6-4933-81f3-79b2fb5271e6",
+          "given": "Une balance"
+        },
+        {
+          "daysAgo": 6,
+          "minute": 1026,
+          "type": "session",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "world": "5",
+          "seconds": 310,
+          "answered": 10,
+          "correct": 9
+        },
+        {
+          "daysAgo": 4,
+          "minute": 1020,
+          "type": "mistake",
+          "pack": "4e/anglais/present-simple",
+          "exercise": "a6fe3bcc-bd29-437d-b2a0-158ec97b190f",
+          "given": "we → Does"
+        },
+        {
+          "daysAgo": 4,
+          "minute": 1028,
+          "type": "session",
+          "pack": "4e/anglais/present-simple",
+          "world": "6",
+          "seconds": 444,
+          "answered": 12,
+          "correct": 11
+        },
+        {
+          "daysAgo": 4,
+          "minute": 1031,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "0d706d03-1143-4c94-a1ad-766ed7e01416",
+          "given": "The car won't start. → 🤝 offre"
+        },
+        {
+          "daysAgo": 4,
+          "minute": 1032,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "339f74cb-5788-4350-930d-64b309012757",
+          "given": "I think it will rain tomorrow. → 📅 fait certain"
+        },
+        {
+          "daysAgo": 4,
+          "minute": 1033,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "51292153-37ba-4f37-9153-528e98ef5c8f",
+          "given": "une prédiction"
+        },
+        {
+          "daysAgo": 4,
+          "minute": 1034,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "e2388e73-bae3-433a-bb92-7ef1d0b39e0e",
+          "given": "un fait certain"
+        },
+        {
+          "daysAgo": 4,
+          "minute": 1035,
+          "type": "mistake",
+          "pack": "4e/anglais/will-future",
+          "exercise": "49d7cb1b-0a2d-47b9-a58e-ab888d66e7e6",
+          "given": "wil"
+        },
+        {
+          "daysAgo": 4,
+          "minute": 1038,
+          "type": "session",
+          "pack": "4e/anglais/will-future",
+          "world": "4",
+          "seconds": 374,
+          "answered": 11,
+          "correct": 6
+        },
+        {
+          "daysAgo": 3,
+          "minute": 1020,
+          "type": "mistake",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "exercise": "b30d3cbc-748d-42f9-be64-a8e0117d9052",
+          "given": "Louis XVIs"
+        },
+        {
+          "daysAgo": 3,
+          "minute": 1022,
+          "type": "mistake",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "exercise": "019e9d40-ddb2-465b-a0ec-b8203a30d0d7",
+          "given": "Neckers"
+        },
+        {
+          "daysAgo": 3,
+          "minute": 1025,
+          "type": "session",
+          "pack": "4e/histoire/revolution-francaise-1789",
+          "world": "6",
+          "seconds": 288,
+          "answered": 12,
+          "correct": 10
+        },
+        {
+          "daysAgo": 2,
+          "minute": 1080,
+          "type": "mistake",
+          "pack": "4e/anglais/present-simple",
+          "exercise": "16274dbf-556a-442f-8ac4-5106b3f7c58b",
+          "given": "I am sometimes play video games."
+        },
+        {
+          "daysAgo": 2,
+          "minute": 1085,
+          "type": "session",
+          "pack": "4e/anglais/present-simple",
+          "world": "7",
+          "seconds": 280,
+          "answered": 8,
+          "correct": 7
+        },
+        {
+          "daysAgo": 1,
+          "minute": 1040,
+          "type": "mistake",
+          "pack": "4e/anglais/present-simple",
+          "exercise": "cb7b1b47-0965-421c-a7ea-1047010886a3",
+          "given": "Do you fit?"
+        },
+        {
+          "daysAgo": 1,
+          "minute": 1049,
+          "type": "session",
+          "pack": "4e/anglais/present-simple",
+          "world": "words",
+          "seconds": 480,
+          "answered": 15,
+          "correct": 14
+        },
+        {
+          "daysAgo": 1,
+          "minute": 1050,
+          "type": "mistake",
+          "pack": "4e/anglais/present-simple",
+          "exercise": "72f8642c-5b38-4d6e-b29a-0db4e3a48eae",
+          "given": "I often eat balanced meals.s"
+        },
+        {
+          "daysAgo": 1,
+          "minute": 1053,
+          "type": "mistake",
+          "pack": "4e/anglais/present-simple",
+          "exercise": "59c9817d-a175-44a8-a853-0e886bdb7d57",
+          "given": "My brother goes to the gym twice a week.s"
+        },
+        {
+          "daysAgo": 1,
+          "minute": 1057,
+          "type": "session",
+          "pack": "4e/anglais/present-simple",
+          "world": "8",
+          "seconds": 384,
+          "answered": 12,
+          "correct": 10
+        },
+        {
+          "daysAgo": 1,
+          "minute": 1061,
+          "type": "mistake",
+          "pack": "4e/anglais/present-simple",
+          "exercise": "72f8642c-5b38-4d6e-b29a-0db4e3a48eae",
+          "given": "I often eat balanced meals.s"
+        },
+        {
+          "daysAgo": 1,
+          "minute": 1069,
+          "type": "session",
+          "pack": "4e/anglais/present-simple",
+          "world": "8",
+          "seconds": 420,
+          "answered": 12,
+          "correct": 11
+        }
+      ]
+    }
+  ]
+}

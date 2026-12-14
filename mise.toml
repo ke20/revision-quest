@@ -201,6 +201,10 @@ run = "docker compose exec php vendor/bin/pun check --no-agent"
 description = "Symfony console in the php container: mise run api:console -- debug:router"
 run = "docker compose exec php bin/console"
 
+[tasks."api:seed"]
+description = "Example accounts in the local database (teacher, parents, children with progress) and their login links: mise run api:seed (-- --links: new links only)"
+run = "docker compose exec php bin/console app:dev:seed"
+
 [tasks."api:composer"]
 description = "Composer in the php container: mise run api:composer -- require some/package"
 run = "docker compose exec php composer"

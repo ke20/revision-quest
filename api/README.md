@@ -33,6 +33,10 @@ mise run logs          # journaux ; mise run down pour arrêter (la base est gar
 - Linux : copier l'autorité (`docker compose cp php:/data/caddy/pki/authorities/local/root.crt .`) dans
   `/usr/local/share/ca-certificates/` puis `sudo update-ca-certificates`.
 - `mise run dev` (serveur Node, sans API) reste disponible pour le jeu seul.
+- Comptes d'exemple : `mise run api:seed` (re)crée un enseignant (`enseignante@example.org`, deux classes), un parent
+  (`maman@example.org`, deux enfants avec code, appareil et un mois de progression) et un deuxième parent
+  (`papa@example.org`), puis affiche les codes et un lien de connexion par compte (10 min, une seule fois) ;
+  `mise run api:seed -- --links` donne seulement de nouveaux liens. Jamais en production.
 
 ## Architecture
 

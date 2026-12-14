@@ -4,6 +4,12 @@ framework:
         # See https://symfony.com/doc/current/routing.html#generating-urls-in-commands
         default_uri: '%env(DEFAULT_URI)%'
 
+# les liens créés en ligne de commande (app:dev:seed) pointent sur le serveur local de compose.yaml
+when@dev:
+    framework:
+        router:
+            default_uri: 'https://revision-quest.localhost'
+
 when@prod:
     framework:
         router:

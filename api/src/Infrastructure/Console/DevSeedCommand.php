@@ -1,0 +1,361 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Infrastructure\Console;
+
+use App\Application\Bus\CommandBus;
+use App\Application\Bus\QueryBus;
+use App\Application\Command\Account\AcceptPrivacy\AcceptPrivacyInput;
+use App\Application\Command\Account\ChooseRole\ChooseRoleInput;
+use App\Application\Command\Account\DeleteAccount\DeleteAccountInput;
+use App\Application\Command\Account\RecordLogin\RecordLoginInput;
+use App\Application\Command\Classroom\CreateClassroom\CreateClassroomInput;
+use App\Application\Command\Classroom\JoinClassroom\JoinClassroomInput;
+use App\Application\Command\Device\CreatePairingCode\CreatePairingCodeInput;
+use App\Application\Command\Device\PairDevice\PairDeviceInput;
+use App\Application\Command\Device\PairDevice\PairedDeviceOutput;
+use App\Application\Command\Family\AcceptInvitation\AcceptInvitationInput;
+use App\Application\Command\Family\CreateChild\CreateChildInput;
+use App\Application\Command\Family\InviteGuardian\InviteGuardianInput;
+use App\Application\Command\Family\SetChildPin\SetChildPinInput;
+use App\Application\Command\Progress\RecordEvents\EventInput;
+use App\Application\Command\Progress\RecordEvents\RecordEventsInput;
+use App\Application\Command\Sync\PutSave\PutSaveInput;
+use App\Application\Query\Classroom\ListClassrooms\ListClassroomsInput;
+use App\Domain\Account\Adult;
+use App\Domain\Account\AdultId;
+use App\Domain\Account\AdultRepository;
+use App\Domain\Account\Role;
+use App\Domain\Classroom\ClassroomName;
+use App\Domain\Classroom\DisplayName;
+use App\Domain\Classroom\JoinCode;
+use App\Domain\Classroom\Subject;
+use App\Domain\Device\DeviceKey;
+use App\Domain\Device\DeviceLabel;
+use App\Domain\Device\DeviceRepository;
+use App\Domain\Family\Avatar;
+use App\Domain\Family\Child;
+use App\Domain\Family\ChildId;
+use App\Domain\Family\ChildRepository;
+use App\Domain\Family\Level;
+use App\Domain\Family\Pseudo;
+use App\Domain\Progress\EventId;
+use App\Domain\Shared\Email;
+use App\Domain\Sync\SaveData;
+use App\Infrastructure\Http\ContractSchema;
+use App\Infrastructure\Security\AdultUserProvider;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Clock\Clock;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\When;
+use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
+
+/**
+ * Des comptes d'exemple connus, pour essayer l'espace adulte à la main (jamais en production) : un enseignant et ses
+ * deux classes, un parent et ses deux enfants (code, appareil, sauvegarde, sessions et erreurs des 30 derniers jours),
+ * un deuxième parent. Tout passe par les vrais cas d'usage. Rejouable : les comptes d'exemple sont supprimés puis
+ * recréés. La progression vient de dev-seed.json, tiré une fois des vrais packs (chapitres, mondes, UUID d'exercices).
+ *
+ * @phpstan-type EventData array{daysAgo: int, minute: int, type: string, pack: string, exercise?: string, given?: string, world?: string, seconds?: int, answered?: int, correct?: int}
+ * @phpstan-type WorldData array{id: string, stars: int, accuracy: float, completed: bool}
+ * @phpstan-type ChildData array{key: string, email: string, pseudo: string, level: string, avatar: string, pin: string, device: string, packs: list<array{path: string, worlds: list<WorldData>}>, events: list<EventData>}
+ */
+#[When(env: 'dev')]
+#[When(env: 'test')]
+#[AsCommand(name: 'app:dev:seed', description: 'Crée les comptes d\'exemple (dev) et affiche leurs liens de connexion')]
+final readonly class DevSeedCommand
+{
+    public const string TEACHER = 'enseignante@example.org';
+    public const string PARENT = 'maman@example.org';
+    public const string SECOND_PARENT = 'papa@example.org';
+    /** Dans l'ordre de suppression : les parents d'abord (leurs enfants partent), puis l'enseignant (classes vides, aucun e-mail). */
+    public const array ACCOUNTS = [self::PARENT, self::SECOND_PARENT, self::TEACHER];
+
+    /** Les classes de l'enseignant : nom => matières (null : toutes). */
+    private const array CLASSROOMS = ['CM2 B' => null, '4e A — anglais' => [Subject::Anglais]];
+    /** L'enfant => [classe, nom vu par l'enseignant]. */
+    private const array MEMBERSHIPS = ['leo' => ['CM2 B', 'Léo B.'], 'maelle' => ['4e A — anglais', 'Maëlle D.']];
+
+    public function __construct(
+        private CommandBus $commandBus,
+        private QueryBus $queryBus,
+        private AdultRepository $adults,
+        private ChildRepository $children,
+        private DeviceRepository $devices,
+        private EntityManagerInterface $entityManager,
+        private ContractSchema $schema,
+        private AdultUserProvider $users,
+        // celui du pare-feu main : sans requête, le gestionnaire par défaut ne sait pas lequel prendre
+        #[Autowire(service: 'security.authenticator.login_link_handler.main')]
+        private LoginLinkHandlerInterface $loginLinks,
+    ) {
+    }
+
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Option(description: 'Seulement de nouveaux liens de connexion, sans rien recréer')]
+        bool $links = false,
+    ): int {
+        if ($links) {
+            $this->printLinks($io);
+
+            return Command::SUCCESS;
+        }
+
+        $this->reset();
+        $seed = $this->seed();
+
+        $io->title('Comptes d\'exemple');
+        $io->table(['Enfant', 'Niveau', 'Code de l\'enfant', 'Parents', 'Classe (nom vu par l\'enseignant)'], array_map(
+            static fn (array $child): array => [$child['pseudo'], $child['level'], $child['pin'], self::PARENT.($child['secondParent'] ? ', '.self::SECOND_PARENT : ''), $child['classroom']],
+            $seed['children'],
+        ));
+        $io->table(['Classe de '.self::TEACHER, 'Code pour les parents'], array_map(
+            static fn (string $name, string $code): array => [$name, substr($code, 0, 3).'-'.substr($code, 3)],
+            array_keys($seed['classrooms']),
+            $seed['classrooms'],
+        ));
+        $this->printLinks($io);
+
+        return Command::SUCCESS;
+    }
+
+    private function printLinks(SymfonyStyle $io): void
+    {
+        $rows = [];
+        foreach ([self::TEACHER, self::PARENT, self::SECOND_PARENT] as $email) {
+            if (!$this->adults->findByEmail(Email::fromString($email)) instanceof Adult) {
+                $io->warning(\sprintf('%s n\'existe pas : lancez d\'abord la commande sans --links.', $email));
+
+                continue;
+            }
+            $rows[] = [$email, $this->loginLinks->createLoginLink($this->users->loadUserByIdentifier($email))->getUrl()];
+        }
+        $io->table(['Compte', 'Lien de connexion (10 min, une seule fois)'], $rows);
+        $io->note('Deux comptes en même temps : deux navigateurs, ou une fenêtre privée. Nouveaux liens : --links.');
+    }
+
+    /**
+     * Supprime les comptes d'exemple et ce qui leur appartient. Les appareils des enfants d'exemple partent d'abord :
+     * sinon ils resteraient sans enfant (la purge de ces appareils n'arrive qu'à l'étape 9).
+     */
+    private function reset(): void
+    {
+        // chaque cas d'usage part d'un gestionnaire vide, comme une requête : une entité gardée d'avant (la progression
+        // d'un enfant supprimé) ferait échouer l'écriture suivante
+        $this->entityManager->clear();
+        $adultIds = [];
+        foreach (self::ACCOUNTS as $email) {
+            $adult = $this->adults->findByEmail(Email::fromString($email));
+            if ($adult instanceof Adult) {
+                $adultIds[] = $adult->id();
+            }
+        }
+        $this->entityManager->wrapInTransaction(function () use ($adultIds): void {
+            $childIds = [];
+            foreach ($adultIds as $adultId) {
+                foreach ($this->children->findByGuardian($adultId) as $child) {
+                    $childIds[$child->id()->value] = $child->id();
+                }
+            }
+            foreach ($childIds as $childId) {
+                foreach ($this->devices->findByChild($childId) as $device) {
+                    $others = array_filter($device->children(), static fn (Child $child): bool => !isset($childIds[$child->id()->value]));
+                    if ([] === $others) {
+                        $this->devices->remove($device);
+                    }
+                }
+            }
+        });
+        $this->entityManager->clear();
+        foreach ($adultIds as $adultId) {
+            $this->commandBus->dispatch(new DeleteAccountInput($adultId));
+        }
+        $this->entityManager->clear();
+    }
+
+    /**
+     * @return array{children: list<array{pseudo: string, level: string, pin: string, secondParent: bool, classroom: string}>, classrooms: array<string, string>}
+     */
+    private function seed(): array
+    {
+        $teacher = $this->account(self::TEACHER, Role::Teacher);
+        $parent = $this->account(self::PARENT, Role::Parent);
+        $secondParent = $this->account(self::SECOND_PARENT, Role::Parent);
+
+        foreach (self::CLASSROOMS as $name => $subjects) {
+            $this->commandBus->dispatch(new CreateClassroomInput($teacher, ClassroomName::fromString($name), $subjects));
+        }
+        $codes = [];
+        foreach ($this->queryBus->ask(new ListClassroomsInput($teacher))->classrooms as $classroom) {
+            $codes[$classroom->name] = $classroom->joinCode;
+        }
+
+        $children = [];
+        foreach ($this->data()['children'] as $data) {
+            $childId = $this->commandBus->dispatch(new CreateChildInput(
+                $parent,
+                Pseudo::fromString($data['pseudo']),
+                Level::fromString($data['level']),
+                Avatar::fromString($data['avatar']),
+            ))->childId;
+            $this->commandBus->dispatch(new SetChildPinInput($parent, $childId, $data['pin']));
+            $isLeo = 'leo' === $data['key'];
+            if ($isLeo) {
+                $invitationId = $this->commandBus->dispatch(new InviteGuardianInput($parent, $childId, Email::fromString(self::SECOND_PARENT)))->invitationId;
+                $this->commandBus->dispatch(new AcceptInvitationInput($secondParent, $invitationId));
+            }
+            [$classroom, $displayName] = self::MEMBERSHIPS[$data['key']];
+            $this->commandBus->dispatch(new JoinClassroomInput($parent, $childId, JoinCode::fromString($codes[$classroom]), DisplayName::fromString($displayName)));
+            $this->play($parent, $childId, $data);
+            $children[] = [
+                'pseudo' => $data['pseudo'],
+                'level' => $data['level'],
+                'pin' => $data['pin'],
+                'secondParent' => $isLeo,
+                'classroom' => $classroom.' ('.$displayName.')',
+            ];
+        }
+
+        return ['children' => $children, 'classrooms' => $codes];
+    }
+
+    private function account(string $email, Role $role): AdultId
+    {
+        $adultId = $this->commandBus->dispatch(new RecordLoginInput(Email::fromString($email)))->adultId;
+        $this->commandBus->dispatch(new AcceptPrivacyInput($adultId));
+        $this->commandBus->dispatch(new ChooseRoleInput($adultId, $role));
+
+        return $adultId;
+    }
+
+    /**
+     * Relie un appareil avec un code parent, puis envoie la sauvegarde et les événements comme le jeu.
+     *
+     * @param ChildData $data
+     */
+    private function play(AdultId $parent, ChildId $childId, array $data): void
+    {
+        $code = $this->commandBus->dispatch(new CreatePairingCodeInput($parent, $childId))->code;
+        $paired = $this->commandBus->dispatch(PairDeviceInput::withPairingCode($code, label: DeviceLabel::fromString($data['device'])))->paired;
+        if (!$paired instanceof PairedDeviceOutput) {
+            throw new \LogicException('Appareil pas relié.');
+        }
+        $this->commandBus->dispatch(new PutSaveInput($paired->deviceKey, $childId, 0, $this->save($data)));
+        $this->sendEvents($paired->deviceKey, $childId, $data['events']);
+    }
+
+    /**
+     * La sauvegarde du jeu (oas/schemas/profile-save.yaml), vérifiée comme PUT /sync la vérifie.
+     *
+     * @param ChildData $data
+     */
+    private function save(array $data): SaveData
+    {
+        $sessions = array_values(array_filter($data['events'], static fn (array $event): bool => 'session' === $event['type']));
+        $lastPlayed = [];
+        $days = [];
+        $correct = 0;
+        foreach ($sessions as $session) {
+            $at = self::at($session);
+            $lastPlayed[$session['pack']] = max($lastPlayed[$session['pack']] ?? 0, $this->millis($at));
+            $days[$at->format('Y-m-d')] = true;
+            $correct += $session['correct'] ?? 0;
+        }
+        $last = $sessions[array_key_last($sessions)] ?? null;
+        ksort($days);
+        $createdAt = $this->millis(Clock::get()->now()->modify('-35 days'));
+
+        $packs = new \stdClass();
+        foreach ($data['packs'] as $pack) {
+            $worlds = new \stdClass();
+            foreach ($pack['worlds'] as $world) {
+                $worlds->{$world['id']} = ['stars' => $world['stars'], 'accuracy' => $world['accuracy'], 'completed' => $world['completed']];
+            }
+            $packs->{$pack['path']} = ['worlds' => $worlds, 'lastPlayed' => $lastPlayed[$pack['path']] ?? $createdAt];
+        }
+        $save = [
+            'createdAt' => $createdAt,
+            'epoch' => 0,
+            'settings' => [
+                'pauseEvery' => 2,
+                'freeMistakes' => 2,
+                'animations' => 'normal',
+                'difficulty' => 'normal',
+                'playedWorlds' => 'open',
+                'seasonal' => 'auto',
+                'figureStyle' => 'classic',
+                'grade' => $data['level'],
+            ],
+            'settingsAt' => $createdAt,
+            'state' => [
+                'xp' => 10 * $correct,
+                'packs' => $packs,
+                'badges' => ['first_step'],
+                'translations' => [],
+                'days' => \array_slice(array_keys($days), -60),
+                'sound' => true,
+                'bestCombo' => 12,
+                'lastPack' => $last['pack'] ?? null,
+                'correct' => $correct,
+                'daily' => null,
+                'dailyDone' => 0,
+            ],
+        ];
+        $json = json_encode($save, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_PRESERVE_ZERO_FRACTION);
+        $violations = $this->schema->violations(json_decode($json, false, flags: \JSON_THROW_ON_ERROR), 'profile-save.yaml#/ProfileSave', 'data');
+        if ([] !== $violations) {
+            throw new \LogicException('Sauvegarde d\'exemple refusée par le contrat : '.json_encode($violations, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE));
+        }
+
+        return SaveData::fromJson($json);
+    }
+
+    /**
+     * Par lots de 100, comme le jeu (EventBatch).
+     *
+     * @param list<EventData> $events
+     */
+    private function sendEvents(DeviceKey $deviceKey, ChildId $childId, array $events): void
+    {
+        $inputs = array_map(static fn (array $event): EventInput => 'session' === $event['type']
+            ? EventInput::session(EventId::generate(), self::at($event), $event['pack'], $event['world'] ?? '', $event['seconds'] ?? 0, $event['answered'] ?? null, $event['correct'] ?? null)
+            : EventInput::mistake(EventId::generate(), self::at($event), $event['pack'], $event['exercise'] ?? '', $event['given'] ?? ''), $events);
+        foreach (array_chunk($inputs, 100) as $batch) {
+            $this->commandBus->dispatch(new RecordEventsInput($deviceKey, $childId, $batch));
+        }
+    }
+
+    /**
+     * Le moment d'un événement : il y a $daysAgo jours, à $minute minutes après minuit, heure de Paris.
+     *
+     * @param EventData $event
+     */
+    private static function at(array $event): \DateTimeImmutable
+    {
+        return Clock::get()->now()
+            ->setTimezone(new \DateTimeZone('Europe/Paris'))
+            ->setTime(0, 0)
+            ->modify(\sprintf('-%d days', $event['daysAgo']))
+            ->modify(\sprintf('+%d minutes', $event['minute']));
+    }
+
+    private function millis(\DateTimeImmutable $date): int
+    {
+        return (int) $date->format('Uv');
+    }
+
+    /**
+     * @return array{children: list<ChildData>}
+     */
+    private function data(): array
+    {
+        /** @var array{children: list<ChildData>} */
+        return json_decode((string) file_get_contents(__DIR__.'/dev-seed.json'), true, flags: \JSON_THROW_ON_ERROR);
+    }
+}
