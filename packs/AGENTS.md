@@ -14,6 +14,9 @@ règle utile aussi à un humain va dans ce guide ; ce fichier garde la démarche
   enseignant ou école.
 - Chaque fait douteux (date, chiffre, définition) se vérifie. Une erreur du cours ou de l'élève reste hors du pack.
 - Reformuler les textes d'un manuel ; un auteur ancien (domaine public) peut être cité tel quel.
+- Le vocabulaire du cours d'abord, pour ne pas perdre l'élève. Un mot ou une tournure hors du cours entre seulement
+  s'il sert au quotidien, en petite quantité, marqué « ➕ Extra » dans la leçon et dans la consigne de ses exercices ;
+  le boss ne le demande jamais.
 
 ## Pièges
 
