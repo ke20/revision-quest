@@ -15,6 +15,7 @@ import ChildView from "./views/ChildView.vue";
 import LoginView from "./views/LoginView.vue";
 import PinView from "./views/PinView.vue";
 import PrivacyView from "./views/PrivacyView.vue";
+import PupilView from "./views/PupilView.vue";
 import RoleView from "./views/RoleView.vue";
 
 declare module "vue-router" {
@@ -43,6 +44,9 @@ export const router = createRouter({
     { path: "/enfants/:id/carte", name: "child-card", component: CardView, props: true, meta: { title: "Carte de connexion", role: "parent" } },
     { path: "/classes", name: "classrooms", component: ClassroomsView, meta: { title: "Mes classes", role: "teacher" } },
     { path: "/classes/:id", name: "classroom", component: ClassroomView, props: true, meta: { title: "Classe", role: "teacher" } },
+    { path: "/classes/:id/eleves/:childId", name: "pupil", component: PupilView, props: true, meta: { title: "Élève", role: "teacher" } },
+    { path: "/classes/:id/eleves/:childId/a-travailler", name: "pupil-work", component: ChildReportView, props: (r) => ({ id: r.params.childId, classroomId: r.params.id, view: "travailler" }), meta: { title: "À travailler", role: "teacher" } },
+    { path: "/classes/:id/eleves/:childId/reussites", name: "pupil-wins", component: ChildReportView, props: (r) => ({ id: r.params.childId, classroomId: r.params.id, view: "reussites" }), meta: { title: "Réussites", role: "teacher" } },
     { path: "/compte", name: "account", component: AccountView, meta: { title: "Mon compte" } },
     { path: "/:rest(.*)*", redirect: "/" },
   ],

@@ -3,18 +3,19 @@
 // chapitres à revoir en priorité, puis chaque matière avec ses erreurs regroupées par exercice et ses mondes à refaire)
 // et « Réussites » (ce qu'il réussit et ses progrès, pour l'encourager).
 import { computed, nextTick, ref, watch } from "vue";
-import { api, apiError, call, errorMessage, type MistakeEvent, type WorldRecord } from "../api/client";
+import { apiError, errorMessage, type MistakeEvent, type WorldRecord } from "../api/client";
 import { chapterOf, loadPack, worldTitle, type Catalog, type Pack } from "../catalog";
-import { periodQuery } from "../period";
 import { duration } from "../progress";
 import { sessionExpired } from "../session-expired";
 import { byExercise, bySubject, chapterSkills, percent, periodSince, priorities, rateLevel, starWorlds, strengths, subjectOf, TREND_POINTS, trendText, WEAK_RATE, weakWorlds, type ChapterSkill, type ChapterStat, type Period, type View } from "../skills";
+import type { ProgressSource } from "../sources";
 import MistakeItem from "./MistakeItem.vue";
 
-/** days : la période, choisie par la page ; stats et error : ses chiffres par chapitre, chargés par la page
-    (useChapterStats) ; fixedView : une page dédiée (une seule vue, sans bouton pour changer) ; full : toutes les
-    lignes, par pages de 10, et un filtre par matière (sinon un résumé de 3 lignes et un lien « Voir tout »). */
-const props = defineProps<{ childId: string; days: Period; stats: ChapterStat[] | null; error: string; worlds: WorldRecord[]; catalog: Catalog; fixedView?: View; full?: boolean }>();
+/** source : l'enfant (parent) ou l'élève (enseignant) dont on charge les erreurs ; days : la période, choisie par la
+    page ; stats et error : ses chiffres par chapitre, chargés par la page (useChapterStats) ; fixedView : une page
+    dédiée (une seule vue, sans bouton pour changer) ; full : toutes les lignes, par pages de 10, et un filtre par
+    matière (sinon un résumé de 3 lignes et un lien « Voir tout »). */
+const props = defineProps<{ source: ProgressSource; days: Period; stats: ChapterStat[] | null; error: string; worlds: WorldRecord[]; catalog: Catalog; fixedView?: View; full?: boolean }>();
 const VIEWS: { value: View; label: string }[] = [{ value: "travailler", label: "🎯 À travailler" }, { value: "reussites", label: "🌟 Réussites" }];
 
 const view = ref<View>(props.fixedView ?? "travailler");
@@ -77,7 +78,7 @@ async function loadMistakes(pack: string, before?: string): Promise<void> {
   const stats = props.stats;
   loaded.value[pack] = { list: current?.list ?? [], more: false, loading: true, error: "" };
   const query = { pack, ...(props.days === null ? {} : { days: props.days }), ...(before ? { before } : {}) };
-  const { data, response, error: raw } = await call(api.GET("/children/{childId}/mistakes", { params: { path: { childId: props.childId }, query } }));
+  const { data, response, error: raw } = await props.source.mistakes(query);
   // la période a changé pendant le chargement : la réponse est celle de l'ancienne
   if (props.stats !== stats) return;
   const e = apiError(response, raw);
@@ -169,7 +170,7 @@ const subjectStars = (packs: ChapterSkill[]): number => packs.reduce((n, c) => n
           </ol>
           <p v-else class="muted small">Rien d'urgent sur cette période. 👏</p>
           <button v-if="full && todo.length > limit('todo')" type="button" class="btn ghost small" @click="more('todo')">Voir plus ({{ todo.length - limit("todo") }})</button>
-          <RouterLink v-if="!full" class="see-all" :to="{ name: 'child-work', params: { id: childId }, query: { jours: periodQuery(days) } }">Voir tout ce qui est à travailler →</RouterLink>
+          <RouterLink v-if="!full" class="see-all" :to="source.report('travailler', days)">Voir tout ce qui est à travailler →</RouterLink>
         </div>
 
         <h3>Par matière</h3>
@@ -236,7 +237,7 @@ const subjectStars = (packs: ChapterSkill[]): number => packs.reduce((n, c) => n
           </ul>
           <p v-else class="muted small">Pas encore de réussite marquante sur cette période : quelques parties de plus et elles viendront.</p>
           <button v-if="full && (wins.strong.length > limit('strong') || wins.rising.length > limit('rising') || wins.worlds.length > limit('worlds'))" type="button" class="btn ghost small" @click="more('strong'); more('rising'); more('worlds')">Voir plus</button>
-          <RouterLink v-if="!full" class="see-all" :to="{ name: 'child-wins', params: { id: childId }, query: { jours: periodQuery(days) } }">Voir toutes ses réussites →</RouterLink>
+          <RouterLink v-if="!full" class="see-all" :to="source.report('reussites', days)">Voir toutes ses réussites →</RouterLink>
         </div>
 
         <h3>Par matière</h3>

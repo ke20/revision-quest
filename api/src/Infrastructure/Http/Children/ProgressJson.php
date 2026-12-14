@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Http\Children;
 
+use App\Application\Query\Progress\ChapterStatOutput;
+use App\Application\Query\Progress\PreviousPeriodOutput;
 use App\Application\Query\Progress\WorldRecordOutput;
 use App\Infrastructure\Http\JsonDate;
 
 /**
- * Les parties du schéma ChildProgress du contrat (oas/schemas/progress.yaml) partagées avec l'export.
+ * Les parties des schémas du suivi (oas/schemas/progress.yaml) partagées par plusieurs réponses (parent, enseignant,
+ * export).
  */
 final class ProgressJson
 {
@@ -25,6 +28,26 @@ final class ProgressJson
             'completed' => $world->completed,
             'firstCompletedAt' => JsonDate::formatOrNull($world->firstCompletedAt),
             'updatedAt' => JsonDate::format($world->updatedAt),
+        ];
+    }
+
+    /**
+     * @return array{pack: string, mistakes: int, repeatedExercises: int, answered: int, correct: int, seconds: int, previous: array{mistakes: int, answered: int, correct: int}|null}
+     */
+    public static function chapterStat(ChapterStatOutput $chapter): array
+    {
+        return [
+            'pack' => $chapter->pack,
+            'mistakes' => $chapter->mistakes,
+            'repeatedExercises' => $chapter->repeatedExercises,
+            'answered' => $chapter->answered,
+            'correct' => $chapter->correct,
+            'seconds' => $chapter->seconds,
+            'previous' => $chapter->previous instanceof PreviousPeriodOutput ? [
+                'mistakes' => $chapter->previous->mistakes,
+                'answered' => $chapter->previous->answered,
+                'correct' => $chapter->previous->correct,
+            ] : null,
         ];
     }
 

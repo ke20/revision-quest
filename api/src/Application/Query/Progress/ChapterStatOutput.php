@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Application\Query\Progress\GetChildChapterStats;
+namespace App\Application\Query\Progress;
 
 use App\Application\Bus\Output;
 use App\Domain\Progress\PackStats;

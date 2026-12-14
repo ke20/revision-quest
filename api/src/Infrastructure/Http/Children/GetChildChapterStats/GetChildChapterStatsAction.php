@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Children\GetChildChapterStats;
 
 use App\Application\Bus\QueryBus;
-use App\Application\Query\Progress\GetChildChapterStats\ChapterStatOutput;
 use App\Application\Query\Progress\GetChildChapterStats\GetChildChapterStatsInput;
-use App\Application\Query\Progress\GetChildChapterStats\PreviousPeriodOutput;
 use App\Domain\Family\ChildId;
 use App\Infrastructure\Http\Children\PeriodQuery;
+use App\Infrastructure\Http\Children\ProgressJson;
 use App\Infrastructure\Security\AdultUser;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -39,19 +38,7 @@ final readonly class GetChildChapterStatsAction
         return new JsonResponse(
             [
                 'days' => $stats->days,
-                'chapters' => array_map(static fn (ChapterStatOutput $chapter): array => [
-                    'pack' => $chapter->pack,
-                    'mistakes' => $chapter->mistakes,
-                    'repeatedExercises' => $chapter->repeatedExercises,
-                    'answered' => $chapter->answered,
-                    'correct' => $chapter->correct,
-                    'seconds' => $chapter->seconds,
-                    'previous' => $chapter->previous instanceof PreviousPeriodOutput ? [
-                        'mistakes' => $chapter->previous->mistakes,
-                        'answered' => $chapter->previous->answered,
-                        'correct' => $chapter->previous->correct,
-                    ] : null,
-                ], $stats->chapters),
+                'chapters' => array_map(ProgressJson::chapterStat(...), $stats->chapters),
             ],
             headers: ['Cache-Control' => 'no-store'],
         );

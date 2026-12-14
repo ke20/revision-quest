@@ -157,6 +157,24 @@ class Classroom
         return $member;
     }
 
+    /**
+     * L'élève, pour l'enseignant qui suit sa progression.
+     *
+     * @throws ClassroomNotFoundException l'enfant n'est pas dans cette classe
+     */
+    public function getMember(ChildId $childId): ClassroomChild
+    {
+        return $this->member($childId) ?? throw ClassroomNotFoundException::forChild($this->id, $childId);
+    }
+
+    /**
+     * Le chapitre (`<niveau>/<matiere>/<cours>`) est-il dans les matières de la classe ? Toutes : oui.
+     */
+    public function covers(string $pack): bool
+    {
+        return null === $this->subjects || \in_array(explode('/', $pack)[1] ?? '', $this->subjects, true);
+    }
+
     public function member(ChildId $childId): ?ClassroomChild
     {
         return $this->children->findFirst(static fn (int $key, ClassroomChild $member): bool => $member->child()->id()->equals($childId));

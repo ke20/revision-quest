@@ -53,6 +53,11 @@ export interface ApiState {
   classrooms: S["ClassroomDetail"][];
   /** Les classes d'autres enseignants, par leur code : un parent y rattache son enfant (`names` : noms déjà pris). */
   joinable: Joinable[];
+  /** Par classe, le suivi de la classe (chiffres par élève et par chapitre, exercices les plus ratés, dernier jour
+      joué par élève) ; les élèves viennent de la classe. */
+  classProgress: Record<string, ClassProgressInit>;
+  /** Par élève (`<classe>/<enfant>`), son suivi pour l'enseignant, ses chiffres par chapitre et ses erreurs. */
+  pupils: Record<string, { progress: S["ClassroomChildProgress"]; stats?: S["ChapterStat"][]; mistakes?: S["MistakeEvent"][] }>;
   requests: { method: string; path: string; query: string; body: unknown }[];
 }
 
@@ -66,6 +71,9 @@ const hint = (email: string): string => email.slice(0, 1) + "•••" + email.
 /** Un autre parent, pour un enfant suivi à deux. */
 export const OTHER: S["Guardian"] = { adultId: "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d", emailHint: "a•••@example.org", since: "2026-12-02T09:00:00Z" };
 
+/** Le suivi simulé d'une classe : ce que GET /classrooms/{id}/progress rend en plus des élèves. */
+export interface ClassProgressInit { chapters?: S["ClassroomChapterStat"][]; missedExercises?: S["MissedExercise"][]; lastPlayedOn?: Record<string, string> }
+
 /** Une classe d'un autre enseignant, trouvée par son code. */
 export interface Joinable { id: string; code: string; preview: S["ClassroomPreview"]; names: string[] }
 
@@ -77,7 +85,7 @@ const summary = (c: S["ClassroomDetail"]): S["Classroom"] => ({ id: c.id, name: 
 
 /** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
 export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
-  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], classrooms: [], joinable: [], requests: [], ...init };
+  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], classrooms: [], joinable: [], classProgress: {}, pupils: {}, requests: [], ...init };
   let codes = 0;
   const nextCode = (): string => JOIN_CODES[codes++ % JOIN_CODES.length] as string;
   /** Change un enfant dans la liste et dans son suivi. */
@@ -244,6 +252,39 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
         if (!state.classrooms.some((x) => x.id === id)) return json(route, 404, problem(404));
         state.classrooms = state.classrooms.filter((x) => x.id !== id);
         return json(route, 204);
+      }
+      case "GET /classrooms/{id}/progress": {
+        const c = state.classrooms.find((x) => x.id === id);
+        if (!c) return json(route, 404, problem(404));
+        const days = new URL(req.url()).searchParams.get("days");
+        const init = state.classProgress[id] ?? {};
+        const result: S["ClassroomProgress"] = {
+          classroom: summary(c),
+          days: days === "7" ? 7 : days === "30" ? 30 : null,
+          children: c.children.map((m) => ({ ...m, lastPlayedOn: init.lastPlayedOn?.[m.childId] ?? null })),
+          chapters: init.chapters ?? [],
+          missedExercises: init.missedExercises ?? [],
+        };
+        return json(route, 200, result);
+      }
+      case "GET /classrooms/{id}/children/{id}/progress": {
+        const p = state.pupils[id + "/" + second];
+        return p ? json(route, 200, p.progress) : json(route, 404, problem(404));
+      }
+      case "GET /classrooms/{id}/children/{id}/chapter-stats": {
+        const p = state.pupils[id + "/" + second];
+        if (!p) return json(route, 404, problem(404));
+        const days = new URL(req.url()).searchParams.get("days");
+        const result: S["ChapterStats"] = { days: days === "7" ? 7 : days === "30" ? 30 : null, chapters: p.stats ?? [] };
+        return json(route, 200, result);
+      }
+      case "GET /classrooms/{id}/children/{id}/mistakes": {
+        const p = state.pupils[id + "/" + second];
+        if (!p) return json(route, 404, problem(404));
+        const q = new URL(req.url()).searchParams;
+        const before = q.get("before");
+        const page: S["MistakePage"] = { mistakes: (p.mistakes ?? []).filter((m) => m.pack === q.get("pack") && (!before || m.at < before)) };
+        return json(route, 200, page);
       }
       case "DELETE /classrooms/{id}/children/{id}": {
         const c = state.classrooms.find((x) => x.id === id);

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Http\Children\ListChildMistakes;
+namespace App\Infrastructure\Http\Children;
 
-use App\Infrastructure\Http\Children\PeriodQuery;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * La chaîne de requête : le chapitre (`pack`), la période (`days`) et la suite des erreurs (`before`).
+ * La chaîne de requête des erreurs d'un chapitre (parent et enseignant) : le chapitre (`pack`), la période (`days`)
+ * et la suite des erreurs (`before`).
  */
 final readonly class MistakesQuery
 {

@@ -6,7 +6,8 @@ import { computed } from "vue";
 import type { SubjectTrend } from "../charts";
 import { percent, rateLevel, TREND_POINTS, trendText, type Period, type View } from "../skills";
 
-const props = defineProps<{ trends: SubjectTrend[]; days: Period; view: View }>();
+/** all : la période entière (« tout l'historique », « depuis le rattachement »). */
+const props = withDefaults(defineProps<{ trends: SubjectTrend[]; days: Period; view: View; all?: string }>(), { all: "tout l'historique" });
 
 const rows = computed(() => [...props.trends].sort((a, b) => (props.view === "travailler" ? (a.now ?? 0) - (b.now ?? 0) : (b.now ?? 0) - (a.now ?? 0))));
 const level = (rate: number | null): string => (props.view === "reussites" ? "good" : rateLevel(rate));
@@ -16,7 +17,7 @@ const level = (rate: number | null): string => (props.view === "reussites" ? "go
   <figure class="chart">
     <figcaption class="chart-title">
       Évolution par matière
-      <span class="muted small">{{ days === null ? "(tout l'historique)" : "(les " + days + " derniers jours, comparés aux " + days + " d'avant sur les mêmes chapitres)" }}</span>
+      <span class="muted small">{{ days === null ? "(" + all + ")" : "(les " + days + " derniers jours, comparés aux " + days + " d'avant sur les mêmes chapitres)" }}</span>
     </figcaption>
     <p v-if="!rows.length" class="muted small">Pas encore de réussite mesurée sur cette période.</p>
     <ul v-else class="trends">

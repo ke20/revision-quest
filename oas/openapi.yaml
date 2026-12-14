@@ -107,6 +107,12 @@ paths:
     $ref: paths/classrooms.yaml#/member
   /classrooms/{classroomId}/progress:
     $ref: paths/classrooms.yaml#/progress
+  /classrooms/{classroomId}/children/{childId}/progress:
+    $ref: paths/classrooms.yaml#/memberProgress
+  /classrooms/{classroomId}/children/{childId}/chapter-stats:
+    $ref: paths/classrooms.yaml#/memberChapterStats
+  /classrooms/{classroomId}/children/{childId}/mistakes:
+    $ref: paths/classrooms.yaml#/memberMistakes
   /devices/pairings:
     $ref: paths/devices.yaml#/pairings
   /devices/me:

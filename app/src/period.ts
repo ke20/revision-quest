@@ -16,9 +16,9 @@ export function periodQuery(days: Period): string {
   return days === null ? "tout" : String(days);
 }
 
-/** « sur les 7 derniers jours », « depuis le début ». */
-export function periodText(days: Period): string {
-  return days === null ? "depuis le début" : "sur les " + days + " derniers jours";
+/** « sur les 7 derniers jours », « depuis le début » (ou `all` : « depuis le rattachement » pour l'enseignant). */
+export function periodText(days: Period, all = "depuis le début"): string {
+  return days === null ? all : "sur les " + days + " derniers jours";
 }
 
 export function usePeriod(): WritableComputedRef<Period> {

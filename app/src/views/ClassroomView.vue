@@ -1,14 +1,20 @@
 <script setup lang="ts">
-// Une classe, pour son enseignant : son nom, son code pour les parents, ses élèves (rattachés par leurs parents), et
-// la suppression de la classe en fin d'année.
-import { onMounted, ref, shallowRef } from "vue";
+// Une classe, pour son enseignant : son nom, son code pour les parents, ses élèves (rattachés par leurs parents) avec
+// leur suivi, les chapitres de la classe (réussite, exercices les plus ratés), et la suppression de la classe en fin
+// d'année. Le suivi : les matières de la classe, depuis le rattachement de chaque élève, sur la période choisie.
+import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { useRouter } from "vue-router";
 import { api, apiError, call, errorMessage, type Classroom, type ClassroomDetail, type Schemas } from "../api/client";
-import { MAX_CLASSROOM_CHILDREN, subjectsText } from "../classrooms";
+import { exerciseOf, loadCatalog, loadPack, type Catalog, type Pack } from "../catalog";
+import { classChapters, lastPlayedText, pupilRows, type ClassroomProgress, type PupilRow } from "../classroom-progress";
+import { MAX_CLASSROOM_CHILDREN, subjectsPhrase, subjectsText } from "../classrooms";
 import { groups } from "../codes";
+import PeriodPicker from "../components/PeriodPicker.vue";
 import { LEVEL_LABELS } from "../levels";
-import { longDate } from "../progress";
+import { periodQuery, periodText, usePeriod } from "../period";
+import { duration, longDate, todayInParis } from "../progress";
 import { sessionExpired } from "../session-expired";
+import { percent, rateLevel } from "../skills";
 import { useClassrooms } from "../stores/classrooms";
 
 const props = defineProps<{ id: string }>();
@@ -24,13 +30,57 @@ const nameError = ref("");
 const actionError = ref("");
 const done = ref("");
 const busy = ref(false);
+const SINCE = "depuis le rattachement";
+const today = todayInParis();
+/** La période du suivi (?jours=) ; le suivi de la période (null pendant un chargement ou après une erreur). */
+const period = usePeriod();
+const progress = shallowRef<ClassroomProgress | null>(null);
+const progressError = ref("");
+const catalog = shallowRef<Catalog>({ packs: [] });
+/** Les packs déjà lus (énoncés des exercices les plus ratés), par chemin. */
+const packs = ref<Record<string, Pack | null>>({});
+
+/** Les chiffres de chaque élève sur la période, par id. */
+const rows = computed(() => new Map((progress.value ? pupilRows(progress.value) : []).map((r): [string, PupilRow] => [r.childId, r])));
+const chapters = computed(() => (progress.value ? classChapters(progress.value, catalog.value) : []));
 
 onMounted(async () => {
+  void loadCatalog().then((c) => { catalog.value = c; });
   const { data, response, error: raw } = await call(api.GET("/classrooms/{classroomId}", { params: { path: { classroomId: props.id } } }));
   const e = apiError(response, raw);
   if (e) { if (!sessionExpired(e)) error.value = e.status === 404 ? "Cette classe n'existe pas, ou vous n'en êtes pas l'enseignant." : errorMessage(e); return; }
   classroom.value = data ?? null;
 });
+
+watch(period, async (days, _, onCleanup) => {
+  // la période a changé pendant le chargement : cette réponse-ci est ignorée
+  let stale = false;
+  onCleanup(() => { stale = true; });
+  progress.value = null;
+  progressError.value = "";
+  const query = days === null ? {} : { days };
+  const { data, response, error: raw } = await call(api.GET("/classrooms/{classroomId}/progress", { params: { path: { classroomId: props.id }, query } }));
+  if (stale) return;
+  const e = apiError(response, raw);
+  if (e) {
+    // une classe inconnue : la page le dit déjà (GET /classrooms/{id})
+    if (!sessionExpired(e) && e.status !== 404) progressError.value = "Le suivi de la classe n'a pas pu être chargé. " + errorMessage(e);
+    return;
+  }
+  progress.value = data ?? null;
+  for (const c of data?.chapters ?? []) readPack(c.pack);
+}, { immediate: true });
+
+function readPack(path: string): void {
+  if (path in packs.value) return;
+  packs.value[path] = null;
+  void loadPack(path).then((pack) => { packs.value = { ...packs.value, [path]: pack }; });
+}
+
+/** L'énoncé d'un exercice raté, lu dans son pack. */
+const prompt = (pack: string, exercise: string): string => exerciseOf(packs.value[pack] ?? null, exercise)?.prompt ?? "Exercice introuvable (chapitre modifié ou cours personnel).";
+/** « 1 élève », « 3 élèves ». */
+const plural = (n: number, word: string): string => n + " " + word + (n > 1 ? "s" : "");
 
 /** Une réponse de l'API sur la classe : la page et la liste des classes la prennent. */
 function update(c: Classroom, members: Schemas["ClassroomMember"][]): void {
@@ -158,13 +208,32 @@ async function remove(): Promise<void> {
       <p v-else><button type="button" class="btn ghost small" @click="start('code')">Changer le code</button></p>
     </section>
 
+    <div class="period-bar">
+      <PeriodPicker v-model="period" all-label="Depuis le rattachement" />
+    </div>
+    <p class="muted small">
+      Vous voyez la progression de vos élèves {{ subjectsPhrase(classroom.subjects) }}, depuis que leurs parents les ont
+      rattachés à la classe, {{ periodText(period, SINCE) }}.
+    </p>
+    <p v-if="progressError" class="note warn" role="alert">{{ progressError }}</p>
+
     <section class="card">
       <h2>Élèves ({{ classroom.children.length }} / {{ MAX_CLASSROOM_CHILDREN }})</h2>
       <p v-if="!classroom.children.length" class="muted">Aucun élève pour l'instant : donnez le code aux parents.</p>
-      <ul v-else class="guardians">
+      <ul v-else class="guardians pupils">
         <li v-for="m in classroom.children" :key="m.childId">
           <div class="device-main">
-            <b>{{ m.displayName }}</b> <span class="tag">{{ LEVEL_LABELS[m.level] }}</span>
+            <RouterLink :to="{ name: 'pupil', params: { id: classroom.id, childId: m.childId }, query: { jours: periodQuery(period) } }"><b>{{ m.displayName }}</b></RouterLink>
+            <span class="tag">{{ LEVEL_LABELS[m.level] }}</span>
+            <span v-if="rows.get(m.childId)" class="pupil-figures small">
+              <template v-if="rows.get(m.childId)?.lastPlayedOn === null">Pas encore joué</template>
+              <template v-else>
+                Dernier jeu : {{ lastPlayedText(rows.get(m.childId)?.lastPlayedOn ?? null, today) }} ·
+                {{ duration(rows.get(m.childId)?.seconds ?? 0) }} de jeu ·
+                <b :class="'rate ' + rateLevel(rows.get(m.childId)?.rate ?? null)">{{ percent(rows.get(m.childId)?.rate ?? null) }}</b> de réussite
+                <span v-if="rows.get(m.childId)?.toReinforce" class="tag warn">{{ plural(rows.get(m.childId)?.toReinforce ?? 0, "chapitre") }} à renforcer</span>
+              </template>
+            </span>
             <span class="muted small">Rattaché par ses parents le {{ longDate(m.joinedAt) }}</span>
           </div>
           <p v-if="typeof confirming === 'object' && confirming?.child === m.childId" class="confirm">
@@ -175,6 +244,35 @@ async function remove(): Promise<void> {
           <p v-else class="row-actions"><button type="button" class="btn ghost small" @click="start({ child: m.childId })">Retirer de la classe</button></p>
         </li>
       </ul>
+    </section>
+
+    <section v-if="classroom.children.length" class="card">
+      <h2>Chapitres de la classe</h2>
+      <p class="muted small">Les chapitres joués {{ periodText(period, SINCE) }}, les plus difficiles d'abord : la réussite compte toutes les réponses des élèves ensemble.</p>
+      <p v-if="!progress && !progressError" class="muted">Chargement…</p>
+      <p v-else-if="progress && !chapters.length" class="muted">Aucun chapitre joué {{ periodText(period, SINCE) }}.</p>
+      <details v-for="c in chapters" :key="c.pack" class="chapter-skill class-chapter">
+        <summary>
+          <span class="chapter-icon" aria-hidden="true">{{ c.chapter.icon }}</span>
+          <span class="chapter-main">
+            <b>{{ c.chapter.title }}</b>
+            <small>{{ plural(c.children, "élève") }} · {{ plural(c.mistakes, "erreur") }} · {{ duration(c.seconds) }} de jeu</small>
+          </span>
+          <span class="figures"><b :class="'rate ' + rateLevel(c.rate)">{{ percent(c.rate) }}</b><small>de réussite</small></span>
+        </summary>
+        <div class="chapter-body">
+          <template v-if="c.missed.length">
+            <p class="small"><b>Les plus ratés par la classe :</b></p>
+            <ul class="mistakes">
+              <li v-for="m in c.missed" :key="m.exercise">
+                <p class="question">{{ prompt(c.pack, m.exercise) }}</p>
+                <p class="muted small">Raté par {{ plural(m.children, "élève") }} ({{ plural(m.mistakes, "erreur") }})</p>
+              </li>
+            </ul>
+          </template>
+          <p v-else class="muted small">Aucune erreur {{ periodText(period, SINCE) }}.</p>
+        </div>
+      </details>
     </section>
 
     <section class="card">

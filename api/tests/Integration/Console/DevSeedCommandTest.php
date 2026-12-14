@@ -49,6 +49,18 @@ final class DevSeedCommandTest extends IntegrationTestCase
         ), 1, 0);
         ksort($memberships);
         self::assertSame(['4e A — anglais' => 'Maëlle D.', 'CM2 B' => 'Léo B.'], $memberships);
+        // d'autres familles remplissent les classes ; rattachés avant leurs événements, sauf Adam (il y a 10 jours)
+        self::assertEqualsCanonicalizing(
+            [['CM2 B', 7], ['4e A — anglais', 4]],
+            array_map(static fn (Classroom $classroom): array => [$classroom->name()->value, $classroom->childCount()], $classrooms),
+        );
+        $joined = [];
+        foreach ($classrooms as $classroom) {
+            foreach ($classroom->children() as $member) {
+                $joined[$member->displayName()->value] = (int) round((new \DateTimeImmutable()->getTimestamp() - $member->joinedAt()->getTimestamp()) / 86400);
+            }
+        }
+        self::assertSame([35, 10], [$joined['Léo B.'], $joined['Adam T.']]);
 
         // un seul appareil par enfant : ceux du premier lancement sont partis avec les comptes
         self::assertCount(1, $this->service(DeviceRepository::class)->findByChild($leo->id()));
@@ -64,6 +76,7 @@ final class DevSeedCommandTest extends IntegrationTestCase
             self::assertStringContainsString('/api/auth/check?user='.$email, $output);
         }
         self::assertStringContainsString('4826', $output);
+        self::assertStringContainsString('nadia@example.org', $output);
     }
 
     public function testLinksOnlyCreatesNothing(): void

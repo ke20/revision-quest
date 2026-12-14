@@ -35,7 +35,9 @@ mise run logs          # journaux ; mise run down pour arrêter (la base est gar
 - `mise run dev` (serveur Node, sans API) reste disponible pour le jeu seul.
 - Comptes d'exemple : `mise run api:seed` (re)crée un enseignant (`enseignante@example.org`, deux classes), un parent
   (`maman@example.org`, deux enfants avec code, appareil et un mois de progression) et un deuxième parent
-  (`papa@example.org`), puis affiche les codes et un lien de connexion par compte (10 min, une seule fois) ;
+  (`papa@example.org`), plus d'autres familles (`nadia@`, `omar@`, `ines@example.org`) dont les enfants remplissent
+  les classes (rattachés avant leurs parties, sauf un depuis 10 jours ; un qui n'a pas encore joué), puis affiche les
+  codes et un lien de connexion par compte principal (10 min, une seule fois) ;
   `mise run api:seed -- --links` donne seulement de nouveaux liens. Jamais en production.
 
 ## Architecture

@@ -19,6 +19,15 @@ final readonly class PlayPeriod
         return $now->setTimezone(new \DateTimeZone(self::TIME_ZONE))->setTime(0, 0)->modify(\sprintf('-%d days', $days - 1));
     }
 
+    /**
+     * Le début de la période vue par l'enseignant d'une classe : jamais avant le rattachement de l'élève ($joinedAt).
+     * Sans période ($days null) : depuis le rattachement.
+     */
+    public static function sinceJoining(?int $days, \DateTimeImmutable $now, \DateTimeImmutable $joinedAt): \DateTimeImmutable
+    {
+        return null === $days ? $joinedAt : max(self::since($days, $now), $joinedAt);
+    }
+
     /** Le début des $days jours d'avant la période qui commence à $since (pour la tendance). */
     public static function before(int $days, \DateTimeImmutable $since): \DateTimeImmutable
     {

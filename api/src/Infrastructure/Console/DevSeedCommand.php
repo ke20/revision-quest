@@ -47,6 +47,7 @@ use App\Infrastructure\Http\ContractSchema;
 use App\Infrastructure\Security\AdultUserProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\Clock;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
@@ -58,8 +59,9 @@ use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 /**
  * Des comptes d'exemple connus, pour essayer l'espace adulte à la main (jamais en production) : un enseignant et ses
  * deux classes, un parent et ses deux enfants (code, appareil, sauvegarde, sessions et erreurs des 30 derniers jours),
- * un deuxième parent. Tout passe par les vrais cas d'usage. Rejouable : les comptes d'exemple sont supprimés puis
- * recréés. La progression vient de dev-seed.json, tiré une fois des vrais packs (chapitres, mondes, UUID d'exercices).
+ * un deuxième parent, et d'autres familles dont les enfants remplissent les classes. Tout passe par les vrais cas
+ * d'usage. Rejouable : les comptes d'exemple sont supprimés puis recréés. La progression vient de dev-seed.json, tiré
+ * une fois des vrais packs (chapitres, mondes, UUID d'exercices) ; les autres élèves en sont des variantes.
  *
  * @phpstan-type EventData array{daysAgo: int, minute: int, type: string, pack: string, exercise?: string, given?: string, world?: string, seconds?: int, answered?: int, correct?: int}
  * @phpstan-type WorldData array{id: string, stars: int, accuracy: float, completed: bool}
@@ -73,13 +75,36 @@ final readonly class DevSeedCommand
     public const string TEACHER = 'enseignante@example.org';
     public const string PARENT = 'maman@example.org';
     public const string SECOND_PARENT = 'papa@example.org';
+    /** Les parents des autres élèves des classes (initiales différentes : leurs adresses masquées se distinguent). */
+    public const array OTHER_PARENTS = ['nadia@example.org', 'omar@example.org', 'ines@example.org'];
     /** Dans l'ordre de suppression : les parents d'abord (leurs enfants partent), puis l'enseignant (classes vides, aucun e-mail). */
-    public const array ACCOUNTS = [self::PARENT, self::SECOND_PARENT, self::TEACHER];
+    public const array ACCOUNTS = [self::PARENT, self::SECOND_PARENT, ...self::OTHER_PARENTS, self::TEACHER];
 
     /** Les classes de l'enseignant : nom => matières (null : toutes). */
     private const array CLASSROOMS = ['CM2 B' => null, '4e A — anglais' => [Subject::Anglais]];
     /** L'enfant => [classe, nom vu par l'enseignant]. */
     private const array MEMBERSHIPS = ['leo' => ['CM2 B', 'Léo B.'], 'maelle' => ['4e A — anglais', 'Maëlle D.']];
+    /** Rattachés il y a 35 jours : avant tous leurs événements, que l'enseignant voit donc tous. */
+    private const int JOINED_DAYS_AGO = 35;
+
+    /**
+     * Les autres élèves : pseudo => [parent, modèle (enfant de dev-seed.json), classe, nom vu par l'enseignant, il y a
+     * combien de jours rattaché, réussite (1 : comme le modèle), une erreur du modèle gardée sur combien, code, avatar].
+     * Adam est rattaché depuis 10 jours seulement (ses parties d'avant n'apparaissent pas à l'enseignant).
+     */
+    private const array PUPILS = [
+        'Jade' => ['nadia@example.org', 'leo', 'CM2 B', 'Jade L.', 35, 1.15, 3, '7391', '🐼'],
+        'Hugo' => ['nadia@example.org', 'leo', 'CM2 B', 'Hugo M.', 35, 0.6, 1, '5064', '🐯'],
+        'Lina' => ['omar@example.org', 'leo', 'CM2 B', 'Lina R.', 35, 0.9, 2, '8253', '🦄'],
+        'Adam' => ['omar@example.org', 'leo', 'CM2 B', 'Adam T.', 10, 0.85, 2, '6417', '🐸'],
+        'Chloé' => ['ines@example.org', 'leo', 'CM2 B', 'Chloé P.', 35, 1.1, 4, '9372', '🐙'],
+        'Nathan' => ['ines@example.org', 'leo', 'CM2 B', 'Nathan G.', 35, 1.0, 1, '3958', '🦖'],
+        'Sami' => ['nadia@example.org', 'maelle', '4e A — anglais', 'Sami K.', 35, 0.65, 1, 'chat73', '🐨'],
+        'Emma' => ['omar@example.org', 'maelle', '4e A — anglais', 'Emma V.', 35, 1.1, 3, 'velo58', '🐱'],
+        'Yanis' => ['ines@example.org', 'maelle', '4e A — anglais', 'Yanis D.', 35, 0.9, 2, 'pomme24', '🐶'],
+    ];
+    /** Pas encore joué : ni appareil, ni sauvegarde, ni événement. */
+    private const array NOT_PLAYED_YET = ['Nathan'];
 
     public function __construct(
         private CommandBus $commandBus,
@@ -112,7 +137,7 @@ final readonly class DevSeedCommand
 
         $io->title('Comptes d\'exemple');
         $io->table(['Enfant', 'Niveau', 'Code de l\'enfant', 'Parents', 'Classe (nom vu par l\'enseignant)'], array_map(
-            static fn (array $child): array => [$child['pseudo'], $child['level'], $child['pin'], self::PARENT.($child['secondParent'] ? ', '.self::SECOND_PARENT : ''), $child['classroom']],
+            static fn (array $child): array => [$child['pseudo'], $child['level'], $child['pin'], $child['parents'], $child['classroom']],
             $seed['children'],
         ));
         $io->table(['Classe de '.self::TEACHER, 'Code pour les parents'], array_map(
@@ -180,13 +205,16 @@ final readonly class DevSeedCommand
     }
 
     /**
-     * @return array{children: list<array{pseudo: string, level: string, pin: string, secondParent: bool, classroom: string}>, classrooms: array<string, string>}
+     * @return array{children: list<array{pseudo: string, level: string, pin: string, parents: string, classroom: string}>, classrooms: array<string, string>}
      */
     private function seed(): array
     {
         $teacher = $this->account(self::TEACHER, Role::Teacher);
-        $parent = $this->account(self::PARENT, Role::Parent);
+        $parents = [self::PARENT => $this->account(self::PARENT, Role::Parent)];
         $secondParent = $this->account(self::SECOND_PARENT, Role::Parent);
+        foreach (self::OTHER_PARENTS as $email) {
+            $parents[$email] = $this->account($email, Role::Parent);
+        }
 
         foreach (self::CLASSROOMS as $name => $subjects) {
             $this->commandBus->dispatch(new CreateClassroomInput($teacher, ClassroomName::fromString($name), $subjects));
@@ -197,32 +225,121 @@ final readonly class DevSeedCommand
         }
 
         $children = [];
+        $templates = [];
         foreach ($this->data()['children'] as $data) {
-            $childId = $this->commandBus->dispatch(new CreateChildInput(
-                $parent,
-                Pseudo::fromString($data['pseudo']),
-                Level::fromString($data['level']),
-                Avatar::fromString($data['avatar']),
-            ))->childId;
-            $this->commandBus->dispatch(new SetChildPinInput($parent, $childId, $data['pin']));
+            $templates[$data['key']] = $data;
             $isLeo = 'leo' === $data['key'];
-            if ($isLeo) {
-                $invitationId = $this->commandBus->dispatch(new InviteGuardianInput($parent, $childId, Email::fromString(self::SECOND_PARENT)))->invitationId;
-                $this->commandBus->dispatch(new AcceptInvitationInput($secondParent, $invitationId));
-            }
             [$classroom, $displayName] = self::MEMBERSHIPS[$data['key']];
-            $this->commandBus->dispatch(new JoinClassroomInput($parent, $childId, JoinCode::fromString($codes[$classroom]), DisplayName::fromString($displayName)));
-            $this->play($parent, $childId, $data);
+            $this->child($parents[self::PARENT], $data, $codes[$classroom], $displayName, self::JOINED_DAYS_AGO, $isLeo ? $secondParent : null);
             $children[] = [
                 'pseudo' => $data['pseudo'],
                 'level' => $data['level'],
                 'pin' => $data['pin'],
-                'secondParent' => $isLeo,
+                'parents' => self::PARENT.($isLeo ? ', '.self::SECOND_PARENT : ''),
+                'classroom' => $classroom.' ('.$displayName.')',
+            ];
+        }
+        foreach (self::PUPILS as $pseudo => [$parent, $template, $classroom, $displayName, $joinedDaysAgo, $skill, $keepEvery, $pin, $avatar]) {
+            $data = [
+                ...$this->vary($templates[$template], $skill, $keepEvery, \strlen($pseudo)),
+                'key' => $pseudo,
+                'email' => $parent,
+                'pseudo' => $pseudo,
+                'avatar' => $avatar,
+                'pin' => $pin,
+                'device' => 'Tablette de '.$pseudo,
+            ];
+            if (\in_array($pseudo, self::NOT_PLAYED_YET, true)) {
+                $data['packs'] = [];
+                $data['events'] = [];
+            }
+            $this->child($parents[$parent], $data, $codes[$classroom], $displayName, $joinedDaysAgo);
+            $children[] = [
+                'pseudo' => $pseudo,
+                'level' => $data['level'],
+                'pin' => $pin,
+                'parents' => $parent,
                 'classroom' => $classroom.' ('.$displayName.')',
             ];
         }
 
         return ['children' => $children, 'classrooms' => $codes];
+    }
+
+    /**
+     * Crée l'enfant, choisit son code, l'invite au besoin chez un deuxième parent, le rattache à sa classe il y a
+     * $joinedDaysAgo jours, puis le fait jouer s'il a des événements.
+     *
+     * @param ChildData $data
+     */
+    private function child(AdultId $parent, array $data, string $code, string $displayName, int $joinedDaysAgo, ?AdultId $secondParent = null): void
+    {
+        $childId = $this->commandBus->dispatch(new CreateChildInput(
+            $parent,
+            Pseudo::fromString($data['pseudo']),
+            Level::fromString($data['level']),
+            Avatar::fromString($data['avatar']),
+        ))->childId;
+        $this->commandBus->dispatch(new SetChildPinInput($parent, $childId, $data['pin']));
+        if ($secondParent instanceof AdultId) {
+            $invitationId = $this->commandBus->dispatch(new InviteGuardianInput($parent, $childId, Email::fromString(self::SECOND_PARENT)))->invitationId;
+            $this->commandBus->dispatch(new AcceptInvitationInput($secondParent, $invitationId));
+        }
+        $this->asOf(
+            Clock::get()->now()->modify(\sprintf('-%d days', $joinedDaysAgo)),
+            fn (): mixed => $this->commandBus->dispatch(new JoinClassroomInput($parent, $childId, JoinCode::fromString($code), DisplayName::fromString($displayName))),
+        );
+        if ([] !== $data['events']) {
+            $this->play($parent, $childId, $data);
+        }
+    }
+
+    /**
+     * Lance $action comme si l'on était à $moment (la date de rattachement vient de l'horloge), puis remet l'horloge.
+     */
+    private function asOf(\DateTimeImmutable $moment, callable $action): void
+    {
+        $clock = Clock::get();
+        Clock::set(new MockClock($moment));
+        try {
+            $action();
+        } finally {
+            Clock::set($clock);
+        }
+    }
+
+    /**
+     * Une variante d'un enfant modèle : réussite multipliée par $skill (exercices justes, étoiles, précision), une
+     * erreur gardée sur $keepEvery, jours décalés de $shift (au plus 30 jours en arrière).
+     *
+     * @param ChildData $model
+     *
+     * @return ChildData
+     */
+    private function vary(array $model, float $skill, int $keepEvery, int $shift): array
+    {
+        $events = [];
+        $mistakes = 0;
+        foreach ($model['events'] as $event) {
+            if ('mistake' === $event['type'] && 0 !== $mistakes++ % $keepEvery) {
+                continue;
+            }
+            if ('session' === $event['type'] && isset($event['answered'], $event['correct'])) {
+                $event['correct'] = min($event['answered'], (int) round($event['correct'] * $skill));
+            }
+            $event['daysAgo'] = min(30, $event['daysAgo'] + $shift % 3);
+            $events[] = $event;
+        }
+        $packs = array_map(static fn (array $pack): array => [
+            'path' => $pack['path'],
+            'worlds' => array_map(static function (array $world) use ($skill): array {
+                $stars = max(0, min(5, (int) round($world['stars'] * $skill)));
+
+                return ['id' => $world['id'], 'stars' => $stars, 'accuracy' => round(min(1.0, $world['accuracy'] * $skill), 4), 'completed' => $stars > 0];
+            }, $pack['worlds']),
+        ], $model['packs']);
+
+        return [...$model, 'events' => $events, 'packs' => $packs];
     }
 
     private function account(string $email, Role $role): AdultId

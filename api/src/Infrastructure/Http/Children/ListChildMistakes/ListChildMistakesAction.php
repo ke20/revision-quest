@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Children\ListChildMistakes;
 use App\Application\Bus\QueryBus;
 use App\Application\Query\Progress\GetChildMistakes\GetChildMistakesInput;
 use App\Domain\Family\ChildId;
+use App\Infrastructure\Http\Children\MistakesQuery;
 use App\Infrastructure\Http\Events\EventJson;
 use App\Infrastructure\Security\AdultUser;
 use Symfony\Component\HttpFoundation\JsonResponse;

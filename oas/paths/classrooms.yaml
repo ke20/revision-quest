@@ -264,6 +264,33 @@ progress:
     tags: [classrooms]
     operationId: getClassroomProgress
     summary: Le suivi de la classe (enseignant, lecture seule)
+    description: Élèves et chapitres, dans les matières de la classe, depuis le rattachement de chaque élève.
+    security:
+      - adultSession: []
+    parameters:
+      - $ref: parameters.yaml#/days
+    responses:
+      '200':
+        description: Le suivi.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/progress.yaml#/ClassroomProgress
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+memberProgress:
+  parameters:
+    - $ref: parameters.yaml#/classroomId
+    - $ref: parameters.yaml#/childId
+  get:
+    tags: [classrooms]
+    operationId: getClassroomChildProgress
+    summary: Le suivi d'un élève de la classe (enseignant, lecture seule)
+    description: Un enfant qui n'est pas dans cette classe répond 404.
     security:
       - adultSession: []
     responses:
@@ -272,7 +299,76 @@ progress:
         content:
           application/json:
             schema:
-              $ref: ../schemas/progress.yaml#/ClassroomProgress
+              $ref: ../schemas/progress.yaml#/ClassroomChildProgress
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+memberChapterStats:
+  parameters:
+    - $ref: parameters.yaml#/classroomId
+    - $ref: parameters.yaml#/childId
+  get:
+    tags: [classrooms]
+    operationId: getClassroomChildChapterStats
+    summary: Erreurs, réussite et temps de jeu d'un élève par chapitre, sur une période (enseignant)
+    description: |
+      Comme `getChildChapterStats`, dans les matières de la classe et depuis le rattachement : la période ne remonte
+      jamais avant (absente = depuis le rattachement), et `previous` est null quand les jours d'avant la période
+      commencent avant le rattachement.
+    security:
+      - adultSession: []
+    parameters:
+      - $ref: parameters.yaml#/days
+    responses:
+      '200':
+        description: Les chapitres de la période.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/progress.yaml#/ChapterStats
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+memberMistakes:
+  parameters:
+    - $ref: parameters.yaml#/classroomId
+    - $ref: parameters.yaml#/childId
+  get:
+    tags: [classrooms]
+    operationId: listClassroomChildMistakes
+    summary: Les erreurs d'un élève dans un chapitre, sur une période (enseignant)
+    description: |
+      Comme `listChildMistakes`, depuis le rattachement seulement (absente, la période commence au rattachement). Un
+      chapitre hors des matières de la classe ne rend aucune erreur.
+    security:
+      - adultSession: []
+    parameters:
+      - name: pack
+        in: query
+        required: true
+        description: Le chapitre.
+        schema:
+          $ref: ../schemas/common.yaml#/PackPath
+      - $ref: parameters.yaml#/days
+      - name: before
+        in: query
+        required: false
+        description: "La suite : la date de la dernière erreur reçue (comme pour `listChildMistakes`)."
+        schema:
+          $ref: ../schemas/common.yaml#/DateTime
+    responses:
+      '200':
+        description: Les erreurs.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/progress.yaml#/MistakePage
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':

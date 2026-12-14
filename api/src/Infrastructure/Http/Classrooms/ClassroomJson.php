@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Http\Classrooms;
 
+use App\Application\Query\Classroom\ClassroomMemberOutput;
 use App\Application\Query\Classroom\ClassroomOutput;
 use App\Application\Query\Classroom\GetClassroom\ClassroomDetailOutput;
-use App\Application\Query\Classroom\GetClassroom\ClassroomMemberOutput;
 use App\Application\Query\Classroom\PreviewClassroom\ClassroomPreviewOutput;
 use App\Application\Query\Family\ChildClassroomOutput;
 use App\Infrastructure\Http\JsonDate;
@@ -38,12 +38,20 @@ final class ClassroomJson
     {
         return [
             ...self::of($detail->classroom),
-            'children' => array_map(static fn (ClassroomMemberOutput $member): array => [
-                'childId' => $member->childId,
-                'displayName' => $member->displayName,
-                'level' => $member->level,
-                'joinedAt' => JsonDate::format($member->joinedAt),
-            ], $detail->children),
+            'children' => array_map(self::member(...), $detail->children),
+        ];
+    }
+
+    /**
+     * @return array{childId: string, displayName: string, level: string, joinedAt: string}
+     */
+    public static function member(ClassroomMemberOutput $member): array
+    {
+        return [
+            'childId' => $member->childId,
+            'displayName' => $member->displayName,
+            'level' => $member->level,
+            'joinedAt' => JsonDate::format($member->joinedAt),
         ];
     }
 

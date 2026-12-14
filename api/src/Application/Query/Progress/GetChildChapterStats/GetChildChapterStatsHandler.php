@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Query\Progress\GetChildChapterStats;
 
 use App\Application\Bus\QueryHandler;
+use App\Application\Query\Progress\ChapterStatOutput;
 use App\Domain\Family\ChildRepository;
 use App\Domain\Progress\ChildEventRepository;
 use App\Domain\Progress\PackStats;

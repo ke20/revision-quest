@@ -21,7 +21,7 @@ test("a teacher creates a class with its subjects, sees its code, renames it and
 
   await expect(page).toHaveURL(/\/suivi\/classes\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: "CM2 B" })).toBeVisible();
-  await expect(page.getByText("Anglais et Maths")).toBeVisible();
+  await expect(page.getByText("Anglais et Maths", { exact: true })).toBeVisible();
   await expect(page.locator(".pairing-code")).toHaveText("K7P-2QX");
   await expect(page.getByText("Aucun élève pour l'instant : donnez le code aux parents.")).toBeVisible();
   // les matières dans l'ordre du jeu, quel que soit l'ordre des clics
@@ -53,7 +53,7 @@ test("a class for all subjects; at 30 classes, creating one is no longer offered
   await expect(page.getByLabel("Anglais")).toHaveCount(0);
   await page.getByRole("button", { name: "Créer la classe" }).click();
   await expect(page.getByRole("heading", { name: "CE1 A" })).toBeVisible();
-  await expect(page.getByText("Toutes les matières")).toBeVisible();
+  await expect(page.getByText("Toutes les matières", { exact: true })).toBeVisible();
   expect(api.requests.find((r) => r.method === "POST" && r.path === "/classrooms")?.body).toEqual({ name: "CE1 A", subjects: null });
 
   api.classrooms = Array.from({ length: 30 }, (_, i) => ({ id: crypto.randomUUID(), name: "Classe " + (i + 1), subjects: null, joinCode: "K7P2QX", createdAt: "2026-12-14T10:00:00Z", childCount: 0, children: [] }));

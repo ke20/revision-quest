@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Query\Progress\GetChildChapterStats;
 
 use App\Application\Bus\Output;
+use App\Application\Query\Progress\ChapterStatOutput;
 
 final readonly class GetChildChapterStatsOutput implements Output
 {
