@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Doctrine\Repository;
 
+use App\Domain\Account\AdultId;
 use App\Domain\Family\ChildId;
 use App\Domain\Family\Invitation;
 use App\Domain\Family\InvitationId;
@@ -25,6 +26,11 @@ final readonly class DoctrineInvitationRepository extends DoctrineRepository imp
     public function findForChild(ChildId $childId, Email $email): ?Invitation
     {
         return $this->repository()->findOneBy(['child' => $childId->value, 'email' => $email]);
+    }
+
+    public function findSentForChild(ChildId $childId, AdultId $adultId): array
+    {
+        return $this->repository()->findBy(['child' => $childId->value, 'invitedBy' => $adultId->value]);
     }
 
     public function findPendingForChild(ChildId $childId): array

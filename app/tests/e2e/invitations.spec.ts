@@ -19,7 +19,7 @@ test("a parent invites another parent from the child page; the invitation waits 
 
   await email.fill(" mamie@example.org ");
   await parents.getByRole("button", { name: "Inviter" }).click();
-  await expect(parents.getByRole("status")).toHaveText("Invitation envoyée à m•••@example.org, valable jusqu'au 16 décembre 2026.");
+  await expect(parents.getByRole("status")).toHaveText("Invitation envoyée à m•••@example.org, valable jusqu'au mer. 16 déc., 11:00.");
   await expect(parents.getByRole("alert")).toHaveCount(0);
   await expect(email).toHaveValue("");
   await expect(parents.locator(".guardians li").nth(1)).toContainText("m•••@example.org");
@@ -64,7 +64,7 @@ test("invitations received: one accepted (the child joins the list), one refused
   await expect(received.locator("li")).toHaveCount(2);
   await expect(received.locator("li").first()).toContainText("🐸 Tom");
   await expect(received.locator("li").first()).toContainText("a•••@example.org vous invite à suivre sa progression");
-  await expect(received.locator("li").first()).toContainText("jusqu'au 16 décembre 2026");
+  await expect(received.locator("li").first()).toContainText("jusqu'au mer. 16 déc., 11:00");
   expect(await page.evaluate(noOverflow)).toBe(true);
 
   await received.locator("li").first().getByRole("button", { name: "Accepter" }).click();

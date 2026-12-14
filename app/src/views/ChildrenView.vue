@@ -3,9 +3,9 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { api, apiError, call, errorMessage, type Schemas } from "../api/client";
 import { LEVEL_LABELS } from "../levels";
-import { longDate } from "../progress";
+import { dateTime } from "../progress";
 import { sessionExpired } from "../session-expired";
-import { MAX_CHILDREN, useChildren } from "../stores/children";
+import { MAX_CHILDREN, MAX_GUARDIANS, useChildren } from "../stores/children";
 
 const children = useChildren();
 const error = ref("");
@@ -41,7 +41,7 @@ async function accept(invitation: Schemas["ReceivedInvitation"]): Promise<void> 
   if (!e || sessionExpired(e)) return;
   if (e.status === 404) { invitationError.value = "Cette invitation n'est plus valable."; drop(invitation.id); }
   else if (e.type === "/problems/too-many-children") invitationError.value = "Vous suivez déjà " + MAX_CHILDREN + " enfants : c'est le maximum par compte.";
-  else if (e.type === "/problems/too-many-guardians") invitationError.value = invitation.child.pseudo + " a déjà 4 parents : c'est le maximum.";
+  else if (e.type === "/problems/too-many-guardians") invitationError.value = invitation.child.pseudo + " a déjà " + MAX_GUARDIANS + " parents : c'est le maximum.";
   else invitationError.value = errorMessage(e);
 }
 
@@ -76,7 +76,7 @@ function drop(id: string): void {
         <li v-for="i in invitations" :key="i.id">
           <div class="device-main">
             <b>{{ i.child.avatar }} {{ i.child.pseudo }}</b>
-            <span class="muted small">{{ i.invitedByHint }} vous invite à suivre sa progression, avec les mêmes droits. Valable jusqu'au {{ longDate(i.expiresAt) }}.</span>
+            <span class="muted small">{{ i.invitedByHint }} vous invite à suivre sa progression, avec les mêmes droits. Valable jusqu'au {{ dateTime(i.expiresAt) }}.</span>
           </div>
           <p class="row-actions">
             <button type="button" class="btn small" :disabled="busy" @click="accept(i)">Accepter</button>

@@ -51,8 +51,9 @@ me:
     summary: Supprimer son compte
     description: |
       Supprime le compte et la session. Les enfants qui ont un autre parent rattaché restent ; ceux dont cet adulte
-      était le seul parent sont supprimés avec leur sauvegarde, leurs événements et leurs appareils. Les classes de cet
-      adulte (enseignant) sont supprimées.
+      était le seul parent sont supprimés avec leur sauvegarde, leurs événements et leurs appareils. Sa demande de
+      suppression en cours sur un enfant qui reste tombe : les autres parents en sont prévenus par e-mail. Les
+      invitations qu'il a envoyées sont retirées. Les classes de cet adulte (enseignant) sont supprimées.
     security:
       - adultSession: []
     responses:

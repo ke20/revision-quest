@@ -29,8 +29,9 @@ childInvitations:
     description: |
       Envoie un e-mail à l'adresse invitée : connectée avec cette adresse, la personne trouve l'invitation dans l'espace
       parents (valable 7 jours) et devient parent de l'enfant, avec les mêmes droits. Une adresse déjà invitée reçoit
-      une nouvelle invitation, qui remplace la précédente. Au plus 4 parents par enfant, invitations en attente
-      comprises. Chaque invitation envoie un e-mail : 10 par jour au plus, par adulte.
+      un nouvel e-mail : son invitation est renouvelée pour 7 jours (même `id`). Au plus 4 parents par enfant,
+      invitations en attente comprises. Chaque invitation envoie un e-mail : 10 par jour au plus par adulte, et 3 par
+      jour au plus par adresse invitée.
     security:
       - adultSession: []
     requestBody:

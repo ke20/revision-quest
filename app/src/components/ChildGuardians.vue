@@ -3,12 +3,10 @@
 // invitation. Seul l'adulte connecté avec l'adresse invitée peut l'accepter, depuis « Mes enfants ».
 import { computed, onMounted, ref } from "vue";
 import { api, apiError, call, errorMessage, type Child, type Schemas } from "../api/client";
-import { longDate } from "../progress";
+import { dateTime, longDate } from "../progress";
 import { sessionExpired } from "../session-expired";
+import { MAX_GUARDIANS } from "../stores/children";
 import { useSession } from "../stores/session";
-
-/** Le plafond du serveur (Child::MAX_GUARDIANS), invitations en attente comprises. */
-const MAX_GUARDIANS = 4;
 
 const props = defineProps<{ child: Child }>();
 const session = useSession();
@@ -49,7 +47,7 @@ async function invite(): Promise<void> {
   if (!data) return;
   // une adresse déjà invitée : la même invitation, renouvelée
   invitations.value = [...(invitations.value ?? []).filter((i) => i.id !== data.id), data];
-  sent.value = "Invitation envoyée à " + data.emailHint + ", valable jusqu'au " + longDate(data.expiresAt) + ".";
+  sent.value = "Invitation envoyée à " + data.emailHint + ", valable jusqu'au " + dateTime(data.expiresAt) + ".";
   email.value = "";
 }
 
@@ -81,7 +79,7 @@ async function cancel(id: string): Promise<void> {
       <li v-for="i in invitations ?? []" :key="i.id">
         <div class="device-main">
           <b class="email">{{ i.emailHint }}</b> <span class="tag warn">Invitation en attente</span>
-          <span class="muted small">Valable jusqu'au {{ longDate(i.expiresAt) }}</span>
+          <span class="muted small">Valable jusqu'au {{ dateTime(i.expiresAt) }}</span>
         </div>
         <p class="row-actions"><button type="button" class="btn ghost small" :disabled="busy" @click="cancel(i.id)">Annuler l'invitation</button></p>
       </li>

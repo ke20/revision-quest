@@ -17,7 +17,7 @@ Invitation:
     emailHint:
       description: L'adresse invitée, masquée (première lettre, puis le domaine).
       type: string
-      maxLength: 254
+      maxLength: 257
       examples: [m•••@example.org]
     invitedBy:
       description: L'adulte qui a invité.
@@ -46,7 +46,7 @@ ReceivedInvitation:
     invitedByHint:
       description: L'adresse du parent qui invite, masquée.
       type: string
-      maxLength: 254
+      maxLength: 257
       examples: [p•••@example.org]
     expiresAt:
       $ref: common.yaml#/DateTime

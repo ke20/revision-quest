@@ -150,18 +150,39 @@ final class InvitationsTest extends ApiTestCase
         self::assertSame('/problems/too-many-children', $this->json()['type']);
     }
 
-    public function testInvitationsAreLimited(): void
+    public function testInvitationsAreLimitedPerAdult(): void
     {
         $this->newParent('parent@example.org');
         $child = $this->createChild();
 
+        // chaque demande compte, refusée ou non : 3 invitations, puis l'enfant est au plafond (409)
         for ($i = 0; $i < 10; ++$i) {
-            $this->request('POST', '/api/children/'.$child.'/invitations', ['email' => 'mamie@example.org']);
-            self::assertResponseStatusCodeSame(201);
+            $this->request('POST', '/api/children/'.$child.'/invitations', ['email' => 'invite'.$i.'@example.org']);
+            self::assertResponseStatusCodeSame($i < 3 ? 201 : 409);
         }
         $this->call('POST', '/api/children/'.$child.'/invitations', ['email' => 'mamie@example.org']);
         self::assertResponseStatusCodeSame(429);
         self::assertTrue($this->client->getResponse()->headers->has('Retry-After'));
+    }
+
+    public function testInvitationsToOneAddressAreLimited(): void
+    {
+        $this->newParent('parent@example.org');
+        $child = $this->createChild();
+        for ($i = 0; $i < 2; ++$i) {
+            $this->request('POST', '/api/children/'.$child.'/invitations', ['email' => 'mamie@example.org']);
+            self::assertResponseStatusCodeSame(201);
+        }
+
+        // un autre adulte, la même adresse : la limite est celle de l'adresse
+        $this->newParent('autre@example.org');
+        $other = $this->createChild();
+        $this->request('POST', '/api/children/'.$other.'/invitations', ['email' => 'Mamie@Example.org']);
+        self::assertResponseStatusCodeSame(201);
+        $this->call('POST', '/api/children/'.$other.'/invitations', ['email' => 'mamie@example.org']);
+        self::assertResponseStatusCodeSame(429);
+        $this->call('POST', '/api/children/'.$other.'/invitations', ['email' => 'papi@example.org']);
+        self::assertResponseStatusCodeSame(201);
     }
 
     /**

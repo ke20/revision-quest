@@ -40,13 +40,16 @@ final readonly class InviteGuardianHandler implements CommandHandler
         }
 
         $invitation = $this->invitations->findForChild($child->id(), $input->email);
-        if ($invitation instanceof Invitation) {
-            $invitation->renew($adult);
-        } else {
+        // une invitation échue ne compte plus : la renouveler en ajoute une
+        if (!$invitation instanceof Invitation || $invitation->isExpired()) {
             $pending = \count($this->invitations->findPendingForChild($child->id()));
             if (\count($child->guardians()) + $pending >= Child::MAX_GUARDIANS) {
                 throw TooManyGuardiansException::of($child->id());
             }
+        }
+        if ($invitation instanceof Invitation) {
+            $invitation->renew($adult);
+        } else {
             $invitation = Invitation::send($child, $input->email, $adult);
             $this->invitations->add($invitation);
         }

@@ -112,7 +112,7 @@ child:
     description: |
       Seul parent rattaché : suppression immédiate (204). Sinon, les autres parents sont prévenus par e-mail et peuvent
       s'y opposer pendant 14 jours (202) ; sans opposition, tout est supprimé (profil, sauvegarde, événements, liens)
-      et ils en sont prévenus. Demandes et oppositions envoient des e-mails : 5 par heure au plus, par parent et par
+      et ils en sont prévenus. Demandes et oppositions envoient des e-mails : 5 par jour au plus, par parent et par
       enfant.
     security:
       - adultSession: []
@@ -140,7 +140,7 @@ deletionCancel:
     summary: S'opposer à la suppression demandée par un autre parent
     description: |
       N'importe quel parent, l'auteur de la demande compris ; les autres parents en sont prévenus par e-mail. Sans
-      suppression en attente, rien ne change (204). Même limite que la demande (5 par heure, par parent et par enfant).
+      suppression en attente, rien ne change (204). Même limite que la demande (5 par jour, par parent et par enfant).
     security:
       - adultSession: []
     responses:
@@ -162,7 +162,7 @@ leave:
     description: |
       Un parent ne peut retirer que lui-même, jamais un autre parent. Le dernier parent ne peut pas se retirer (il
       supprime le profil). Sa demande de suppression en cours, s'il en a fait une, tombe avec lui : les autres parents en
-      sont prévenus par e-mail.
+      sont prévenus par e-mail. Les invitations qu'il a envoyées pour cet enfant sont retirées.
     security:
       - adultSession: []
     responses:

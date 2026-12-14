@@ -24,7 +24,8 @@ final readonly class MailerInvitationNotifier implements InvitationNotifier
 
     public function invited(EmailAddress $to, Pseudo $pseudo, string $invitedByHint, \DateTimeImmutable $expiresAt): void
     {
-        $until = $expiresAt->setTimezone(new \DateTimeZone('Europe/Paris'))->format('d/m/Y');
+        $paris = $expiresAt->setTimezone(new \DateTimeZone('Europe/Paris'));
+        $until = $paris->format('d/m/Y').' à '.$paris->format('H').' h '.$paris->format('i');
         $space = $this->space();
 
         $this->send($to, \sprintf('Invitation à suivre « %s » sur Révision Quest', $pseudo->value), <<<TEXT
@@ -34,7 +35,7 @@ final readonly class MailerInvitationNotifier implements InvitationNotifier
             avec les mêmes droits que lui.
 
             Pour accepter, connectez-vous à l'espace parents avec cette adresse e-mail : l'invitation vous y attend
-            jusqu'au {$until}.
+            jusqu'au {$until} (heure de Paris).
 
             {$space}
 

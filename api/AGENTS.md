@@ -93,8 +93,9 @@ sont permises dans le domaine et l'application, plus les attributs et les collec
   (essais comptés, code à usage unique) implémente `ExclusiveInput` ; `ExclusiveInputMiddleware` prend son verrou
   (`lockKey()`, sans secret en clair) avant la transaction.
 - **Parents d'un enfant** : une commande qui change ses parents ou sa suppression le charge par
-  `ChildRepository::lockForGuardian()` (ou `lockByGuardian()` pour tous les enfants d'un adulte) : la ligne est
-  verrouillée (`SELECT … FOR UPDATE`) puis relue, pour qu'un enfant ne reste jamais sans parent.
+  `ChildRepository::lockForGuardian()` (ou `lockByGuardian()` pour tous les enfants d'un adulte, `lock()` quand
+  l'adulte n'est pas encore parent, comme une invitation acceptée) : la ligne est verrouillée (`SELECT … FOR UPDATE`)
+  puis relue, pour qu'un enfant ne reste jamais sans parent ni au-delà de `Child::MAX_GUARDIANS`.
 - **Repository Doctrine** : implémente le port du domaine et étend `Infrastructure/Doctrine/Repository/DoctrineRepository`
   (`@extends DoctrineRepository<Child>`) ; l'entité est nommée dans `entityClass()`. `get…()` lève l'exception « non
   trouvé » du domaine, `find…()` rend null.

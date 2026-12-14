@@ -6,6 +6,9 @@ import { api, apiError, call, type ApiError, type Child, type ChildCreate, type 
 /** Le plafond du serveur (Child::MAX_PER_GUARDIAN, 409 au-delà). */
 export const MAX_CHILDREN = 20;
 
+/** Le plafond du serveur (Child::MAX_GUARDIANS, 409 au-delà), invitations en attente comprises. */
+export const MAX_GUARDIANS = 4;
+
 export const useChildren = defineStore("children", () => {
   const list = ref<Child[]>([]);
   const loaded = ref(false);

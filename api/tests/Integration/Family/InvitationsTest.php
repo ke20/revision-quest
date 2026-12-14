@@ -8,6 +8,7 @@ use App\Application\Command\Family\AcceptInvitation\AcceptInvitationInput;
 use App\Application\Command\Family\CreateChild\CreateChildInput;
 use App\Application\Command\Family\DeleteInvitation\DeleteInvitationInput;
 use App\Application\Command\Family\InviteGuardian\InviteGuardianInput;
+use App\Application\Command\Family\LeaveChild\LeaveChildInput;
 use App\Application\Command\Family\RequestChildDeletion\RequestChildDeletionInput;
 use App\Application\Query\Family\ListChildInvitations\InvitationOutput;
 use App\Application\Query\Family\ListChildInvitations\ListChildInvitationsInput;
@@ -46,7 +47,7 @@ final class InvitationsTest extends IntegrationTestCase
         self::assertEmailAddressContains($email, 'To', 'mamie@example.org');
         self::assertEmailTextBodyContains($email, 'Léo');
         self::assertEmailTextBodyContains($email, 'p•••@example.org');
-        self::assertEmailTextBodyContains($email, '08/12/2026');
+        self::assertEmailTextBodyContains($email, '08/12/2026 à 11 h 00 (heure de Paris)');
         $pending = $this->queryBus()->ask(new ListChildInvitationsInput($parent, $childId))->invitations;
         self::assertSame([[$id->value, 'm•••@example.org', $parent->value]], array_map(static fn (InvitationOutput $invitation): array => [$invitation->id, $invitation->emailHint, $invitation->invitedBy], $pending));
         self::assertEquals(new \DateTimeImmutable('2026-12-08 10:00:00'), $pending[0]->expiresAt);
@@ -93,6 +94,21 @@ final class InvitationsTest extends IntegrationTestCase
 
         $this->expectException(TooManyGuardiansException::class);
         $this->invite($parent, $childId, 'd@example.org');
+    }
+
+    public function testRenewingAnExpiredInvitationCountsAgainstTheCap(): void
+    {
+        self::mockTime('2026-12-01 10:00:00');
+        $parent = $this->adult('parent@example.org');
+        $childId = $this->createChild($parent);
+        $this->invite($parent, $childId, 'mamie@example.org');
+        self::mockTime('2026-12-08 10:00:00');
+        foreach (['a', 'b', 'c'] as $who) {
+            $this->invite($parent, $childId, $who.'@example.org');
+        }
+
+        $this->expectException(TooManyGuardiansException::class);
+        $this->invite($parent, $childId, 'mamie@example.org');
     }
 
     public function testTheInvitedAdultAcceptsAndTheOtherGuardiansAreWarned(): void
@@ -226,6 +242,22 @@ final class InvitationsTest extends IntegrationTestCase
 
         $this->entityManager()->clear();
         self::assertNull($this->entityManager()->find(Invitation::class, $id->value));
+    }
+
+    public function testAGuardianWhoLeavesTakesTheirInvitationsAlong(): void
+    {
+        $parent = $this->adult('parent@example.org');
+        $childId = $this->createChild($parent);
+        $mamie = $this->adult('mamie@example.org');
+        $this->commandBus()->dispatch(new AcceptInvitationInput($mamie, $this->invite($parent, $childId, 'mamie@example.org')));
+        $this->invite($mamie, $childId, 'papi@example.org');
+        $kept = $this->invite($parent, $childId, 'tata@example.org');
+
+        $this->commandBus()->dispatch(new LeaveChildInput($mamie, $childId));
+
+        $this->entityManager()->clear();
+        $pending = $this->queryBus()->ask(new ListChildInvitationsInput($parent, $childId))->invitations;
+        self::assertSame([$kept->value], array_map(static fn (InvitationOutput $invitation): string => $invitation->id, $pending));
     }
 
     private function createChild(AdultId $parent): ChildId

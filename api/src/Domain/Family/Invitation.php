@@ -13,7 +13,7 @@ use Symfony\Component\Clock\Clock;
 /**
  * L'invitation d'un autre parent à suivre un enfant, envoyée par e-mail. Seul l'adulte connecté avec cette adresse
  * l'accepte : la connexion par lien prouve l'adresse, il n'y a pas de jeton. Valable 7 jours, à usage unique ; une
- * nouvelle invitation à la même adresse la remplace. Les invitations échues sont purgées par une tâche planifiée
+ * nouvelle invitation à la même adresse la renouvelle. Les invitations échues sont purgées par une tâche planifiée
  * (étape 9).
  */
 #[ORM\Entity]
