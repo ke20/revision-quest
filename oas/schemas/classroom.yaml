@@ -1,33 +1,118 @@
+# Classes des enseignants (comptes enseignants) ; un parent y rattache son enfant avec le code de la classe et
+# le nom que verra l'enseignant. L'enseignant ne voit que les matières de sa classe, depuis le rattachement.
+JoinCode:
+  type: string
+  description: >-
+    Code de la classe, à donner aux parents : 6 caractères faciles à lire (sans 0 / O, 1 / I), à afficher en deux
+    groupes de 3 (K7P-2QX). Il n'ouvre rien à lui seul : il permet seulement à un parent de rattacher son enfant.
+  pattern: '^[A-HJ-NP-Z2-9]{6}$'
+  examples: [K7P2QX]
+TypedJoinCode:
+  type: string
+  description: Le code de la classe tel que tapé, en majuscules ou en minuscules, avec ou sans tiret ou espace au milieu (k7p-2qx).
+  pattern: '^[A-HJ-NP-Za-hj-np-z2-9]{3}[ -]?[A-HJ-NP-Za-hj-np-z2-9]{3}$'
+ClassroomName:
+  type: string
+  description: Nom de la classe, sans caractère invisible (jamais le nom de l'école).
+  minLength: 1
+  maxLength: 60
+  examples: [5e B — anglais]
+Subjects:
+  description: >-
+    Les matières de la classe, fixées à la création : l'enseignant ne voit que les chapitres de ces matières. `null` :
+    toutes les matières (professeur des écoles).
+  oneOf:
+    - type: array
+      minItems: 1
+      maxItems: 11
+      uniqueItems: true
+      items:
+        $ref: common.yaml#/Subject
+    - type: 'null'
+DisplayName:
+  type: string
+  description: Nom de l'enfant que voit l'enseignant, choisi par le parent, unique dans la classe (sans caractère invisible).
+  minLength: 1
+  maxLength: 30
+  examples: [Léo B.]
 Classroom:
-  description: Une classe d'un enseignant (seulement son nom et le code pour la rejoindre).
+  description: Une classe de l'adulte connecté (son enseignant).
   type: object
-  required: [id, name, joinCode, createdAt, childCount]
+  required: [id, name, subjects, joinCode, createdAt, childCount]
   properties:
     id:
       $ref: common.yaml#/Uuid
     name:
-      type: string
-      minLength: 1
-      maxLength: 60
-      examples: [5e B — anglais]
+      $ref: '#/ClassroomName'
+    subjects:
+      $ref: '#/Subjects'
     joinCode:
-      type: string
-      description: Code donné aux parents pour rattacher leur enfant.
-      pattern: '^[A-HJ-NP-Z2-9]{6}$'
+      $ref: '#/JoinCode'
     createdAt:
       $ref: common.yaml#/DateTime
     childCount:
       type: integer
       minimum: 0
+      maximum: 40
+ClassroomDetail:
+  description: Une classe et ses élèves, pour son enseignant.
+  allOf:
+    - $ref: '#/Classroom'
+    - type: object
+      required: [children]
+      properties:
+        children:
+          description: Les élèves rattachés par leurs parents, par nom.
+          type: array
+          maxItems: 40
+          items:
+            $ref: '#/ClassroomMember'
+ClassroomMember:
+  type: object
+  required: [childId, displayName, level, joinedAt]
+  properties:
+    childId:
+      $ref: common.yaml#/Uuid
+    displayName:
+      $ref: '#/DisplayName'
+    level:
+      $ref: common.yaml#/Level
+    joinedAt:
+      $ref: common.yaml#/DateTime
 ClassroomCreate:
+  type: object
+  additionalProperties: false
+  required: [name, subjects]
+  properties:
+    name:
+      $ref: '#/ClassroomName'
+    subjects:
+      $ref: '#/Subjects'
+ClassroomUpdate:
+  description: Seul le nom se change ; les matières restent celles que les parents ont vues en rattachant leur enfant.
   type: object
   additionalProperties: false
   required: [name]
   properties:
     name:
+      $ref: '#/ClassroomName'
+ClassroomPreview:
+  description: Ce qu'un parent voit d'une classe avant d'y rattacher son enfant.
+  type: object
+  required: [name, subjects, teacherHint, full]
+  properties:
+    name:
+      $ref: '#/ClassroomName'
+    subjects:
+      $ref: '#/Subjects'
+    teacherHint:
+      description: L'adresse de l'enseignant, masquée (première lettre, puis le domaine).
       type: string
-      minLength: 1
-      maxLength: 60
+      maxLength: 257
+      examples: [m•••@example.org]
+    full:
+      description: La classe a déjà 40 élèves.
+      type: boolean
 ClassroomJoin:
   description: Un parent rattache son enfant à une classe avec le code de l'enseignant et le nom que verra l'enseignant.
   type: object
@@ -35,10 +120,6 @@ ClassroomJoin:
   required: [joinCode, displayName]
   properties:
     joinCode:
-      type: string
-      pattern: '^[A-HJ-NP-Z2-9]{6}$'
+      $ref: '#/TypedJoinCode'
     displayName:
-      type: string
-      minLength: 1
-      maxLength: 30
-      examples: [Léo B.]
+      $ref: '#/DisplayName'

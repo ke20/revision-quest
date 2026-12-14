@@ -1,4 +1,5 @@
-// Le code de l'enfant (PinKind du contrat), les codes à taper (carte, code parent) et le lien du QR code de la carte.
+// Le code de l'enfant (PinKind du contrat), les codes à taper (carte, code parent, code de classe) et le lien du QR
+// code de la carte.
 import type { Schemas } from "./api/client";
 
 export type PinKind = Schemas["PinKind"];
@@ -30,9 +31,16 @@ export function pinComplete(kind: PinKind, pin: string): boolean {
   return /^[A-Za-z0-9]{4,20}$/.test(pin) && /[A-Za-z]/.test(pin) && /[0-9]/.test(pin);
 }
 
-/** Un code de 8 caractères en deux groupes de 4, plus facile à recopier : B4WT-9KHE. */
+/** Un code en deux groupes, plus facile à recopier : 8 caractères en 4 + 4 (B4WT-9KHE), 6 en 3 + 3 (K7P-2QX). */
 export function groups(code: string): string {
-  return code.length === 8 ? code.slice(0, 4) + "-" + code.slice(4) : code;
+  return code.length === 8 || code.length === 6 ? code.slice(0, code.length / 2) + "-" + code.slice(code.length / 2) : code;
+}
+
+/** Le code d'une classe tel que tapé (minuscules, tiret ou espaces permis) en 6 caractères du contrat (JoinCode), ou
+    null s'il n'en a pas la forme. */
+export function joinCode(typed: string): string | null {
+  const code = typed.toUpperCase().replace(/[\s-]/g, "");
+  return /^[A-HJ-NP-Z2-9]{6}$/.test(code) ? code : null;
 }
 
 /** Le lien du QR code de la carte : le jeu, avec le secret après « # » (jamais envoyé au serveur dans l'adresse). */

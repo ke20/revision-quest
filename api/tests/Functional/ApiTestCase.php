@@ -86,4 +86,17 @@ abstract class ApiTestCase extends WebTestCase
         $this->client->request('GET', $link);
         self::assertResponseRedirects('/suivi');
     }
+
+    /**
+     * Connecté, politique de confidentialité acceptée et rôle choisi (parent ou teacher), comme à la première
+     * connexion.
+     */
+    protected function signUp(string $email, string $role = 'parent'): void
+    {
+        $this->logIn($email);
+        $this->call('PATCH', '/api/me', ['privacyAccepted' => true]);
+        self::assertResponseIsSuccessful();
+        $this->call('PUT', '/api/me/role', ['role' => $role]);
+        self::assertResponseIsSuccessful();
+    }
 }

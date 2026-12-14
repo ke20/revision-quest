@@ -5,6 +5,14 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Problem;
 
 use App\Domain\Account\Exception\AdultNotFoundException;
+use App\Domain\Account\Exception\RoleLockedException;
+use App\Domain\Account\Exception\WrongRoleException;
+use App\Domain\Classroom\Exception\AlreadyInClassroomException;
+use App\Domain\Classroom\Exception\ChildInTooManyClassroomsException;
+use App\Domain\Classroom\Exception\ClassroomFullException;
+use App\Domain\Classroom\Exception\ClassroomNotFoundException;
+use App\Domain\Classroom\Exception\DisplayNameTakenException;
+use App\Domain\Classroom\Exception\TooManyClassroomsException;
 use App\Domain\Device\Exception\ChildNotLinkedException;
 use App\Domain\Device\Exception\DeviceActionRefusedException;
 use App\Domain\Device\Exception\DeviceNotFoundException;
@@ -100,12 +108,21 @@ final readonly class ProblemExceptionListener
             // un code qui ne suit pas les règles de son type : refusé comme un champ invalide
             $exception instanceof InvalidPinException => Problem::of(ProblemType::Validation, ['violations' => [['field' => 'pin', 'message' => $exception->getMessage()]]]),
             $exception instanceof PrivacyNotAcceptedException => Problem::of(ProblemType::PrivacyNotAccepted),
+            $exception instanceof WrongRoleException => Problem::of(ProblemType::WrongRole),
+            $exception instanceof RoleLockedException => Problem::of(ProblemType::RoleLocked),
             $exception instanceof LastGuardianException => Problem::of(ProblemType::LastGuardian),
             $exception instanceof TooManyChildrenException => Problem::of(ProblemType::TooManyChildren),
             // invitation inconnue, échue, ou pour une autre adresse : même réponse dans tous les cas
             $exception instanceof InvitationNotFoundException => Problem::response(404),
             $exception instanceof AlreadyGuardianException => Problem::of(ProblemType::AlreadyGuardian),
             $exception instanceof TooManyGuardiansException => Problem::of(ProblemType::TooManyGuardians),
+            // classe inconnue, d'un autre enseignant, code inconnu, ou enfant pas dans la classe : même réponse
+            $exception instanceof ClassroomNotFoundException => Problem::response(404),
+            $exception instanceof TooManyClassroomsException => Problem::of(ProblemType::TooManyClassrooms),
+            $exception instanceof ClassroomFullException => Problem::of(ProblemType::ClassroomFull),
+            $exception instanceof ChildInTooManyClassroomsException => Problem::of(ProblemType::ChildInTooManyClassrooms),
+            $exception instanceof AlreadyInClassroomException => Problem::of(ProblemType::AlreadyInClassroom),
+            $exception instanceof DisplayNameTakenException => Problem::of(ProblemType::DisplayNameTaken),
             default => null,
         };
     }

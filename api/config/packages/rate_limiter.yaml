@@ -4,7 +4,8 @@
 # adulte. Codes enfant : 5 essais faux de suite par profil et par appareil (DeviceChild), plus une limite par IP et par
 # appareil. Synchro et événements : par enfant et par appareil. Demandes et oppositions de suppression d'un enfant
 # (elles envoient des e-mails aux autres parents) : par parent et par enfant. Invitations (un e-mail à une adresse
-# choisie par l'adulte) : par adulte, et par adresse invitée (clé = empreinte de l'e-mail). Clé IP : l'IPv4, ou le préfixe /64 d'une IPv6 (RateLimit::clientKey()).
+# choisie par l'adulte) : par adulte, et par adresse invitée (clé = empreinte de l'e-mail). Codes de classe (aperçu et
+# rattachement ensemble) : par adulte, contre la recherche de classes au hasard. Clé IP : l'IPv4, ou le préfixe /64 d'une IPv6 (RateLimit::clientKey()).
 framework:
     rate_limiter:
         login_link_ip:
@@ -59,6 +60,11 @@ framework:
             policy: sliding_window
             limit: 5
             interval: '1 day'
+            cache_pool: rate_limiter.cache
+        classroom_code:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
             cache_pool: rate_limiter.cache
         # lots d'événements : un enfant sur un appareil ; le jeu envoie sa file avec la synchro
         events_device_child:

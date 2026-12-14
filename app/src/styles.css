@@ -39,7 +39,7 @@ h2 { font-size: 1.2rem; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .8rem 1.2rem; background: var(--card); border-bottom: 1px solid var(--line); }
 .brand { font-weight: 700; color: var(--ink); text-decoration: none; }
-.brand small { font-weight: 400; color: var(--ink-soft); }
+.who a[aria-current="page"] { font-weight: 700; color: var(--ink); text-decoration: none; }
 .who { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; font-size: .9rem; }
 .who .field-error { flex: 1 1 100%; margin: 0; }
 .email { color: var(--ink-soft); overflow-wrap: anywhere; }
@@ -68,6 +68,15 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--re
 form .btn[type="submit"] { margin-top: 1rem; }
 .actions .btn[type="submit"] { margin-top: 0; }
 .field-error { color: var(--red); margin: .3rem 0 0; }
+.roles { display: grid; gap: .8rem; margin: 1rem 0; }
+.role-choice { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; cursor: pointer; }
+.role-choice:hover { border-color: var(--purple); }
+.role-choice:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.role-choice[aria-pressed="true"] { border-color: var(--purple); background: var(--purple-bg); }
+.role-choice:disabled { opacity: .55; cursor: not-allowed; }
+.role-title { display: block; font-weight: 700; }
+.role-text { display: block; color: var(--ink-soft); font-size: .95rem; }
+
 .note { border-radius: 12px; padding: .7rem .9rem; margin: 0 0 1rem; }
 .note.ok { background: var(--green-bg); }
 .note.warn { background: var(--amber-bg); color: #713F12; }
@@ -296,6 +305,14 @@ label.check input { width: 1.2rem; height: 1.2rem; }
 .rename { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .rename input { flex: 1 1 12rem; width: auto; }
 .rename .field-error { flex: 1 1 100%; }
+/* classes : matières à cocher, code dans la liste, aperçu d'une classe avant d'y rattacher un enfant */
+.subjects { border: 0; padding: 0; margin: 1rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 1rem; }
+.subjects legend { font-weight: 600; margin: 0 0 .3rem; padding: 0; }
+.subjects label.check { margin: .3rem 0; }
+.subjects label.check:first-of-type { grid-column: 1 / -1; }
+.code { font-weight: 600; letter-spacing: .05em; white-space: nowrap; }
+.classroom-preview { border: 1px solid var(--line); border-radius: 12px; padding: .8rem 1rem; }
+.classroom-preview > p:first-child { margin-top: 0; }
 
 /* carte de connexion : format carte de visite (85 × 55 mm), une à l'écran, jusqu'à 10 par page A4 à l'impression */
 .sheet { display: flex; justify-content: center; }

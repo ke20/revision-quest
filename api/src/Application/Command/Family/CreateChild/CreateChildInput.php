@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Command\Family\CreateChild;
 
+use App\Application\Bus\AdultLock;
 use App\Application\Bus\CommandInput;
 use App\Application\Bus\ExclusiveInput;
 use App\Domain\Account\AdultId;
@@ -25,11 +26,11 @@ final readonly class CreateChildInput implements CommandInput, ExclusiveInput
     }
 
     /**
-     * Les créations d'un même adulte passent l'une après l'autre : deux créations en même temps ne dépassent pas le
-     * plafond d'enfants.
+     * Le verrou de l'adulte (AdultLock) : deux créations en même temps ne dépassent pas le plafond d'enfants, et le
+     * rôle ne change pas pendant la création.
      */
     public function lockKey(): string
     {
-        return 'children:'.$this->adultId->value;
+        return AdultLock::key($this->adultId);
     }
 }

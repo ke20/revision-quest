@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Command\Family\AcceptInvitation;
 
+use App\Application\Bus\AdultLock;
 use App\Application\Bus\CommandInput;
 use App\Application\Bus\ExclusiveInput;
 use App\Domain\Account\AdultId;
@@ -21,10 +22,11 @@ final readonly class AcceptInvitationInput implements CommandInput, ExclusiveInp
     }
 
     /**
-     * Le même verrou que CreateChildInput : le plafond d'enfants par adulte tient même avec une création en même temps.
+     * Le verrou de l'adulte (AdultLock) : le plafond d'enfants par adulte tient même avec une création en même temps, et
+     * le rôle ne change pas pendant l'acceptation.
      */
     public function lockKey(): string
     {
-        return 'children:'.$this->adultId->value;
+        return AdultLock::key($this->adultId);
     }
 }

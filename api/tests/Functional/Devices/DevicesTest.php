@@ -385,9 +385,7 @@ final class DevicesTest extends ApiTestCase
      */
     private function newParent(string $email): void
     {
-        $this->logIn($email);
-        $this->call('PATCH', '/api/me', ['privacyAccepted' => true]);
-        self::assertResponseIsSuccessful();
+        $this->signUp($email);
     }
 
     /**

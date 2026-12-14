@@ -7,11 +7,15 @@ doctrine:
             adult_id: App\Infrastructure\Doctrine\Type\AdultIdType
             avatar: App\Infrastructure\Doctrine\Type\AvatarType
             child_id: App\Infrastructure\Doctrine\Type\ChildIdType
+            classroom_id: App\Infrastructure\Doctrine\Type\ClassroomIdType
+            classroom_name: App\Infrastructure\Doctrine\Type\ClassroomNameType
             device_id: App\Infrastructure\Doctrine\Type\DeviceIdType
             device_label: App\Infrastructure\Doctrine\Type\DeviceLabelType
+            display_name: App\Infrastructure\Doctrine\Type\DisplayNameType
             event_id: App\Infrastructure\Doctrine\Type\EventIdType
             invitation_id: App\Infrastructure\Doctrine\Type\InvitationIdType
             email: App\Infrastructure\Doctrine\Type\EmailType
+            join_code: App\Infrastructure\Doctrine\Type\JoinCodeType
             pairing_code_id: App\Infrastructure\Doctrine\Type\PairingCodeIdType
             pseudo: App\Infrastructure\Doctrine\Type\PseudoType
             save_data: App\Infrastructure\Doctrine\Type\SaveDataType

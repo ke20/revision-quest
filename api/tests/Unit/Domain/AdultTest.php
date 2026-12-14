@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain;
 
 use App\Domain\Account\Adult;
+use App\Domain\Account\Exception\RoleLockedException;
+use App\Domain\Account\Exception\WrongRoleException;
+use App\Domain\Account\Role;
+use App\Domain\Family\Exception\PrivacyNotAcceptedException;
 use App\Domain\Shared\Email;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -25,6 +29,7 @@ final class AdultTest extends TestCase
         self::assertSame(1, $adult->loginCount());
         self::assertNull($adult->privacyAcceptedAt());
         self::assertFalse($adult->hasAcceptedPrivacy());
+        self::assertNull($adult->role());
     }
 
     public function testEachLoginIsCounted(): void
@@ -51,5 +56,66 @@ final class AdultTest extends TestCase
 
         self::assertEquals(new \DateTimeImmutable('2026-11-26 10:00:00'), $adult->privacyAcceptedAt());
         self::assertTrue($adult->hasAcceptedPrivacy());
+    }
+
+    public function testTheRoleIsChosenAfterThePrivacyPolicy(): void
+    {
+        $adult = Adult::firstLogin(Email::fromString('prof@example.org'));
+
+        try {
+            $adult->chooseRole(Role::Teacher, false);
+            self::fail('The privacy policy comes first.');
+        } catch (PrivacyNotAcceptedException) {
+            self::assertNull($adult->role());
+        }
+
+        $adult->acceptPrivacy();
+        $adult->chooseRole(Role::Teacher, false);
+        self::assertSame(Role::Teacher, $adult->role());
+    }
+
+    public function testTheRoleChangesUntilTheAccountIsInUse(): void
+    {
+        $adult = $this->accepted();
+        $adult->chooseRole(Role::Teacher, false);
+        $adult->chooseRole(Role::Parent, false);
+        self::assertSame(Role::Parent, $adult->role());
+
+        // le même rôle ne change rien, même quand le compte suit déjà un enfant
+        $adult->chooseRole(Role::Parent, true);
+        self::assertSame(Role::Parent, $adult->role());
+
+        $this->expectException(RoleLockedException::class);
+        $adult->chooseRole(Role::Teacher, true);
+    }
+
+    public function testAnActionNeedsThePrivacyPolicyThenTheRole(): void
+    {
+        $adult = Adult::firstLogin(Email::fromString('parent@example.org'));
+        try {
+            $adult->requireRole(Role::Parent);
+            self::fail('The privacy policy comes first.');
+        } catch (PrivacyNotAcceptedException) {
+        }
+
+        $adult->acceptPrivacy();
+        try {
+            $adult->requireRole(Role::Parent);
+            self::fail('No role chosen yet.');
+        } catch (WrongRoleException) {
+        }
+
+        $adult->chooseRole(Role::Parent, false);
+        $adult->requireRole(Role::Parent);
+        $this->expectException(WrongRoleException::class);
+        $adult->requireRole(Role::Teacher);
+    }
+
+    private function accepted(): Adult
+    {
+        $adult = Adult::firstLogin(Email::fromString('parent@example.org'));
+        $adult->acceptPrivacy();
+
+        return $adult;
     }
 }

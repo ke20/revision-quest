@@ -66,6 +66,21 @@ final class ChildrenTest extends ApiTestCase
         self::assertSame('/problems/privacy-not-accepted', $this->json()['type']);
     }
 
+    public function testOnlyAParentAccountCreatesAChild(): void
+    {
+        $this->signUp('prof@example.org', 'teacher');
+        $this->call('POST', '/api/children', ['pseudo' => 'Léo', 'level' => 'cm2', 'avatar' => '🦊']);
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame('/problems/wrong-role', $this->json()['type']);
+
+        // pas encore de rôle : refusé aussi
+        $this->logIn('nouveau@example.org');
+        $this->call('PATCH', '/api/me', ['privacyAccepted' => true]);
+        $this->call('POST', '/api/children', ['pseudo' => 'Léo', 'level' => 'cm2', 'avatar' => '🦊']);
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame('/problems/wrong-role', $this->json()['type']);
+    }
+
     public function testAnAdultFollowsAtMostTwentyChildren(): void
     {
         $this->newParent('parent@example.org');
@@ -273,9 +288,7 @@ final class ChildrenTest extends ApiTestCase
      */
     private function newParent(string $email): void
     {
-        $this->logIn($email);
-        $this->call('PATCH', '/api/me', ['privacyAccepted' => true]);
-        self::assertResponseIsSuccessful();
+        $this->signUp($email);
     }
 
     /**

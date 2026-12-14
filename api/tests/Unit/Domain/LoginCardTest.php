@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain;
 
 use App\Domain\Account\Adult;
+use App\Domain\Account\Role;
 use App\Domain\Device\LoginCard;
 use App\Domain\Device\PairingCode;
 use App\Domain\Family\Avatar;
@@ -67,6 +68,7 @@ final class LoginCardTest extends TestCase
     {
         $adult = Adult::firstLogin(Email::fromString($email));
         $adult->acceptPrivacy();
+        $adult->chooseRole(Role::Parent, false);
 
         return $adult;
     }

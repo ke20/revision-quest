@@ -18,6 +18,9 @@ export type PairingCode = Schemas["PairingCode"];
 export type LoginCard = Schemas["LoginCard"];
 export type PendingDeletion = Schemas["PendingDeletion"];
 export type AccountDeletion = Schemas["AccountDeletion"];
+export type Classroom = Schemas["Classroom"];
+export type ClassroomDetail = Schemas["ClassroomDetail"];
+export type ChildClassroom = Schemas["ChildClassroom"];
 
 export const api = createClient<paths>({ baseUrl: "/api", credentials: "same-origin", cache: "no-store" });
 
@@ -50,6 +53,7 @@ export function apiError(response: Response | undefined, error: unknown): ApiErr
 export function errorMessage(e: ApiError): string {
   if (e.status === 0) return "Pas de connexion. Réessayez quand le réseau revient.";
   if (e.status === 429) return "Trop de demandes. Réessayez dans quelques minutes.";
+  if (e.type === "/problems/wrong-role") return "Ce compte n'a pas le rôle qu'il faut pour cela (parent ou enseignant) : voyez « Mon compte ».";
   if (e.title) return e.title;
   return "Le serveur ne répond pas comme prévu. Réessayez plus tard.";
 }

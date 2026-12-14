@@ -13,13 +13,14 @@ use App\Infrastructure\Http\JsonDate;
 final class AccountJson
 {
     /**
-     * @return array{id: string, email: string, createdAt: string, privacyAcceptedAt: ?string}
+     * @return array{id: string, email: string, role: ?string, createdAt: string, privacyAcceptedAt: ?string}
      */
     public static function of(AccountOutput $account): array
     {
         return [
             'id' => $account->id,
             'email' => $account->email,
+            'role' => $account->role,
             'createdAt' => JsonDate::format($account->createdAt),
             'privacyAcceptedAt' => JsonDate::formatOrNull($account->privacyAcceptedAt),
         ];

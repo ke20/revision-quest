@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain;
 
 use App\Domain\Account\Adult;
+use App\Domain\Account\Exception\WrongRoleException;
+use App\Domain\Account\Role;
 use App\Domain\Family\Avatar;
 use App\Domain\Family\Child;
 use App\Domain\Family\DeletionOutcome;
@@ -44,6 +46,17 @@ final class ChildTest extends TestCase
     {
         $this->expectException(PrivacyNotAcceptedException::class);
         Child::create(Adult::firstLogin(Email::fromString('parent@example.org')), Pseudo::fromString('Léo'), Level::fromString('cm2'), Avatar::fromString('🦊'));
+    }
+
+    public function testAGuardianHasAParentAccount(): void
+    {
+        $teacher = Adult::firstLogin(Email::fromString('prof@example.org'));
+        $teacher->acceptPrivacy();
+        $teacher->chooseRole(Role::Teacher, false);
+        $child = $this->child($this->adult('parent@example.org'));
+
+        $this->expectException(WrongRoleException::class);
+        $child->addGuardian($teacher);
     }
 
     public function testAGuardianIsAddedOnce(): void
@@ -163,6 +176,7 @@ final class ChildTest extends TestCase
     {
         $adult = Adult::firstLogin(Email::fromString($email));
         $adult->acceptPrivacy();
+        $adult->chooseRole(Role::Parent, false);
 
         return $adult;
     }

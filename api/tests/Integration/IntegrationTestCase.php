@@ -9,6 +9,7 @@ use App\Application\Bus\QueryBus;
 use App\Domain\Account\Adult;
 use App\Domain\Account\AdultId;
 use App\Domain\Account\AdultRepository;
+use App\Domain\Account\Role;
 use App\Domain\Shared\Email;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -38,12 +39,13 @@ abstract class IntegrationTestCase extends KernelTestCase
     }
 
     /**
-     * Un adulte enregistré, qui a accepté la politique de confidentialité.
+     * Un adulte enregistré, qui a accepté la politique de confidentialité et choisi son rôle (parent par défaut).
      */
-    protected function adult(string $email): AdultId
+    protected function adult(string $email, Role $role = Role::Parent): AdultId
     {
         $adult = Adult::firstLogin(Email::fromString($email));
         $adult->acceptPrivacy();
+        $adult->chooseRole($role, false);
         $this->service(AdultRepository::class)->add($adult);
         $this->entityManager()->flush();
 

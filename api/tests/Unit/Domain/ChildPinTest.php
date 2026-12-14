@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain;
 
 use App\Domain\Account\Adult;
+use App\Domain\Account\Role;
 use App\Domain\Family\Avatar;
 use App\Domain\Family\Child;
 use App\Domain\Family\ChildPin;
@@ -103,6 +104,7 @@ final class ChildPinTest extends TestCase
     {
         $parent = Adult::firstLogin(Email::fromString('parent@example.org'));
         $parent->acceptPrivacy();
+        $parent->chooseRole(Role::Parent, false);
 
         return Child::create($parent, Pseudo::fromString($pseudo), Level::fromString('cm2'), Avatar::fromString('🦊'));
     }

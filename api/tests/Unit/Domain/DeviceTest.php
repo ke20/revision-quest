@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain;
 
 use App\Domain\Account\Adult;
+use App\Domain\Account\Role;
 use App\Domain\Device\Device;
 use App\Domain\Device\DeviceChild;
 use App\Domain\Device\DeviceLabel;
@@ -277,6 +278,7 @@ final class DeviceTest extends TestCase
     {
         $adult = Adult::firstLogin(Email::fromString($email));
         $adult->acceptPrivacy();
+        $adult->chooseRole(Role::Parent, false);
 
         return $adult;
     }

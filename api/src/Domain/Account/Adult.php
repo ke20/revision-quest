@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Domain\Account;
 
+use App\Domain\Account\Exception\RoleLockedException;
+use App\Domain\Account\Exception\WrongRoleException;
+use App\Domain\Family\Exception\PrivacyNotAcceptedException;
 use App\Domain\Shared\Email;
 use App\Domain\Shared\TimestampsTrait;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Clock\Clock;
 
 /**
- * Le compte d'un adulte (parent ou enseignant). Seule donnée personnelle : l'e-mail. Créé à la première connexion par
- * le lien e-mail, sans mot de passe.
+ * Le compte d'un adulte, parent ou enseignant (un seul rôle par compte). Seule donnée personnelle : l'e-mail. Créé à la
+ * première connexion par le lien e-mail, sans mot de passe ; le rôle se choisit ensuite, après la politique de
+ * confidentialité.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'adult')]
@@ -33,6 +37,10 @@ class Adult
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $privacyAcceptedAt = null;
+
+    /** null tant que le rôle n'est pas choisi. */
+    #[ORM\Column(length: Role::MAX_LENGTH, nullable: true, enumType: Role::class)]
+    private ?Role $role = null;
 
     /** Date de l'e-mail d'avertissement avant suppression (2 ans sans connexion) ; remis à null à chaque connexion. */
     #[ORM\Column(nullable: true)]
@@ -68,6 +76,48 @@ class Adult
     public function acceptPrivacy(): void
     {
         $this->privacyAcceptedAt ??= Clock::get()->now();
+    }
+
+    /**
+     * Le rôle du compte, après la politique de confidentialité. Il se change tant que le compte ne suit aucun enfant et
+     * n'a aucune classe ($inUse) ; ensuite il est fixé.
+     *
+     * @throws PrivacyNotAcceptedException
+     * @throws RoleLockedException
+     */
+    public function chooseRole(Role $role, bool $inUse): void
+    {
+        if (!$this->hasAcceptedPrivacy()) {
+            throw PrivacyNotAcceptedException::forAdult($this->id);
+        }
+        if ($role === $this->role) {
+            return;
+        }
+        if ($inUse) {
+            throw RoleLockedException::of($this->id);
+        }
+        $this->role = $role;
+    }
+
+    /**
+     * Une action réservée à un rôle : la politique de confidentialité d'abord, puis le rôle.
+     *
+     * @throws PrivacyNotAcceptedException
+     * @throws WrongRoleException
+     */
+    public function requireRole(Role $role): void
+    {
+        if (!$this->hasAcceptedPrivacy()) {
+            throw PrivacyNotAcceptedException::forAdult($this->id);
+        }
+        if ($role !== $this->role) {
+            throw WrongRoleException::of($this->id, $role);
+        }
+    }
+
+    public function role(): ?Role
+    {
+        return $this->role;
     }
 
     public function id(): AdultId

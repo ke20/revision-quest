@@ -2,12 +2,15 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { api, apiError, call, errorMessage } from "../api/client";
+import { ROLE_LABELS, roleChangeable } from "../roles";
 import { sessionExpired } from "../session-expired";
 import { useChildren } from "../stores/children";
+import { useClassrooms } from "../stores/classrooms";
 import { useSession } from "../stores/session";
 
 const session = useSession();
 const children = useChildren();
+const classrooms = useClassrooms();
 const router = useRouter();
 const error = ref("");
 const sure = ref(false);
@@ -15,12 +18,18 @@ const busy = ref(false);
 const exporting = ref(false);
 const exportError = ref("");
 
+const role = computed(() => session.adult?.role ?? null);
+const teacher = computed(() => role.value === "teacher");
+/** Ses enfants (parent) ou ses classes (enseignant) : la suppression du compte et le changement de rôle les attendent. */
+const listLoaded = computed(() => (teacher.value ? classrooms.loaded : children.loaded));
+const changeable = computed(() => listLoaded.value && roleChangeable(children.list.length, classrooms.list.length));
+
 /** Les enfants dont cet adulte est le seul parent : supprimés avec le compte. */
 const alone = computed(() => children.list.filter((c) => c.guardians.length === 1));
 const shared = computed(() => children.list.filter((c) => c.guardians.length > 1));
 
 onMounted(async () => {
-  const e = await children.load();
+  const e = teacher.value ? await classrooms.load() : await children.load();
   if (e && !sessionExpired(e)) error.value = errorMessage(e);
 });
 
@@ -44,7 +53,7 @@ async function downloadExport(): Promise<void> {
 
 async function deleteAccount(): Promise<void> {
   // sans la liste, le parent ne saurait pas quels enfants partent avec son compte
-  if (busy.value || !sure.value || !children.loaded) return;
+  if (busy.value || !sure.value || !listLoaded.value) return;
   busy.value = true;
   error.value = "";
   const { error: e } = await session.deleteAccount();
@@ -58,11 +67,21 @@ async function deleteAccount(): Promise<void> {
   <section class="card narrow">
     <h1>Mon compte</h1>
     <p>Adresse e-mail : <b class="email-value">{{ session.adult?.email }}</b></p>
+    <p>
+      Type de compte : <b>{{ role ? ROLE_LABELS[role] : "pas encore choisi" }}</b>
+      <template v-if="!role"> · <RouterLink :to="{ name: 'role' }">Choisir</RouterLink></template>
+      <template v-else-if="changeable"> · <RouterLink :to="{ name: 'role' }">Changer de rôle</RouterLink></template>
+    </p>
+    <p v-if="role && listLoaded && !changeable" class="muted small">
+      {{ teacher ? "Ce compte a des classes" : "Ce compte suit des enfants" }} : son rôle ne change plus. Pour
+      {{ teacher ? "suivre vos propres enfants" : "enseigner" }}, ouvrez un second compte avec une autre adresse
+      ({{ teacher ? "votre adresse personnelle" : "votre adresse professionnelle" }}).
+    </p>
 
     <h2>Mes données</h2>
     <p class="muted small">
-      Votre compte et les enfants que vous suivez (profils, progression, erreurs, temps de jeu, appareils), en un
-      fichier JSON.
+      {{ teacher ? "Votre compte et vos classes" : "Votre compte et les enfants que vous suivez (profils, progression, erreurs, temps de jeu, appareils)" }},
+      en un fichier JSON.
     </p>
     <p v-if="exportError" class="note warn" role="alert">{{ exportError }}</p>
     <p><button type="button" class="btn ghost" :disabled="exporting" @click="downloadExport">{{ exporting ? "Préparation…" : "Télécharger mes données" }}</button></p>
@@ -70,8 +89,8 @@ async function deleteAccount(): Promise<void> {
 
   <section class="card narrow">
     <h2>Supprimer mon compte</h2>
-    <p v-if="!children.loaded && !error" class="muted">Chargement…</p>
-    <p v-else-if="!children.loaded" class="note warn" role="alert">{{ error }} La suppression du compte attend la liste de vos enfants.</p>
+    <p v-if="!listLoaded && !error" class="muted">Chargement…</p>
+    <p v-else-if="!listLoaded" class="note warn" role="alert">{{ error }} La suppression du compte attend la liste de vos {{ teacher ? "classes" : "enfants" }}.</p>
     <template v-else>
       <p>Votre compte et votre session sont supprimés tout de suite. C'est définitif.</p>
       <p v-if="alone.length">
@@ -80,6 +99,10 @@ async function deleteAccount(): Promise<void> {
       </p>
       <p v-if="shared.length">
         Gardés, car un autre parent les suit : <b>{{ shared.map((c) => c.pseudo).join(", ") }}</b>.
+      </p>
+      <p v-if="teacher && classrooms.list.length">
+        Vos classes sont supprimées aussi : <b>{{ classrooms.list.map((c) => c.name).join(", ") }}</b>. Les parents de
+        leurs élèves en sont prévenus.
       </p>
       <p class="muted small">Pensez à télécharger vos données avant, si vous voulez les garder.</p>
       <label class="check"><input v-model="sure" type="checkbox"> Je comprends que c'est définitif.</label>

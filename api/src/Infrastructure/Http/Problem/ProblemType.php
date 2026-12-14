@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Http\Problem;
 
+use App\Domain\Classroom\Classroom;
 use App\Domain\Device\DeviceChild;
 use App\Domain\Family\Child;
 
@@ -21,13 +22,22 @@ enum ProblemType: string
     case TooManyChildren = '/problems/too-many-children';
     case AlreadyGuardian = '/problems/already-guardian';
     case TooManyGuardians = '/problems/too-many-guardians';
+    case TooManyClassrooms = '/problems/too-many-classrooms';
+    case ClassroomFull = '/problems/classroom-full';
+    case ChildInTooManyClassrooms = '/problems/child-in-too-many-classrooms';
+    case AlreadyInClassroom = '/problems/already-in-classroom';
+    case DisplayNameTaken = '/problems/display-name-taken';
+    case WrongRole = '/problems/wrong-role';
+    case RoleLocked = '/problems/role-locked';
 
     public function status(): int
     {
         return match ($this) {
             self::Validation => 400,
-            self::PrivacyNotAccepted, self::WrongPin => 403,
-            self::LastGuardian, self::PinNotSet, self::SaveConflict, self::TooManyChildren, self::AlreadyGuardian, self::TooManyGuardians => 409,
+            self::PrivacyNotAccepted, self::WrongPin, self::WrongRole => 403,
+            self::LastGuardian, self::PinNotSet, self::SaveConflict, self::TooManyChildren, self::AlreadyGuardian, self::TooManyGuardians,
+            self::TooManyClassrooms, self::ClassroomFull, self::ChildInTooManyClassrooms, self::AlreadyInClassroom, self::DisplayNameTaken,
+            self::RoleLocked => 409,
         };
     }
 
@@ -43,6 +53,13 @@ enum ProblemType: string
             self::TooManyChildren => 'Trop de profils d\'enfants.',
             self::AlreadyGuardian => 'Cette adresse est déjà celle d\'un parent de l\'enfant.',
             self::TooManyGuardians => 'Trop de parents pour cet enfant.',
+            self::TooManyClassrooms => 'Trop de classes.',
+            self::ClassroomFull => 'Cette classe est complète.',
+            self::ChildInTooManyClassrooms => 'Cet enfant est dans trop de classes.',
+            self::AlreadyInClassroom => 'L\'enfant est déjà dans cette classe.',
+            self::DisplayNameTaken => 'Ce nom est déjà pris dans la classe.',
+            self::WrongRole => 'Réservé à un autre type de compte.',
+            self::RoleLocked => 'Le rôle de ce compte est fixé.',
         };
     }
 
@@ -50,7 +67,7 @@ enum ProblemType: string
     {
         return match ($this) {
             self::Validation => null,
-            self::PrivacyNotAccepted => 'Acceptez d\'abord la politique de confidentialité pour suivre un enfant.',
+            self::PrivacyNotAccepted => 'Acceptez d\'abord la politique de confidentialité, à la première connexion.',
             self::LastGuardian => 'Le dernier parent ne peut pas se retirer : supprimez le profil de l\'enfant à la place.',
             self::WrongPin => \sprintf('Après %d codes faux de suite, le profil est retiré de l\'appareil (ou la carte désactivée).', DeviceChild::MAX_PIN_ATTEMPTS),
             self::PinNotSet => 'Un parent fait d\'abord choisir son code à l\'enfant.',
@@ -58,6 +75,13 @@ enum ProblemType: string
             self::TooManyChildren => \sprintf('Un adulte suit au plus %d enfants.', Child::MAX_PER_GUARDIAN),
             self::AlreadyGuardian => null,
             self::TooManyGuardians => \sprintf('Un enfant a au plus %d parents, invitations en attente comprises.', Child::MAX_GUARDIANS),
+            self::TooManyClassrooms => \sprintf('Un adulte a au plus %d classes : supprimez celles des années passées.', Classroom::MAX_PER_TEACHER),
+            self::ClassroomFull => \sprintf('Une classe a au plus %d élèves.', Classroom::MAX_CHILDREN),
+            self::ChildInTooManyClassrooms => \sprintf('Un enfant est dans %d classes au plus : retirez-le d\'abord d\'une classe qu\'il a quittée.', Classroom::MAX_PER_CHILD),
+            self::AlreadyInClassroom => null,
+            self::DisplayNameTaken => 'Choisissez un autre nom, par exemple avec l\'initiale du nom de famille (Léo B.).',
+            self::WrongRole => 'Un compte parent suit ses enfants, un compte enseignant ses classes (rôle choisi à la première connexion) : pour l\'autre rôle, ouvrez un second compte avec une autre adresse.',
+            self::RoleLocked => 'Ce compte suit déjà un enfant ou a déjà une classe : ouvrez un autre compte, avec une autre adresse, pour l\'autre rôle.',
         };
     }
 }

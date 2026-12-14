@@ -107,7 +107,9 @@ accept:
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
       '403':
-        description: Politique de confidentialité pas encore acceptée (`PATCH /me`), type `/problems/privacy-not-accepted`.
+        description: |
+          Politique de confidentialité pas encore acceptée (`PATCH /me`, type `/problems/privacy-not-accepted`), ou
+          compte qui n'est pas un compte parent (rôle à choisir par `PUT /me/role`, type `/problems/wrong-role`).
         content:
           application/problem+json:
             schema:

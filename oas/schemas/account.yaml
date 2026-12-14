@@ -1,12 +1,19 @@
 Adult:
-  description: 'Le compte d''un adulte (parent ou enseignant). Seule donnée personnelle : l''e-mail.'
+  description: 'Le compte d''un adulte, parent ou enseignant (un seul rôle par compte). Seule donnée personnelle : l''e-mail.'
   type: object
-  required: [id, email, createdAt, privacyAcceptedAt]
+  required: [id, email, role, createdAt, privacyAcceptedAt]
   properties:
     id:
       $ref: common.yaml#/Uuid
     email:
       $ref: common.yaml#/Email
+    role:
+      description: >-
+        Le rôle du compte, choisi à la première connexion (`PUT /me/role`) ; null tant qu'il n'est pas choisi. Un parent
+        suit ses enfants, un enseignant ses classes : jamais les deux avec le même compte.
+      oneOf:
+        - $ref: '#/Role'
+        - type: 'null'
     createdAt:
       $ref: common.yaml#/DateTime
     privacyAcceptedAt:
@@ -14,6 +21,20 @@ Adult:
       oneOf:
         - $ref: common.yaml#/DateTime
         - type: 'null'
+Role:
+  type: string
+  description: >-
+    `parent` : crée et suit les profils de ses enfants, les rattache à des classes. `teacher` : crée des classes et voit
+    la progression des élèves que leurs parents y rattachent. Conseil : l'adresse professionnelle pour un compte
+    enseignant, l'adresse personnelle pour un compte parent.
+  enum: [parent, teacher]
+RoleChoice:
+  type: object
+  additionalProperties: false
+  required: [role]
+  properties:
+    role:
+      $ref: '#/Role'
 LinkRequest:
   type: object
   additionalProperties: false
@@ -75,6 +96,8 @@ Export:
             items:
               $ref: event.yaml#/Event
     classrooms:
+      description: Les classes de l'adulte (enseignant), sans leurs élèves (données des enfants, gérées par leurs parents).
       type: array
+      maxItems: 30
       items:
         $ref: classroom.yaml#/Classroom

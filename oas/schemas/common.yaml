@@ -27,6 +27,11 @@ Level:
   description: Niveau scolaire, un id de niveau du catalogue du jeu (`packs/levels-subjects.json`). Jamais le nom de l'école.
   enum: [cp, ce1, ce2, cm1, cm2, 6e, 5e, 4e, 3e, 2nde, 1re, terminale]
   examples: [5e]
+Subject:
+  type: string
+  description: Une matière, un id de matière du catalogue du jeu (`packs/levels-subjects.json`), comme dans le chemin d'un chapitre.
+  enum: [anglais, espagnol, francais, maths, histoire, geographie, emc, sciences, physique-chimie, technologie, svt]
+  examples: [anglais]
 Avatar:
   type: string
   description: Un avatar de la liste du jeu (un emoji). Pas de photo.

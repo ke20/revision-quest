@@ -18,7 +18,7 @@ me:
     tags: [me]
     operationId: acceptPrivacy
     summary: Accepter la politique de confidentialité
-    description: Obligatoire à la première connexion, avant toute autre action sur les enfants.
+    description: Obligatoire à la première connexion, avant de choisir son rôle et avant toute autre action.
     security:
       - adultSession: []
     requestBody:
@@ -53,7 +53,8 @@ me:
       Supprime le compte et la session. Les enfants qui ont un autre parent rattaché restent ; ceux dont cet adulte
       était le seul parent sont supprimés avec leur sauvegarde, leurs événements et leurs appareils. Sa demande de
       suppression en cours sur un enfant qui reste tombe : les autres parents en sont prévenus par e-mail. Les
-      invitations qu'il a envoyées sont retirées. Les classes de cet adulte (enseignant) sont supprimées.
+      invitations qu'il a envoyées sont retirées. Les classes de cet adulte (enseignant) sont supprimées :
+      les parents de leurs élèves en sont prévenus par e-mail.
     security:
       - adultSession: []
     responses:
@@ -86,3 +87,45 @@ export:
               $ref: ../schemas/account.yaml#/Export
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
+role:
+  put:
+    tags: [me]
+    operationId: chooseRole
+    summary: Choisir le rôle du compte (parent ou enseignant)
+    description: |
+      À la première connexion, après la politique de confidentialité. Le rôle se change tant que le compte ne suit aucun
+      enfant et n'a aucune classe ; ensuite il est fixé (un enseignant qui est aussi parent ouvre un second compte avec
+      une autre adresse).
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/account.yaml#/RoleChoice
+    responses:
+      '200':
+        description: Le compte à jour.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/account.yaml#/Adult
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        description: Politique de confidentialité pas encore acceptée, type `/problems/privacy-not-accepted`.
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '409':
+        description: Le compte suit déjà un enfant ou a déjà une classe, son rôle est fixé (type `/problems/role-locked`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType

@@ -9,6 +9,7 @@ use App\Application\Query\Family\ChildOutput;
 use App\Application\Query\Progress\EventOutput;
 use App\Application\Query\Progress\WorldRecordOutput;
 use App\Application\Query\Sync\SaveOutput;
+use App\Domain\Classroom\ClassroomRepository;
 use App\Domain\Family\ChildRepository;
 use App\Domain\Progress\ChildEventRepository;
 use App\Domain\Progress\WorldProgressRepository;
@@ -32,6 +33,7 @@ final readonly class GetChildProgressHandler implements QueryHandler
         private ChildSaveRepository $saves,
         private WorldProgressRepository $worlds,
         private ChildEventRepository $events,
+        private ClassroomRepository $classrooms,
     ) {
     }
 
@@ -41,7 +43,7 @@ final readonly class GetChildProgressHandler implements QueryHandler
         $save = $this->saves->findByChild($child->id());
 
         return new GetChildProgressOutput(
-            ChildOutput::of($child),
+            ChildOutput::of($child, $this->classrooms->findMemberships($child->id())),
             $save instanceof ChildSave ? SaveOutput::of($save) : null,
             array_map(WorldRecordOutput::of(...), $this->worlds->findByChild($child->id())),
             array_map(EventOutput::of(...), $this->events->findMistakes($child->id(), $input->before, self::MISTAKES)),

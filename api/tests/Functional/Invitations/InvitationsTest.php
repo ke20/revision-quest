@@ -133,6 +133,22 @@ final class InvitationsTest extends ApiTestCase
         self::assertSame('/problems/privacy-not-accepted', $this->json()['type']);
     }
 
+    public function testATeacherAccountReceivesButCannotAccept(): void
+    {
+        $this->newParent('parent@example.org');
+        $child = $this->createChild();
+        $this->call('POST', '/api/children/'.$child.'/invitations', ['email' => 'prof@example.org']);
+        $invitation = $this->json()['id'];
+        self::assertIsString($invitation);
+
+        $this->signUp('prof@example.org', 'teacher');
+        $this->call('GET', '/api/me/invitations');
+        self::assertSame([$invitation], array_column($this->json(), 'id'));
+        $this->call('POST', '/api/invitations/'.$invitation.'/accept');
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame('/problems/wrong-role', $this->json()['type']);
+    }
+
     public function testAnAdultWithTwentyChildrenCannotAccept(): void
     {
         $this->newParent('parent@example.org');
@@ -190,9 +206,7 @@ final class InvitationsTest extends ApiTestCase
      */
     private function newParent(string $email): void
     {
-        $this->logIn($email);
-        $this->call('PATCH', '/api/me', ['privacyAccepted' => true]);
-        self::assertResponseIsSuccessful();
+        $this->signUp($email);
     }
 
     private function createChild(): string

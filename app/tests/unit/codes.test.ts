@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { cardLink, groups, PIN_EMOJI, pinComplete } from "../../src/codes";
+import { cardLink, groups, joinCode, PIN_EMOJI, pinComplete } from "../../src/codes";
 import { qrDrawing, type QrLib } from "../../src/qr";
 
 const root = resolve(import.meta.dirname, "../../..");
@@ -26,9 +26,21 @@ test("a code is complete when it has the form of its kind", () => {
   expect(pinComplete("mixed", "12345")).toBe(false);
 });
 
-test("a code of 8 characters is shown in two groups of 4", () => {
+test("a code is shown in two groups: 8 characters in 4 + 4, a classroom code in 3 + 3", () => {
   expect(groups("B4WT9KHE")).toBe("B4WT-9KHE");
+  expect(groups("K7P2QX")).toBe("K7P-2QX");
   expect(groups("ABC")).toBe("ABC");
+});
+
+test("a classroom code is read as typed: lower case, a dash or spaces; otherwise refused", () => {
+  expect(joinCode("K7P2QX")).toBe("K7P2QX");
+  expect(joinCode(" k7p-2qx ")).toBe("K7P2QX");
+  expect(joinCode("k7p 2qx")).toBe("K7P2QX");
+  expect(joinCode("K7P2Q")).toBeNull();
+  expect(joinCode("K7P2QXA")).toBeNull();
+  expect(joinCode("O7P2QX")).toBeNull(); // ni 0 / O, ni 1 / I
+  expect(joinCode("K1P2QX")).toBeNull();
+  expect(joinCode("")).toBeNull();
 });
 
 test("the QR code of a card opens the game with the secret after #", () => {

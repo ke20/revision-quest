@@ -160,9 +160,7 @@ final class SyncTest extends ApiTestCase
 
     private function newParent(): void
     {
-        $this->logIn('parent@example.org');
-        $this->call('PATCH', '/api/me', ['privacyAccepted' => true]);
-        self::assertResponseIsSuccessful();
+        $this->signUp('parent@example.org');
     }
 
     private function createChild(string $pseudo): string

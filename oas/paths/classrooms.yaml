@@ -1,3 +1,40 @@
+# Classes : l'enseignant (un compte enseignant) crée sa classe et donne son code aux parents ; un parent y rattache son enfant
+# tout de suite, avec le nom que verra l'enseignant. Les autres parents de l'enfant sont prévenus par e-mail.
+codePreview:
+  parameters:
+    - name: joinCode
+      in: path
+      required: true
+      description: Le code tel que tapé, en majuscules ou en minuscules, avec ou sans tiret (k7p-2qx).
+      schema:
+        type: string
+        pattern: '^[A-HJ-NP-Za-hj-np-z2-9]{3}-?[A-HJ-NP-Za-hj-np-z2-9]{3}$'
+  get:
+    tags: [classrooms]
+    operationId: previewClassroom
+    summary: Voir une classe par son code avant d'y rattacher son enfant (parent)
+    description: 20 essais de code par heure au plus par adulte, aperçus et rattachements ensemble. Compte parent seulement.
+    security:
+      - adultSession: []
+    responses:
+      '200':
+        description: La classe.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/classroom.yaml#/ClassroomPreview
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        description: Compte qui n'est pas un compte parent, type `/problems/wrong-role`.
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests
 childJoin:
   parameters:
     - $ref: parameters.yaml#/childId
@@ -5,7 +42,10 @@ childJoin:
     tags: [classrooms]
     operationId: joinClassroom
     summary: Rattacher son enfant à une classe (parent)
-    description: Avec le code donné par l'enseignant. L'enseignant voit la progression à partir de ce moment.
+    description: |
+      Avec le code donné par l'enseignant, sans son accord : l'enseignant voit la progression de l'enfant dans les
+      matières de la classe à partir de ce moment (étoiles déjà obtenues comprises). Les autres parents sont prévenus
+      par e-mail. Un code inconnu répond 404, comme un enfant inconnu. 20 essais de code par heure au plus par adulte.
     security:
       - adultSession: []
     requestBody:
@@ -28,11 +68,16 @@ childJoin:
       '404':
         $ref: ../responses/problems.yaml#/NotFound
       '409':
-        description: Ce nom est déjà pris dans la classe.
+        description: |
+          L'enfant est déjà dans cette classe (type `/problems/already-in-classroom`), ce nom est déjà pris dans la
+          classe (type `/problems/display-name-taken`), la classe a déjà 40 élèves (type `/problems/classroom-full`),
+          ou l'enfant est déjà dans 10 classes (type `/problems/child-in-too-many-classrooms`).
         content:
           application/problem+json:
             schema:
               $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
       '429':
         $ref: ../responses/problems.yaml#/TooManyRequests
 childLeave:
@@ -43,7 +88,7 @@ childLeave:
     tags: [classrooms]
     operationId: leaveClassroom
     summary: Retirer son enfant d'une classe (parent)
-    description: L'enseignant perd tout accès à la progression de l'enfant.
+    description: L'enseignant perd tout accès à la progression de l'enfant. Les autres parents sont prévenus par e-mail.
     security:
       - adultSession: []
     responses:
@@ -62,11 +107,12 @@ classrooms:
       - adultSession: []
     responses:
       '200':
-        description: La liste.
+        description: La liste, de la plus ancienne à la plus récente.
         content:
           application/json:
             schema:
               type: array
+              maxItems: 30
               items:
                 $ref: ../schemas/classroom.yaml#/Classroom
       '401':
@@ -75,6 +121,7 @@ classrooms:
     tags: [classrooms]
     operationId: createClassroom
     summary: Créer une classe (enseignant)
+    description: Compte enseignant seulement, 30 classes au plus.
     security:
       - adultSession: []
     requestBody:
@@ -94,19 +141,118 @@ classrooms:
         $ref: ../responses/problems.yaml#/BadRequest
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        description: |
+          Politique de confidentialité pas encore acceptée (`PATCH /me`, type `/problems/privacy-not-accepted`), ou
+          compte qui n'est pas un compte enseignant (rôle à choisir par `PUT /me/role`, type `/problems/wrong-role`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '409':
+        description: Cet adulte a déjà 30 classes, type `/problems/too-many-classrooms`.
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
 classroom:
   parameters:
     - $ref: parameters.yaml#/classroomId
+  get:
+    tags: [classrooms]
+    operationId: getClassroom
+    summary: Une classe et ses élèves (enseignant)
+    security:
+      - adultSession: []
+    responses:
+      '200':
+        description: La classe.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/classroom.yaml#/ClassroomDetail
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+  patch:
+    tags: [classrooms]
+    operationId: renameClassroom
+    summary: Renommer une classe (enseignant)
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/classroom.yaml#/ClassroomUpdate
+    responses:
+      '200':
+        description: La classe renommée.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/classroom.yaml#/Classroom
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
   delete:
     tags: [classrooms]
     operationId: deleteClassroom
     summary: Supprimer une classe (fin d'année)
-    description: Les enfants restent, seuls leurs rattachements à cette classe disparaissent.
+    description: Les enfants restent, seuls leurs rattachements à cette classe disparaissent ; leurs parents sont prévenus par e-mail.
     security:
       - adultSession: []
     responses:
       '204':
         description: Supprimée.
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+joinCode:
+  parameters:
+    - $ref: parameters.yaml#/classroomId
+  post:
+    tags: [classrooms]
+    operationId: renewClassroomJoinCode
+    summary: Changer le code de la classe (enseignant)
+    description: L'ancien code ne marche plus ; les élèves déjà rattachés restent.
+    security:
+      - adultSession: []
+    responses:
+      '200':
+        description: La classe, avec son nouveau code.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/classroom.yaml#/Classroom
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+member:
+  parameters:
+    - $ref: parameters.yaml#/classroomId
+    - $ref: parameters.yaml#/childId
+  delete:
+    tags: [classrooms]
+    operationId: removeClassroomChild
+    summary: Retirer un élève de sa classe (enseignant)
+    description: L'enseignant perd tout accès à la progression de l'enfant. Les parents de l'enfant sont prévenus par e-mail.
+    security:
+      - adultSession: []
+    responses:
+      '204':
+        description: Retiré.
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':

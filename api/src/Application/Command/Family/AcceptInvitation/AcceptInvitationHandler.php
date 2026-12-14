@@ -7,6 +7,7 @@ namespace App\Application\Command\Family\AcceptInvitation;
 use App\Application\Bus\CommandHandler;
 use App\Application\Bus\EventBus;
 use App\Domain\Account\AdultRepository;
+use App\Domain\Account\Role;
 use App\Domain\Family\Child;
 use App\Domain\Family\ChildRepository;
 use App\Domain\Family\Event\GuardianJoined;
@@ -33,6 +34,8 @@ final readonly class AcceptInvitationHandler implements CommandHandler
     public function __invoke(AcceptInvitationInput $input): AcceptInvitationOutput
     {
         $adult = $this->adults->get($input->adultId);
+        // un compte enseignant peut recevoir une invitation (son adresse), pas l'accepter
+        $adult->requireRole(Role::Parent);
         $invitation = $this->invitations->find($input->invitationId);
         if (!$invitation instanceof Invitation || $invitation->isExpired() || !$invitation->isFor($adult->email())) {
             throw InvitationNotFoundException::withId($input->invitationId);

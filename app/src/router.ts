@@ -1,30 +1,48 @@
 // Les pages de l'espace adulte, sous /suivi. Sans session : la connexion ; politique de confidentialité pas encore
-// acceptée : elle d'abord (le serveur refuse sinon toute action sur les enfants).
+// acceptée : elle d'abord (le serveur refuse sinon toute action) ; puis le choix du rôle. Les pages des enfants sont au
+// parent, celles des classes à l'enseignant : un autre compte retourne à son accueil.
 import { createRouter, createWebHistory } from "vue-router";
+import { homeRoute, pageAllowed, type Role } from "./roles";
 import { useSession } from "./stores/session";
 import AccountView from "./views/AccountView.vue";
 import CardView from "./views/CardView.vue";
 import ChildReportView from "./views/ChildReportView.vue";
 import ChildFormView from "./views/ChildFormView.vue";
 import ChildrenView from "./views/ChildrenView.vue";
+import ClassroomsView from "./views/ClassroomsView.vue";
+import ClassroomView from "./views/ClassroomView.vue";
 import ChildView from "./views/ChildView.vue";
 import LoginView from "./views/LoginView.vue";
 import PinView from "./views/PinView.vue";
 import PrivacyView from "./views/PrivacyView.vue";
+import RoleView from "./views/RoleView.vue";
+
+declare module "vue-router" {
+  interface RouteMeta {
+    title?: string;
+    /** Page sans session (connexion). */
+    public?: boolean;
+    /** Page réservée à ce rôle. */
+    role?: Role;
+  }
+}
 
 export const router = createRouter({
   history: createWebHistory("/suivi/"),
   routes: [
-    { path: "/", name: "children", component: ChildrenView, meta: { title: "Mes enfants" } },
+    { path: "/", name: "children", component: ChildrenView, meta: { title: "Mes enfants", role: "parent" } },
     { path: "/connexion", name: "login", component: LoginView, meta: { public: true, title: "Connexion" } },
     { path: "/confidentialite", name: "privacy", component: PrivacyView, meta: { title: "Confidentialité" } },
-    { path: "/enfants/nouveau", name: "child-new", component: ChildFormView, meta: { title: "Nouveau profil" } },
-    { path: "/enfants/:id", name: "child", component: ChildView, props: true, meta: { title: "Suivi" } },
-    { path: "/enfants/:id/modifier", name: "child-edit", component: ChildFormView, props: true, meta: { title: "Modifier le profil" } },
-    { path: "/enfants/:id/a-travailler", name: "child-work", component: ChildReportView, props: (r) => ({ id: r.params.id, view: "travailler" }), meta: { title: "À travailler" } },
-    { path: "/enfants/:id/reussites", name: "child-wins", component: ChildReportView, props: (r) => ({ id: r.params.id, view: "reussites" }), meta: { title: "Réussites" } },
-    { path: "/enfants/:id/code", name: "child-pin", component: PinView, props: true, meta: { title: "Code de l'enfant" } },
-    { path: "/enfants/:id/carte", name: "child-card", component: CardView, props: true, meta: { title: "Carte de connexion" } },
+    { path: "/role", name: "role", component: RoleView, meta: { title: "Votre rôle" } },
+    { path: "/enfants/nouveau", name: "child-new", component: ChildFormView, meta: { title: "Nouveau profil", role: "parent" } },
+    { path: "/enfants/:id", name: "child", component: ChildView, props: true, meta: { title: "Suivi", role: "parent" } },
+    { path: "/enfants/:id/modifier", name: "child-edit", component: ChildFormView, props: true, meta: { title: "Modifier le profil", role: "parent" } },
+    { path: "/enfants/:id/a-travailler", name: "child-work", component: ChildReportView, props: (r) => ({ id: r.params.id, view: "travailler" }), meta: { title: "À travailler", role: "parent" } },
+    { path: "/enfants/:id/reussites", name: "child-wins", component: ChildReportView, props: (r) => ({ id: r.params.id, view: "reussites" }), meta: { title: "Réussites", role: "parent" } },
+    { path: "/enfants/:id/code", name: "child-pin", component: PinView, props: true, meta: { title: "Code de l'enfant", role: "parent" } },
+    { path: "/enfants/:id/carte", name: "child-card", component: CardView, props: true, meta: { title: "Carte de connexion", role: "parent" } },
+    { path: "/classes", name: "classrooms", component: ClassroomsView, meta: { title: "Mes classes", role: "teacher" } },
+    { path: "/classes/:id", name: "classroom", component: ClassroomView, props: true, meta: { title: "Classe", role: "teacher" } },
     { path: "/compte", name: "account", component: AccountView, meta: { title: "Mon compte" } },
     { path: "/:rest(.*)*", redirect: "/" },
   ],
@@ -34,12 +52,15 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   const session = useSession();
   const signedIn = await session.load();
-  if (to.meta.public) return signedIn && to.name === "login" ? { name: "children" } : true;
-  if (!signedIn) return { name: "login" };
-  if (!session.adult?.privacyAcceptedAt && to.name !== "privacy") return { name: "privacy" };
-  return true;
+  if (to.meta.public) return signedIn && to.name === "login" ? { name: homeRoute(session.adult?.role ?? null) } : true;
+  if (!signedIn || !session.adult) return { name: "login" };
+  if (!session.adult.privacyAcceptedAt) return to.name === "privacy" ? true : { name: "privacy" };
+  const role = session.adult.role;
+  // sans rôle : le choisir ; « Mon compte » reste ouvert (export, suppression)
+  if (role === null) return to.name === "role" || to.name === "account" || to.name === "privacy" ? true : { name: "role" };
+  return pageAllowed(to.meta.role, role) ? true : { name: homeRoute(role) };
 });
 
 router.afterEach((to) => {
-  document.title = (typeof to.meta.title === "string" ? to.meta.title + " — " : "") + "Révision Quest, espace parents";
+  document.title = (to.meta.title ? to.meta.title + " — " : "") + "Révision Quest";
 });

@@ -6,6 +6,8 @@ namespace App\Domain\Family;
 
 use App\Domain\Account\Adult;
 use App\Domain\Account\AdultId;
+use App\Domain\Account\Exception\WrongRoleException;
+use App\Domain\Account\Role;
 use App\Domain\Family\Exception\LastGuardianException;
 use App\Domain\Family\Exception\PrivacyNotAcceptedException;
 use App\Domain\Shared\TimestampsTrait;
@@ -71,6 +73,7 @@ class Child
      * Le parent qui crée le profil en est le premier parent.
      *
      * @throws PrivacyNotAcceptedException
+     * @throws WrongRoleException
      */
     public static function create(Adult $creator, Pseudo $pseudo, Level $level, Avatar $avatar): self
     {
@@ -81,15 +84,15 @@ class Child
     }
 
     /**
-     * Rattache un parent (déjà rattaché : rien ne change). Il doit avoir accepté la politique de confidentialité.
+     * Rattache un parent (déjà rattaché : rien ne change). Il doit avoir accepté la politique de confidentialité et
+     * avoir un compte parent.
      *
      * @throws PrivacyNotAcceptedException
+     * @throws WrongRoleException
      */
     public function addGuardian(Adult $adult): void
     {
-        if (!$adult->hasAcceptedPrivacy()) {
-            throw PrivacyNotAcceptedException::forAdult($adult->id());
-        }
+        $adult->requireRole(Role::Parent);
         if (!$this->isGuardian($adult->id())) {
             $this->guardians->add(new Guardian($this, $adult));
             // côté inverse de la relation : Doctrine ne voit pas ce changement sans un champ de Child modifié

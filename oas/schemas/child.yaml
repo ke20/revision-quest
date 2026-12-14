@@ -25,8 +25,9 @@ Child:
       items:
         $ref: '#/Guardian'
     classrooms:
-      description: Les classes où l'enfant est rattaché en ce moment.
+      description: Les classes où l'enfant est rattaché en ce moment (10 au plus).
       type: array
+      maxItems: 10
       items:
         $ref: '#/ChildClassroom'
     pendingDeletion:
@@ -50,19 +51,24 @@ Guardian:
     since:
       $ref: common.yaml#/DateTime
 ChildClassroom:
+  description: >-
+    Une classe où l'enfant est rattaché : son enseignant voit sa progression dans ces matières, depuis `joinedAt`.
   type: object
-  required: [classroomId, name, displayName, joinedAt]
+  required: [classroomId, name, subjects, teacherHint, displayName, joinedAt]
   properties:
     classroomId:
       $ref: common.yaml#/Uuid
     name:
+      $ref: classroom.yaml#/ClassroomName
+    subjects:
+      $ref: classroom.yaml#/Subjects
+    teacherHint:
+      description: L'adresse de l'enseignant, masquée (première lettre, puis le domaine).
       type: string
-      maxLength: 60
+      maxLength: 257
+      examples: [m•••@example.org]
     displayName:
-      description: Nom que voit l'enseignant, choisi par le parent, unique dans la classe.
-      type: string
-      minLength: 1
-      maxLength: 30
+      $ref: classroom.yaml#/DisplayName
     joinedAt:
       $ref: common.yaml#/DateTime
 PendingDeletion:

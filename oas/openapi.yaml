@@ -30,7 +30,9 @@ tags:
   - name: invitations
     description: Inviter un autre parent à suivre un enfant ; seul l'adulte connecté avec l'adresse invitée accepte.
   - name: classrooms
-    description: Les classes des enseignants ; un parent y rattache son enfant.
+    description: >-
+      Les classes des enseignants (comptes enseignants) ; un parent y rattache son enfant avec le code de la
+      classe. L'enseignant ne voit que les matières de sa classe, depuis le rattachement.
   - name: devices
     description: |
       Relier un appareil à un enfant (code d'un parent, ou carte de connexion de l'enfant avec son code). Un appareil
@@ -53,6 +55,8 @@ paths:
     $ref: paths/auth.yaml#/logout
   /me:
     $ref: paths/me.yaml#/me
+  /me/role:
+    $ref: paths/me.yaml#/role
   /me/export:
     $ref: paths/me.yaml#/export
   /children:
@@ -87,6 +91,8 @@ paths:
     $ref: paths/invitations.yaml#/accept
   /invitations/{invitationId}:
     $ref: paths/invitations.yaml#/invitation
+  /classroom-codes/{joinCode}:
+    $ref: paths/classrooms.yaml#/codePreview
   /children/{childId}/classrooms:
     $ref: paths/classrooms.yaml#/childJoin
   /children/{childId}/classrooms/{classroomId}:
@@ -95,6 +101,10 @@ paths:
     $ref: paths/classrooms.yaml#/classrooms
   /classrooms/{classroomId}:
     $ref: paths/classrooms.yaml#/classroom
+  /classrooms/{classroomId}/join-code:
+    $ref: paths/classrooms.yaml#/joinCode
+  /classrooms/{classroomId}/children/{childId}:
+    $ref: paths/classrooms.yaml#/member
   /classrooms/{classroomId}/progress:
     $ref: paths/classrooms.yaml#/progress
   /devices/pairings:

@@ -10,6 +10,7 @@ use App\Application\Query\Account\Export\ExportInput;
 use App\Application\Query\Sync\SaveOutput;
 use App\Infrastructure\Http\Children\ChildJson;
 use App\Infrastructure\Http\Children\ProgressJson;
+use App\Infrastructure\Http\Classrooms\ClassroomJson;
 use App\Infrastructure\Http\Devices\DeviceJson;
 use App\Infrastructure\Http\Events\EventJson;
 use App\Infrastructure\Http\JsonDate;
@@ -50,7 +51,7 @@ final readonly class ExportMeAction
                     'events' => array_map(EventJson::of(...), $exported->events),
                     'devices' => array_map(DeviceJson::device(...), $exported->devices),
                 ], $export->children),
-                'classrooms' => $export->classrooms,
+                'classrooms' => array_map(ClassroomJson::of(...), $export->classrooms),
             ],
             headers: [
                 'Cache-Control' => 'no-store',

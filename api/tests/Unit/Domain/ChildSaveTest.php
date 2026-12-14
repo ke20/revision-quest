@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain;
 
 use App\Domain\Account\Adult;
+use App\Domain\Account\Role;
 use App\Domain\Family\Avatar;
 use App\Domain\Family\Child;
 use App\Domain\Family\Level;
@@ -79,6 +80,7 @@ final class ChildSaveTest extends TestCase
     {
         $adult = Adult::firstLogin(Email::fromString('parent@example.org'));
         $adult->acceptPrivacy();
+        $adult->chooseRole(Role::Parent, false);
 
         return Child::create($adult, Pseudo::fromString('Léo'), Level::fromString('cm2'), Avatar::fromString('🦊'));
     }

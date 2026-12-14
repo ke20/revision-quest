@@ -1,8 +1,11 @@
-// La session de l'adulte : son compte (GET /api/me), la demande d'un lien de connexion, la confidentialité, la sortie.
+// La session de l'adulte : son compte (GET /api/me), la demande d'un lien de connexion, la confidentialité, le rôle,
+// la sortie.
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { api, apiError, call, type AccountDeletion, type Adult, type ApiError } from "../api/client";
+import type { Role } from "../roles";
 import { useChildren } from "./children";
+import { useClassrooms } from "./classrooms";
 
 export const useSession = defineStore("session", () => {
   /** null : pas connecté (ou pas encore demandé). */
@@ -31,6 +34,13 @@ export const useSession = defineStore("session", () => {
     return apiError(response, error);
   }
 
+  /** Choisit le rôle du compte (ou le change, tant qu'il n'a ni enfant ni classe : 409 role-locked sinon). */
+  async function chooseRole(role: Role): Promise<ApiError | null> {
+    const { data, response, error } = await call(api.PUT("/me/role", { body: { role } }));
+    if (response?.ok && data) adult.value = data;
+    return apiError(response, error);
+  }
+
   /** Ferme la session ; si le serveur ne l'a pas fermée (réseau, 5xx), elle reste affichée et l'erreur est rendue. */
   async function logout(): Promise<ApiError | null> {
     const { response, error } = await call(api.POST("/auth/logout"));
@@ -54,7 +64,8 @@ export const useSession = defineStore("session", () => {
     adult.value = null;
     loaded.value = true;
     useChildren().clear();
+    useClassrooms().clear();
   }
 
-  return { adult, loaded, load, requestLink, acceptPrivacy, logout, deleteAccount, forget };
+  return { adult, loaded, load, requestLink, acceptPrivacy, chooseRole, logout, deleteAccount, forget };
 });

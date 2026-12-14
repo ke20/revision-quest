@@ -48,6 +48,8 @@ serveur est donc à jour avant le client qui utilise un changement (il refuse le
 
 **Migrations** :
 
+- Schéma seulement : tables, colonnes, index, contraintes. Jamais de données (ni `INSERT`, ni `UPDATE` de
+  rattrapage) : rien n'est encore en production. Les données de dev viennent de `mise run api:seed` (`app:dev:seed`).
 - Colonne ajoutée : `NULL` permis ou valeur par défaut. `NOT NULL` vient plus tard, une fois toutes les lignes
   remplies.
 - Colonne ou table renommée, type changé : ajouter la nouvelle, écrire dans les deux, recopier l'existant, lire la
@@ -68,7 +70,7 @@ serveur est donc à jour avant le client qui utilise un changement (il refuse le
 sont permises dans le domaine et l'application, plus les attributs et les collections de Doctrine dans le domaine.
 
 - **Un dossier par cas d'usage** : `Application/Command/<Contexte>/<CasDUsage>/{…Input, …Handler, …Output}.php`, de
-  même sous `Query/` (contextes : `Account`, `Device`, `Family`, `Health`, `Progress`, `Sync`). L'Input déclare son
+  même sous `Query/` (contextes : `Account`, `Classroom`, `Device`, `Family`, `Health`, `Progress`, `Sync`). L'Input déclare son
   Output en générique PHPStan (`@implements CommandInput<RecordLoginOutput>`). Le handler implémente `CommandHandler`
   ou `QueryHandler`.
 - **Outputs** : en types simples ; un Output de commande peut rendre l'id créé (`CreateChildOutput`), un secret montré
@@ -96,6 +98,10 @@ sont permises dans le domaine et l'application, plus les attributs et les collec
   `ChildRepository::lockForGuardian()` (ou `lockByGuardian()` pour tous les enfants d'un adulte, `lock()` quand
   l'adulte n'est pas encore parent, comme une invitation acceptée) : la ligne est verrouillée (`SELECT … FOR UPDATE`)
   puis relue, pour qu'un enfant ne reste jamais sans parent ni au-delà de `Child::MAX_GUARDIANS`.
+- **Rôle du compte** : parent ou enseignant, jamais les deux (`Adult::requireRole()` vérifie la politique de
+  confidentialité, puis le rôle). Une commande qui dépend du rôle ou d'un plafond de l'adulte (créer un enfant ou une
+  classe, accepter une invitation, choisir le rôle) prend `AdultLock::key()` pour `lockKey()` : le rôle ne change pas
+  pendant qu'elle tourne.
 - **Repository Doctrine** : implémente le port du domaine et étend `Infrastructure/Doctrine/Repository/DoctrineRepository`
   (`@extends DoctrineRepository<Child>`) ; l'entité est nommée dans `entityClass()`. `get…()` lève l'exception « non
   trouvé » du domaine, `find…()` rend null.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Domain;
 
 use App\Domain\Account\Adult;
+use App\Domain\Account\Role;
 use App\Domain\Family\Avatar;
 use App\Domain\Family\Child;
 use App\Domain\Family\Invitation;
@@ -53,6 +54,7 @@ final class InvitationTest extends TestCase
     {
         $adult = Adult::firstLogin(Email::fromString($email));
         $adult->acceptPrivacy();
+        $adult->chooseRole(Role::Parent, false);
 
         return $adult;
     }
