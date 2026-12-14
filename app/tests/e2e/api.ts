@@ -58,6 +58,10 @@ export interface ApiState {
   classProgress: Record<string, ClassProgressInit>;
   /** Par élève (`<classe>/<enfant>`), son suivi pour l'enseignant, ses chiffres par chapitre et ses erreurs. */
   pupils: Record<string, { progress: S["ClassroomChildProgress"]; stats?: S["ChapterStat"][]; mistakes?: S["MistakeEvent"][] }>;
+  /** Par classe, ses postes (ordinateurs de l'école). */
+  posts: Record<string, S["ClassroomPost"][]>;
+  /** Vrai : la création d'un code de poste répond 429 (limite de 20 par heure atteinte). */
+  postCodesExhausted: boolean;
   requests: { method: string; path: string; query: string; body: unknown }[];
 }
 
@@ -85,7 +89,7 @@ const summary = (c: S["ClassroomDetail"]): S["Classroom"] => ({ id: c.id, name: 
 
 /** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
 export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
-  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], classrooms: [], joinable: [], classProgress: {}, pupils: {}, requests: [], ...init };
+  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], classrooms: [], joinable: [], classProgress: {}, pupils: {}, posts: {}, postCodesExhausted: false, requests: [], ...init };
   let codes = 0;
   const nextCode = (): string => JOIN_CODES[codes++ % JOIN_CODES.length] as string;
   /** Change un enfant dans la liste et dans son suivi. */
@@ -293,6 +297,27 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
         state.classrooms = state.classrooms.map((x) => (x.id === id ? { ...c, children, childCount: children.length } : x));
         return json(route, 204);
       }
+      case "POST /classrooms/{id}/post-codes": {
+        if (!state.classrooms.some((x) => x.id === id)) return json(route, 404, problem(404));
+        if (state.postCodesExhausted) return json(route, 429, problem(429));
+        const code: S["PostCode"] = { code: "P3ST4CDE", expiresAt: new Date(Date.now() + 600000).toISOString() };
+        return json(route, 201, code);
+      }
+      case "GET /classrooms/{id}/devices":
+        return state.classrooms.some((x) => x.id === id) ? json(route, 200, state.posts[id] ?? []) : json(route, 404, problem(404));
+      case "DELETE /classrooms/{id}/devices/{id}": {
+        if (!(state.posts[id] ?? []).some((p) => p.deviceId === second)) return json(route, 404, problem(404));
+        state.posts[id] = (state.posts[id] ?? []).filter((p) => p.deviceId !== second);
+        return json(route, 204);
+      }
+      case "PUT /classrooms/{id}/children/{id}/pin": {
+        const c = state.classrooms.find((x) => x.id === id);
+        if (!c?.children.some((m) => m.childId === second)) return json(route, 404, problem(404));
+        if (body.pin === "1234") return json(route, 400, problem(400, "/problems/validation", { violations: [{ field: "pin", message: "Ce code est trop facile à deviner (une suite)." }] }));
+        const children = c.children.map((m) => (m.childId === second ? { ...m, hasPin: true, blocked: false } : m));
+        state.classrooms = state.classrooms.map((x) => (x.id === id ? { ...c, children } : x));
+        return json(route, 204);
+      }
       case "POST /children/{id}/classrooms": {
         const c = state.children.find((x) => x.id === id) ?? state.progress[id]?.child;
         const code = String(body.joinCode).replace(/[ -]/, "").toUpperCase();
@@ -302,7 +327,7 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
         if (j.names.includes(body.displayName)) return json(route, 409, problem(409, "/problems/display-name-taken"));
         if (j.preview.full) return json(route, 409, problem(409, "/problems/classroom-full"));
         if (c.classrooms.length >= 10) return json(route, 409, problem(409, "/problems/child-in-too-many-classrooms"));
-        const joined: S["ChildClassroom"] = { classroomId: j.id, name: j.preview.name, subjects: j.preview.subjects, teacherHint: j.preview.teacherHint, displayName: body.displayName, joinedAt: "2026-12-14T10:00:00Z" };
+        const joined: S["ChildClassroom"] = { classroomId: j.id, name: j.preview.name, subjects: j.preview.subjects, teacherHint: j.preview.teacherHint, displayName: body.displayName, joinedAt: "2026-12-14T10:00:00Z", blocked: false };
         j.names.push(body.displayName);
         setChild(id, { classrooms: [...c.classrooms, joined] });
         return json(route, 201, joined);

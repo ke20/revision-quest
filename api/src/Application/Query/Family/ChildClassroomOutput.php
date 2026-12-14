@@ -23,6 +23,7 @@ final readonly class ChildClassroomOutput implements Output
         public string $teacherHint,
         public string $displayName,
         public \DateTimeImmutable $joinedAt,
+        public bool $blocked,
     ) {
     }
 
@@ -37,6 +38,7 @@ final readonly class ChildClassroomOutput implements Output
             $classroom->teacher()->email()->hint(),
             $member->displayName()->value,
             $member->joinedAt(),
+            $member->isBlocked(),
         );
     }
 }

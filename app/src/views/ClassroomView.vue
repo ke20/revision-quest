@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Une classe, pour son enseignant : son nom, son code pour les parents, ses élèves (rattachés par leurs parents) avec
-// leur suivi, les chapitres de la classe (réussite, exercices les plus ratés), et la suppression de la classe en fin
-// d'année. Le suivi : les matières de la classe, depuis le rattachement de chaque élève, sur la période choisie.
+// leur suivi et leur code (bloqué, à choisir avec l'enseignant), les chapitres de la classe (réussite, exercices les
+// plus ratés), les postes de la classe (ordinateurs de l'école), et la suppression de la classe en fin d'année. Le suivi : les matières de la classe, depuis le rattachement de chaque élève, sur la période choisie.
 import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { useRouter } from "vue-router";
 import { api, apiError, call, errorMessage, type Classroom, type ClassroomDetail, type Schemas } from "../api/client";
@@ -9,6 +9,7 @@ import { exerciseOf, loadCatalog, loadPack, type Catalog, type Pack } from "../c
 import { classChapters, lastPlayedText, pupilRows, type ClassroomProgress, type PupilRow } from "../classroom-progress";
 import { MAX_CLASSROOM_CHILDREN, subjectsPhrase, subjectsText } from "../classrooms";
 import { groups } from "../codes";
+import ClassroomPosts from "../components/ClassroomPosts.vue";
 import PeriodPicker from "../components/PeriodPicker.vue";
 import { LEVEL_LABELS } from "../levels";
 import { periodQuery, periodText, usePeriod } from "../period";
@@ -225,6 +226,8 @@ async function remove(): Promise<void> {
           <div class="device-main">
             <RouterLink :to="{ name: 'pupil', params: { id: classroom.id, childId: m.childId }, query: { jours: periodQuery(period) } }"><b>{{ m.displayName }}</b></RouterLink>
             <span class="tag">{{ LEVEL_LABELS[m.level] }}</span>
+            <span v-if="m.blocked" class="tag warn">Bloqué : 5 codes faux</span>
+            <span v-else-if="!m.hasPin" class="tag warn">Pas de code</span>
             <span v-if="rows.get(m.childId)" class="pupil-figures small">
               <template v-if="rows.get(m.childId)?.lastPlayedOn === null">Pas encore joué</template>
               <template v-else>
@@ -241,7 +244,10 @@ async function remove(): Promise<void> {
             <button type="button" class="btn ghost small" @click="confirming = null">Annuler</button>
             <button type="button" class="btn small danger" :disabled="busy" @click="removeChild(m)">Retirer</button>
           </p>
-          <p v-else class="row-actions"><button type="button" class="btn ghost small" @click="start({ child: m.childId })">Retirer de la classe</button></p>
+          <p v-else class="row-actions">
+            <RouterLink :to="{ name: 'pupil-pin', params: { id: classroom.id, childId: m.childId } }" class="btn small" :class="{ ghost: !m.blocked && m.hasPin }">{{ m.hasPin ? "Choisir un nouveau code" : "Choisir son code" }}</RouterLink>
+            <button type="button" class="btn ghost small" @click="start({ child: m.childId })">Retirer de la classe</button>
+          </p>
         </li>
       </ul>
     </section>
@@ -274,6 +280,8 @@ async function remove(): Promise<void> {
         </div>
       </details>
     </section>
+
+    <ClassroomPosts :classroom-id="classroom.id" />
 
     <section class="card">
       <h2>Supprimer la classe</h2>

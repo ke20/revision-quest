@@ -2,7 +2,7 @@
 // Relier les appareils d'un enfant : son code, sa carte, un code parent à usage unique, les appareils reliés.
 import { computed, onMounted, onUnmounted, ref, shallowRef } from "vue";
 import { api, apiError, call, errorMessage, type Child, type Device, type PairingCode } from "../api/client";
-import { groups } from "../codes";
+import { groups, minutesLeft as left } from "../codes";
 import { dateTime } from "../progress";
 import { sessionExpired } from "../session-expired";
 
@@ -21,7 +21,7 @@ const removing = ref<string | null>(null);
 const busy = ref(false);
 let timer = 0;
 
-const minutesLeft = computed(() => (pairing.value ? Math.ceil((Date.parse(pairing.value.expiresAt) - now.value) / 60000) : 0));
+const minutesLeft = computed(() => (pairing.value ? left(pairing.value.expiresAt, now.value) : 0));
 
 function fail(e: ReturnType<typeof apiError>, target: { value: string }): boolean {
   if (!e) return false;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Device;
 
 use App\Domain\Account\AdultId;
+use App\Domain\Classroom\ClassroomId;
 use App\Domain\Device\Exception\DeviceNotFoundException;
 use App\Domain\Device\Exception\UnknownDeviceException;
 use App\Domain\Family\ChildId;
@@ -32,6 +33,25 @@ interface DeviceRepository
      * @return list<Device> les appareils reliés à cet enfant, du plus ancien au plus récent
      */
     public function findByChild(ChildId $childId): array;
+
+    /**
+     * Le poste, seulement s'il porte cette classe.
+     */
+    public function findCarrying(DeviceId $id, ClassroomId $classroomId): ?Device;
+
+    /**
+     * Les postes qui portent cette classe, avec leur date d'ajout.
+     *
+     * @return list<DeviceClassroom> du plus anciennement ajouté au plus récent
+     */
+    public function findClassroomLinks(ClassroomId $classroomId): array;
+
+    /**
+     * Les postes où cet enfant est relié par cette classe.
+     *
+     * @return list<Device>
+     */
+    public function findLinkedThroughClassroom(ClassroomId $classroomId, ChildId $childId): array;
 
     public function add(Device $device): void;
 

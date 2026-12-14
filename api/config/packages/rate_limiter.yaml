@@ -1,7 +1,7 @@
 # Limites de débit (RateLimiter). La demande de lien envoie un e-mail : limitée par adresse IP et par adresse e-mail
 # (clé = empreinte de l'e-mail, jamais l'e-mail en clair). Relier un appareil : essais de codes et de cartes limités
 # par adresse IP, assez large pour une classe entière derrière la même adresse ; codes de liaison créés limités par
-# adulte. Codes enfant : 5 essais faux de suite par profil et par appareil (DeviceChild), plus une limite par IP et par
+# adulte, comme les codes de poste d'un enseignant. Codes enfant : 5 essais faux de suite par profil et par appareil (DeviceChild), plus une limite par IP et par
 # appareil. Synchro et événements : par enfant et par appareil. Demandes et oppositions de suppression d'un enfant
 # (elles envoient des e-mails aux autres parents) : par parent et par enfant. Invitations (un e-mail à une adresse
 # choisie par l'adulte) : par adulte, et par adresse invitée (clé = empreinte de l'e-mail). Codes de classe (aperçu et
@@ -35,6 +35,12 @@ framework:
             interval: '15 minutes'
             cache_pool: rate_limiter.cache
         pairing_code_adult:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
+            cache_pool: rate_limiter.cache
+        # codes de poste d'un enseignant (une salle informatique : une quinzaine d'ordinateurs à préparer)
+        post_code_adult:
             policy: sliding_window
             limit: 20
             interval: '1 hour'

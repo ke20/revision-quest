@@ -63,7 +63,7 @@ test("a parent sees the class from its code, chooses the name the teacher sees, 
 
 test("a full class, a child already in the class, a child already in 10 classes", async ({ page }) => {
   const full: Joinable = { id: "8b9c0d1e-2f3a-4b4c-9d5e-6f7a8b9c0d1e", code: "Q9C5DV", preview: { name: "CM1 A", subjects: null, teacherHint: "j•••@ecole.example", full: true }, names: [] };
-  const joined = { classroomId: CM2B.id, name: "CM2 B", subjects: CM2B.preview.subjects, teacherHint: CM2B.preview.teacherHint, displayName: "Léo B.", joinedAt: "2026-12-10T09:00:00Z" };
+  const joined = { classroomId: CM2B.id, name: "CM2 B", subjects: CM2B.preview.subjects, teacherHint: CM2B.preview.teacherHint, displayName: "Léo B.", joinedAt: "2026-12-10T09:00:00Z", blocked: false };
   const leo = { ...LEO, classrooms: [joined] };
   await mockApi(page, { children: [leo], progress: { [leo.id]: progressOf(leo, today()) }, joinable: [full, { ...CM2B, names: [] }] });
   await page.goto("/suivi/enfants/" + leo.id);

@@ -15,6 +15,7 @@ import ChildView from "./views/ChildView.vue";
 import LoginView from "./views/LoginView.vue";
 import PinView from "./views/PinView.vue";
 import PrivacyView from "./views/PrivacyView.vue";
+import PupilPinView from "./views/PupilPinView.vue";
 import PupilView from "./views/PupilView.vue";
 import RoleView from "./views/RoleView.vue";
 
@@ -45,6 +46,7 @@ export const router = createRouter({
     { path: "/classes", name: "classrooms", component: ClassroomsView, meta: { title: "Mes classes", role: "teacher" } },
     { path: "/classes/:id", name: "classroom", component: ClassroomView, props: true, meta: { title: "Classe", role: "teacher" } },
     { path: "/classes/:id/eleves/:childId", name: "pupil", component: PupilView, props: true, meta: { title: "Élève", role: "teacher" } },
+    { path: "/classes/:id/eleves/:childId/code", name: "pupil-pin", component: PupilPinView, props: true, meta: { title: "Code de l'élève", role: "teacher" } },
     { path: "/classes/:id/eleves/:childId/a-travailler", name: "pupil-work", component: ChildReportView, props: (r) => ({ id: r.params.childId, classroomId: r.params.id, view: "travailler" }), meta: { title: "À travailler", role: "teacher" } },
     { path: "/classes/:id/eleves/:childId/reussites", name: "pupil-wins", component: ChildReportView, props: (r) => ({ id: r.params.childId, classroomId: r.params.id, view: "reussites" }), meta: { title: "Réussites", role: "teacher" } },
     { path: "/compte", name: "account", component: AccountView, meta: { title: "Mon compte" } },

@@ -46,14 +46,23 @@ export function takeCardSecret() {
   return /^[A-Za-z0-9_-]{32,64}$/.test(m[1]) ? m[1] : "";
 }
 
+/** This device can become a class post: not linked yet, or already a shared post (a family device: never). */
+export function canBeClassPost() {
+  return Sync.available() && (!Sync.isPaired() || Sync.isShared());
+}
+
 /** « Relier à un compte parent »: a parent's code, or the child's card and code. after(profileId) once linked.
     card: the secret of a scanned card (the dialog opens on the card, with nothing to type but the child's code).
-    @param {(profileId: string) => void} after @param {string} [card] */
-export function showLinkDialog(after, card) {
+    onPost: given, the dialog also prepares a class post with a teacher's code (onPost() once ready); postOnly: the
+    dialog opens on that only.
+    @param {(profileId: string) => void} after @param {string} [card] @param {() => void} [onPost] @param {boolean} [postOnly] */
+export function showLinkDialog(after, card, onPost, postOnly) {
   var me = Engine.currentProfile();
   var players = unlinkedPlayers();
   var chosen = me && !Sync.isLinked(me.id) ? me.id : players.length ? players[0].id : "";
   var scanned = !!card;
+  var post = !!onPost && canBeClassPost();
+  var first = post && postOnly ? "post" : scanned ? "card" : "code";
   var who = '<div class="field-label">Pour quel joueur ?</div><div class="link-who" role="radiogroup" aria-label="Joueur à relier">' +
     players.map(function (p) {
       var on = p.id === chosen;
@@ -62,16 +71,20 @@ export function showLinkDialog(after, card) {
     '<button type="button" class="seg-btn' + (chosen ? "" : " on") + '" data-who="" role="radio" aria-checked="' + !chosen + '">➕ Nouveau joueur</button></div>';
   /** @param {string} mode @param {string} label */
   var modeBtn = function (mode, label) {
-    var on = mode === (scanned ? "card" : "code");
+    var on = mode === first;
     return '<button type="button" class="seg-btn' + (on ? " on" : "") + '" data-mode="' + mode + '" aria-pressed="' + on + '">' + label + "</button>";
   };
-  modal('<h3>🔗 Relier à un compte parent</h3>' +
-    '<p class="field-help">Ta progression sera gardée sur le compte de tes parents, et tu la retrouveras sur tes autres appareils.</p>' +
-    who +
-    '<div class="seg link-mode" role="group" aria-label="Avec quoi ?">' + modeBtn("code", "Code d'un parent") + modeBtn("card", "Ma carte") + "</div>" +
-    '<div data-for="code"' + (scanned ? " hidden" : "") + '><label class="field-label" for="link-code">Code donné par ton parent (8 caractères)</label>' +
+  /** @param {string} mode */
+  var title = function (mode) { return mode === "post" ? "🏫 Poste de classe" : "🔗 Relier à un compte parent"; };
+  var notPost = first === "post" ? " hidden" : "";
+  modal('<h3 data-title>' + title(first) + "</h3>" +
+    '<div class="link-child"' + notPost + '><p class="field-help">Ta progression sera gardée sur le compte de tes parents, et tu la retrouveras sur tes autres appareils.</p>' +
+    who + "</div>" +
+    '<div class="seg link-mode" role="group" aria-label="Avec quoi ?"' + (post && postOnly ? " hidden" : "") + ">" + modeBtn("code", "Code d'un parent") + modeBtn("card", "Ma carte") +
+      (post ? modeBtn("post", "🏫 Poste de classe") : "") + "</div>" +
+    '<div data-for="code"' + (first === "code" ? "" : " hidden") + '><label class="field-label" for="link-code">Code donné par ton parent (8 caractères)</label>' +
       '<input id="link-code" class="text-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : K7MP4QXR" /></div>' +
-    '<div data-for="card"' + (scanned ? "" : " hidden") + ">" +
+    '<div data-for="card"' + (first === "card" ? "" : " hidden") + ">" +
       (scanned ? '<p class="link-scanned">🪪 Carte scannée</p>' : "") +
       '<div' + (scanned ? " hidden" : "") + '><label class="field-label" for="link-card">Code de ta carte (8 caractères)</label>' +
       '<input id="link-card" class="text-input" type="text" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : B4WT9KHE" /></div>' +
@@ -82,12 +95,20 @@ export function showLinkDialog(after, card) {
         '<button type="button" class="seg-btn" data-pad="mixed" aria-pressed="false">🔤 Des lettres et des chiffres</button>' +
       "</div>" +
       '<div class="pin-pad"></div></div>' +
-    '<label class="check-row"><input type="checkbox" id="link-shared" /> <span>Poste partagé (école, CDI…)</span></label>' +
+    (post ? '<div data-for="post"' + (first === "post" ? "" : " hidden") + ">" +
+      '<p class="field-help">Pour l\'enseignant : le code de poste se crée sur la page de la classe, dans l\'espace enseignant. ' +
+      "Les élèves de la classe ouvriront ensuite leur partie ici : leur nom dans la liste, puis leur code. Un poste peut servir à plusieurs classes.</p>" +
+      '<label class="field-label" for="link-post">Code de poste (8 caractères)</label>' +
+      '<input id="link-post" class="text-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : K7MP4QXR" />' +
+      (Sync.isPaired() ? "" : '<label class="field-label" for="link-label">Nom du poste <small>(facultatif)</small></label>' +
+        '<input id="link-label" class="text-input" type="text" maxlength="40" autocomplete="off" placeholder="Ex : Salle info, poste 3" />') +
+      "</div>" : "") +
+    '<label class="check-row link-child"' + notPost + '><input type="checkbox" id="link-shared" /> <span>Poste partagé (école, CDI…)</span></label>' +
     '<div class="field-error" aria-live="polite"></div>' +
     '<div class="modal-actions"><button class="btn btn-ghost" data-act="no">Annuler</button>' +
-    '<button class="btn btn-primary" data-act="yes">Relier</button></div>',
+    '<button class="btn btn-primary" data-act="yes">' + (first === "post" ? "Préparer le poste" : "Relier") + "</button></div>",
     function (m, close) {
-      var mode = scanned ? "card" : "code", err = qs(m, ".field-error"), yes = /** @type {HTMLButtonElement} */ (qs(m, '[data-act="yes"]'));
+      var mode = first, err = qs(m, ".field-error"), yes = /** @type {HTMLButtonElement} */ (qs(m, '[data-act="yes"]'));
       /** @type {PinPad | null} */
       var pad = null;
       /** @param {string} id */
@@ -106,6 +127,9 @@ export function showLinkDialog(after, card) {
           mode = b.getAttribute("data-mode") || "code";
           each(m, "[data-mode]", /** @param {HTMLElement} x */ function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
           each(m, "[data-for]", /** @param {HTMLElement} x */ function (x) { x.hidden = x.getAttribute("data-for") !== mode; });
+          each(m, ".link-child", /** @param {HTMLElement} x */ function (x) { x.hidden = mode === "post"; });
+          qs(m, "[data-title]").textContent = title(mode);
+          yes.textContent = mode === "post" ? "Préparer le poste" : "Relier";
           err.textContent = "";
         };
       });
@@ -122,7 +146,25 @@ export function showLinkDialog(after, card) {
         };
       });
       qs(m, '[data-act="no"]').onclick = close;
+      /** A teacher's post code: the class is added to this post. */
+      function preparePost() {
+        var code = Sync.typedCode(input("link-post").value);
+        if (!input("link-post").value.trim()) { err.textContent = "Taper le code de poste."; return; }
+        if (!code) { err.textContent = "Le code est mal tapé : 8 caractères, sans 0, O, 1 ni I."; return; }
+        var label = m.querySelector("#link-label") ? input("link-label").value.trim() : "";
+        yes.disabled = true;
+        err.textContent = "";
+        Sync.prepareClassPost(code, label).then(function (res) {
+          yes.disabled = false;
+          if (!res.ok || !res.classroom) { err.textContent = res.error || ""; Sound.wrong(); return; }
+          close();
+          Sound.levelUp();
+          toast("<span>🏫 Poste prêt pour la classe <b>" + E(res.classroom.name) + "</b> !</span>");
+          if (onPost) onPost();
+        });
+      }
       yes.onclick = function () {
+        if (mode === "post") { preparePost(); return; }
         var fields = mode === "card"
           ? { card: input("link-card").value.trim(), pin: pad ? pad.value() : "" }
           : { pairingCode: input("link-code").value.trim() };
@@ -141,7 +183,8 @@ export function showLinkDialog(after, card) {
           after(res.profileId);
         });
       };
-      if (!scanned) input("link-code").focus();
+      if (first === "post") input("link-post").focus();
+      else if (!scanned) input("link-code").focus();
     });
 }
 
@@ -197,11 +240,13 @@ function bindKeypad(node, kind, onKey, full) {
   return pad;
 }
 
-/** Type the code of a child on this device, then play. after(profileId) once unlocked.
-    @param {DeviceChild} child @param {(profileId: string) => void} after */
-export function showPinDialog(child, after) {
-  var kind = child.pinKind, auto = kind === "emoji2" || kind === "emoji3";
-  modal('<h3>' + E(child.avatar) + " " + E(child.pseudo) + '</h3><p class="field-help">Tape ton code secret pour jouer.</p>' +
+/** The keypad of a code, then play. attempt(pin) asks the server; after(profileId) once open; ended() when the
+    dialog closes because of too many wrong codes (its message is shown as a toast).
+    @param {string} titleHtml @param {string} kind @param {(pin: string) => Promise<SyncPairResult>} attempt
+    @param {(profileId: string) => void} after @param {() => void} [ended] */
+function codeDialog(titleHtml, kind, attempt, after, ended) {
+  var auto = kind === "emoji2" || kind === "emoji3";
+  modal("<h3>" + titleHtml + '</h3><p class="field-help">Tape ton code secret pour jouer.</p>' +
     '<div class="pin-pad">' + keypadHtml(kind) + "</div>" +
     '<div class="field-error" aria-live="polite"></div>' +
     '<div class="modal-actions"><button class="btn btn-ghost" data-act="no">Annuler</button>' +
@@ -212,12 +257,12 @@ export function showPinDialog(child, after) {
         var pin = pad.value();
         if (!pin || busy) return;
         busy = true;
-        Sync.unlock(child.id, pin).then(function (res) {
+        attempt(pin).then(function (res) {
           busy = false;
           if (res.ok && res.profileId) { close(); Sound.levelUp(); after(res.profileId); return; }
           pad.clear();
           err.textContent = res.error || ""; Sound.wrong();
-          if (res.attemptsLeft === 0) close();
+          if (res.attemptsLeft === 0) { close(); toast("🔒 " + E(res.error || "")); if (ended) ended(); }
         });
       }
       var pad = bindKeypad(qs(m, ".pin-pad"), kind, function () { err.textContent = ""; }, send);
@@ -228,10 +273,28 @@ export function showPinDialog(child, after) {
     });
 }
 
+/** Type the code of a child on this device, then play (a child opened from a class list goes back through it).
+    after(profileId) once unlocked. @param {DeviceChild} child @param {(profileId: string) => void} after
+    @param {() => void} [ended] */
+export function showPinDialog(child, after, ended) {
+  var room = child.classroomId;
+  codeDialog(E(child.avatar) + " " + E(child.pseudo), child.pinKind, function (pin) {
+    return room ? Sync.unlockPupil(room, child.id, pin) : Sync.unlock(child.id, pin);
+  }, after, ended);
+}
+
+/** A pupil of a class post: its name in the list (never its pseudo), then its own code.
+    @param {DeviceClassroom} room @param {ClassPupil} pupil @param {(profileId: string) => void} after
+    @param {() => void} [ended] */
+export function showPupilPinDialog(room, pupil, after, ended) {
+  codeDialog("🏫 " + E(pupil.displayName), pupil.pinKind, function (pin) { return Sync.unlockPupil(room.id, pupil.childId, pin); }, after, ended);
+}
+
 /** The children of this device the server knows and this browser has no player for (shared post: wiped at the end
-    of each session). @returns {DeviceChild[]} */
+    of each session). A pupil opened from a class list is not here: it comes back through that list.
+    @returns {DeviceChild[]} */
 export function absentChildren() {
-  return (Sync.deviceChildren() || []).filter(function (c) { return !Sync.playerOf(c.id); });
+  return (Sync.deviceChildren() || []).filter(function (c) { return !c.classroomId && !Sync.playerOf(c.id); });
 }
 
 /** The device child of a linked local player, or null. @param {string} profileId @returns {DeviceChild | null} */

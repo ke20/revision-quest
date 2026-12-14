@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Device;
 
+use App\Domain\Classroom\Classroom;
 use App\Domain\Family\Child;
 use App\Domain\Shared\TimestampsTrait;
 use Doctrine\ORM\Mapping as ORM;
@@ -13,6 +14,10 @@ use Symfony\Component\Clock\Clock;
  * Un enfant relié à un appareil ; la date de liaison est la date de création de la ligne. Seul Device crée et retire
  * ses liens. Supprimer l'enfant supprime ses liens. Là où le code est demandé (Device::requiresPin()), le lien
  * porte aussi les codes faux de suite et la fin du déverrouillage.
+ *
+ * Sur un poste de classe, un enfant relié par la liste de sa classe garde cette classe : il revient par elle (ses codes
+ * faux sont comptés par la classe, ClassroomChild), et son lien part quand il quitte la classe, quand la classe est
+ * supprimée ou quand le poste ne la porte plus.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'device_child')]
@@ -45,7 +50,7 @@ class DeviceChild
     private \DateTimeImmutable $lastUsedAt;
 
     /**
-     * @internal par Device::link()
+     * @internal par Device::link() et Device::linkThroughClassroom()
      */
     public function __construct(
         #[ORM\Id]
@@ -56,6 +61,10 @@ class DeviceChild
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
         private Child $child,
+        /** La classe par laquelle il a été relié (poste de classe) ; null : carte ou code d'un parent. */
+        #[ORM\ManyToOne]
+        #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+        private ?Classroom $classroom = null,
     ) {
         $this->stampCreation();
         $this->lastUsedAt = $this->createdAt;
@@ -64,6 +73,11 @@ class DeviceChild
     public function child(): Child
     {
         return $this->child;
+    }
+
+    public function classroom(): ?Classroom
+    {
+        return $this->classroom;
     }
 
     public function isPinRequired(): bool

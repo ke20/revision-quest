@@ -12,10 +12,12 @@ use App\Domain\Classroom\Exception\ChildInTooManyClassroomsException;
 use App\Domain\Classroom\Exception\ClassroomFullException;
 use App\Domain\Classroom\Exception\ClassroomNotFoundException;
 use App\Domain\Classroom\Exception\DisplayNameTakenException;
+use App\Domain\Classroom\Exception\PupilBlockedException;
 use App\Domain\Classroom\Exception\TooManyClassroomsException;
 use App\Domain\Device\Exception\ChildNotLinkedException;
 use App\Domain\Device\Exception\DeviceActionRefusedException;
 use App\Domain\Device\Exception\DeviceNotFoundException;
+use App\Domain\Device\Exception\FamilyDeviceException;
 use App\Domain\Device\Exception\PairingNotFoundException;
 use App\Domain\Device\Exception\UnknownDeviceException;
 use App\Domain\Family\Exception\AlreadyGuardianException;
@@ -123,6 +125,8 @@ final readonly class ProblemExceptionListener
             $exception instanceof ChildInTooManyClassroomsException => Problem::of(ProblemType::ChildInTooManyClassrooms),
             $exception instanceof AlreadyInClassroomException => Problem::of(ProblemType::AlreadyInClassroom),
             $exception instanceof DisplayNameTakenException => Problem::of(ProblemType::DisplayNameTaken),
+            $exception instanceof PupilBlockedException => Problem::of(ProblemType::PupilBlocked),
+            $exception instanceof FamilyDeviceException => Problem::of(ProblemType::FamilyDevice),
             default => null,
         };
     }

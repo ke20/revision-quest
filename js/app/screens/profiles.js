@@ -3,7 +3,7 @@
 import { chip, gradeButtons, resetCatalogFilters } from "./catalog.js";
 import { showHome } from "./home.js";
 import { route, setNav } from "../nav.js";
-import { absentChildren, deviceChildOf, showLinkDialog, showPinDialog } from "./link.js";
+import { absentChildren, canBeClassPost, deviceChildOf, showLinkDialog, showPinDialog, showPupilPinDialog } from "./link.js";
 import { showSavePanel } from "./save.js";
 import { Sound } from "../ui/sound.js";
 import { confirmBox, each, h, leavePack, on, qs, show, toast } from "../ui/ui.js";
@@ -36,23 +36,30 @@ export function showProfiles() {
       '<span class="profile-main"><b>' + E(c.pseudo) + ' <span class="linked" title="Verrouillé : tape ton code">🔒</span></b><small>Tape ton code pour jouer</small></span>' +
       "</button></div>";
   }).join("");
+  var rooms = Sync.available() ? Sync.classrooms() || [] : [];
+  var room = classroomShown(rooms);
   var node = h('<section class="screen profiles">' +
     '<header class="screen-head">' + (back ? '<button class="btn-icon" data-act="back" aria-label="Retour">←</button>' : "") +
     "<h2>👋 Qui joue ?</h2><span class=\"head-right\"></span></header>" +
-    (list.length || absent.length ? '<p class="screen-help">Touche ton nom pour jouer.</p><div class="profile-list">' + cards + "</div>"
-      : '<div class="card empty-card"><div class="logo">' + E(APP_ICON) + '</div><h3>Bienvenue dans ' + E(APP_NAME) + ' !</h3><p>Crée ton joueur pour commencer.</p></div>') +
-    '<button class="btn btn-primary btn-big" data-act="new">➕ Nouveau joueur</button>' +
-    '<div class="home-row">' +
-      (list.length ? '<button class="btn btn-white" data-act="ranking">📊 Classement</button>' : "") +
-      '<button class="btn btn-white" data-act="save">💾 Ma sauvegarde</button>' +
-    "</div>" +
-    (Sync.available() ? '<button class="btn btn-white btn-wide" data-act="link">🔗 Relier à un compte parent</button>' : "") +
+    (rooms.length ? classHtml(rooms, room) : "") +
+    (list.length || absent.length ? '<p class="screen-help">' + (rooms.length ? "Ou touche ton joueur sur cet ordinateur." : "Touche ton nom pour jouer.") + '</p><div class="profile-list">' + cards + "</div>"
+      : rooms.length ? "" : '<div class="card empty-card"><div class="logo">' + E(APP_ICON) + '</div><h3>Bienvenue dans ' + E(APP_NAME) + ' !</h3><p>Crée ton joueur pour commencer.</p></div>') +
+    // poste de classe : les élèves passent par la liste de leur classe, pas de joueur local ni d'autre liaison
+    (rooms.length ? "" :
+      '<button class="btn btn-primary btn-big" data-act="new">➕ Nouveau joueur</button>' +
+      '<div class="home-row">' +
+        (list.length ? '<button class="btn btn-white" data-act="ranking">📊 Classement</button>' : "") +
+        '<button class="btn btn-white" data-act="save">💾 Ma sauvegarde</button>' +
+      "</div>" +
+      (Sync.available() ? '<button class="btn btn-white btn-wide" data-act="link">🔗 Relier à un compte parent</button>' : "")) +
+    (canBeClassPost() ? '<button class="btn btn-white btn-wide" data-act="classpost">🏫 ' + (rooms.length ? "Ajouter une classe à ce poste" : "Poste de classe (pour l'enseignant)") + "</button>" : "") +
     "</section>");
   on(node, "back", showHome);
   on(node, "new", function () { Sound.unlock(); Sound.tap(); showNewPlayer(); });
   on(node, "ranking", function () { Sound.tap(); showLeaderboard(showProfiles); });
   on(node, "save", function () { Sound.tap(); showSavePanel(showProfiles); });
-  on(node, "link", function () { Sound.tap(); showLinkDialog(function () { resetCatalogFilters(); showHome(); }); });
+  on(node, "link", function () { Sound.tap(); showLinkDialog(function () { resetCatalogFilters(); showHome(); }, undefined, showProfiles); });
+  on(node, "classpost", function () { Sound.tap(); showLinkDialog(function () { resetCatalogFilters(); showHome(); }, undefined, showProfiles, true); });
   /** After an unlock: the player is selected, its copy merged. @param {string} id */
   var played = function (id) {
     resetCatalogFilters();
@@ -65,12 +72,22 @@ export function showProfiles() {
       Sound.unlock(); Sound.tap();
       var childId = b.getAttribute("data-child"), id = b.getAttribute("data-id") || "";
       var child = childId ? (Sync.deviceChildren() || []).filter(function (c) { return c.id === childId; })[0] : locked(id) ? deviceChildOf(id) : null;
-      if (child) { showPinDialog(child, played); return; }
+      if (child) { showPinDialog(child, played, showProfiles); return; }
       Engine.selectProfile(must(b.getAttribute("data-id")));
       resetCatalogFilters();
       var p = Engine.currentProfile();
       showHome();
       if (p) toast("<span>" + E(p.avatar) + " Salut <b>" + E(p.name) + "</b> !</span>");
+    };
+  });
+  each(node, "[data-room]", /** @param {HTMLElement} b */ function (b) {
+    b.onclick = function () { Sound.tap(); chosenRoom = b.getAttribute("data-room") || ""; showProfiles(); };
+  });
+  each(node, ".pupil-pick", /** @param {HTMLElement} b */ function (b) {
+    b.onclick = function () {
+      Sound.unlock(); Sound.tap();
+      var pupil = room ? room.pupils.filter(function (p) { return p.childId === b.getAttribute("data-pupil"); })[0] : null;
+      if (room && pupil && pupil.hasPin && !pupil.blocked) showPupilPinDialog(room, pupil, played, showProfiles);
     };
   });
   each(node, ".btn-del", /** @param {HTMLElement} b */ function (b) {
@@ -88,16 +105,45 @@ export function showProfiles() {
   });
   show(node);
   if (Sync.available() && !refreshing) {
-    var before = JSON.stringify(Sync.deviceChildren());
+    var before = JSON.stringify([Sync.deviceChildren(), Sync.classrooms()]);
     refreshing = true;
-    Sync.refreshDevice().then(function () {
+    // the class lists too: a pupil removed, unblocked or given a code is seen at once
+    Promise.all([Sync.refreshDevice(), Sync.refreshClassrooms()]).then(function () {
       refreshing = false;
-      if (JSON.stringify(Sync.deviceChildren()) !== before && document.querySelector(".screen.profiles")) showProfiles();
+      if (JSON.stringify([Sync.deviceChildren(), Sync.classrooms()]) !== before && document.querySelector(".screen.profiles")) showProfiles();
     });
   }
 }
 /** A refresh of the device's children is running (opened again by its own redraw: once). */
 var refreshing = false;
+/** On a class post with several classes: the one picked (its id), "" before. */
+var chosenRoom = "";
+
+/** The class whose list is shown: the only one, or the one picked. @param {DeviceClassroom[]} rooms
+    @returns {DeviceClassroom | null} */
+function classroomShown(rooms) {
+  if (rooms.length === 1) return rooms[0];
+  return rooms.filter(function (r) { return r.id === chosenRoom; })[0] || null;
+}
+
+/** A class post: the classes (several: pick yours), then the names of the class. Pupils without a code or blocked
+    cannot open their game: they ask their teacher. @param {DeviceClassroom[]} rooms @param {DeviceClassroom | null} room */
+function classHtml(rooms, room) {
+  var pick = rooms.length > 1 ? '<p class="screen-help">' + (room ? "Ta classe :" : "Choisis ta classe.") + "</p>" +
+    '<div class="seg class-pick" role="group" aria-label="Classe">' + rooms.map(function (r) {
+      var on = !!room && r.id === room.id;
+      return '<button type="button" class="seg-btn' + (on ? " on" : "") + '" data-room="' + E(r.id) + '" aria-pressed="' + on + '">🏫 ' + E(r.name) + "</button>";
+    }).join("") + "</div>" : "";
+  if (!room) return pick;
+  var names = room.pupils.map(function (p) {
+    var state = p.blocked ? "🔒 Demande à ton enseignant" : !p.hasPin ? "Pas encore de code : demande à ton enseignant" : "";
+    return '<button type="button" class="pupil-pick" data-pupil="' + E(p.childId) + '"' + (state ? " disabled" : "") + ">" +
+      "<b>" + E(p.displayName) + "</b>" + (state ? "<small>" + state + "</small>" : "") + "</button>";
+  }).join("");
+  return pick + '<div class="card class-card"><h3>🏫 ' + E(room.name) + "</h3>" +
+    (room.pupils.length ? '<p class="field-help">Touche ton nom, puis tape ton code secret.</p><div class="pupil-grid">' + names + "</div>"
+      : '<p class="field-help">Personne dans cette classe pour l\'instant.</p>') + "</div>";
+}
 
 export function showNewPlayer() {
   setNav(showProfiles, null);

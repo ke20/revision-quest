@@ -54,7 +54,7 @@ ChildClassroom:
   description: >-
     Une classe où l'enfant est rattaché : son enseignant voit sa progression dans ces matières, depuis `joinedAt`.
   type: object
-  required: [classroomId, name, subjects, teacherHint, displayName, joinedAt]
+  required: [classroomId, name, subjects, teacherHint, displayName, joinedAt, blocked]
   properties:
     classroomId:
       $ref: common.yaml#/Uuid
@@ -71,6 +71,11 @@ ChildClassroom:
       $ref: classroom.yaml#/DisplayName
     joinedAt:
       $ref: common.yaml#/DateTime
+    blocked:
+      description: >-
+        Bloqué sur les postes de cette classe après 5 codes faux de suite : un nouveau code (`setChildPin`, ou choisi
+        par l'enseignant) le débloque.
+      type: boolean
 PendingDeletion:
   type: object
   required: [requestedBy, requestedAt, deleteAt]

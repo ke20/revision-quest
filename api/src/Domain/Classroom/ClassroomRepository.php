@@ -6,6 +6,7 @@ namespace App\Domain\Classroom;
 
 use App\Domain\Account\AdultId;
 use App\Domain\Classroom\Exception\ClassroomNotFoundException;
+use App\Domain\Device\DeviceId;
 use App\Domain\Family\ChildId;
 
 interface ClassroomRepository
@@ -63,6 +64,13 @@ interface ClassroomRepository
     public function findMemberships(ChildId ...$childIds): array;
 
     public function countMemberships(ChildId $childId): int;
+
+    /**
+     * Les classes que porte ce poste, avec leurs élèves et leurs enfants.
+     *
+     * @return list<Classroom>
+     */
+    public function findCarriedBy(DeviceId $deviceId): array;
 
     public function add(Classroom $classroom): void;
 

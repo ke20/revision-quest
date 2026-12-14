@@ -8,7 +8,7 @@ const INES = "1c9d6b2f-4e3a-4d7c-8b8f-2e3d4c5b6a71";
 const NOAH = "2d0e7c3a-5f4b-4e8d-9c9a-3f4e5d6c7b82";
 const MATHS = "cm2/maths/grands-nombres";
 const noOverflow = () => document.documentElement.scrollWidth <= innerWidth;
-const member = (childId: string, displayName: string) => ({ childId, displayName, level: "cm2" as const, joinedAt: "2026-12-01T09:00:00Z" });
+const member = (childId: string, displayName: string) => ({ childId, displayName, level: "cm2" as const, joinedAt: "2026-12-01T09:00:00Z", hasPin: true, pinKind: "digits" as const, blocked: false });
 const classroom = { id: CLASS, name: "CM2 B", subjects: null, joinCode: "K7P2QX", createdAt: "2026-11-30T09:00:00Z", childCount: 3, children: [member(INES, "Inès M."), member(LEO.id, "Léo B."), member(NOAH, "Noah P.")] };
 const stat = (childId: string, pack: string, answered: number, correct: number, mistakes: number, seconds: number) => ({ childId, pack, mistakes, repeatedExercises: 0, answered, correct, seconds });
 

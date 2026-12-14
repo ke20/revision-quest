@@ -21,6 +21,8 @@ export type AccountDeletion = Schemas["AccountDeletion"];
 export type Classroom = Schemas["Classroom"];
 export type ClassroomDetail = Schemas["ClassroomDetail"];
 export type ChildClassroom = Schemas["ChildClassroom"];
+export type PostCode = Schemas["PostCode"];
+export type ClassroomPost = Schemas["ClassroomPost"];
 
 export const api = createClient<paths>({ baseUrl: "/api", credentials: "same-origin", cache: "no-store" });
 

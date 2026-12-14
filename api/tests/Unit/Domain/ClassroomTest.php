@@ -124,6 +124,23 @@ final class ClassroomTest extends TestCase
         self::assertSame(1, $classroom->childCount());
     }
 
+    public function testFiveWrongPinsBlockThePupilUntilANewPin(): void
+    {
+        $classroom = $this->classroom();
+        $member = $classroom->addChild($this->child(), DisplayName::fromString('Léo B.'));
+
+        self::assertSame([4, 3, 2, 1], [$member->recordWrongPin(), $member->recordWrongPin(), $member->recordWrongPin(), $member->recordWrongPin()]);
+        self::assertFalse($member->isBlocked());
+        self::assertSame(0, $member->recordWrongPin());
+        self::assertTrue($member->isBlocked());
+        // bloqué, les essais ne descendent pas plus bas
+        self::assertSame(0, $member->recordWrongPin());
+
+        $member->resetPinFailures();
+        self::assertFalse($member->isBlocked());
+        self::assertSame(4, $member->recordWrongPin());
+    }
+
     private function classroom(): Classroom
     {
         return Classroom::create($this->adult('prof@example.org'), ClassroomName::fromString('5e B'), [Subject::Anglais], JoinCode::fromString('K7P2QX'));

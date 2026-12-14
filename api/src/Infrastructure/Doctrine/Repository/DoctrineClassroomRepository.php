@@ -11,6 +11,8 @@ use App\Domain\Classroom\ClassroomId;
 use App\Domain\Classroom\ClassroomRepository;
 use App\Domain\Classroom\Exception\ClassroomNotFoundException;
 use App\Domain\Classroom\JoinCode;
+use App\Domain\Device\DeviceClassroom;
+use App\Domain\Device\DeviceId;
 use App\Domain\Family\ChildId;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
@@ -158,6 +160,22 @@ final readonly class DoctrineClassroomRepository extends DoctrineRepository impl
             ->setParameter('child', $childId->value)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    public function findCarriedBy(DeviceId $deviceId): array
+    {
+        $carried = $this->entityManager->createQueryBuilder()
+            ->select('1')
+            ->from(DeviceClassroom::class, 'dc')
+            ->where('dc.classroom = c')
+            ->andWhere('dc.device = :device');
+
+        /** @var list<Classroom> */
+        return $this->withChildren()
+            ->where($carried->expr()->exists($carried->getDQL()))
+            ->setParameter('device', $deviceId->value)
+            ->getQuery()
+            ->getResult();
     }
 
     public function add(Classroom $classroom): void

@@ -341,3 +341,4 @@ label.check input { width: 1.2rem; height: 1.2rem; }
   .login-card, .login-card.extra { display: flex; width: 85mm; height: 55mm; max-width: none; break-inside: avoid; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.steps { margin: .3rem 0 .6rem; padding-left: 1.3rem; }

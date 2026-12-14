@@ -586,3 +586,101 @@ test("a long world where the code is asked: the copy is written before the unloc
   await new Promise((r) => setTimeout(r, 0));
   assert.strictEqual(puts(), before + 1);
 });
+
+/* ---------- class post (step 8c): a school computer prepared by teachers ---------- */
+
+const CLASS = "5d1e2f3a-4b5c-4d6e-8f70-8192a3b4c5d6";
+const ROOM = {
+  id: CLASS, name: "CM2 B",
+  pupils: [
+    { childId: CHILD, displayName: "Léo B.", hasPin: true, pinKind: "digits", blocked: false },
+    { childId: TOM.id, displayName: "Tom M.", hasPin: true, pinKind: "emoji2", blocked: false }
+  ]
+};
+
+function classPost(extra = {}) {
+  const server = fakeServer(Object.assign({
+    "GET /api/health": [{ status: 200, body: {} }],
+    "POST /api/devices/class-posts": [{ status: 201, body: { deviceId: CHILD, classroom: ROOM } }],
+    "GET /api/devices/me/classrooms": [{ status: 200, body: [ROOM] }],
+    "GET /api/devices/me/children": [{ status: 200, body: [] }],
+    ["GET /api/sync/" + CHILD]: [{ status: 204 }],
+    ["PUT /api/sync/" + CHILD]: [{ status: 200, body: { version: 1, updatedAt: "2026-12-15T10:00:00Z" } }],
+    "POST /api/devices/me/lock": [{ status: 204 }]
+  }, extra));
+  const env = load({ globals: { fetch: server.fetch, crypto: require("crypto").webcrypto, location: { pathname: "/", protocol: "https:", search: "", hostname: "ecole.example" } } });
+  made.push(env.window.Sync);
+  return { E: env.window.Engine, Sync: env.window.Sync, server };
+}
+
+test("typedCode: a post code as typed (lower case, dash, spaces), or null", () => {
+  const { Sync } = classPost();
+  assert.deepStrictEqual(["k7mp-4qxr", " K7MP 4QXR ", "K7MP4QX", "K7MP4QX0"].map((c) => Sync.typedCode(c)), ["K7MP4QXR", "K7MP4QXR", null, null]);
+});
+
+test("class post: a teacher's code makes this computer a shared post with the class; a family device is refused", async () => {
+  const { Sync, server } = classPost();
+  await Sync.detect();
+  const res = await Sync.prepareClassPost("K7MP4QXR", "Salle info 3");
+  assert.ok(res.ok, res.error);
+  assert.deepStrictEqual([Sync.isPaired(), Sync.isShared(), j(Sync.classrooms()).map((c) => c.name)], [true, true, ["CM2 B"]]);
+  assert.deepStrictEqual(j(server.calls.find((c) => c.key === "POST /api/devices/class-posts").body), { postCode: "K7MP4QXR", label: "Salle info 3" });
+
+  const family = classPost({ "POST /api/devices/class-posts": [{ status: 409, body: { type: "/problems/family-device" } }] });
+  await family.Sync.detect();
+  const refused = await family.Sync.prepareClassPost("K7MP4QXR", "");
+  assert.ok(!refused.ok && /appareil familial/.test(refused.error));
+  assert.ok(!family.Sync.isPaired());
+});
+
+test("class post: the classes are only asked on a shared post", async () => {
+  const { Sync, server } = classPost();
+  await Sync.detect();
+  assert.strictEqual(await Sync.refreshClassrooms(), null);
+  assert.ok(!server.calls.some((c) => c.key === "GET /api/devices/me/classrooms"));
+  await Sync.prepareClassPost("K7MP4QXR", "");
+  assert.deepStrictEqual(j(await Sync.refreshClassrooms()).map((c) => c.pupils.map((p) => p.displayName)), [["Léo B.", "Tom M."]]);
+});
+
+test("class post: a pupil opens its game with its code, as its own player; the session ends as on a shared post", async () => {
+  const { E, Sync } = classPost({
+    ["POST /api/devices/me/classrooms/" + CLASS + "/children/" + CHILD + "/unlock"]: [
+      { status: 403, body: { type: "/problems/wrong-pin", attemptsLeft: 3 } },
+      { status: 200, body: { deviceId: CHILD, shared: true, child: Object.assign({}, LEO, { unlocked: true, classroomId: CLASS }), save: null } }
+    ]
+  });
+  await Sync.detect();
+  await Sync.prepareClassPost("K7MP4QXR", "");
+
+  const wrong = await Sync.unlockPupil(CLASS, CHILD, "1111");
+  assert.deepStrictEqual([wrong.ok, wrong.attemptsLeft, wrong.error], [false, 3, "Code faux. Encore 3 essais."]);
+  const res = await Sync.unlockPupil(CLASS, CHILD, "4826");
+  assert.ok(res.ok, res.error);
+  assert.deepStrictEqual([E.currentProfile().name, E.currentProfile().avatar], ["Léo", "🐯"]);
+  assert.strictEqual(Sync.playerOf(CHILD), res.profileId);
+  assert.ok(Sync.asksPin(res.profileId));
+  assert.strictEqual(Sync.minutesLeft(), 10);
+  assert.deepStrictEqual(j(Sync.deviceChildren().map((c) => [c.id, c.classroomId, c.unlocked])), [[CHILD, CLASS, true]]);
+
+  await Sync.endSession();
+  assert.deepStrictEqual(j(E.profiles()), []); // a shared post keeps no copy
+});
+
+test("class post: blocked after too many wrong codes, or without a code yet, the pupil asks its teacher", async () => {
+  const path = "POST /api/devices/me/classrooms/" + CLASS + "/children/";
+  const { Sync, server } = classPost({
+    [path + CHILD + "/unlock"]: [{ status: 403, body: { type: "/problems/wrong-pin", attemptsLeft: 0 } }],
+    [path + TOM.id + "/unlock"]: [{ status: 409, body: { type: "/problems/pin-not-set" } }]
+  });
+  await Sync.detect();
+  await Sync.prepareClassPost("K7MP4QXR", "");
+  const asked = () => server.calls.filter((c) => c.key === "GET /api/devices/me/classrooms").length;
+  const before = asked();
+
+  const blocked = await Sync.unlockPupil(CLASS, CHILD, "1111");
+  assert.deepStrictEqual([blocked.ok, blocked.attemptsLeft, blocked.blocked], [false, 0, true]);
+  assert.match(blocked.error, /enseignant/);
+  assert.strictEqual(asked(), before + 1); // the list is asked again: the pupil shows as blocked
+  const noPin = await Sync.unlockPupil(CLASS, TOM.id, "🐶🐰");
+  assert.ok(!noPin.ok && /pas encore de code/.test(noPin.error));
+});

@@ -69,7 +69,7 @@ ClassroomDetail:
             $ref: '#/ClassroomMember'
 ClassroomMember:
   type: object
-  required: [childId, displayName, level, joinedAt]
+  required: [childId, displayName, level, joinedAt, hasPin, pinKind, blocked]
   properties:
     childId:
       $ref: common.yaml#/Uuid
@@ -79,6 +79,16 @@ ClassroomMember:
       $ref: common.yaml#/Level
     joinedAt:
       $ref: common.yaml#/DateTime
+    hasPin:
+      description: L'élève a un code (sinon il ne peut pas ouvrir sa partie sur un poste de la classe).
+      type: boolean
+    pinKind:
+      $ref: device.yaml#/PinKind
+    blocked:
+      description: >-
+        Bloqué sur les postes de la classe après 5 codes faux de suite : l'enseignant (ou un parent) choisit un nouveau
+        code avec lui.
+      type: boolean
 ClassroomCreate:
   type: object
   additionalProperties: false
@@ -123,3 +133,37 @@ ClassroomJoin:
       $ref: '#/TypedJoinCode'
     displayName:
       $ref: '#/DisplayName'
+PostCode:
+  description: >-
+    Code pour préparer un poste de la classe (ordinateur de l'école) : tapé dans le jeu sur cet ordinateur, valable 10
+    minutes, à usage unique.
+  type: object
+  required: [code, expiresAt]
+  properties:
+    code:
+      type: string
+      description: 8 caractères faciles à lire (sans 0 / O, 1 / I), à afficher en deux groupes de 4 (K7MP-4QXR).
+      pattern: '^[A-HJ-NP-Z2-9]{8}$'
+      examples: [K7MP4QXR]
+    expiresAt:
+      $ref: common.yaml#/DateTime
+ClassroomPost:
+  description: Un poste préparé pour la classe (ordinateur de l'école).
+  type: object
+  required: [deviceId, label, addedAt, lastUsedAt]
+  properties:
+    deviceId:
+      $ref: common.yaml#/Uuid
+    label:
+      description: Nom du poste, donné quand il a été préparé (« Salle info, poste 3 »).
+      type: string
+      minLength: 1
+      maxLength: 40
+    addedAt:
+      description: Date où le poste a été préparé pour cette classe.
+      $ref: common.yaml#/DateTime
+    lastUsedAt:
+      description: Dernière ouverture d'une partie d'un élève de la classe sur ce poste ; null si jamais.
+      oneOf:
+        - $ref: common.yaml#/DateTime
+        - type: 'null'

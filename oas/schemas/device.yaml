@@ -103,8 +103,15 @@ PairingResult:
 DeviceChild:
   description: Ce qu'un appareil sait d'un enfant relié (pas les parents, pas les classes).
   type: object
-  required: [id, pseudo, level, avatar, unlocked, hasPin, pinKind]
+  required: [id, pseudo, level, avatar, unlocked, hasPin, pinKind, classroomId]
   properties:
+    classroomId:
+      description: >-
+        Sur un poste de classe, la classe par laquelle l'enfant a ouvert sa partie (il revient par la liste de la classe,
+        pas par l'écran des profils) ; null s'il est relié par une carte ou le code d'un parent.
+      oneOf:
+        - $ref: common.yaml#/Uuid
+        - type: 'null'
     unlocked:
       description: |
         Peut jouer et synchroniser. Toujours vrai si le code n'est pas demandé (seul enfant d'un appareil familial) ;
@@ -169,3 +176,56 @@ WrongPinProblem:
           type: integer
           minimum: 0
           maximum: 4
+ClassPostRequest:
+  description: Préparer cet ordinateur comme poste d'une classe, avec le code de poste donné par l'enseignant.
+  type: object
+  additionalProperties: false
+  required: [postCode]
+  properties:
+    postCode:
+      type: string
+      description: Tel que tapé, en majuscules ou en minuscules, avec ou sans tiret ou espace au milieu (k7mp-4qxr).
+      pattern: '^[A-HJ-NP-Za-hj-np-z2-9]{4}[ -]?[A-HJ-NP-Za-hj-np-z2-9]{4}$'
+    label:
+      description: Nom du poste s'il n'est pas encore relié (par défaut « Poste du JJ/MM/AAAA ») ; ignoré sinon.
+      type: string
+      minLength: 1
+      maxLength: 40
+ClassPostResult:
+  type: object
+  required: [deviceId, classroom]
+  properties:
+    deviceId:
+      $ref: common.yaml#/Uuid
+    classroom:
+      $ref: '#/DeviceClassroom'
+DeviceClassroom:
+  description: >-
+    Une classe portée par ce poste, avec la liste que voient les élèves pour ouvrir leur partie (le nom choisi par leurs
+    parents, jamais le pseudo).
+  type: object
+  required: [id, name, pupils]
+  properties:
+    id:
+      $ref: common.yaml#/Uuid
+    name:
+      $ref: classroom.yaml#/ClassroomName
+    pupils:
+      description: Par nom.
+      type: array
+      maxItems: 40
+      items:
+        type: object
+        required: [childId, displayName, hasPin, pinKind, blocked]
+        properties:
+          childId:
+            $ref: common.yaml#/Uuid
+          displayName:
+            $ref: classroom.yaml#/DisplayName
+          hasPin:
+            type: boolean
+          pinKind:
+            $ref: '#/PinKind'
+          blocked:
+            description: Bloqué après 5 codes faux de suite sur les postes de la classe ; l'enseignant le débloque.
+            type: boolean

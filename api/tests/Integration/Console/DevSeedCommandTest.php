@@ -9,6 +9,7 @@ use App\Domain\Account\AdultRepository;
 use App\Domain\Classroom\Classroom;
 use App\Domain\Classroom\ClassroomChild;
 use App\Domain\Classroom\ClassroomRepository;
+use App\Domain\Device\DeviceClassroom;
 use App\Domain\Device\DeviceRepository;
 use App\Domain\Family\Child;
 use App\Domain\Family\ChildRepository;
@@ -62,6 +63,15 @@ final class DevSeedCommandTest extends IntegrationTestCase
         }
         self::assertSame([35, 10], [$joined['Léo B.'], $joined['Adam T.']]);
 
+        // un poste de classe qui porte les deux classes (celui du premier lancement est parti), Jade y est bloquée
+        $cm2 = array_find($classrooms, static fn (Classroom $classroom): bool => 'CM2 B' === $classroom->name()->value);
+        self::assertInstanceOf(Classroom::class, $cm2);
+        $posts = $this->service(DeviceRepository::class)->findClassroomLinks($cm2->id());
+        self::assertSame(['Salle info, poste 1'], array_map(static fn (DeviceClassroom $link): string => $link->device()->label()->value, $posts));
+        self::assertCount(2, $posts[0]->device()->classroomLinks());
+        $blocked = array_map(static fn (ClassroomChild $member): string => $member->displayName()->value, array_filter($cm2->children(), static fn (ClassroomChild $member): bool => $member->isBlocked()));
+        self::assertSame(['Jade L.'], array_values($blocked));
+
         // un seul appareil par enfant : ceux du premier lancement sont partis avec les comptes
         self::assertCount(1, $this->service(DeviceRepository::class)->findByChild($leo->id()));
         self::assertCount(1, $this->service(DeviceRepository::class)->findByChild($maelle->id()));
@@ -77,6 +87,7 @@ final class DevSeedCommandTest extends IntegrationTestCase
         }
         self::assertStringContainsString('4826', $output);
         self::assertStringContainsString('nadia@example.org', $output);
+        self::assertStringContainsString('Code de poste', $output);
     }
 
     public function testLinksOnlyCreatesNothing(): void

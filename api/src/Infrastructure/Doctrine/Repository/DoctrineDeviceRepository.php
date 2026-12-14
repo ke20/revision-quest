@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Infrastructure\Doctrine\Repository;
 
 use App\Domain\Account\AdultId;
+use App\Domain\Classroom\ClassroomId;
 use App\Domain\Device\Device;
 use App\Domain\Device\DeviceChild;
+use App\Domain\Device\DeviceClassroom;
 use App\Domain\Device\DeviceId;
 use App\Domain\Device\DeviceRepository;
 use App\Domain\Device\Exception\DeviceNotFoundException;
@@ -72,6 +74,58 @@ final readonly class DoctrineDeviceRepository extends DoctrineRepository impleme
             ->setParameter('child', $childId->value)
             ->orderBy('d.createdAt', 'ASC')
             ->addOrderBy('d.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findCarrying(DeviceId $id, ClassroomId $classroomId): ?Device
+    {
+        $carried = $this->entityManager->createQueryBuilder()
+            ->select('1')
+            ->from(DeviceClassroom::class, 'dc')
+            ->where('dc.device = d')
+            ->andWhere('dc.classroom = :classroom');
+
+        $device = $this->createQueryBuilder('d')
+            ->where('d.id = :id')
+            ->andWhere($carried->expr()->exists($carried->getDQL()))
+            ->setParameter('id', $id->value)
+            ->setParameter('classroom', $classroomId->value)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $device instanceof Device ? $device : null;
+    }
+
+    public function findClassroomLinks(ClassroomId $classroomId): array
+    {
+        /** @var list<DeviceClassroom> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('dc', 'd')
+            ->from(DeviceClassroom::class, 'dc')
+            ->join('dc.device', 'd')
+            ->where('dc.classroom = :classroom')
+            ->setParameter('classroom', $classroomId->value)
+            ->orderBy('dc.createdAt', 'ASC')
+            ->addOrderBy('d.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findLinkedThroughClassroom(ClassroomId $classroomId, ChildId $childId): array
+    {
+        $linked = $this->entityManager->createQueryBuilder()
+            ->select('1')
+            ->from(DeviceChild::class, 'link')
+            ->where('link.device = d')
+            ->andWhere('link.child = :child')
+            ->andWhere('link.classroom = :classroom');
+
+        /** @var list<Device> */
+        return $this->createQueryBuilder('d')
+            ->where($linked->expr()->exists($linked->getDQL()))
+            ->setParameter('child', $childId->value)
+            ->setParameter('classroom', $classroomId->value)
             ->getQuery()
             ->getResult();
     }

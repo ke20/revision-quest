@@ -105,6 +105,14 @@ paths:
     $ref: paths/classrooms.yaml#/joinCode
   /classrooms/{classroomId}/children/{childId}:
     $ref: paths/classrooms.yaml#/member
+  /classrooms/{classroomId}/post-codes:
+    $ref: paths/classrooms.yaml#/postCodes
+  /classrooms/{classroomId}/devices:
+    $ref: paths/classrooms.yaml#/posts
+  /classrooms/{classroomId}/devices/{deviceId}:
+    $ref: paths/classrooms.yaml#/post
+  /classrooms/{classroomId}/children/{childId}/pin:
+    $ref: paths/classrooms.yaml#/memberPin
   /classrooms/{classroomId}/progress:
     $ref: paths/classrooms.yaml#/progress
   /classrooms/{classroomId}/children/{childId}/progress:
@@ -115,6 +123,12 @@ paths:
     $ref: paths/classrooms.yaml#/memberMistakes
   /devices/pairings:
     $ref: paths/devices.yaml#/pairings
+  /devices/class-posts:
+    $ref: paths/devices.yaml#/classPosts
+  /devices/me/classrooms:
+    $ref: paths/devices.yaml#/myClassrooms
+  /devices/me/classrooms/{classroomId}/children/{childId}/unlock:
+    $ref: paths/devices.yaml#/classUnlock
   /devices/me:
     $ref: paths/devices.yaml#/me
   /devices/me/lock:

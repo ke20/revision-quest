@@ -6,10 +6,15 @@ namespace App\Tests\Unit\Domain;
 
 use App\Domain\Account\Adult;
 use App\Domain\Account\Role;
+use App\Domain\Classroom\Classroom;
+use App\Domain\Classroom\ClassroomName;
+use App\Domain\Classroom\JoinCode;
 use App\Domain\Device\Device;
 use App\Domain\Device\DeviceChild;
+use App\Domain\Device\DeviceClassroom;
 use App\Domain\Device\DeviceLabel;
 use App\Domain\Device\Exception\DeviceActionRefusedException;
+use App\Domain\Device\Exception\FamilyDeviceException;
 use App\Domain\Family\Avatar;
 use App\Domain\Family\Child;
 use App\Domain\Family\Level;
@@ -267,6 +272,63 @@ final class DeviceTest extends TestCase
         self::assertNull($device->linkOf($leo->id())->unlockedUntil());
         self::assertEquals(new \DateTimeImmutable('2026-12-07 12:00:00'), $device->linkOf($leo->id())->lastUsedAt());
         self::assertEquals(new \DateTimeImmutable('2026-12-07 12:00:00'), $device->lastSyncAt());
+    }
+
+    public function testAFamilyDeviceIsNotAClassPost(): void
+    {
+        $device = Device::register(str_repeat('a', 64), DeviceLabel::fromString('Tablette'));
+
+        $this->expectException(FamilyDeviceException::class);
+        $device->addClassroom($this->classroom('K7P2QX'));
+    }
+
+    public function testAClassPostCarriesClassroomsAndTheirPupils(): void
+    {
+        $post = Device::register(str_repeat('a', 64), DeviceLabel::postByDefault(new \DateTimeImmutable('2026-12-15')), true);
+        $cm2 = $this->classroom('K7P2QX');
+        $english = $this->classroom('K7P2QY');
+        $post->addClassroom($cm2);
+        $post->addClassroom($english);
+        $post->addClassroom($cm2);
+        self::assertSame('Poste du 15/12/2026', $post->label()->value);
+        self::assertSame([$cm2, $english], array_map(static fn (DeviceClassroom $link): Classroom => $link->classroom(), $post->classroomLinks()));
+        self::assertTrue($post->carries($cm2->id()));
+
+        $leo = $this->child('Léo');
+        $tom = $this->child('Tom');
+        $post->linkThroughClassroom($leo, $cm2);
+        self::assertTrue($post->isUnlocked($leo->id()));
+        // relié par sa carte, Tom est déverrouillé à son tour (un seul à la fois)
+        $post->link($tom);
+        self::assertFalse($post->isUnlocked($leo->id()));
+        self::assertSame($cm2, $post->linkOf($leo->id())->classroom());
+        self::assertNull($post->linkOf($tom->id())->classroom());
+        self::assertNotNull($post->classroomLinks()[0]->lastUsedAt());
+
+        // relié par une carte : quitter la classe ne retire pas son profil
+        $post->unlinkThroughClassroom($cm2->id(), $tom->id());
+        self::assertTrue($post->isLinkedTo($tom->id()));
+        $post->unlinkThroughClassroom($english->id(), $leo->id());
+        self::assertTrue($post->isLinkedTo($leo->id()));
+
+        $post->removeClassroom($cm2->id());
+        self::assertFalse($post->carries($cm2->id()));
+        self::assertFalse($post->isLinkedTo($leo->id()));
+        self::assertTrue($post->isLinkedTo($tom->id()));
+
+        $post->unlink($tom->id());
+        self::assertFalse($post->isEmpty());
+        $post->removeClassroom($english->id());
+        self::assertTrue($post->isEmpty());
+    }
+
+    private function classroom(string $code): Classroom
+    {
+        $teacher = Adult::firstLogin(Email::fromString('prof@example.org'));
+        $teacher->acceptPrivacy();
+        $teacher->chooseRole(Role::Teacher, false);
+
+        return Classroom::create($teacher, ClassroomName::fromString('CM2 B'), null, JoinCode::fromString($code));
     }
 
     private function child(string $pseudo, ?Adult $parent = null): Child

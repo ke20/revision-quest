@@ -212,7 +212,7 @@ final class ClassroomsTest extends ApiTestCase
 
         $this->logIn('prof@example.org');
         $this->call('GET', '/api/classrooms/'.$classroom['id']);
-        self::assertSame([['childId' => $child, 'displayName' => 'Léo B.', 'level' => 'cm2', 'joinedAt' => $joined['joinedAt']]], $this->json()['children']);
+        self::assertSame([['childId' => $child, 'displayName' => 'Léo B.', 'level' => 'cm2', 'joinedAt' => $joined['joinedAt'], 'hasPin' => false, 'pinKind' => 'digits', 'blocked' => false]], $this->json()['children']);
         $this->call('GET', '/api/me/export');
         self::assertResponseIsSuccessful();
         self::assertSame(1, $this->json()['classrooms'][0]['childCount']);

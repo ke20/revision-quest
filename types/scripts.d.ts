@@ -260,6 +260,28 @@ interface SyncPairResult {
   error?: string;
   /** Card and wrong child's code: attempts left with this card. */
   attemptsLeft?: number;
+  /** Class post: the pupil is blocked after too many wrong codes (its teacher or a parent picks a new code). */
+  blocked?: boolean;
+}
+/** A class of a class post (oas DeviceClassroom): the list pupils pick their name from. */
+interface DeviceClassroom {
+  id: string;
+  name: string;
+  pupils: ClassPupil[];
+}
+/** A pupil in the list of a class post: the name its parents chose for the class, never its pseudo. */
+interface ClassPupil {
+  childId: string;
+  displayName: string;
+  hasPin: boolean;
+  pinKind: "emoji2" | "emoji3" | "digits" | "mixed";
+  blocked: boolean;
+}
+/** Preparing a class post with a teacher's code: the class added, or a French message. */
+interface SyncPostResult {
+  ok: boolean;
+  classroom?: DeviceClassroom;
+  error?: string;
 }
 /** A child linked to this device (oas DeviceChild). */
 interface DeviceChild {
@@ -270,6 +292,8 @@ interface DeviceChild {
   unlocked: boolean;
   hasPin: boolean;
   pinKind: "emoji2" | "emoji3" | "digits" | "mixed";
+  /** Class post: the class the child opened its game from (it comes back through that list); null or absent otherwise. */
+  classroomId?: string | null;
 }
 /** A mistake or a session waiting to be sent (oas MistakeEvent, SessionEvent). */
 interface GameEvent {
@@ -306,6 +330,17 @@ interface SyncApi {
   /** The local player linked to this child, or null. */
   playerOf(childId: string): string | null;
   unlock(childId: string, pin: string): Promise<SyncPairResult>;
+  /** This browser holds a device key (a family device, a shared post or a class post). */
+  isPaired(): boolean;
+  /** A code of 8 characters as typed (lower case, dash, spaces), or null. */
+  typedCode(typed: string): string | null;
+  /** Prepare this computer as a post of a class, with a teacher's post code (another class: added). */
+  prepareClassPost(code: string, label: string): Promise<SyncPostResult>;
+  /** The classes of this class post as the server last listed them (null: not asked yet, or not a class post). */
+  classrooms(): DeviceClassroom[] | null;
+  refreshClassrooms(): Promise<DeviceClassroom[] | null>;
+  /** A pupil opens its game from the list of its class, with its own code. */
+  unlockPupil(classroomId: string, childId: string, pin: string): Promise<SyncPairResult>;
   endSession(): Promise<SyncEndResult>;
   removeChild(profileId: string): Promise<boolean>;
   forgetDevice(): Promise<boolean>;

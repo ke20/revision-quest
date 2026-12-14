@@ -373,3 +373,99 @@ memberMistakes:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
+postCodes:
+  parameters:
+    - $ref: parameters.yaml#/classroomId
+  post:
+    tags: [classrooms]
+    operationId: createPostCode
+    summary: Créer un code pour préparer un poste de la classe (enseignant)
+    description: 8 caractères, valable 10 minutes, à usage unique ; 20 par heure au plus par adulte.
+    security:
+      - adultSession: []
+    responses:
+      '201':
+        description: Le code, à taper dans le jeu sur l'ordinateur de l'école.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/classroom.yaml#/PostCode
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests
+posts:
+  parameters:
+    - $ref: parameters.yaml#/classroomId
+  get:
+    tags: [classrooms]
+    operationId: listClassroomPosts
+    summary: Les postes préparés pour la classe (enseignant)
+    security:
+      - adultSession: []
+    responses:
+      '200':
+        description: Du plus ancien au plus récent.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/classroom.yaml#/ClassroomPost
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+post:
+  parameters:
+    - $ref: parameters.yaml#/classroomId
+    - $ref: parameters.yaml#/deviceId
+  delete:
+    tags: [classrooms]
+    operationId: removeClassroomPost
+    summary: Retirer un poste de la classe (enseignant)
+    description: |
+      Le poste ne montre plus cette classe et les parties de ses élèves en sont retirées ; il garde ses autres classes.
+      Sans classe ni enfant, il est oublié.
+    security:
+      - adultSession: []
+    responses:
+      '204':
+        description: Retiré.
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+memberPin:
+  parameters:
+    - $ref: parameters.yaml#/classroomId
+    - $ref: parameters.yaml#/childId
+  put:
+    tags: [classrooms]
+    operationId: setClassroomChildPin
+    summary: Choisir un nouveau code avec un élève (enseignant)
+    description: |
+      Pour un élève qui a oublié son code ou qui est bloqué : l'enseignant le choisit avec lui, sans le parent. C'est le
+      code de l'enfant, le même à la maison (mêmes règles que `setChildPin`) ; l'élève est débloqué et ses parents sont
+      prévenus par e-mail.
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device.yaml#/PinRequest
+    responses:
+      '204':
+        description: Code enregistré, élève débloqué.
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType

@@ -72,6 +72,34 @@ final readonly class MailerClassroomNotifier implements ClassroomNotifier
             TEXT);
     }
 
+    public function pupilBlocked(EmailAddress $to, Pseudo $pseudo, string $classroomName, string $teacherHint): void
+    {
+        $this->send($to, \sprintf('« %s » bloqué sur les postes de sa classe', $pseudo->value), <<<TEXT
+            Bonjour,
+
+            Sur un ordinateur de la classe « {$classroomName} », le code de « {$pseudo->value} » a été tapé faux
+            5 fois de suite. Par prudence, l'enfant ne peut plus ouvrir sa partie sur les postes de cette classe.
+
+            Pour le débloquer, choisissez un nouveau code avec lui depuis l'espace parents, ou demandez à son
+            enseignant ({$teacherHint}) de le faire en classe :
+            {$this->space()}
+            TEXT);
+    }
+
+    public function pupilPinChanged(EmailAddress $to, Pseudo $pseudo, string $classroomName, string $teacherHint): void
+    {
+        $this->send($to, \sprintf('Nouveau code pour « %s »', $pseudo->value), <<<TEXT
+            Bonjour,
+
+            L'enseignant de la classe « {$classroomName} » ({$teacherHint}) a choisi un nouveau code avec
+            « {$pseudo->value} » sur Révision Quest. C'est le code de l'enfant, le même à la maison : l'ancien ne
+            marche plus.
+
+            Si besoin, vous pouvez en choisir un autre avec lui depuis l'espace parents :
+            {$this->space()}
+            TEXT);
+    }
+
     private function space(): string
     {
         return ($this->requests->getMainRequest()?->getSchemeAndHttpHost() ?? '').'/suivi/';

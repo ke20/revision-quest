@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Les classes d'un enfant : l'enseignant de chacune voit sa progression dans les matières de la classe, depuis le
 // rattachement. Un parent le rattache avec le code donné par l'enseignant (aperçu de la classe, nom vu par
-// l'enseignant, accord explicite) ou l'en retire ; les autres parents sont prévenus par e-mail.
+// l'enseignant, accord explicite) ou l'en retire ; les autres parents sont prévenus par e-mail. Bloqué sur les postes
+// d'une classe (5 codes faux) : un nouveau code, choisi sur la page du code, le débloque.
 import { computed, ref, shallowRef } from "vue";
 import { api, apiError, call, errorMessage, type Child, type ChildClassroom, type Schemas } from "../api/client";
 import { MAX_CHILD_CLASSROOMS, MAX_CLASSROOM_CHILDREN, subjectsPhrase, subjectsText } from "../classrooms";
@@ -116,6 +117,10 @@ async function leave(c: ChildClassroom): Promise<void> {
           <b>{{ c.name }}</b> <span class="tag">{{ subjectsText(c.subjects) }}</span>
           <span class="muted small">Enseignant : <span class="email">{{ c.teacherHint }}</span> · vu comme « {{ c.displayName }} » · depuis le {{ longDate(c.joinedAt) }}</span>
         </div>
+        <p v-if="c.blocked" class="note warn small">
+          Bloqué sur les postes de cette classe (5 codes faux) :
+          <RouterLink :to="{ name: 'child-pin', params: { id: child.id } }">choisissez un nouveau code avec lui</RouterLink>.
+        </p>
         <p v-if="leaving === c.classroomId" class="confirm">
           <span>Retirer {{ child.pseudo }} de « {{ c.name }} » ? L'enseignant ne verra plus sa progression.<template v-if="others"> Les autres parents sont prévenus par e-mail.</template></span>
           <button type="button" class="btn ghost small" @click="leaving = null">Annuler</button>

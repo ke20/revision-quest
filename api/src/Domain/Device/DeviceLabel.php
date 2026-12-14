@@ -47,6 +47,14 @@ final readonly class DeviceLabel implements StringValue, \Stringable
     }
 
     /**
+     * Le nom d'un poste de classe préparé sans nom : « Poste du 15/12/2026 ».
+     */
+    public static function postByDefault(\DateTimeImmutable $preparedAt): self
+    {
+        return new self('Poste du '.$preparedAt->format('d/m/Y'));
+    }
+
+    /**
      * Valeur relue en base, sans revalidation (règle changée depuis, retour arrière).
      *
      * @internal types Doctrine seulement

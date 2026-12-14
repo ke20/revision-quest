@@ -14,9 +14,9 @@ const progress: ClassroomProgress = {
   classroom: { id: "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d", name: "CM2 B", subjects: null, joinCode: "K7P2QX", createdAt: "2026-12-01T09:00:00Z", childCount: 3 },
   days: 30,
   children: [
-    { childId: INES, displayName: "Inès M.", level: "cm2", joinedAt: "2026-12-02T09:00:00Z", lastPlayedOn: "2026-12-13" },
-    { childId: LEO, displayName: "Léo B.", level: "cm2", joinedAt: "2026-12-01T09:00:00Z", lastPlayedOn: "2026-12-14" },
-    { childId: NOAH, displayName: "Noah P.", level: "cm2", joinedAt: "2026-12-10T09:00:00Z", lastPlayedOn: null },
+    { childId: INES, displayName: "Inès M.", level: "cm2", joinedAt: "2026-12-02T09:00:00Z", hasPin: true, pinKind: "digits", blocked: false, lastPlayedOn: "2026-12-13" },
+    { childId: LEO, displayName: "Léo B.", level: "cm2", joinedAt: "2026-12-01T09:00:00Z", hasPin: true, pinKind: "digits", blocked: false, lastPlayedOn: "2026-12-14" },
+    { childId: NOAH, displayName: "Noah P.", level: "cm2", joinedAt: "2026-12-10T09:00:00Z", hasPin: true, pinKind: "digits", blocked: false, lastPlayedOn: null },
   ],
   chapters: [
     stat(LEO, FRANCAIS, 20, 10, 8),

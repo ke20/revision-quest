@@ -7,12 +7,14 @@ namespace App\Infrastructure\Http\Classrooms;
 use App\Application\Query\Classroom\ClassroomMemberOutput;
 use App\Application\Query\Classroom\ClassroomOutput;
 use App\Application\Query\Classroom\GetClassroom\ClassroomDetailOutput;
+use App\Application\Query\Classroom\ListClassroomPosts\ClassroomPostOutput;
 use App\Application\Query\Classroom\PreviewClassroom\ClassroomPreviewOutput;
 use App\Application\Query\Family\ChildClassroomOutput;
 use App\Infrastructure\Http\JsonDate;
 
 /**
- * Les classes en JSON (schémas Classroom, ClassroomDetail, ClassroomPreview et ChildClassroom du contrat).
+ * Les classes en JSON (schémas Classroom, ClassroomDetail, ClassroomMember, ClassroomPreview, ClassroomPost et
+ * ChildClassroom du contrat).
  */
 final class ClassroomJson
 {
@@ -32,7 +34,7 @@ final class ClassroomJson
     }
 
     /**
-     * @return array{id: string, name: string, subjects: list<string>|null, joinCode: string, createdAt: string, childCount: int, children: list<array{childId: string, displayName: string, level: string, joinedAt: string}>}
+     * @return array{id: string, name: string, subjects: list<string>|null, joinCode: string, createdAt: string, childCount: int, children: list<array{childId: string, displayName: string, level: string, joinedAt: string, hasPin: bool, pinKind: string, blocked: bool}>}
      */
     public static function detail(ClassroomDetailOutput $detail): array
     {
@@ -43,7 +45,7 @@ final class ClassroomJson
     }
 
     /**
-     * @return array{childId: string, displayName: string, level: string, joinedAt: string}
+     * @return array{childId: string, displayName: string, level: string, joinedAt: string, hasPin: bool, pinKind: string, blocked: bool}
      */
     public static function member(ClassroomMemberOutput $member): array
     {
@@ -52,6 +54,22 @@ final class ClassroomJson
             'displayName' => $member->displayName,
             'level' => $member->level,
             'joinedAt' => JsonDate::format($member->joinedAt),
+            'hasPin' => $member->hasPin,
+            'pinKind' => $member->pinKind,
+            'blocked' => $member->blocked,
+        ];
+    }
+
+    /**
+     * @return array{deviceId: string, label: string, addedAt: string, lastUsedAt: ?string}
+     */
+    public static function post(ClassroomPostOutput $post): array
+    {
+        return [
+            'deviceId' => $post->deviceId,
+            'label' => $post->label,
+            'addedAt' => JsonDate::format($post->addedAt),
+            'lastUsedAt' => JsonDate::formatOrNull($post->lastUsedAt),
         ];
     }
 
@@ -69,7 +87,7 @@ final class ClassroomJson
     }
 
     /**
-     * @return array{classroomId: string, name: string, subjects: list<string>|null, teacherHint: string, displayName: string, joinedAt: string}
+     * @return array{classroomId: string, name: string, subjects: list<string>|null, teacherHint: string, displayName: string, joinedAt: string, blocked: bool}
      */
     public static function childClassroom(ChildClassroomOutput $classroom): array
     {
@@ -80,6 +98,7 @@ final class ClassroomJson
             'teacherHint' => $classroom->teacherHint,
             'displayName' => $classroom->displayName,
             'joinedAt' => JsonDate::format($classroom->joinedAt),
+            'blocked' => $classroom->blocked,
         ];
     }
 }

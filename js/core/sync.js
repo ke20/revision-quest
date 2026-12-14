@@ -37,6 +37,8 @@
   var unlockedUntil = {};
   /** @type {DeviceChild[] | null} the children of this device, as the server last listed them */
   var deviceChildren = null;
+  /** @type {DeviceClassroom[] | null} the classes of this class post, as the server last listed them */
+  var deviceClassrooms = null;
 
   /** @type {SyncStatus} */
   var status = "off";
@@ -294,6 +296,7 @@
     if (store.shared) wipe(Object.keys(store.links), true); // nothing can be sent any more
     writeLinks({}, { paired: false, shared: false });
     clearEvents();
+    deviceClassrooms = null;
     setStatus("unlinked");
   }
 
@@ -401,29 +404,55 @@
     });
   }
 
-  /** Unlock a child with its code; its local player is created if needed (shared post) and its copy merged.
-      @param {string} childId @param {string} pin @returns {Promise<SyncPairResult>} */
-  function unlock(childId, pin) {
-    // the server locks the child unlocked before: its changes are sent first (if it is still unlocked here)
+  /** Before an unlock: the server locks the child unlocked before, so its changes are sent first (if it is still
+      unlocked here). @param {string} childId @returns {Promise<void>} */
+  function sendBefore(childId) {
     var me = Engine.currentProfile(), pending = timer ? timerId : null;
     if (timer) { clearTimeout(timer); timer = null; timerId = null; }
-    var first = [me ? me.id : null, pending].reduce(function (/** @type {Promise<void>} */ p, id, i, all) {
+    return [me ? me.id : null, pending].reduce(function (/** @type {Promise<void>} */ p, id, i, all) {
       var l = id && all.indexOf(id) === i ? linkOf(id) : null;
       return l && l.childId !== childId && unlockedUntil[l.childId] ? p.then(function () { return sync(/** @type {string} */ (id)); }) : p;
     }, Promise.resolve());
-    return first.then(function () { return request("POST", "/devices/me/children/" + childId + "/unlock", { pin: pin }); }).then(function (r) {
+  }
+
+  /** A child unlocked here (the one before is locked): its local player is selected, created if needed, and the
+      server's copy merged when it came with the answer. null: too many players here.
+      @param {any} child @param {{ version: number, data: unknown } | null} save @returns {string | null} */
+  function opened(child, save) {
+    var childId = String(child.id), id = /** @type {string | null} */ (null);
+    Object.keys(unlockedUntil).forEach(function (k) { delete unlockedUntil[k]; });
+    unlockedUntil[childId] = Date.now() + UNLOCK_MS;
+    var known = (deviceChildren || []).some(function (c) { return c.id === childId; });
+    var others = (deviceChildren || []).map(function (c) { return c.id === childId ? Object.assign({}, c, child, { unlocked: true }) : Object.assign({}, c, { unlocked: false }); });
+    deviceChildren = known ? others : others.concat([Object.assign({}, child, { unlocked: true })]);
+    quietly(function () {
+      id = playerOf(childId) || playerFor(child, null);
+      if (!id) return;
+      var old = linkOf(id);
+      // a copy merged from the server stays protected until the first write the server takes
+      setLink(id, save ? { childId: childId, version: old && old.childId === childId ? old.version : 0, dirty: true } : Object.assign({ version: 0 }, old, { childId: childId }));
+      Engine.setIdentity(id, child.pseudo, child.avatar, child.level);
+      Engine.selectProfile(id);
+      if (save && typeof save.version === "number" && Engine.mergeCopy(id, save.data)) saveVersion(id, save.version);
+    });
+    return id;
+  }
+
+  /** The common answers of an unlock that failed. @param {{ status: number, body: any }} r @returns {SyncPairResult} */
+  function unlockError(r) {
+    if (r.status === 400) return { ok: false, error: "Ce code n'a pas la bonne forme." };
+    if (r.status === 429) return { ok: false, error: "Trop d'essais. Réessaie dans quelques minutes." };
+    if (r.status === 0) return { ok: false, error: "Pas de connexion. Réessaie quand le réseau revient." };
+    if (r.status === 401) { forgetAll(); return { ok: false, error: "Cet appareil n'est plus relié." }; }
+    return { ok: false, error: "Le serveur ne répond pas comme prévu. Réessaie plus tard." };
+  }
+
+  /** Unlock a child with its code; its local player is created if needed (shared post) and its copy merged.
+      @param {string} childId @param {string} pin @returns {Promise<SyncPairResult>} */
+  function unlock(childId, pin) {
+    return sendBefore(childId).then(function () { return request("POST", "/devices/me/children/" + childId + "/unlock", { pin: pin }); }).then(function (r) {
       if (r.status === 200 && r.body && r.body.id === childId) {
-        var child = r.body, id = /** @type {string | null} */ (null);
-        Object.keys(unlockedUntil).forEach(function (k) { delete unlockedUntil[k]; }); // the one unlocked before is locked
-        unlockedUntil[childId] = Date.now() + UNLOCK_MS;
-        if (deviceChildren) deviceChildren = deviceChildren.map(function (c) { return Object.assign({}, c, { unlocked: c.id === childId }); });
-        quietly(function () {
-          id = playerOf(childId) || playerFor(child, null);
-          if (!id) return;
-          setLink(id, Object.assign({ version: 0 }, linkOf(id), { childId: childId }));
-          Engine.setIdentity(id, child.pseudo, child.avatar, child.level);
-          Engine.selectProfile(id);
-        });
+        var id = opened(r.body, null);
         if (!id) return { ok: false, error: "Trop de joueurs sur cet appareil (50 maximum)." };
         var unlocked = /** @type {string} */ (id);
         return sync(unlocked).then(function () { return { ok: true, profileId: unlocked }; });
@@ -433,11 +462,92 @@
         return { ok: false, attemptsLeft: r.body.attemptsLeft, error: wrongCode(r.body.attemptsLeft) };
       }
       if (r.status === 409) return { ok: false, error: "Tu n'as pas encore de code : demande à un parent de le choisir avec toi." };
-      if (r.status === 400) return { ok: false, error: "Ce code n'a pas la bonne forme." };
-      if (r.status === 429) return { ok: false, error: "Trop d'essais. Réessaie dans quelques minutes." };
-      if (r.status === 0) return { ok: false, error: "Pas de connexion. Réessaie quand le réseau revient." };
-      if (r.status === 401) { forgetAll(); return { ok: false, error: "Cet appareil n'est plus relié." }; }
-      return { ok: false, error: "Ce profil n'est plus relié à cet appareil." };
+      if (r.status === 403 || r.status === 404) return { ok: false, error: "Ce profil n'est plus relié à cet appareil." };
+      return unlockError(r);
+    });
+  }
+
+  /* ---------- class post (step 8c): a school computer prepared by teachers, pupils open their game from the list
+     of their class with their own code ---------- */
+
+  /** A code as typed (lower case, a dash or spaces in the middle): its 8 characters, or null if it cannot be one.
+      @param {string} typed @returns {string | null} */
+  function typedCode(typed) {
+    var code = String(typed || "").toUpperCase().replace(/[\s-]/g, "");
+    return /^[A-HJ-NP-Z2-9]{8}$/.test(code) ? code : null;
+  }
+
+  /** @param {any} c @returns {boolean} */
+  function validClassroom(c) {
+    return !!c && typeof c.id === "string" && typeof c.name === "string" && Array.isArray(c.pupils);
+  }
+  /** @param {any} c @returns {DeviceClassroom} */
+  function classroomOf(c) {
+    return {
+      id: c.id, name: c.name,
+      pupils: c.pupils.filter(function (/** @type {any} */ p) { return p && typeof p.childId === "string" && typeof p.displayName === "string"; })
+    };
+  }
+  /** @param {DeviceClassroom} a @param {DeviceClassroom} b */
+  function byName(a, b) { return a.name.localeCompare(b.name, "fr"); }
+
+  /** Prepare this computer as a post of a class, with the post code a teacher made (another class: added).
+      @param {string} code @param {string} label @returns {Promise<SyncPostResult>} */
+  function prepareClassPost(code, label) {
+    if (!available) return Promise.resolve({ ok: false, error: "La synchronisation n'est pas disponible ici." });
+    /** @type {Record<string, string>} */
+    var body = { postCode: code };
+    if (label) body.label = label;
+    return request("POST", "/devices/class-posts", body).then(function (r) {
+      if (r.status === 201 && r.body && validClassroom(r.body.classroom)) {
+        var room = classroomOf(r.body.classroom);
+        writeLinks(readLinks(), { paired: true, shared: true });
+        deviceClassrooms = (deviceClassrooms || []).filter(function (c) { return c.id !== room.id; }).concat([room]).sort(byName);
+        return { ok: true, classroom: room };
+      }
+      if (r.status === 409) return { ok: false, error: "Cet appareil est un appareil familial : il ne peut pas devenir un poste de classe." };
+      if (r.status === 404) return { ok: false, error: "Code inconnu, expiré ou déjà utilisé : il faut en créer un nouveau sur la page de la classe." };
+      if (r.status === 400) return { ok: false, error: "Le code est mal tapé : 8 caractères, sans 0, O, 1 ni I." };
+      if (r.status === 429) return { ok: false, error: "Trop d'essais. Réessayer dans quelques minutes." };
+      if (r.status === 0) return { ok: false, error: "Pas de connexion. Réessayer quand le réseau revient." };
+      return { ok: false, error: "Le serveur ne répond pas comme prévu. Réessayer plus tard." };
+    });
+  }
+
+  /** The classes of this post (GET /devices/me/classrooms), by name. null: not a class post, or no answer yet.
+      @returns {Promise<DeviceClassroom[] | null>} */
+  function refreshClassrooms() {
+    var store = readStore();
+    if (!available || !store.paired || !store.shared) { deviceClassrooms = null; return Promise.resolve(null); }
+    return request("GET", "/devices/me/classrooms").then(function (r) {
+      if (r.status === 401) { forgetAll(); return null; }
+      if (r.status !== 200 || !Array.isArray(r.body)) return deviceClassrooms;
+      deviceClassrooms = r.body.filter(validClassroom).map(classroomOf).sort(byName);
+      return deviceClassrooms;
+    });
+  }
+
+  /** A pupil picks its name in the list of its class and types its own code: the game opens as after an unlock.
+      @param {string} classroomId @param {string} childId @param {string} pin @returns {Promise<SyncPairResult>} */
+  function unlockPupil(classroomId, childId, pin) {
+    var path = "/devices/me/classrooms/" + classroomId + "/children/" + childId + "/unlock";
+    return sendBefore(childId).then(function () { return request("POST", path, { pin: pin }); }).then(function (r) {
+      if (r.status === 200 && r.body && r.body.child && r.body.child.id === childId) {
+        var id = opened(r.body.child, r.body.save || null);
+        if (!id) return { ok: false, error: "Trop de joueurs sur cet appareil (50 maximum)." };
+        var unlocked = /** @type {string} */ (id);
+        return sync(unlocked).then(function () { return { ok: true, profileId: unlocked }; });
+      }
+      var blocked = r.status === 403 && r.body && (r.body.type === "/problems/pupil-blocked" || r.body.attemptsLeft === 0);
+      if (blocked) {
+        return refreshClassrooms().then(function () {
+          return { ok: false, attemptsLeft: 0, blocked: true, error: "Code faux trop de fois : tu es bloqué. Demande à ton enseignant de choisir un nouveau code avec toi." };
+        });
+      }
+      if (r.status === 403 && r.body && typeof r.body.attemptsLeft === "number") return { ok: false, attemptsLeft: r.body.attemptsLeft, error: wrongCode(r.body.attemptsLeft) };
+      if (r.status === 409) return { ok: false, error: "Tu n'as pas encore de code : demande à ton enseignant de le choisir avec toi." };
+      if (r.status === 404) return refreshClassrooms().then(function () { return { ok: false, error: "Tu n'es plus dans cette classe sur ce poste." }; });
+      return unlockError(r);
     });
   }
 
@@ -623,6 +733,12 @@
     asksPin: function (profileId) { var l = linkOf(profileId); return !!l && asksPin(l.childId); },
     playerOf: playerOf,
     unlock: unlock,
+    isPaired: function () { return readStore().paired; },
+    typedCode: typedCode,
+    prepareClassPost: prepareClassPost,
+    classrooms: function () { return deviceClassrooms ? deviceClassrooms.slice() : null; },
+    refreshClassrooms: refreshClassrooms,
+    unlockPupil: unlockPupil,
     endSession: endSession,
     removeChild: removeChild,
     forgetDevice: forgetDevice,
@@ -632,7 +748,7 @@
     recordSession: recordSession,
     pendingEvents: function (profileId) { return eventsOf(profileId).length; },
     /** Used by the unit tests only. */
-    _reset: function () { deviceChildren = null; unlockedUntil = {}; available = false; started = false; status = "off"; listeners = []; lastSync = {}; running = {}; edits = {}; if (timer) clearTimeout(timer); timer = null; timerId = null; },
+    _reset: function () { deviceChildren = null; deviceClassrooms = null; unlockedUntil = {}; available = false; started = false; status = "off"; listeners = []; lastSync = {}; running = {}; edits = {}; if (timer) clearTimeout(timer); timer = null; timerId = null; },
     /** Used by the unit tests only. */
     _keepAlive: keepAlive
   };

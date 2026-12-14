@@ -190,7 +190,8 @@ pin:
     description: |
       Le code que l'enfant tape avec sa carte pour relier un appareil, et pour se déverrouiller sur un appareil qui
       porte plusieurs enfants (poste partagé, tablette d'une fratrie). Le même à la maison et à l'école. Son type
-      dépend du niveau de l'enfant (`PinKind`) ; il remplace le code d'avant (code oublié).
+      dépend du niveau de l'enfant (`PinKind`) ; il remplace le code d'avant (code oublié) et débloque l'enfant sur
+      les postes de ses classes.
     security:
       - adultSession: []
     requestBody:

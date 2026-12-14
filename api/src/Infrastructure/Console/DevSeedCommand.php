@@ -12,9 +12,12 @@ use App\Application\Command\Account\DeleteAccount\DeleteAccountInput;
 use App\Application\Command\Account\RecordLogin\RecordLoginInput;
 use App\Application\Command\Classroom\CreateClassroom\CreateClassroomInput;
 use App\Application\Command\Classroom\JoinClassroom\JoinClassroomInput;
+use App\Application\Command\Device\CreateClassPostCode\CreateClassPostCodeInput;
 use App\Application\Command\Device\CreatePairingCode\CreatePairingCodeInput;
 use App\Application\Command\Device\PairDevice\PairDeviceInput;
 use App\Application\Command\Device\PairDevice\PairedDeviceOutput;
+use App\Application\Command\Device\PrepareClassPost\PrepareClassPostInput;
+use App\Application\Command\Device\UnlockClassPupil\UnlockClassPupilInput;
 use App\Application\Command\Family\AcceptInvitation\AcceptInvitationInput;
 use App\Application\Command\Family\CreateChild\CreateChildInput;
 use App\Application\Command\Family\InviteGuardian\InviteGuardianInput;
@@ -22,12 +25,15 @@ use App\Application\Command\Family\SetChildPin\SetChildPinInput;
 use App\Application\Command\Progress\RecordEvents\EventInput;
 use App\Application\Command\Progress\RecordEvents\RecordEventsInput;
 use App\Application\Command\Sync\PutSave\PutSaveInput;
+use App\Application\Query\Classroom\ClassroomOutput;
 use App\Application\Query\Classroom\ListClassrooms\ListClassroomsInput;
 use App\Domain\Account\Adult;
 use App\Domain\Account\AdultId;
 use App\Domain\Account\AdultRepository;
 use App\Domain\Account\Role;
+use App\Domain\Classroom\ClassroomId;
 use App\Domain\Classroom\ClassroomName;
+use App\Domain\Classroom\ClassroomRepository;
 use App\Domain\Classroom\DisplayName;
 use App\Domain\Classroom\JoinCode;
 use App\Domain\Classroom\Subject;
@@ -59,8 +65,8 @@ use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 /**
  * Des comptes d'exemple connus, pour essayer l'espace adulte à la main (jamais en production) : un enseignant et ses
  * deux classes, un parent et ses deux enfants (code, appareil, sauvegarde, sessions et erreurs des 30 derniers jours),
- * un deuxième parent, et d'autres familles dont les enfants remplissent les classes. Tout passe par les vrais cas
- * d'usage. Rejouable : les comptes d'exemple sont supprimés puis recréés. La progression vient de dev-seed.json, tiré
+ * un deuxième parent, et d'autres familles dont les enfants remplissent les classes ; un poste de classe qui porte
+ * les deux classes, où Jade est bloquée (5 codes faux). Tout passe par les vrais cas d'usage. Rejouable : les comptes d'exemple sont supprimés puis recréés. La progression vient de dev-seed.json, tiré
  * une fois des vrais packs (chapitres, mondes, UUID d'exercices) ; les autres élèves en sont des variantes.
  *
  * @phpstan-type EventData array{daysAgo: int, minute: int, type: string, pack: string, exercise?: string, given?: string, world?: string, seconds?: int, answered?: int, correct?: int}
@@ -105,6 +111,10 @@ final readonly class DevSeedCommand
     ];
     /** Pas encore joué : ni appareil, ni sauvegarde, ni événement. */
     private const array NOT_PLAYED_YET = ['Nathan'];
+    /** Le poste de classe d'exemple, qui porte les deux classes. */
+    private const string POST = 'Salle info, poste 1';
+    /** Bloqué sur les postes de sa classe (5 codes faux), pour essayer le déblocage par l'enseignant. */
+    private const string BLOCKED = 'Jade';
 
     public function __construct(
         private CommandBus $commandBus,
@@ -112,6 +122,7 @@ final readonly class DevSeedCommand
         private AdultRepository $adults,
         private ChildRepository $children,
         private DeviceRepository $devices,
+        private ClassroomRepository $classrooms,
         private EntityManagerInterface $entityManager,
         private ContractSchema $schema,
         private AdultUserProvider $users,
@@ -145,6 +156,7 @@ final readonly class DevSeedCommand
             array_keys($seed['classrooms']),
             $seed['classrooms'],
         ));
+        $io->text(\sprintf('Poste de classe « %s » (les deux classes) ; %s y est bloquée (5 codes faux).', self::POST, self::BLOCKED));
         $this->printLinks($io);
 
         return Command::SUCCESS;
@@ -162,7 +174,14 @@ final readonly class DevSeedCommand
             $rows[] = [$email, $this->loginLinks->createLoginLink($this->users->loadUserByIdentifier($email))->getUrl()];
         }
         $io->table(['Compte', 'Lien de connexion (10 min, une seule fois)'], $rows);
-        $io->note('Deux comptes en même temps : deux navigateurs, ou une fenêtre privée. Nouveaux liens : --links.');
+        $teacher = $this->adults->findByEmail(Email::fromString(self::TEACHER));
+        if ($teacher instanceof Adult) {
+            $io->table(['Préparer ce navigateur comme poste de', 'Code de poste (10 min, une seule fois)'], array_map(
+                fn (ClassroomOutput $classroom): array => [$classroom->name, $this->postCode($teacher->id(), ClassroomId::fromString($classroom->id))],
+                $this->queryBus->ask(new ListClassroomsInput($teacher->id()))->classrooms,
+            ));
+        }
+        $io->note('Deux comptes en même temps : deux navigateurs, ou une fenêtre privée. Nouveaux liens et codes : --links.');
     }
 
     /**
@@ -186,6 +205,14 @@ final readonly class DevSeedCommand
             foreach ($adultIds as $adultId) {
                 foreach ($this->children->findByGuardian($adultId) as $child) {
                     $childIds[$child->id()->value] = $child->id();
+                }
+            }
+            // les postes des classes d'exemple
+            foreach ($adultIds as $adultId) {
+                foreach ($this->classrooms->findByTeacher($adultId) as $classroom) {
+                    foreach ($this->devices->findClassroomLinks($classroom->id()) as $link) {
+                        $this->devices->remove($link->device());
+                    }
                 }
             }
             foreach ($childIds as $childId) {
@@ -220,8 +247,10 @@ final readonly class DevSeedCommand
             $this->commandBus->dispatch(new CreateClassroomInput($teacher, ClassroomName::fromString($name), $subjects));
         }
         $codes = [];
+        $classroomIds = [];
         foreach ($this->queryBus->ask(new ListClassroomsInput($teacher))->classrooms as $classroom) {
             $codes[$classroom->name] = $classroom->joinCode;
+            $classroomIds[$classroom->name] = ClassroomId::fromString($classroom->id);
         }
 
         $children = [];
@@ -253,7 +282,10 @@ final readonly class DevSeedCommand
                 $data['packs'] = [];
                 $data['events'] = [];
             }
-            $this->child($parents[$parent], $data, $codes[$classroom], $displayName, $joinedDaysAgo);
+            $childId = $this->child($parents[$parent], $data, $codes[$classroom], $displayName, $joinedDaysAgo);
+            if (self::BLOCKED === $pseudo) {
+                $blocked = [$classroomIds[$classroom], $childId];
+            }
             $children[] = [
                 'pseudo' => $pseudo,
                 'level' => $data['level'],
@@ -263,16 +295,45 @@ final readonly class DevSeedCommand
             ];
         }
 
+        $this->preparePost($teacher, array_values($classroomIds), ...($blocked ?? throw new \LogicException('No blocked pupil.')));
+
         return ['children' => $children, 'classrooms' => $codes];
     }
 
     /**
+     * Le poste de classe d'exemple : il porte les classes, puis un élève y tape 5 codes faux et se trouve bloqué (ses
+     * parents reçoivent l'e-mail, dans Mailpit).
+     *
+     * @param list<ClassroomId> $classroomIds
+     */
+    private function preparePost(AdultId $teacher, array $classroomIds, ClassroomId $blockedIn, ChildId $blocked): void
+    {
+        $key = null;
+        foreach ($classroomIds as $classroomId) {
+            $key = $this->commandBus->dispatch(new PrepareClassPostInput($this->postCode($teacher, $classroomId), $key, DeviceLabel::fromString(self::POST)))->deviceKey;
+        }
+        if (!$key instanceof DeviceKey) {
+            throw new \LogicException('No classroom for the post.');
+        }
+        for ($i = 0; $i < 5; ++$i) {
+            $this->commandBus->dispatch(new UnlockClassPupilInput($key, $blockedIn, $blocked, '1111'));
+        }
+    }
+
+    private function postCode(AdultId $teacher, ClassroomId $classroomId): string
+    {
+        $code = $this->commandBus->dispatch(new CreateClassPostCodeInput($teacher, $classroomId))->code;
+
+        return substr($code, 0, 4).'-'.substr($code, 4);
+    }
+
+    /**
      * Crée l'enfant, choisit son code, l'invite au besoin chez un deuxième parent, le rattache à sa classe il y a
-     * $joinedDaysAgo jours, puis le fait jouer s'il a des événements.
+     * $joinedDaysAgo jours, puis le fait jouer s'il a des événements. Rend l'enfant.
      *
      * @param ChildData $data
      */
-    private function child(AdultId $parent, array $data, string $code, string $displayName, int $joinedDaysAgo, ?AdultId $secondParent = null): void
+    private function child(AdultId $parent, array $data, string $code, string $displayName, int $joinedDaysAgo, ?AdultId $secondParent = null): ChildId
     {
         $childId = $this->commandBus->dispatch(new CreateChildInput(
             $parent,
@@ -292,6 +353,8 @@ final readonly class DevSeedCommand
         if ([] !== $data['events']) {
             $this->play($parent, $childId, $data);
         }
+
+        return $childId;
     }
 
     /**

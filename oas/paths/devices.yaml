@@ -137,7 +137,9 @@ unlock:
       d'un autre) : déverrouille cet enfant pour 10 minutes ; l'enfant déverrouillé avant lui est verrouillé. Après 5
       codes faux de suite sur cet appareil, le profil en est retiré : l'enfant se relie de nouveau (carte et code, ou
       code d'un parent). Code pas demandé : déjà déverrouillé (200). Les essais sur un même appareil passent l'un
-      après l'autre.
+      après l'autre. Un élève relié par la liste de sa classe (`classroomId`, poste de classe) : ses essais sont comptés
+      par la classe, comme par `unlockClassPupil` (5 codes faux de suite le bloquent sur les postes de la classe, son
+      profil reste ; bloqué : 403 `/problems/pupil-blocked`).
     security:
       - deviceKey: []
     requestBody:
@@ -159,8 +161,9 @@ unlock:
         $ref: ../responses/problems.yaml#/Unauthorized
       '403':
         description: |
-          Code faux, type `/problems/wrong-pin` (`attemptsLeft` : essais restants, 0 = profil retiré) ; ou enfant pas
-          relié à cet appareil (type `about:blank`).
+          Code faux, type `/problems/wrong-pin` (`attemptsLeft` : essais restants, 0 = profil retiré, ou élève bloqué
+          s'il est relié par sa classe) ; élève bloqué sur les postes de sa classe, type `/problems/pupil-blocked`
+          (sans `attemptsLeft`) ; ou enfant pas relié à cet appareil (type `about:blank`).
         content:
           application/problem+json:
             schema:
@@ -222,3 +225,124 @@ device:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
+classPosts:
+  post:
+    tags: [devices]
+    operationId: prepareClassPost
+    summary: Préparer cet ordinateur comme poste d'une classe
+    description: |
+      Avec le code de poste donné par l'enseignant. Pose le cookie d'appareil si l'ordinateur n'est pas encore relié
+      (poste partagé). Un poste porte plusieurs classes : chaque enseignant le prépare une fois pour la sienne. Un
+      appareil familial ne devient pas poste de classe (409). Limite de débit sur les essais (par adresse IP).
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device.yaml#/ClassPostRequest
+    responses:
+      '201':
+        description: Poste prêt pour cette classe.
+        headers:
+          Set-Cookie:
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/device.yaml#/ClassPostResult
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '404':
+        description: Code inconnu, expiré ou déjà utilisé (même réponse dans tous les cas).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '409':
+        description: Cet appareil est un appareil familial, type `/problems/family-device`.
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests
+myClassrooms:
+  get:
+    tags: [devices]
+    operationId: listDeviceClassrooms
+    summary: Les classes de ce poste, avec leurs élèves
+    description: L'écran « Qui joue ? » d'un poste de classe. Par nom de classe ; vide hors d'un poste de classe.
+    security:
+      - deviceKey: []
+    responses:
+      '200':
+        description: La liste.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/device.yaml#/DeviceClassroom
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+classUnlock:
+  parameters:
+    - $ref: parameters.yaml#/classroomId
+    - $ref: parameters.yaml#/childId
+  post:
+    tags: [devices]
+    operationId: unlockClassPupil
+    summary: Ouvrir sa partie sur un poste de classe, avec son code
+    description: |
+      L'élève choisit son nom dans la liste de sa classe et tape son propre code (le même qu'à la maison). Il est relié
+      à ce poste par la classe et déverrouillé pour 10 minutes (l'élève déverrouillé avant lui est verrouillé) ; la
+      réponse donne la copie du serveur, comme une liaison. Après 5 codes faux de suite sur les postes de la classe,
+      l'élève est bloqué (`blocked`) jusqu'à ce que l'enseignant ou un parent choisisse un nouveau code avec lui ; ses
+      parents sont prévenus par e-mail. Les essais sur un même poste passent l'un après l'autre.
+    security:
+      - deviceKey: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device.yaml#/PinRequest
+    responses:
+      '200':
+        description: Partie ouverte ; la copie du serveur est à fusionner avec la sauvegarde locale.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/device.yaml#/PairingResult
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        description: |
+          Code faux, type `/problems/wrong-pin` (`attemptsLeft` : essais restants, 0 = élève bloqué), ou élève bloqué,
+          type `/problems/pupil-blocked` (sans `attemptsLeft`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/device.yaml#/WrongPinProblem
+      '404':
+        description: Classe pas portée par ce poste, ou enfant pas dans cette classe.
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '409':
+        description: 'L''élève n''a pas encore de code, type `/problems/pin-not-set` : l''enseignant ou un parent le lui fait choisir.'
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests

@@ -31,6 +31,12 @@ export function pinComplete(kind: PinKind, pin: string): boolean {
   return /^[A-Za-z0-9]{4,20}$/.test(pin) && /[A-Za-z]/.test(pin) && /[0-9]/.test(pin);
 }
 
+/** Les minutes qui restent avant l'échéance d'un code à usage unique (code parent, code de poste), arrondies au-dessus ;
+    0 ou moins : expiré. */
+export function minutesLeft(expiresAt: string, now: number): number {
+  return Math.ceil((Date.parse(expiresAt) - now) / 60000);
+}
+
 /** Un code en deux groupes, plus facile à recopier : 8 caractères en 4 + 4 (B4WT-9KHE), 6 en 3 + 3 (K7P-2QX). */
 export function groups(code: string): string {
   return code.length === 8 || code.length === 6 ? code.slice(0, code.length / 2) + "-" + code.slice(code.length / 2) : code;

@@ -65,6 +65,7 @@ test("shared post: a child unlocks with its pictures, plays, then ends its sessi
     const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     if (key === "GET /api/health") return json(200, { status: "ok" });
     if (key === "GET /api/devices/me/children") return json(200, [LEO, TOM]);
+    if (key === "GET /api/devices/me/classrooms") return json(200, []); // a shared post without classes
     if (key === "POST /api/devices/me/children/" + TOM.id + "/unlock") {
       return JSON.parse(req.postData()).pin === "🐶🐰" ? json(200, { ...TOM, unlocked: true }) : json(403, { type: "/problems/wrong-pin", title: "Code faux.", status: 403, attemptsLeft: 4 });
     }

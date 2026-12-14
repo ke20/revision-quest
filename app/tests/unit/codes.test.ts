@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { cardLink, groups, joinCode, PIN_EMOJI, pinComplete } from "../../src/codes";
+import { cardLink, groups, joinCode, minutesLeft, PIN_EMOJI, pinComplete } from "../../src/codes";
 import { qrDrawing, type QrLib } from "../../src/qr";
 
 const root = resolve(import.meta.dirname, "../../..");
@@ -24,6 +24,14 @@ test("a code is complete when it has the form of its kind", () => {
   expect(pinComplete("mixed", "tigre7")).toBe(true);
   expect(pinComplete("mixed", "tigre")).toBe(false);
   expect(pinComplete("mixed", "12345")).toBe(false);
+});
+
+test("a one-time code counts the minutes left, rounded up; 0 or less once expired", () => {
+  const now = Date.parse("2026-12-15T10:00:00Z");
+  expect(minutesLeft("2026-12-15T10:10:00Z", now)).toBe(10);
+  expect(minutesLeft("2026-12-15T10:00:30Z", now)).toBe(1);
+  expect(minutesLeft("2026-12-15T10:00:00Z", now)).toBe(0);
+  expect(minutesLeft("2026-12-15T09:59:00Z", now)).toBeLessThanOrEqual(0);
 });
 
 test("a code is shown in two groups: 8 characters in 4 + 4, a classroom code in 3 + 3", () => {

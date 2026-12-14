@@ -9,8 +9,8 @@ use App\Domain\Device\Device;
 use App\Domain\Family\Child;
 
 /**
- * Ce qu'un appareil sait d'un enfant relié : ni ses parents, ni ses classes. Son état de verrouillage et le type de
- * son code (celui qu'il a, sinon celui qu'il choisira).
+ * Ce qu'un appareil sait d'un enfant relié : ni ses parents, ni ses classes. Son état de verrouillage, le type de son
+ * code (celui qu'il a, sinon celui qu'il choisira), et la classe par laquelle il est relié sur un poste de classe.
  */
 final readonly class DeviceChildOutput implements Output
 {
@@ -22,6 +22,7 @@ final readonly class DeviceChildOutput implements Output
         public bool $unlocked,
         public bool $hasPin,
         public string $pinKind,
+        public ?string $classroomId,
     ) {
     }
 
@@ -35,6 +36,7 @@ final readonly class DeviceChildOutput implements Output
             $device->isUnlocked($child->id()),
             $child->hasPin(),
             $child->pinKind()->value,
+            $device->linkOf($child->id())->classroom()?->id()->value,
         );
     }
 }

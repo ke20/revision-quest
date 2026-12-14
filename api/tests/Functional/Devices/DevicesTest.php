@@ -55,7 +55,7 @@ final class DevicesTest extends ApiTestCase
         $this->call('POST', '/api/devices/pairings', ['pairingCode' => $code['code'], 'label' => 'Tablette']);
         self::assertResponseStatusCodeSame(201);
         $paired = $this->json();
-        self::assertSame(['id' => $leo, 'pseudo' => 'Léo', 'level' => 'cm2', 'avatar' => '🦊', 'unlocked' => true, 'hasPin' => true, 'pinKind' => 'digits'], $paired['child']);
+        self::assertSame(['id' => $leo, 'pseudo' => 'Léo', 'level' => 'cm2', 'avatar' => '🦊', 'unlocked' => true, 'hasPin' => true, 'pinKind' => 'digits', 'classroomId' => null], $paired['child']);
         self::assertFalse($paired['shared']);
         self::assertNull($paired['save']);
         $cookie = $this->deviceCookie();

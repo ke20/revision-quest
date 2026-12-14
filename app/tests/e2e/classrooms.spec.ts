@@ -65,7 +65,7 @@ test("a class for all subjects; at 30 classes, creating one is no longer offered
 
 test("a teacher removes a pupil, then deletes the class at the end of the year", async ({ page }) => {
   const id = "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d";
-  const member = (childId: string, displayName: string) => ({ childId, displayName, level: "cm2" as const, joinedAt: "2026-12-10T09:00:00Z" });
+  const member = (childId: string, displayName: string) => ({ childId, displayName, level: "cm2" as const, joinedAt: "2026-12-10T09:00:00Z", hasPin: true, pinKind: "digits" as const, blocked: false });
   const api = await mockApi(page, {
     adult: TEACHER,
     classrooms: [{ id, name: "CM2 B", subjects: ["francais"], joinCode: "K7P2QX", createdAt: "2026-12-01T09:00:00Z", childCount: 2, children: [member("0b8c5a1e-3f2d-4c6b-9a7e-1d2c3b4a5f60", "Léo B."), member("1c9d6b2f-4e3a-4d7c-8b8f-2e3d4c5b6a71", "Inès M.")] }],
