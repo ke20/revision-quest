@@ -303,6 +303,33 @@ test("shared post: a child with no player here unlocks with its code; its player
   assert.deepStrictEqual(j(Sync.deviceChildren().map((c) => [c.pseudo, c.unlocked])), [["Léo", false], ["Tom", true]]);
 });
 
+test("shared post: blocked by a class of this post, the child keeps its link and its copy, and is told to ask its teacher", async () => {
+  const { Sync } = sharedPost({
+    ["POST /api/devices/me/children/" + CHILD + "/unlock"]: [{ status: 403, body: { type: "/problems/pupil-blocked" } }]
+  });
+  await Sync.detect();
+  const { profileId } = await Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+
+  const res = await Sync.unlock(CHILD, "1111");
+  assert.deepStrictEqual([res.ok, res.blocked, res.attemptsLeft], [false, true, 0]);
+  assert.match(res.error, /bloqué/);
+  assert.strictEqual(Sync.playerOf(CHILD), profileId);
+});
+
+test("shared post: 5 wrong codes and no longer on the device, the child's copy here goes", async () => {
+  const { Sync } = sharedPost({
+    ["POST /api/devices/me/children/" + CHILD + "/unlock"]: [{ status: 403, body: { type: "/problems/wrong-pin", attemptsLeft: 0 } }],
+    "GET /api/devices/me/children": [{ status: 200, body: [TOM] }]
+  });
+  await Sync.detect();
+  await Sync.pair({ pairingCode: "K7MP4QXR", shared: true }, null);
+
+  const res = await Sync.unlock(CHILD, "1111");
+  assert.deepStrictEqual([res.ok, res.blocked, res.attemptsLeft], [false, undefined, 0]);
+  assert.match(res.error, /retiré/);
+  assert.strictEqual(Sync.playerOf(CHILD), null);
+});
+
 test("shared post: 10 min without a write end the session here too", async () => {
   const time = clock(Date.UTC(2026, 11, 8, 10));
   const { E, Sync } = sharedPost({}, { Date: time.Date });

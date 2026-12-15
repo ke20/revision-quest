@@ -14,6 +14,7 @@ use App\Application\Command\Classroom\RemoveClassroomChild\RemoveClassroomChildI
 use App\Application\Command\Classroom\RenameClassroom\RenameClassroomInput;
 use App\Application\Command\Classroom\RenewClassroomJoinCode\RenewClassroomJoinCodeInput;
 use App\Application\Command\Family\CreateChild\CreateChildInput;
+use App\Application\Query\Account\Export\ExportedClassroomOutput;
 use App\Application\Query\Account\Export\ExportInput;
 use App\Application\Query\Classroom\ClassroomMemberOutput;
 use App\Application\Query\Classroom\ClassroomOutput;
@@ -339,7 +340,7 @@ final class ClassroomsTest extends IntegrationTestCase
         $this->join($parent, $this->createChild($parent, 'Noé'), $this->joinCode($teacher, $classroom), 'Noé');
 
         $export = $this->queryBus()->ask(new ExportInput($teacher));
-        self::assertSame([[$classroom->value, ['maths'], 1]], array_map(static fn (ClassroomOutput $one): array => [$one->id, $one->subjects, $one->childCount], $export->classrooms));
+        self::assertSame([[$classroom->value, ['maths'], 1, []]], array_map(static fn (ExportedClassroomOutput $one): array => [$one->classroom->id, $one->classroom->subjects, $one->classroom->childCount, $one->posts], $export->classrooms));
         self::assertSame([], $export->children);
 
         $export = $this->queryBus()->ask(new ExportInput($parent));

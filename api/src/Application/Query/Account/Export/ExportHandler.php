@@ -7,12 +7,14 @@ namespace App\Application\Query\Account\Export;
 use App\Application\Bus\QueryHandler;
 use App\Application\Query\Account\GetAccount\AccountOutput;
 use App\Application\Query\Classroom\ClassroomOutput;
+use App\Application\Query\Classroom\ListClassroomPosts\ClassroomPostOutput;
 use App\Application\Query\Device\DeviceOutput;
 use App\Application\Query\Family\ChildOutput;
 use App\Application\Query\Progress\EventOutput;
 use App\Application\Query\Progress\WorldRecordOutput;
 use App\Application\Query\Sync\SaveOutput;
 use App\Domain\Account\AdultRepository;
+use App\Domain\Classroom\Classroom;
 use App\Domain\Classroom\ClassroomRepository;
 use App\Domain\Device\DeviceRepository;
 use App\Domain\Family\Child;
@@ -56,7 +58,14 @@ final readonly class ExportHandler implements QueryHandler
                 ),
                 $children,
             ),
-            classrooms: array_map(ClassroomOutput::of(...), $this->classrooms->findByTeacher($adult->id())),
+            // 30 classes au plus par enseignant : une requête de postes par classe reste bornée
+            classrooms: array_map(
+                fn (Classroom $classroom): ExportedClassroomOutput => new ExportedClassroomOutput(
+                    ClassroomOutput::of($classroom),
+                    array_map(ClassroomPostOutput::of(...), $this->devices->findClassroomLinks($classroom->id())),
+                ),
+                $this->classrooms->findByTeacher($adult->id()),
+            ),
         );
     }
 

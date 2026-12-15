@@ -208,18 +208,59 @@ final class ClassPostsTest extends IntegrationTestCase
         $this->commandBus()->dispatch(new UnlockDeviceChildInput($cdi->deviceKey, $leo, '2580'));
     }
 
-    public function testALockedPupilLinkedByTheClassroomIsNotListedWithTheDeviceChildren(): void
+    public function testOnAPostCarryingTwoOfTheirClassroomsAPupilHasFiveAttemptsPerClassroom(): void
+    {
+        [$teacher, $parent, $cm2, $leo] = $this->classroomWithLeo();
+        $english = $this->createClassroom($teacher, 'CM2 B — anglais');
+        $this->join($parent, $leo, $english, 'Léo B.', $teacher);
+        $post = $this->prepare($teacher, $cm2);
+        $this->commandBus()->dispatch(new PrepareClassPostInput($this->postCode($teacher, $english), $post->deviceKey));
+        // Léo a déjà joué ici par CM2 B : sa tuile existe sur le poste
+        $this->commandBus()->dispatch(new UnlockClassPupilInput($post->deviceKey, $cm2, $leo, '2580'));
+        $this->commandBus()->dispatch(new LockDeviceInput($post->deviceKey));
+
+        // bloqué dans CM2 B après 5 codes faux
+        for ($i = 0; $i < 5; ++$i) {
+            $this->commandBus()->dispatch(new UnlockClassPupilInput($post->deviceKey, $cm2, $leo, '1357'));
+        }
+        try {
+            $this->commandBus()->dispatch(new UnlockClassPupilInput($post->deviceKey, $cm2, $leo, '2580'));
+            self::fail('Blocked in CM2 B.');
+        } catch (PupilBlockedException) {
+        }
+        // par sa tuile, le poste le refuse : il est bloqué dans une de ses classes
+        try {
+            $this->commandBus()->dispatch(new UnlockDeviceChildInput($post->deviceKey, $leo, '2580'));
+            self::fail('Blocked through the device too.');
+        } catch (PupilBlockedException) {
+        }
+
+        // par l'autre classe du poste : 5 essais de cette classe (règle voulue, 5 essais par classe et par poste)
+        $left = [];
+        for ($i = 0; $i < 4; ++$i) {
+            $left[] = $this->commandBus()->dispatch(new UnlockClassPupilInput($post->deviceKey, $english, $leo, '1357'))->attemptsLeft;
+        }
+        $opened = $this->commandBus()->dispatch(new UnlockClassPupilInput($post->deviceKey, $english, $leo, '2580'));
+
+        self::assertSame([4, 3, 2, 1], $left);
+        self::assertNull($opened->attemptsLeft);
+        self::assertTrue($this->queryBus()->ask(new GetClassroomInput($teacher, $cm2))->children[0]->blocked);
+        self::assertFalse($this->queryBus()->ask(new GetClassroomInput($teacher, $english))->children[0]->blocked);
+    }
+
+    public function testALockedPupilLinkedByTheClassroomIsListedLocked(): void
     {
         [$teacher, , $cm2, $leo] = $this->classroomWithLeo();
         $post = $this->prepare($teacher, $cm2);
         $this->commandBus()->dispatch(new UnlockClassPupilInput($post->deviceKey, $cm2, $leo, '2580'));
-        self::assertCount(1, $this->queryBus()->ask(new ListDeviceChildrenInput($post->deviceKey))->children);
 
-        // fin de session : verrouillé, son pseudo ne se voit plus ; il revient par la liste de sa classe
+        // fin de session : verrouillé, toujours listé (absent de la liste = retiré du poste)
         $this->commandBus()->dispatch(new LockDeviceInput($post->deviceKey));
 
-        self::assertSame([], $this->queryBus()->ask(new ListDeviceChildrenInput($post->deviceKey))->children);
-        self::assertTrue($this->device($post->deviceId)->isLinkedTo($leo));
+        $children = $this->queryBus()->ask(new ListDeviceChildrenInput($post->deviceKey))->children;
+        self::assertCount(1, $children);
+        self::assertFalse($children[0]->unlocked);
+        self::assertSame($cm2->value, $children[0]->classroomId);
     }
 
     public function testTheTeacherChoosesANewPinThatUnblocksThePupil(): void

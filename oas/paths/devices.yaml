@@ -93,8 +93,7 @@ myChildren:
     description: |
       Du plus anciennement relié au plus récent. Là où le code est demandé (poste partagé, tablette d'une fratrie),
       c'est l'écran de choix du profil : chaque enfant se déverrouille avec son code. Un élève entré par la liste de sa
-      classe (`classroomId`) n'y figure que déverrouillé, pour que son pseudo et son avatar ne se voient pas de
-      quiconque est devant le poste : verrouillé, il revient par la liste de sa classe (`listDeviceClassrooms`).
+      classe (`classroomId`) y figure aussi, verrouillé ou non ; il se déverrouille par la liste de sa classe.
     security:
       - deviceKey: []
     responses:
@@ -164,8 +163,9 @@ unlock:
         $ref: ../responses/problems.yaml#/Unauthorized
       '403':
         description: |
-          Code faux, type `/problems/wrong-pin` (`attemptsLeft` : essais restants, 0 = profil retiré, ou élève bloqué
-          s'il est relié par sa classe) ; élève bloqué sur les postes de sa classe, type `/problems/pupil-blocked`
+          Code faux, type `/problems/wrong-pin` (`attemptsLeft` : essais restants ; 0 = profil retiré de l'appareil, sauf
+          sur un poste qui porte une classe de l'enfant : élève bloqué, profil gardé) ; élève bloqué sur les postes de sa
+          classe, type `/problems/pupil-blocked`
           (sans `attemptsLeft`) ; ou enfant pas relié à cet appareil (type `about:blank`).
         content:
           application/problem+json:

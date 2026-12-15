@@ -7,13 +7,11 @@ namespace App\Application\Query\Device\ListDeviceChildren;
 use App\Application\Bus\QueryHandler;
 use App\Application\Query\Device\DeviceChildOutput;
 use App\Application\Service\DeviceLocator;
-use App\Domain\Classroom\Classroom;
 use App\Domain\Family\Child;
 
 /**
- * Les enfants reliés à l'appareil de cette clé (aucun si les parents l'ont retiré). Un élève entré par la liste de sa
- * classe n'y est que déverrouillé : sinon son pseudo et son avatar se verraient de quiconque est devant le poste ; il
- * revient par la liste de la classe (ListDeviceClassrooms).
+ * Les enfants reliés à l'appareil de cette clé (aucun si les parents l'ont retiré), verrouillés compris : sur un poste
+ * de classe, pseudos et noms vus en classe peuvent se voir des camarades (choix de l'utilisateur, 15/12/2026).
  */
 final readonly class ListDeviceChildrenHandler implements QueryHandler
 {
@@ -26,11 +24,6 @@ final readonly class ListDeviceChildrenHandler implements QueryHandler
     {
         $device = $this->locator->get($input->deviceKey);
 
-        $shown = array_filter(
-            $device->children(),
-            static fn (Child $child): bool => !$device->linkOf($child->id())->classroom() instanceof Classroom || $device->isUnlocked($child->id()),
-        );
-
-        return new DeviceChildrenOutput(array_values(array_map(static fn (Child $child): DeviceChildOutput => DeviceChildOutput::of($device, $child), $shown)));
+        return new DeviceChildrenOutput(array_map(static fn (Child $child): DeviceChildOutput => DeviceChildOutput::of($device, $child), $device->children()));
     }
 }

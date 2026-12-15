@@ -241,8 +241,6 @@ interface SyncLink {
   version: number;
   /** Saved here since the last write the server took: never wiped before it is sent. */
   dirty?: boolean;
-  /** On a class post, the class the pupil was opened from (the server lists it only while unlocked). */
-  classroomId?: string;
 }
 /** « Terminer ma session » (locked here even offline): ended; kept (shared post, the copy could not be sent and stays, locked). */
 type SyncEndResult = "ended" | "kept";
@@ -343,10 +341,6 @@ interface SyncApi {
   refreshClassrooms(): Promise<DeviceClassroom[] | null>;
   /** A pupil opens its game from the list of its class, with its own code. */
   unlockPupil(classroomId: string, childId: string, pin: string): Promise<SyncPairResult>;
-  /** This local player types its code before it plays (also a pupil of a class post, not listed while locked). */
-  lockedHere(profileId: string): boolean;
-  /** The class and the child of a local player opened from a class list on this post, or null. */
-  classPupilOf(profileId: string): { classroomId: string; childId: string } | null;
   endSession(): Promise<SyncEndResult>;
   removeChild(profileId: string): Promise<boolean>;
   forgetDevice(): Promise<boolean>;

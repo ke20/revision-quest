@@ -128,6 +128,16 @@ final class ClassroomsTest extends ApiTestCase
         self::assertSame('/problems/privacy-not-accepted', $this->json()['type']);
     }
 
+    public function testPreviewingAClassroomNeedsThePrivacyPolicy(): void
+    {
+        $this->logIn('parent@example.org');
+
+        $this->call('GET', '/api/classroom-codes/K7P2QX');
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame('/problems/privacy-not-accepted', $this->json()['type']);
+    }
+
     public function testOnlyATeacherCreatesAClassroomAndOnlyAParentPreviewsOne(): void
     {
         $this->newParent();

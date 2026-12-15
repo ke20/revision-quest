@@ -41,6 +41,8 @@ test("a parent signs in by e-mail, accepts the privacy policy, creates a child a
   await page.goto(link);
   await expect(page).toHaveURL(/\/suivi\/confidentialite$/);
   await page.getByRole("button", { name: "J'accepte et je continue" }).click();
+  await expect(page).toHaveURL(/\/suivi\/role$/);
+  await page.getByRole("button", { name: /Je suis parent/ }).click();
 
   await page.getByRole("link", { name: "Ajouter un enfant" }).click();
   await page.getByLabel("Pseudo").fill("Léo");

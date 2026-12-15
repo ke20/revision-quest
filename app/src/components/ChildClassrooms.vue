@@ -152,7 +152,7 @@ async function leave(c: ChildClassroom): Promise<void> {
         <label for="display-name">Nom que verra l'enseignant</label>
         <input id="display-name" v-model="displayName" type="text" maxlength="30" autocomplete="off" placeholder="Prénom et initiale : Léo B." :aria-invalid="!!nameError" aria-describedby="display-name-help">
         <p v-if="nameError" class="field-error" role="alert">{{ nameError }}</p>
-        <p id="display-name-help" class="muted small">Son prénom et une initiale, par exemple ; jamais le nom de famille. Unique dans la classe.</p>
+        <p id="display-name-help" class="muted small">Son prénom et une initiale, par exemple ; jamais le nom de famille. Vu par l'enseignant et sur les postes de la classe ; unique dans la classe.</p>
         <p class="note info">
           L'enseignant ({{ preview.classroom.teacherHint }}) verra la progression de {{ child.pseudo }}
           {{ subjectsPhrase(preview.classroom.subjects) }} à partir d'aujourd'hui, étoiles déjà obtenues comprises.<template v-if="others"> Les autres parents seront prévenus.</template>

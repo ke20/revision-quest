@@ -96,8 +96,19 @@ Export:
             items:
               $ref: event.yaml#/Event
     classrooms:
-      description: Les classes de l'adulte (enseignant), sans leurs élèves (données des enfants, gérées par leurs parents).
+      description: >-
+        Les classes de l'adulte (enseignant), avec les postes préparés pour chacune, sans leurs élèves (données des
+        enfants, gérées par leurs parents).
       type: array
       maxItems: 30
       items:
-        $ref: classroom.yaml#/Classroom
+        allOf:
+          - $ref: classroom.yaml#/Classroom
+          - type: object
+            required: [posts]
+            properties:
+              posts:
+                description: Les postes préparés pour la classe (ordinateurs de l'école), du plus ancien au plus récent.
+                type: array
+                items:
+                  $ref: classroom.yaml#/ClassroomPost

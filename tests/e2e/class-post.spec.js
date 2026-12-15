@@ -37,10 +37,11 @@ async function mockApi(page, state) {
       return json(404, { type: "about:blank", title: "Introuvable.", status: 404 });
     }
     if (key === "GET /api/devices/me/classrooms") return json(200, state.rooms);
-    if (key === "GET /api/devices/me/children") return json(200, state.unlocked ? [LEO_CHILD] : []);
+    // a pupil of a class is listed once linked, locked or not
+    if (key === "GET /api/devices/me/children") return json(200, state.linked ? [Object.assign({}, LEO_CHILD, { unlocked: !!state.unlocked })] : []);
     if (key === `POST /api/devices/me/classrooms/${CM2.id}/children/${LEO}/unlock`) {
       const pin = JSON.parse(req.postData()).pin;
-      if (pin === "4826") { state.unlocked = true; return json(200, { deviceId: LEO, shared: true, child: LEO_CHILD, save: null }); }
+      if (pin === "4826") { state.unlocked = true; state.linked = true; return json(200, { deviceId: LEO, shared: true, child: LEO_CHILD, save: null }); }
       if (state.left === 1) { // the last try: blocked, the list says so now
         state.rooms = [Object.assign({}, CM2, { pupils: CM2.pupils.map((p) => (p.childId === LEO ? Object.assign({}, p, { blocked: true }) : p)) })];
         return json(403, { type: "/problems/wrong-pin", title: "Code faux.", status: 403, attemptsLeft: 0 });
@@ -169,7 +170,7 @@ test("a pupil whose copy could not be sent comes back locked, and opens again th
   await page.evaluate(() => Engine.setSettings({ grade: "cm2" })); // a save while playing: a copy the server does not have yet
   await tap(page, "[data-act=endsession]");
   await expect(page.locator(".screen.profiles")).toBeVisible();
-  // the server lists a pupil of a class only while unlocked: the copy kept here stays, locked
+  // the copy that could not be sent stays here, locked
   await expect(page.locator(".profile-pick")).toHaveCount(1);
   await expect(page.locator(".profile-pick .linked")).toHaveText("🔒");
   R.ok(await page.evaluate(() => Engine.profiles().length) === 1, "the copy that was not sent is kept");

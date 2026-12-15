@@ -26,7 +26,9 @@ codePreview:
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
       '403':
-        description: Compte qui n'est pas un compte parent, type `/problems/wrong-role`.
+        description: |
+          Politique de confidentialité pas encore acceptée (`PATCH /me`, type `/problems/privacy-not-accepted`), ou
+          compte qui n'est pas un compte parent (type `/problems/wrong-role`).
         content:
           application/problem+json:
             schema:

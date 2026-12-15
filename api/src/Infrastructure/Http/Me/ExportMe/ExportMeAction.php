@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Me\ExportMe;
 
 use App\Application\Bus\QueryBus;
 use App\Application\Query\Account\Export\ExportedChildOutput;
+use App\Application\Query\Account\Export\ExportedClassroomOutput;
 use App\Application\Query\Account\Export\ExportInput;
 use App\Application\Query\Sync\SaveOutput;
 use App\Infrastructure\Http\Children\ChildJson;
@@ -51,7 +52,10 @@ final readonly class ExportMeAction
                     'events' => array_map(EventJson::of(...), $exported->events),
                     'devices' => array_map(DeviceJson::device(...), $exported->devices),
                 ], $export->children),
-                'classrooms' => array_map(ClassroomJson::of(...), $export->classrooms),
+                'classrooms' => array_map(static fn (ExportedClassroomOutput $exported): array => [
+                    ...ClassroomJson::of($exported->classroom),
+                    'posts' => array_map(ClassroomJson::post(...), $exported->posts),
+                ], $export->classrooms),
             ],
             headers: [
                 'Cache-Control' => 'no-store',

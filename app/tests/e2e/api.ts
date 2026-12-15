@@ -167,7 +167,7 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
         return json(route, 204);
       }
       case "GET /me/export": {
-        const data: S["Export"] = { exportedAt: "2026-12-09T10:00:00Z", adult: state.adult, children: [], classrooms: state.classrooms.map(summary) };
+        const data: S["Export"] = { exportedAt: "2026-12-09T10:00:00Z", adult: state.adult, children: [], classrooms: state.classrooms.map((c) => ({ ...summary(c), posts: [] })) };
         return route.fulfill({ status: 200, contentType: "application/json", headers: { "Content-Disposition": 'attachment; filename="revision-quest-export.json"' }, body: JSON.stringify(data) });
       }
       case "DELETE /me": {

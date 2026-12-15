@@ -16,7 +16,7 @@ export function showProfiles() {
   route(Engine.currentProfile() ? "joueurs" : ""); // no player yet: the start screen, not a page to come back to
   var me = Engine.currentProfile();
   /** @param {string} id */
-  var locked = function (id) { return Sync.available() && Sync.lockedHere(id); };
+  var locked = function (id) { var c = deviceChildOf(id); return !!c && !c.unlocked; };
   var back = !!me && !locked(me.id); // a locked player goes home only with its code
   setNav(back ? showHome : null, showProfiles);
   var list = Engine.profiles().map(Engine.profileSummary);
@@ -72,8 +72,8 @@ export function showProfiles() {
       Sound.unlock(); Sound.tap();
       var childId = b.getAttribute("data-child"), id = b.getAttribute("data-id") || "";
       var child = childId ? (Sync.deviceChildren() || []).filter(function (c) { return c.id === childId; })[0] : locked(id) ? deviceChildOf(id) : null;
+      if (child && child.classroomId) { openFromClass(child.classroomId, child.id); return; } // through its class list
       if (child) { showPinDialog(child, played, showProfiles); return; }
-      if (locked(id)) { openFromClass(id); return; }
       Engine.selectProfile(must(b.getAttribute("data-id")));
       resetCatalogFilters();
       var p = Engine.currentProfile();
@@ -116,10 +116,8 @@ export function showProfiles() {
   }
 }
 /** A locked pupil of a class post whose copy stayed here (not sent at the end of its session): it opens through the
-    list of its class, which knows its kind of code. @param {string} profileId */
-function openFromClass(profileId) {
-  var of = Sync.classPupilOf(profileId);
-  var roomId = of ? of.classroomId : "", childId = of ? of.childId : "";
+    list of its class, which knows its kind of code and its block. @param {string} roomId @param {string} childId */
+function openFromClass(roomId, childId) {
   var room = (Sync.classrooms() || []).filter(function (r) { return r.id === roomId; })[0] || null;
   var pupil = room ? room.pupils.filter(function (p) { return p.childId === childId; })[0] || null : null;
   var played = function () { resetCatalogFilters(); showHome(); };

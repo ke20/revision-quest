@@ -64,6 +64,10 @@ final class ClassPostsTest extends ApiTestCase
         $posts = $this->json();
         self::assertSame([[$post['deviceId'], 'Salle info, poste 3']], array_map(static fn (array $one): array => [$one['deviceId'], $one['label']], $posts));
         self::assertNotNull($posts[0]['lastUsedAt']);
+        // l'export de l'enseignant porte les postes de chaque classe, comme le dit la confidentialité
+        $this->call('GET', '/api/me/export');
+        self::assertResponseIsSuccessful();
+        self::assertSame([$posts], array_column($this->json()['classrooms'], 'posts'));
 
         $this->call('DELETE', '/api/classrooms/'.$classroom.'/devices/'.$post['deviceId']);
         self::assertResponseStatusCodeSame(204);
