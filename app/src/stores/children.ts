@@ -51,11 +51,11 @@ export const useChildren = defineStore("children", () => {
     return { child: null, error: apiError(response, error) };
   }
 
-  /** Le code de l'enfant, choisi avec lui (PUT, 204) : il remplace l'ancien. */
+  /** Le code de l'enfant, choisi avec lui (PUT, 204) : il remplace l'ancien et débloque l'enfant dans ses classes. */
   async function setPin(id: string, pin: string): Promise<ApiError | null> {
     const { response, error } = await call(api.PUT("/children/{childId}/pin", { params: { path: { childId: id } }, body: { pin } }));
     const e = apiError(response, error);
-    if (!e) list.value = list.value.map((c) => (c.id === id ? { ...c, hasPin: true } : c));
+    if (!e) list.value = list.value.map((c) => (c.id === id ? { ...c, hasPin: true, classrooms: c.classrooms.map((r) => ({ ...r, blocked: false })) } : c));
     return e;
   }
 

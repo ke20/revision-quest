@@ -71,6 +71,7 @@
           var l = raw.links[id];
           if (l && typeof l.childId === "string" && /^[0-9a-f-]{36}$/.test(l.childId)) {
             out[id] = { childId: l.childId, version: typeof l.version === "number" && l.version >= 0 ? Math.floor(l.version) : 0, dirty: l.dirty === true };
+            if (typeof l.classroomId === "string" && /^[0-9a-f-]{36}$/.test(l.classroomId)) out[id].classroomId = l.classroomId;
           }
         });
       }
@@ -249,7 +250,7 @@
   /** @param {string} id @param {number} version @param {boolean} [clean] the server has this player's copy */
   function saveVersion(id, version, clean) {
     var link = linkOf(id);
-    if (link) setLink(id, { childId: link.childId, version: version, dirty: clean ? false : link.dirty });
+    if (link) setLink(id, Object.assign({}, link, { version: version, dirty: clean ? false : link.dirty }));
   }
 
   /** @param {string} id @param {string} childId @param {number} base @param {number} tries @returns {Promise<void>} */
@@ -377,6 +378,24 @@
     return Object.keys(links).filter(function (id) { return links[id].childId === childId && hasPlayer(id); })[0] || null;
   }
 
+  /** Is this local player locked here (its code asked before it plays)? A pupil opened from a class list is not
+      listed by the server while locked: its link says so. @param {string} profileId */
+  function lockedHere(profileId) {
+    var link = linkOf(profileId);
+    if (!link) return false;
+    var childId = link.childId;
+    var child = (deviceChildren || []).filter(function (c) { return c.id === childId; })[0];
+    if (child) return !child.unlocked;
+    return !!link.classroomId && !unlockedUntil[childId];
+  }
+
+  /** The class and the child of a local player opened from a class list on this post, or null.
+      @param {string} profileId @returns {{ classroomId: string, childId: string } | null} */
+  function classPupilOf(profileId) {
+    var link = linkOf(profileId);
+    return link && link.classroomId ? { classroomId: link.classroomId, childId: link.childId } : null;
+  }
+
   /** Does this child type its code on this device (shared post, several children, or locked)? @param {string} childId */
   function asksPin(childId) {
     if (readStore().shared) return true;
@@ -396,6 +415,8 @@
       var links = readLinks(), shared = readStore().shared;
       Object.keys(links).forEach(function (id) {
         var child = list.filter(function (c) { return c.id === links[id].childId; })[0];
+        // a pupil opened from a class list is listed only while unlocked: absent, it is locked, not removed
+        if (!child && links[id].classroomId) { delete unlockedUntil[links[id].childId]; if (shared) wipe([id]); return; }
         if (!child) { wipeOrUnlink(id); return; } // removed from the device
         if (!child.unlocked) { delete unlockedUntil[child.id]; if (shared) wipe([id]); }
         else if (asksPin(child.id) && !unlockedUntil[child.id]) unlockedUntil[child.id] = Date.now() + UNLOCK_MS;
@@ -430,7 +451,11 @@
       if (!id) return;
       var old = linkOf(id);
       // a copy merged from the server stays protected until the first write the server takes
-      setLink(id, save ? { childId: childId, version: old && old.childId === childId ? old.version : 0, dirty: true } : Object.assign({ version: 0 }, old, { childId: childId }));
+      /** @type {SyncLink} */
+      var link = save ? { childId: childId, version: old && old.childId === childId ? old.version : 0, dirty: true } : Object.assign({ version: 0 }, old, { childId: childId });
+      // the class it was opened from (class post): it comes back through that list
+      if (typeof child.classroomId === "string") link.classroomId = child.classroomId; else delete link.classroomId;
+      setLink(id, link);
       Engine.setIdentity(id, child.pseudo, child.avatar, child.level);
       Engine.selectProfile(id);
       if (save && typeof save.version === "number" && Engine.mergeCopy(id, save.data)) saveVersion(id, save.version);
@@ -546,7 +571,11 @@
       }
       if (r.status === 403 && r.body && typeof r.body.attemptsLeft === "number") return { ok: false, attemptsLeft: r.body.attemptsLeft, error: wrongCode(r.body.attemptsLeft) };
       if (r.status === 409) return { ok: false, error: "Tu n'as pas encore de code : demande à ton enseignant de le choisir avec toi." };
-      if (r.status === 404) return refreshClassrooms().then(function () { return { ok: false, error: "Tu n'es plus dans cette classe sur ce poste." }; });
+      if (r.status === 404) {
+        var gone = playerOf(childId);
+        if (gone) wipeOrUnlink(gone); // out of the class or of this post: its copy here goes too
+        return refreshClassrooms().then(function () { return { ok: false, error: "Tu n'es plus dans cette classe sur ce poste." }; });
+      }
       return unlockError(r);
     });
   }
@@ -739,6 +768,8 @@
     classrooms: function () { return deviceClassrooms ? deviceClassrooms.slice() : null; },
     refreshClassrooms: refreshClassrooms,
     unlockPupil: unlockPupil,
+    lockedHere: lockedHere,
+    classPupilOf: classPupilOf,
     endSession: endSession,
     removeChild: removeChild,
     forgetDevice: forgetDevice,

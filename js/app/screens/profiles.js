@@ -3,7 +3,7 @@
 import { chip, gradeButtons, resetCatalogFilters } from "./catalog.js";
 import { showHome } from "./home.js";
 import { route, setNav } from "../nav.js";
-import { absentChildren, canBeClassPost, deviceChildOf, showLinkDialog, showPinDialog, showPupilPinDialog } from "./link.js";
+import { absentChildren, canBeClassPost, deviceChildOf, showClassPostDialog, showLinkDialog, showPinDialog, showPupilPinDialog } from "./link.js";
 import { showSavePanel } from "./save.js";
 import { Sound } from "../ui/sound.js";
 import { confirmBox, each, h, leavePack, on, qs, show, toast } from "../ui/ui.js";
@@ -16,7 +16,7 @@ export function showProfiles() {
   route(Engine.currentProfile() ? "joueurs" : ""); // no player yet: the start screen, not a page to come back to
   var me = Engine.currentProfile();
   /** @param {string} id */
-  var locked = function (id) { var c = deviceChildOf(id); return !!c && !c.unlocked; };
+  var locked = function (id) { return Sync.available() && Sync.lockedHere(id); };
   var back = !!me && !locked(me.id); // a locked player goes home only with its code
   setNav(back ? showHome : null, showProfiles);
   var list = Engine.profiles().map(Engine.profileSummary);
@@ -58,8 +58,8 @@ export function showProfiles() {
   on(node, "new", function () { Sound.unlock(); Sound.tap(); showNewPlayer(); });
   on(node, "ranking", function () { Sound.tap(); showLeaderboard(showProfiles); });
   on(node, "save", function () { Sound.tap(); showSavePanel(showProfiles); });
-  on(node, "link", function () { Sound.tap(); showLinkDialog(function () { resetCatalogFilters(); showHome(); }, undefined, showProfiles); });
-  on(node, "classpost", function () { Sound.tap(); showLinkDialog(function () { resetCatalogFilters(); showHome(); }, undefined, showProfiles, true); });
+  on(node, "link", function () { Sound.tap(); showLinkDialog(function () { resetCatalogFilters(); showHome(); }); });
+  on(node, "classpost", function () { Sound.tap(); showClassPostDialog(showProfiles); });
   /** After an unlock: the player is selected, its copy merged. @param {string} id */
   var played = function (id) {
     resetCatalogFilters();
@@ -73,6 +73,7 @@ export function showProfiles() {
       var childId = b.getAttribute("data-child"), id = b.getAttribute("data-id") || "";
       var child = childId ? (Sync.deviceChildren() || []).filter(function (c) { return c.id === childId; })[0] : locked(id) ? deviceChildOf(id) : null;
       if (child) { showPinDialog(child, played, showProfiles); return; }
+      if (locked(id)) { openFromClass(id); return; }
       Engine.selectProfile(must(b.getAttribute("data-id")));
       resetCatalogFilters();
       var p = Engine.currentProfile();
@@ -114,6 +115,18 @@ export function showProfiles() {
     });
   }
 }
+/** A locked pupil of a class post whose copy stayed here (not sent at the end of its session): it opens through the
+    list of its class, which knows its kind of code. @param {string} profileId */
+function openFromClass(profileId) {
+  var of = Sync.classPupilOf(profileId);
+  var roomId = of ? of.classroomId : "", childId = of ? of.childId : "";
+  var room = (Sync.classrooms() || []).filter(function (r) { return r.id === roomId; })[0] || null;
+  var pupil = room ? room.pupils.filter(function (p) { return p.childId === childId; })[0] || null : null;
+  var played = function () { resetCatalogFilters(); showHome(); };
+  if (room && pupil && pupil.hasPin && !pupil.blocked) { showPupilPinDialog(room, pupil, played, showProfiles); return; }
+  toast(pupil && pupil.blocked ? "🔒 Tu es bloqué : demande à ton enseignant." : "🏫 Ouvre ta partie depuis la liste de ta classe.");
+}
+
 /** A refresh of the device's children is running (opened again by its own redraw: once). */
 var refreshing = false;
 /** On a class post with several classes: the one picked (its id), "" before. */

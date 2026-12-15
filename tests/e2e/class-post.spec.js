@@ -49,7 +49,7 @@ async function mockApi(page, state) {
       return json(403, { type: "/problems/wrong-pin", title: "Code faux.", status: 403, attemptsLeft: state.left });
     }
     if (key === "GET /api/sync/" + LEO) return route.fulfill({ status: 204 });
-    if (key === "PUT /api/sync/" + LEO) return json(200, { version: 1, updatedAt: "2026-12-15T10:00:00Z" });
+    if (key === "PUT /api/sync/" + LEO) return state.failSync ? json(500, { status: 500 }) : json(200, { version: 1, updatedAt: "2026-12-15T10:00:00Z" });
     if (key === "POST /api/devices/me/lock") { state.locks++; state.unlocked = false; return route.fulfill({ status: 204 }); }
     return json(404, { status: 404 });
   });
@@ -74,17 +74,24 @@ test("a teacher prepares a computer as a post of the class: the names of the cla
   await page.goto(BASE);
   await expect(page.locator("[data-act=classpost]")).toHaveText("🏫 Poste de classe (pour l'enseignant)");
 
+  // the parent's dialog links a player only: the class post is prepared by its own button
+  await tap(page, "[data-act=link]");
+  await expect(page.locator(".modal h3")).toHaveText("🔗 Relier à un compte parent");
+  await expect(page.locator(".modal [data-mode]")).toHaveText(["Code d'un parent", "Ma carte"]);
+  await tap(page, ".modal [data-act=no]");
+  await expect(page.locator(".modal")).toHaveCount(0);
+
   await tap(page, "[data-act=classpost]");
   await expect(page.locator(".modal h3")).toHaveText("🏫 Poste de classe");
-  R.ok(await page.locator(".modal .link-mode").isHidden(), "only the post form: no parent's code nor card");
-  await page.fill("#link-post", "AAAA2222");
+  R.ok(await page.locator(".modal [data-mode], .modal #link-code, .modal #link-card").count() === 0, "only the post form: no parent's code nor card");
+  await page.fill("#post-code", "AAAA2222");
   await tap(page, ".modal [data-act=yes]");
   await expect(page.locator(".modal .field-error")).toContainText("Code inconnu");
-  await page.fill("#link-post", "f4mz-lydv");
+  await page.fill("#post-code", "f4mz-lydv");
   await tap(page, ".modal [data-act=yes]");
   await expect(page.locator(".modal .field-error")).toContainText("appareil familial");
-  await page.fill("#link-post", "k7mp-4qxr");
-  await page.fill("#link-label", "Salle info 3");
+  await page.fill("#post-code", "k7mp-4qxr");
+  await page.fill("#post-label", "Salle info 3");
   await tap(page, ".modal [data-act=yes]");
 
   await expect(page.locator(".class-card h3")).toHaveText("🏫 CM2 B");
@@ -145,5 +152,33 @@ test("a pupil blocked after too many wrong codes asks its teacher", async ({ pag
   await expect(page.locator(".modal")).toHaveCount(0); // the code dialog closes
   await expect(page.locator(`.pupil-pick[data-pupil="${LEO}"]`)).toContainText("Demande à ton enseignant");
   R.ok(await page.locator(`.pupil-pick[data-pupil="${LEO}"]`).isDisabled(), "Léo is blocked in the list now");
+  R.done();
+});
+
+test("a pupil whose copy could not be sent comes back locked, and opens again through its class", async ({ page }) => {
+  const R = H.makeReporter();
+  R.watch(page, "[kept]", { allow: /status of 500/ }); // the copy that cannot be sent, on purpose
+  const state = { rooms: [CM2], posts: [], locks: 0, left: 4, failSync: true };
+  await mockApi(page, state);
+  await preparedPost(page);
+
+  await tap(page, `.pupil-pick[data-pupil="${LEO}"]`);
+  for (const d of "4826") await tap(page, `.pin-key[data-pin="${d}"]`);
+  await tap(page, ".modal [data-act=yes]");
+  await expect(page.locator(".screen.home .who-name")).toHaveText("Léo");
+  await page.evaluate(() => Engine.setSettings({ grade: "cm2" })); // a save while playing: a copy the server does not have yet
+  await tap(page, "[data-act=endsession]");
+  await expect(page.locator(".screen.profiles")).toBeVisible();
+  // the server lists a pupil of a class only while unlocked: the copy kept here stays, locked
+  await expect(page.locator(".profile-pick")).toHaveCount(1);
+  await expect(page.locator(".profile-pick .linked")).toHaveText("🔒");
+  R.ok(await page.evaluate(() => Engine.profiles().length) === 1, "the copy that was not sent is kept");
+
+  state.failSync = false;
+  await tap(page, ".profile-pick");
+  await expect(page.locator(".modal h3")).toHaveText("🏫 Léo B."); // through the list of its class
+  for (const d of "4826") await tap(page, `.pin-key[data-pin="${d}"]`);
+  await tap(page, ".modal [data-act=yes]");
+  await expect(page.locator(".screen.home .who-name")).toHaveText("Léo");
   R.done();
 });

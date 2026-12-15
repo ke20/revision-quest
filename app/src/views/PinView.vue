@@ -24,8 +24,10 @@ const blockedIn = computed(() => child.value?.classrooms.filter((c) => c.blocked
 watch(pin, (value) => { if (value) error.value = ""; });
 
 onMounted(async () => {
-  const { child: found, error: e } = await children.get(props.id);
+  // toujours relu : le blocage dans une classe change hors de cette page (postes, enseignant)
+  const e = await children.load();
   if (e) { if (!sessionExpired(e)) error.value = errorMessage(e); return; }
+  const found = children.byId(props.id);
   if (!found) { await router.replace({ name: "children" }); return; }
   child.value = found;
 });

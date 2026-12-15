@@ -42,6 +42,7 @@ async function save(): Promise<void> {
   if (!e) { saved.value = true; return; }
   if (sessionExpired(e)) return;
   if (e.status === 404) { missing.value = "Cet enfant n'est plus dans cette classe."; return; }
+  if (e.status === 429) { error.value = "Trop de changements de code pour cet élève aujourd'hui : réessayez demain."; pin.value = ""; return; }
   error.value = e.fields.pin ?? errorMessage(e);
   pin.value = "";
 }

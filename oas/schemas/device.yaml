@@ -101,7 +101,7 @@ PairingResult:
         - type: 'null'
       description: La copie du serveur (null si l'enfant n'a encore rien synchronisé) ; le jeu la fusionne avec la sienne.
 DeviceChild:
-  description: Ce qu'un appareil sait d'un enfant relié (pas les parents, pas les classes).
+  description: Ce qu'un appareil sait d'un enfant relié (pas ses parents ; sur un poste de classe, la classe par laquelle il est entré).
   type: object
   required: [id, pseudo, level, avatar, unlocked, hasPin, pinKind, classroomId]
   properties:
@@ -227,5 +227,7 @@ DeviceClassroom:
           pinKind:
             $ref: '#/PinKind'
           blocked:
-            description: Bloqué après 5 codes faux de suite sur les postes de la classe ; l'enseignant le débloque.
+            description: >-
+              Bloqué après 5 codes faux de suite sur les postes de la classe ; un nouveau code, choisi par l'enseignant
+              ou par un parent, le débloque.
             type: boolean

@@ -14,6 +14,7 @@ use App\Application\Command\Classroom\RemoveClassroomPost\RemoveClassroomPostInp
 use App\Application\Command\Classroom\SetClassroomChildPin\SetClassroomChildPinInput;
 use App\Application\Command\Device\CreateClassPostCode\CreateClassPostCodeInput;
 use App\Application\Command\Device\CreatePairingCode\CreatePairingCodeInput;
+use App\Application\Command\Device\LockDevice\LockDeviceInput;
 use App\Application\Command\Device\PairDevice\PairDeviceInput;
 use App\Application\Command\Device\PrepareClassPost\PrepareClassPostInput;
 use App\Application\Command\Device\PrepareClassPost\PrepareClassPostOutput;
@@ -183,6 +184,42 @@ final class ClassPostsTest extends IntegrationTestCase
         self::assertTrue($this->device($post->deviceId)->isLinkedTo($leo));
         $this->expectException(PupilBlockedException::class);
         $this->commandBus()->dispatch(new UnlockDeviceChildInput($post->deviceKey, $leo, '2580'));
+    }
+
+    public function testAPupilLinkedByTheirCardToAClassPostIsCountedByTheClassroom(): void
+    {
+        [$teacher, $parent, $cm2, $leo] = $this->classroomWithLeo();
+        // le CDI : un poste partagé où Léo est relié par le code d'un parent, préparé ensuite pour CM2 B
+        $cdi = $this->commandBus()->dispatch(PairDeviceInput::withPairingCode($this->commandBus()->dispatch(new CreatePairingCodeInput($parent, $leo))->code, shared: true))->paired;
+        self::assertNotNull($cdi);
+        $this->commandBus()->dispatch(new PrepareClassPostInput($this->postCode($teacher, $cm2), $cdi->deviceKey));
+        $this->commandBus()->dispatch(new LockDeviceInput($cdi->deviceKey));
+
+        // par sa tuile (lien de carte, sans classe) : les essais comptent pour la classe du poste
+        $left = [];
+        for ($i = 0; $i < 5; ++$i) {
+            $left[] = $this->commandBus()->dispatch(new UnlockDeviceChildInput($cdi->deviceKey, $leo, '1357'))->attemptsLeft;
+        }
+
+        self::assertSame([4, 3, 2, 1, 0], $left);
+        self::assertTrue($this->device($cdi->deviceId)->isLinkedTo($leo));
+        self::assertTrue($this->queryBus()->ask(new GetClassroomInput($teacher, $cm2))->children[0]->blocked);
+        $this->expectException(PupilBlockedException::class);
+        $this->commandBus()->dispatch(new UnlockDeviceChildInput($cdi->deviceKey, $leo, '2580'));
+    }
+
+    public function testALockedPupilLinkedByTheClassroomIsNotListedWithTheDeviceChildren(): void
+    {
+        [$teacher, , $cm2, $leo] = $this->classroomWithLeo();
+        $post = $this->prepare($teacher, $cm2);
+        $this->commandBus()->dispatch(new UnlockClassPupilInput($post->deviceKey, $cm2, $leo, '2580'));
+        self::assertCount(1, $this->queryBus()->ask(new ListDeviceChildrenInput($post->deviceKey))->children);
+
+        // fin de session : verrouillé, son pseudo ne se voit plus ; il revient par la liste de sa classe
+        $this->commandBus()->dispatch(new LockDeviceInput($post->deviceKey));
+
+        self::assertSame([], $this->queryBus()->ask(new ListDeviceChildrenInput($post->deviceKey))->children);
+        self::assertTrue($this->device($post->deviceId)->isLinkedTo($leo));
     }
 
     public function testTheTeacherChoosesANewPinThatUnblocksThePupil(): void

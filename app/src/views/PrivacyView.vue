@@ -30,6 +30,7 @@ async function accept(): Promise<void> {
       <li><b>Sa progression</b>, quand un appareil est relié : réglages du jeu, XP, étoiles, badges et mondes terminés, la première réponse fausse de chaque exercice, et pour chaque partie le temps de jeu et le nombre d'exercices faits et réussis du premier coup, pour que vous suiviez ses révisions.</li>
       <li><b>Les appareils reliés</b> : le nom que vous leur donnez, s'ils sont partagés, et la date de leur dernier envoi.</li>
       <li><b>Les invitations</b> d'un autre parent : l'adresse invitée, 7 jours au plus. Les parents d'un enfant ne voient de leurs adresses que la première lettre et le domaine.</li>
+      <li><b>Les classes</b> : pour un enseignant, son adresse, le nom de ses classes, leurs matières, leur code et les postes préparés à l'école. Pour un enfant rattaché par un parent, le nom que voit l'enseignant. L'enseignant voit, dans les matières de sa classe et depuis le rattachement, la progression de l'enfant, ses erreurs et ses réponses (étoiles déjà obtenues comprises). Il perd tout accès quand l'enfant quitte la classe. Il peut choisir un nouveau code avec l'élève ; ses parents sont alors prévenus par e-mail.</li>
       <li><b>Pas de publicité, pas de revente, pas de suivi</b> en dehors du jeu. Serveur en Europe.</li>
       <li>Vous pouvez <b>tout télécharger ou tout supprimer</b> à tout moment. Un compte sans connexion pendant 2 ans est supprimé, après un e-mail d'avertissement.</li>
     </ul>

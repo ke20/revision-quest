@@ -53,16 +53,13 @@ export function canBeClassPost() {
 
 /** « Relier à un compte parent »: a parent's code, or the child's card and code. after(profileId) once linked.
     card: the secret of a scanned card (the dialog opens on the card, with nothing to type but the child's code).
-    onPost: given, the dialog also prepares a class post with a teacher's code (onPost() once ready); postOnly: the
-    dialog opens on that only.
-    @param {(profileId: string) => void} after @param {string} [card] @param {() => void} [onPost] @param {boolean} [postOnly] */
-export function showLinkDialog(after, card, onPost, postOnly) {
+    @param {(profileId: string) => void} after @param {string} [card] */
+export function showLinkDialog(after, card) {
   var me = Engine.currentProfile();
   var players = unlinkedPlayers();
   var chosen = me && !Sync.isLinked(me.id) ? me.id : players.length ? players[0].id : "";
   var scanned = !!card;
-  var post = !!onPost && canBeClassPost();
-  var first = post && postOnly ? "post" : scanned ? "card" : "code";
+  var first = scanned ? "card" : "code";
   var who = '<div class="field-label">Pour quel joueur ?</div><div class="link-who" role="radiogroup" aria-label="Joueur à relier">' +
     players.map(function (p) {
       var on = p.id === chosen;
@@ -74,14 +71,10 @@ export function showLinkDialog(after, card, onPost, postOnly) {
     var on = mode === first;
     return '<button type="button" class="seg-btn' + (on ? " on" : "") + '" data-mode="' + mode + '" aria-pressed="' + on + '">' + label + "</button>";
   };
-  /** @param {string} mode */
-  var title = function (mode) { return mode === "post" ? "🏫 Poste de classe" : "🔗 Relier à un compte parent"; };
-  var notPost = first === "post" ? " hidden" : "";
-  modal('<h3 data-title>' + title(first) + "</h3>" +
-    '<div class="link-child"' + notPost + '><p class="field-help">Ta progression sera gardée sur le compte de tes parents, et tu la retrouveras sur tes autres appareils.</p>' +
-    who + "</div>" +
-    '<div class="seg link-mode" role="group" aria-label="Avec quoi ?"' + (post && postOnly ? " hidden" : "") + ">" + modeBtn("code", "Code d'un parent") + modeBtn("card", "Ma carte") +
-      (post ? modeBtn("post", "🏫 Poste de classe") : "") + "</div>" +
+  modal("<h3>🔗 Relier à un compte parent</h3>" +
+    '<p class="field-help">Ta progression sera gardée sur le compte de tes parents, et tu la retrouveras sur tes autres appareils.</p>' +
+    who +
+    '<div class="seg link-mode" role="group" aria-label="Avec quoi ?">' + modeBtn("code", "Code d'un parent") + modeBtn("card", "Ma carte") + "</div>" +
     '<div data-for="code"' + (first === "code" ? "" : " hidden") + '><label class="field-label" for="link-code">Code donné par ton parent (8 caractères)</label>' +
       '<input id="link-code" class="text-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : K7MP4QXR" /></div>' +
     '<div data-for="card"' + (first === "card" ? "" : " hidden") + ">" +
@@ -95,18 +88,10 @@ export function showLinkDialog(after, card, onPost, postOnly) {
         '<button type="button" class="seg-btn" data-pad="mixed" aria-pressed="false">🔤 Des lettres et des chiffres</button>' +
       "</div>" +
       '<div class="pin-pad"></div></div>' +
-    (post ? '<div data-for="post"' + (first === "post" ? "" : " hidden") + ">" +
-      '<p class="field-help">Pour l\'enseignant : le code de poste se crée sur la page de la classe, dans l\'espace enseignant. ' +
-      "Les élèves de la classe ouvriront ensuite leur partie ici : leur nom dans la liste, puis leur code. Un poste peut servir à plusieurs classes.</p>" +
-      '<label class="field-label" for="link-post">Code de poste (8 caractères)</label>' +
-      '<input id="link-post" class="text-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : K7MP4QXR" />' +
-      (Sync.isPaired() ? "" : '<label class="field-label" for="link-label">Nom du poste <small>(facultatif)</small></label>' +
-        '<input id="link-label" class="text-input" type="text" maxlength="40" autocomplete="off" placeholder="Ex : Salle info, poste 3" />') +
-      "</div>" : "") +
-    '<label class="check-row link-child"' + notPost + '><input type="checkbox" id="link-shared" /> <span>Poste partagé (école, CDI…)</span></label>' +
+    '<label class="check-row"><input type="checkbox" id="link-shared" /> <span>Poste partagé (école, CDI…)</span></label>' +
     '<div class="field-error" aria-live="polite"></div>' +
     '<div class="modal-actions"><button class="btn btn-ghost" data-act="no">Annuler</button>' +
-    '<button class="btn btn-primary" data-act="yes">' + (first === "post" ? "Préparer le poste" : "Relier") + "</button></div>",
+    '<button class="btn btn-primary" data-act="yes">Relier</button></div>',
     function (m, close) {
       var mode = first, err = qs(m, ".field-error"), yes = /** @type {HTMLButtonElement} */ (qs(m, '[data-act="yes"]'));
       /** @type {PinPad | null} */
@@ -127,9 +112,6 @@ export function showLinkDialog(after, card, onPost, postOnly) {
           mode = b.getAttribute("data-mode") || "code";
           each(m, "[data-mode]", /** @param {HTMLElement} x */ function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
           each(m, "[data-for]", /** @param {HTMLElement} x */ function (x) { x.hidden = x.getAttribute("data-for") !== mode; });
-          each(m, ".link-child", /** @param {HTMLElement} x */ function (x) { x.hidden = mode === "post"; });
-          qs(m, "[data-title]").textContent = title(mode);
-          yes.textContent = mode === "post" ? "Préparer le poste" : "Relier";
           err.textContent = "";
         };
       });
@@ -146,25 +128,7 @@ export function showLinkDialog(after, card, onPost, postOnly) {
         };
       });
       qs(m, '[data-act="no"]').onclick = close;
-      /** A teacher's post code: the class is added to this post. */
-      function preparePost() {
-        var code = Sync.typedCode(input("link-post").value);
-        if (!input("link-post").value.trim()) { err.textContent = "Taper le code de poste."; return; }
-        if (!code) { err.textContent = "Le code est mal tapé : 8 caractères, sans 0, O, 1 ni I."; return; }
-        var label = m.querySelector("#link-label") ? input("link-label").value.trim() : "";
-        yes.disabled = true;
-        err.textContent = "";
-        Sync.prepareClassPost(code, label).then(function (res) {
-          yes.disabled = false;
-          if (!res.ok || !res.classroom) { err.textContent = res.error || ""; Sound.wrong(); return; }
-          close();
-          Sound.levelUp();
-          toast("<span>🏫 Poste prêt pour la classe <b>" + E(res.classroom.name) + "</b> !</span>");
-          if (onPost) onPost();
-        });
-      }
       yes.onclick = function () {
-        if (mode === "post") { preparePost(); return; }
         var fields = mode === "card"
           ? { card: input("link-card").value.trim(), pin: pad ? pad.value() : "" }
           : { pairingCode: input("link-code").value.trim() };
@@ -183,8 +147,47 @@ export function showLinkDialog(after, card, onPost, postOnly) {
           after(res.profileId);
         });
       };
-      if (first === "post") input("link-post").focus();
-      else if (!scanned) input("link-code").focus();
+      if (!scanned) input("link-code").focus();
+    });
+}
+
+/** « Poste de classe »: a teacher types the post code made on the page of the class; the class is added to this
+    computer (a shared post, prepared now if it is not linked yet). onReady() once ready, onCancel() when closed
+    without it. @param {() => void} onReady @param {() => void} [onCancel] */
+export function showClassPostDialog(onReady, onCancel) {
+  var named = !Sync.isPaired();
+  modal("<h3>🏫 Poste de classe</h3>" +
+    '<p class="field-help">Pour l\'enseignant : le code de poste se crée sur la page de la classe, dans l\'espace enseignant. ' +
+    "Les élèves de la classe ouvriront ensuite leur partie ici : leur nom dans la liste, puis leur code. Un poste peut servir à plusieurs classes.</p>" +
+    '<label class="field-label" for="post-code">Code de poste (8 caractères)</label>' +
+    '<input id="post-code" class="text-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : K7MP4QXR" />' +
+    (named ? '<label class="field-label" for="post-label">Nom du poste <small>(facultatif)</small></label>' +
+      '<input id="post-label" class="text-input" type="text" maxlength="40" autocomplete="off" placeholder="Ex : Salle info, poste 3" />' : "") +
+    '<div class="field-error" aria-live="polite"></div>' +
+    '<div class="modal-actions"><button class="btn btn-ghost" data-act="no">Annuler</button>' +
+    '<button class="btn btn-primary" data-act="yes">Préparer le poste</button></div>',
+    function (m, close) {
+      var err = qs(m, ".field-error"), yes = /** @type {HTMLButtonElement} */ (qs(m, '[data-act="yes"]'));
+      var code = /** @type {HTMLInputElement} */ (qs(m, "#post-code"));
+      qs(m, '[data-act="no"]').onclick = function () { close(); if (onCancel) onCancel(); };
+      yes.onclick = function () {
+        var typed = Sync.typedCode(code.value);
+        if (!code.value.trim()) { err.textContent = "Taper le code de poste."; return; }
+        if (!typed) { err.textContent = "Le code est mal tapé : 8 caractères, sans 0, O, 1 ni I."; return; }
+        var label = named ? /** @type {HTMLInputElement} */ (qs(m, "#post-label")).value.trim() : "";
+        yes.disabled = true;
+        err.textContent = "";
+        Sync.prepareClassPost(typed, label).then(function (res) {
+          yes.disabled = false;
+          if (!res.ok || !res.classroom) { err.textContent = res.error || ""; Sound.wrong(); return; }
+          close();
+          Sound.levelUp();
+          toast("<span>🏫 Poste prêt pour la classe <b>" + E(res.classroom.name) + "</b> !</span>");
+          onReady();
+        });
+      };
+      code.onkeydown = function (e) { if (e.key === "Enter") yes.click(); };
+      code.focus();
     });
 }
 

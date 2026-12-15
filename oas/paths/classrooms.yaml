@@ -449,7 +449,7 @@ memberPin:
     description: |
       Pour un élève qui a oublié son code ou qui est bloqué : l'enseignant le choisit avec lui, sans le parent. C'est le
       code de l'enfant, le même à la maison (mêmes règles que `setChildPin`) ; l'élève est débloqué et ses parents sont
-      prévenus par e-mail.
+      prévenus par e-mail. 10 par jour au plus par enseignant et par élève.
     security:
       - adultSession: []
     requestBody:
@@ -469,3 +469,5 @@ memberPin:
         $ref: ../responses/problems.yaml#/NotFound
       '415':
         $ref: ../responses/problems.yaml#/UnsupportedMediaType
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests

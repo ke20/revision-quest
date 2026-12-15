@@ -340,9 +340,11 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
       }
       case "PUT /children/{id}/pin": {
         if (body.pin === "1234") return json(route, 400, problem(400, "/problems/validation", { violations: [{ field: "pin", message: "Ce code est trop facile à deviner (une suite)." }] }));
-        state.children = state.children.map((c) => (c.id === id ? { ...c, hasPin: true } : c));
+        // un nouveau code débloque aussi l'enfant sur les postes de ses classes
+        const unblocked = (c: S["Child"]): S["Child"] => ({ ...c, hasPin: true, classrooms: c.classrooms.map((r) => ({ ...r, blocked: false })) });
+        state.children = state.children.map((c) => (c.id === id ? unblocked(c) : c));
         const p = state.progress[id];
-        if (p) state.progress[id] = { ...p, child: { ...p.child, hasPin: true } };
+        if (p) state.progress[id] = { ...p, child: unblocked(p.child) };
         return json(route, 204);
       }
       case "POST /children/{id}/login-card": {

@@ -9,8 +9,8 @@ use App\Domain\Device\Device;
 use App\Domain\Family\Child;
 
 /**
- * Ce qu'un appareil sait d'un enfant relié : ni ses parents, ni ses classes. Son état de verrouillage, le type de son
- * code (celui qu'il a, sinon celui qu'il choisira), et la classe par laquelle il est relié sur un poste de classe.
+ * Ce qu'un appareil sait d'un enfant relié : pas ses parents. Son état de verrouillage, le type de son code (celui
+ * qu'il a, sinon celui qu'il choisira) et, sur un poste de classe, la classe par laquelle il est entré.
  */
 final readonly class DeviceChildOutput implements Output
 {

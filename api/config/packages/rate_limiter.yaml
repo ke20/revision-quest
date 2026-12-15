@@ -5,7 +5,8 @@
 # appareil. Synchro et événements : par enfant et par appareil. Demandes et oppositions de suppression d'un enfant
 # (elles envoient des e-mails aux autres parents) : par parent et par enfant. Invitations (un e-mail à une adresse
 # choisie par l'adulte) : par adulte, et par adresse invitée (clé = empreinte de l'e-mail). Codes de classe (aperçu et
-# rattachement ensemble) : par adulte, contre la recherche de classes au hasard. Clé IP : l'IPv4, ou le préfixe /64 d'une IPv6 (RateLimit::clientKey()).
+# rattachement ensemble) : par adulte, contre la recherche de classes au hasard. Nouveau code d'un élève choisi par son
+# enseignant (un e-mail à chaque parent) : par enseignant et par élève. Clé IP : l'IPv4, ou le préfixe /64 d'une IPv6 (RateLimit::clientKey()).
 framework:
     rate_limiter:
         login_link_ip:
@@ -65,6 +66,11 @@ framework:
         child_deletion_adult_child:
             policy: sliding_window
             limit: 5
+            interval: '1 day'
+            cache_pool: rate_limiter.cache
+        classroom_pin_adult_child:
+            policy: sliding_window
+            limit: 10
             interval: '1 day'
             cache_pool: rate_limiter.cache
         classroom_code:

@@ -92,7 +92,9 @@ myChildren:
     summary: Les enfants reliés à cet appareil
     description: |
       Du plus anciennement relié au plus récent. Là où le code est demandé (poste partagé, tablette d'une fratrie),
-      c'est l'écran de choix du profil : chaque enfant se déverrouille avec son code.
+      c'est l'écran de choix du profil : chaque enfant se déverrouille avec son code. Un élève entré par la liste de sa
+      classe (`classroomId`) n'y figure que déverrouillé, pour que son pseudo et son avatar ne se voient pas de
+      quiconque est devant le poste : verrouillé, il revient par la liste de sa classe (`listDeviceClassrooms`).
     security:
       - deviceKey: []
     responses:
@@ -137,9 +139,10 @@ unlock:
       d'un autre) : déverrouille cet enfant pour 10 minutes ; l'enfant déverrouillé avant lui est verrouillé. Après 5
       codes faux de suite sur cet appareil, le profil en est retiré : l'enfant se relie de nouveau (carte et code, ou
       code d'un parent). Code pas demandé : déjà déverrouillé (200). Les essais sur un même appareil passent l'un
-      après l'autre. Un élève relié par la liste de sa classe (`classroomId`, poste de classe) : ses essais sont comptés
-      par la classe, comme par `unlockClassPupil` (5 codes faux de suite le bloquent sur les postes de la classe, son
-      profil reste ; bloqué : 403 `/problems/pupil-blocked`).
+      après l'autre. Sur un poste de classe, un élève relié par la liste de sa classe (`classroomId`), ou par sa carte à
+      un poste qui porte une de ses classes : ses essais sont comptés par la classe, comme par `unlockClassPupil` (5
+      codes faux de suite le bloquent sur les postes de la classe, son profil reste ; bloqué dans une classe du poste :
+      403 `/problems/pupil-blocked`).
     security:
       - deviceKey: []
     requestBody:

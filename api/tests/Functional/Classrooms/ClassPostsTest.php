@@ -218,6 +218,19 @@ final class ClassPostsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(429);
     }
 
+    public function testNewPinsOfAPupilAreLimited(): void
+    {
+        [$classroom, $leo] = $this->classroomWithLeo();
+        // chaque nouveau code envoie un e-mail à chaque parent : 10 par jour par enseignant et par élève
+        for ($i = 0; $i < 10; ++$i) {
+            $this->call('PUT', '/api/classrooms/'.$classroom.'/children/'.$leo.'/pin', ['pin' => '4826']);
+            self::assertResponseStatusCodeSame(204);
+        }
+
+        $this->call('PUT', '/api/classrooms/'.$classroom.'/children/'.$leo.'/pin', ['pin' => '4826']);
+        self::assertResponseStatusCodeSame(429);
+    }
+
     public function testPreparingAttemptsAreLimited(): void
     {
         for ($i = 0; $i < 60; ++$i) {

@@ -114,4 +114,13 @@ test("a parent sees their child blocked on the posts of a class and chooses a ne
   await classes.getByRole("link", { name: "choisissez un nouveau code avec lui" }).click();
   await expect(page.getByRole("heading", { name: "Le code de Léo" })).toBeVisible();
   await expect(page.getByText("Léo est bloqué sur les postes de « CM2 B » (5 codes faux) : le nouveau code l'y débloque.")).toBeVisible();
+
+  // nouveau code, puis retour sur la page du code : le bandeau suit le serveur, plus de blocage
+  for (const d of "4827") await page.locator(".pin-key", { hasText: d }).click();
+  await page.getByRole("button", { name: "Enregistrer le code" }).click();
+  await expect(page).toHaveURL(/\/carte/);
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Le code de Léo" })).toBeVisible();
+  await expect(page.getByText("Un nouveau code le débloque aussi", { exact: false })).toBeVisible();
+  await expect(page.getByText("Léo est bloqué sur les postes", { exact: false })).toHaveCount(0);
 });
