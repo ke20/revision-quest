@@ -1,31 +1,79 @@
-# API Révision Quest : FrankenPHP (Caddy + PHP) sert le jeu (fichiers statiques) et Symfony sous /api.
-# Versions épinglées ; une montée de version = une Pull Request.
-FROM dunglas/frankenphp:1.14.0-php8.5-trixie AS base
+# Révision Quest : FrankenPHP (Caddy + PHP) sert le jeu (fichiers statiques), l'espace adulte (/suivi) et Symfony
+# sous /api. Contexte de build : la racine du dépôt (voir .dockerignore). Images épinglées par empreinte, la version
+# en commentaire ; une montée de version = une Pull Request.
+
+# dunglas/frankenphp:1.14.0-php8.5-trixie
+FROM dunglas/frankenphp@sha256:b8e0919047838ea32771ef573d74df9a9128de1e908a999366e26c11bc6e7ba4 AS base
 
 WORKDIR /app
 
 # Extensions PHP : PostgreSQL, intl (validation), opcache, zip (composer), apcu (cache)
 RUN install-php-extensions pdo_pgsql intl opcache zip apcu
 
-COPY --from=composer:2.10 /usr/bin/composer /usr/local/bin/composer
+# composer:2.10
+COPY --from=composer@sha256:2cf275428757e5435a667bfc0d038b14520ca02be2b1b70d44a05c8c19e2de48 /usr/bin/composer /usr/local/bin/composer
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
-COPY frankenphp/Caddyfile /etc/caddy/Caddyfile
+COPY api/frankenphp/Caddyfile /etc/caddy/Caddyfile
 
 # ---------- développement : le code est monté depuis l'hôte (compose.yaml) ----------
 FROM base AS dev
 ENV APP_ENV=dev
 RUN mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
-COPY frankenphp/conf.d/app.ini "$PHP_INI_DIR/conf.d/zz-app.ini"
+COPY api/frankenphp/conf.d/app.ini "$PHP_INI_DIR/conf.d/zz-app.ini"
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile", "--watch"]
 
-# ---------- production (étape 9 : déploiement sur le VPS) ----------
+# ---------- fichiers construits par Node : l'espace adulte (Vite) et le catalogue des chapitres ----------
+# node:26.13.1-trixie-slim (la version de mise.toml)
+FROM node@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS assets
+WORKDIR /src
+COPY app/package.json app/package-lock.json app/
+RUN npm --prefix app ci --no-audit --no-fund
+COPY oas oas
+COPY app app
+RUN npm --prefix app run build
+# packs/catalog.js n'est pas dans git : construit depuis les fichiers des packs (lus comme du texte, jamais exécutés)
+COPY tools/catalog.js tools/catalog.js
+COPY js/core/pack-rules.js js/core/pack-rules.js
+COPY packs packs
+RUN node tools/catalog.js
+
+# ---------- production : une seule image, sans secret (tout par variables d'environnement au démarrage) ----------
 FROM base AS prod
 ENV APP_ENV=prod
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
-COPY frankenphp/conf.d/app.ini "$PHP_INI_DIR/conf.d/zz-app.ini"
-COPY composer.json composer.lock symfony.lock ./
+COPY api/frankenphp/conf.d/app.ini "$PHP_INI_DIR/conf.d/zz-app.ini"
+
+COPY api/composer.json api/composer.lock api/symfony.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist
-COPY . .
-RUN composer dump-autoload --classmap-authoritative --no-dev && composer run-script --no-dev post-install-cmd
+COPY api/ ./
+# pas de fichier .env en production : une variable oubliée fait échouer le démarrage au lieu de prendre une valeur de
+# développement. Le cache de Symfony se prépare ici avec des valeurs factices, le temps de cette commande seulement :
+# elles ne restent ni dans l'image ni dans le cache (Symfony relit les variables à l'exécution).
+RUN composer config extra.runtime.disable_dotenv true \
+	&& composer dump-autoload --classmap-authoritative --no-dev \
+	&& APP_SECRET=build-only TRUSTED_HOSTS=build-only DEFAULT_URI=http://build-only \
+		DATABASE_URL='postgresql://build-only@build-only/build-only?serverVersion=19' MAILER_DSN=null://null \
+		composer run-script --no-dev post-install-cmd
+
+# les schémas du contrat, lus à chaque PUT /sync (ContractSchema : %kernel.project_dir%/../oas/schemas)
+COPY oas/schemas /oas/schemas
+# le jeu : exactement les fichiers publiés sur GitHub Pages, plus le catalogue construit
+COPY index.html editeur.html voix.html /srv/game/
+COPY js /srv/game/js
+COPY css /srv/game/css
+COPY fonts /srv/game/fonts
+COPY packs /srv/game/packs
+COPY --from=assets /src/packs/catalog.js /srv/game/packs/catalog.js
+# l'espace adulte construit
+COPY --from=assets /src/app/dist /srv/app
+
+# utilisateur sans droits : il écrit seulement le cache de Symfony et les données de Caddy ; le port 80 reste ouvert
+# grâce à la capacité de lier les ports bas (le proxy commun du VPS fait le HTTPS)
+RUN useradd --system --uid 10001 --no-create-home app \
+	&& setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
+	&& mkdir -p /app/var /data/caddy /config/caddy \
+	&& chown -R app:app /app/var /data /config
+USER app
+ENV SERVER_NAME=:80
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]

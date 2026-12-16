@@ -27,7 +27,8 @@ async function accept(): Promise<void> {
     <ul class="facts">
       <li><b>Votre compte</b> : votre adresse e-mail, pour vous envoyer les liens de connexion. Pas de mot de passe.</li>
       <li><b>Chaque enfant</b> : un pseudo (plutôt qu'un prénom, jamais le nom de famille), son niveau et un avatar du jeu. Son code et sa carte de connexion sont gardés sous forme d'empreinte, jamais en clair.</li>
-      <li><b>Sa progression</b>, dès qu'un appareil est relié, pour que vous suiviez ses révisions :
+      <li>
+        <b>Sa progression</b>, dès qu'un appareil est relié, pour que vous suiviez ses révisions :
         <ul>
           <li>ce que le jeu garde déjà : étoiles, XP, badges, mondes terminés et réglages ;</li>
           <li>ses erreurs : pour chaque exercice raté, la première réponse donnée ;</li>

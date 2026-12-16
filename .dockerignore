@@ -1,0 +1,30 @@
+# Contexte de build des images (api/Dockerfile) : seulement ce que les images utilisent. Tout est exclu, puis repris.
+*
+!api/
+!app/
+!oas/
+!tools/catalog.js
+!index.html
+!editeur.html
+!voix.html
+!js/
+!css/
+!fonts/
+!packs/
+
+# jamais dans une image : secrets, dépendances installées, caches, tests, notes
+api/.env*
+**/*.md
+**/.DS_Store
+api/vendor/
+api/var/
+api/tests/
+api/.*cache
+api/.deptrac.cache
+app/node_modules/
+app/dist/
+app/test-results/
+app/playwright-report*/
+app/tests/
+app/src/api/schema.d.ts
+packs/catalog.js

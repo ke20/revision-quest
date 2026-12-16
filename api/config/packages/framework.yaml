@@ -20,5 +20,11 @@ when@test:
             storage_factory_id: session.storage.factory.mock_file
 
 when@prod:
+    parameters:
+        # le proxy commun du VPS (réseau Docker privé) : ses en-têtes X-Forwarded-* sont crus ; sans lui, isSecure() est
+        # faux et les cookies rq_session et rq_device partent sans Secure
+        env(TRUSTED_PROXIES): 'private_ranges'
     framework:
         trusted_hosts: '%env(TRUSTED_HOSTS)%'
+        trusted_proxies: '%env(TRUSTED_PROXIES)%'
+        trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']

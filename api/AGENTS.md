@@ -49,7 +49,7 @@ serveur est donc à jour avant le client qui utilise un changement (il refuse le
 **Migrations** :
 
 - Schéma seulement : tables, colonnes, index, contraintes. Jamais de données (ni `INSERT`, ni `UPDATE` de
-  rattrapage) : rien n'est encore en production. Les données de dev viennent de `mise run api:seed` (`app:dev:seed`).
+  rattrapage). Les données de dev viennent de `mise run api:seed` (`app:dev:seed`).
 - Colonne ajoutée : `NULL` permis ou valeur par défaut. `NOT NULL` vient plus tard, une fois toutes les lignes
   remplies.
 - Colonne ou table renommée, type changé : ajouter la nouvelle, écrire dans les deux, recopier l'existant, lire la

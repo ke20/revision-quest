@@ -14,6 +14,9 @@ la progression. Présentation : `README.md`. Commandes, tests et CI : `CONTRIBUT
 ## Règles
 
 - Tout est en français : interface, documentation, messages d'erreur, commits.
+- Commentaires, descriptions (migrations, contrat) et documentation interne : factuels sur ce que fait le code, sans
+  parler du passé ni de l'avenir (étapes, « pas encore », « avant », « plus tard »). Seuls les textes pour
+  l'utilisateur (interface, e-mails, commits) peuvent le faire.
 - Commits : une ligne, Conventional Commits en français (`feat: …`, `fix: …`), sans ligne `Co-Authored-By`.
   Committer seulement quand on le demande.
 - Les fichiers `.env*` (`.env` compris) ne se lisent pas. `.env.local` et les secrets ne se commitent pas.

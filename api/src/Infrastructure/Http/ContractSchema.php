@@ -10,10 +10,13 @@ use Opis\JsonSchema\Uri;
 use Opis\JsonSchema\Validator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Yaml\Yaml;
+use Symfony\Contracts\Cache\CacheInterface;
 
 /**
  * Les schémas du contrat (oas/schemas/*.yaml), lus tels quels (JSON Schema 2020-12) : la forme d'un corps trop riche
  * pour un Payload (sauvegarde partagée avec le jeu, lot d'événements), vérifiée sur le JSON reçu décodé en objets.
+ * Chaque fichier YAML lu est gardé dans le cache de l'app (clé : chemin et date du fichier), pour ne pas le relire et
+ * le réanalyser à chaque requête.
  */
 final readonly class ContractSchema
 {
@@ -22,12 +25,21 @@ final readonly class ContractSchema
     public function __construct(
         #[Autowire('%kernel.project_dir%/../oas/schemas')]
         private string $directory,
+        #[Autowire(service: 'cache.app')]
+        ?CacheInterface $cache = null,
     ) {
         $this->validator = new Validator();
         $this->validator->setMaxErrors(5);
         // vérifier sans modifier : Opis remplirait sinon les champs absents qui ont un `default` (figureStyle)
         $this->validator->parser()->setOption('allowDefaults', false);
-        $this->validator->resolver()?->registerProtocol('file', static fn (Uri $uri): mixed => Yaml::parseFile((string) $uri->path(), Yaml::PARSE_OBJECT_FOR_MAP));
+        $parse = static fn (string $path): mixed => Yaml::parseFile($path, Yaml::PARSE_OBJECT_FOR_MAP);
+        $this->validator->resolver()?->registerProtocol('file', static function (Uri $uri) use ($parse, $cache): mixed {
+            $path = (string) $uri->path();
+
+            return $cache instanceof CacheInterface
+                ? $cache->get('contract_schema_'.hash('xxh128', $path.'@'.filemtime($path)), static fn (): mixed => $parse($path))
+                : $parse($path);
+        });
     }
 
     /**

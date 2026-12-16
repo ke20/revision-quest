@@ -41,6 +41,23 @@ mise run logs          # journaux ; mise run down pour arrêter (la base est gar
   principal et un code de poste par classe (10 min, une seule fois) ; `mise run api:seed -- --links` donne seulement
   de nouveaux liens et codes de poste. Jamais en production.
 
+## Image de production
+
+Une seule image (`api/Dockerfile`, cible `prod`, contexte de build à la racine du dépôt) : le jeu, l'espace adulte
+construit et l'API. La CI la construit à chaque Pull Request et la pousse sur GHCR depuis `main`
+(`ghcr.io/<propriétaire>/revision-quest:sha-<commit>` et `:main`) ; le déploiement vit dans le dépôt d'infra privé.
+
+```sh
+docker build -f api/Dockerfile --target prod -t revision-quest .
+docker run --env-file prod.env -p 8080:80 revision-quest   # puis : bin/console doctrine:migrations:migrate
+```
+
+- Aucun secret ni fichier `.env` dans l'image : une variable manquante fait échouer le démarrage. À fournir :
+  `APP_SECRET`, `DATABASE_URL`, `MAILER_DSN`, `TRUSTED_HOSTS` (expression régulière du domaine), `DEFAULT_URI`
+  (adresse publique, pour les liens écrits hors d'une requête) ; `TRUSTED_PROXIES` vaut `private_ranges` par défaut.
+- Le conteneur sert du HTTP sur le port 80 (`SERVER_NAME=:80`), sous un utilisateur sans droits : le proxy commun du VPS
+  fait le HTTPS et transmet `X-Forwarded-Proto` (cookies `Secure`).
+
 ## Architecture
 
 Hexagonale simple : `src/Domain/` (le métier), `src/Application/` (un dossier par cas d'usage, appelé par un bus de

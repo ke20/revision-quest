@@ -7,8 +7,9 @@
 }
 
 {$SERVER_NAME:revision-quest.localhost} {
-	# local : autorité de certification de Caddy (« tls internal ») ; production : CADDY_TLS = l'e-mail pour Let's Encrypt
-	tls {$CADDY_TLS:internal}
+	# local : « tls internal » (autorité de certification de Caddy), par compose.yaml ; production : vide, le proxy commun
+	# du VPS fait le HTTPS et ce conteneur ne sert que du HTTP (SERVER_NAME=:80)
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
 	encode zstd gzip
 
 	header {
@@ -29,19 +30,25 @@
 	# L'espace adulte (app/, Vue) : fichiers construits par Vite, sous /suivi. Une page inconnue rend index.html : le
 	# routeur de Vue l'affiche (/suivi/enfants/…) ; un fichier de assets/ qui manque reste un 404.
 	redir /suivi /suivi/ 308
+	# Cache : les fichiers de assets/ ont une empreinte dans leur nom (cache long) ; index.html les cite, il se revalide
+	# toujours (sinon un index gardé en cache cite un fichier supprimé par un nouveau build).
 	handle_path /suivi/* {
 		root * /srv/app
 		handle /assets/* {
+			header Cache-Control "public, max-age=31536000, immutable"
 			file_server
 		}
 		handle {
+			header Cache-Control no-cache
 			try_files {path} /index.html
 			file_server
 		}
 	}
 
-	# Le jeu : fichiers statiques (le dépôt monté en lecture seule)
+	# Le jeu : fichiers statiques, sans empreinte dans leur nom : revalidés à chaque chargement (ETag), pour qu'une page
+	# neuve ne se mélange jamais avec un ancien script gardé en cache
 	handle {
+		header Cache-Control no-cache
 		root * /srv/game
 		file_server
 	}

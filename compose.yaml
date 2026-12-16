@@ -5,10 +5,12 @@ name: revision-quest
 services:
   php:
     build:
-      context: ./api
+      context: .                           # la racine du dépôt (.dockerignore) : l'image de prod y prend aussi le jeu
+      dockerfile: api/Dockerfile
       target: dev
     environment:
       SERVER_NAME: revision-quest.localhost
+      CADDY_SERVER_EXTRA_DIRECTIVES: tls internal
       APP_SECRET: ${APP_SECRET:-dev-only-not-a-secret}   # développement seulement ; la production a son propre secret
       DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:-app-dev-only}@database:5432/app?serverVersion=19&charset=utf8
       MAILER_DSN: smtp://mailer:1025
