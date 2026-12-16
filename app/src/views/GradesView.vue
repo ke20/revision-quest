@@ -37,10 +37,10 @@ const status = ref("");
     supprime sur toute année (comme le serveur). */
 const sixthOrLater = computed(() => !!child.value && hasGrades(child.value.level));
 const editable = computed(() => sixthOrLater.value && !!book.value && editableYear(book.value.year, today.value));
-/** Avant la 6e, les notes déjà saisies se suppriment encore : notes de toute année, moyennes du bulletin des années
-    modifiables (comme le serveur). */
+/** Avant la 6e, les notes et les moyennes du bulletin déjà saisies se suppriment encore, sur toute année (comme le
+    serveur). */
 const kept = computed(() => !sixthOrLater.value && !!book.value && hasGradeData(book.value));
-const reportDeletable = computed(() => kept.value && !!book.value && editableYear(book.value.year, today.value));
+const reportDeletable = computed(() => kept.value || (sixthOrLater.value && !editable.value));
 const kind = computed<PeriodKind>(() => book.value?.periods.kind ?? "trimester");
 const empty = computed(() => !!book.value && !book.value.grades.length && !book.value.reportAverages.length);
 /** Les matières du jeu, puis les autres matières du bulletin. */
@@ -67,16 +67,22 @@ onMounted(async () => {
   await loadBook(null);
 });
 
-/** Le carnet d'une année (null : l'année scolaire en cours). */
-async function loadBook(year: number | null): Promise<void> {
+/** Le numéro de la dernière lecture du carnet : une réponse plus ancienne est ignorée. */
+let loads = 0;
+
+/** Le carnet d'une année (null : l'année scolaire en cours). Faux si la lecture échoue. */
+async function loadBook(year: number | null): Promise<boolean> {
+  const mine = ++loads;
   const r = await call(api.GET("/children/{childId}/grades", { params: { path: { childId: props.id }, query: year === null ? {} : { year } } }));
+  if (mine !== loads) return true;
   const e = apiError(r.response, r.error);
-  if (e || !r.data) { if (e && !sessionExpired(e)) error.value = failure(e); return; }
+  if (e || !r.data) { if (e && !sessionExpired(e)) error.value = failure(e); return false; }
   book.value = r.data;
   error.value = "";
   resetPeriods();
   report.period = Math.min(report.period, periodCount(r.data.periods.kind));
   fillReport(); // le formulaire du bulletin suit l'année et le découpage relus
+  return true;
 }
 
 function failure(e: ApiError): string {
@@ -86,9 +92,11 @@ function failure(e: ApiError): string {
   return errorMessage(e);
 }
 
-function changeYear(event: Event): void {
+async function changeYear(event: Event): Promise<void> {
   status.value = "";
-  void loadBook(Number((event.target as HTMLSelectElement).value));
+  const select = event.target as HTMLSelectElement;
+  // lecture échouée : le sélecteur revient à l'année affichée
+  if (!(await loadBook(Number(select.value))) && book.value) select.value = String(book.value.year);
 }
 
 // --- ajouter : une note de devoir, ou une moyenne du bulletin ---
@@ -166,7 +174,17 @@ async function saveReport(): Promise<void> {
   const r = await call(api.PUT("/children/{childId}/report-averages/{year}/{period}/{subject}", { params: { path }, body: { value, ...(classAverage === null ? {} : { classAverage }) } }));
   busy.value = false;
   const e = apiError(r.response, r.error);
-  if (e) { if (!sessionExpired(e)) { const fields: Record<string, string> = {}; reportError.value = serverErrors(e, fields); reportErrors.value = fields; } return; }
+  if (e) {
+    if (sessionExpired(e)) return;
+    const fields: Record<string, string> = {};
+    const general = serverErrors(e, fields);
+    // période ou année refusée : le découpage a changé, ou l'année ne se modifie plus ; le carnet est relu
+    const stale = fields.period ?? fields.year ?? "";
+    if (stale) await loadBook(book.value.year);
+    reportError.value = general || stale;
+    reportErrors.value = fields;
+    return;
+  }
   const done = "Moyenne du bulletin enregistrée : " + info(subject).label + ", " + periodName(kind.value, report.period, true) + ".";
   await loadBook(book.value.year);
   status.value = done;
@@ -349,7 +367,7 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
       <p v-if="!book && !error" class="muted">Chargement…</p>
 
       <template v-if="book">
-        <p v-if="sixthOrLater && !editable" class="note warn">Les années avant {{ yearLabel(schoolYearOf(today) - 1) }} ne se modifient plus : leurs notes peuvent encore être supprimées.</p>
+        <p v-if="sixthOrLater && !editable" class="note warn">Les années avant {{ yearLabel(schoolYearOf(today) - 1) }} ne se modifient plus : leurs notes et moyennes du bulletin peuvent encore être supprimées.</p>
 
         <section v-if="book.overall.length" class="card" aria-labelledby="overall-title">
           <div class="head-row">

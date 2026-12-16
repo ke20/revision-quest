@@ -157,20 +157,25 @@ test("no grades before 6e; an empty year says so", async ({ page }) => {
   await expect(page.locator("details.periods summary")).toContainText("Trimestres");
 });
 
-test("an old year is frozen: its grades are deleted, not corrected", async ({ page }) => {
+test("an old year is frozen: its grades and report averages are deleted, not corrected", async ({ page }) => {
   const old = year - 2;
   const book = gradeYear(old, [{ id: "a1000000-0000-4000-8000-000000000009", subject: "maths", date: old + "-10-05", value: 12, outOf: 20, coefficient: 1, classAverage: null, label: "Fractions" }]);
+  book.reports = [{ subject: "maths", period: 1, value: 13.25, classAverage: null }];
   const api = await mockApi(page, { children: [MAELLE], progress: { [MAELLE.id]: progressOf(MAELLE, today()) }, grades: { [MAELLE.id]: book } });
   await page.goto("/suivi/enfants/" + MAELLE.id + "/notes");
-  await expect(page.getByText("Les années avant " + yearLabel(year - 1) + " ne se modifient plus : leurs notes peuvent encore être supprimées.")).toBeVisible();
+  await expect(page.getByText("Les années avant " + yearLabel(year - 1) + " ne se modifient plus : leurs notes et moyennes du bulletin peuvent encore être supprimées.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ajouter" })).toHaveCount(0);
   const card = page.locator(".subject-grades", { hasText: "Maths" });
+  await expect(card.getByRole("button", { name: /bulletin : Maths/ })).toHaveText("effacer le bulletin : Maths, 1er trimestre");
+  await card.getByRole("button", { name: "effacer le bulletin : Maths, 1er trimestre" }).click();
+  await expect(page.getByRole("status")).toHaveText("Moyenne du bulletin effacée : Maths, 1er trimestre.");
   await card.locator("summary").click();
   await expect(card.getByRole("button", { name: /^Modifier/ })).toHaveCount(0);
   await card.getByRole("button", { name: "Supprimer : Fractions" }).click();
   await card.locator(".confirm").getByRole("button", { name: "Supprimer" }).click();
   await expect(page.getByRole("status")).toHaveText("Note supprimée.");
   expect(api.requests.filter((r) => r.method !== "GET").map((r) => r.method + " " + r.path)).toEqual([
+    "DELETE /children/" + MAELLE.id + "/report-averages/" + old + "/1/maths",
     "DELETE /children/" + MAELLE.id + "/grades/a1000000-0000-4000-8000-000000000009",
   ]);
 });

@@ -210,8 +210,7 @@ reportAverage:
     summary: Effacer la moyenne du bulletin d'une matière sur une période
     description: >-
       La moyenne calculée à partir des notes revient. Pas de moyenne saisie, 204, rien ne change. À tout niveau, même
-      après un passage du niveau avant la 6e ; pour l'année scolaire en cours ou la précédente (400 sur `year`
-      sinon).
+      après un passage du niveau avant la 6e, et sur toute année, comme une note.
     security:
       - adultSession: []
     responses:

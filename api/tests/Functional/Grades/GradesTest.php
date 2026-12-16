@@ -212,14 +212,25 @@ final class GradesTest extends ApiTestCase
         self::assertSame([[], []], [$this->json()['grades'], $this->json()['reportAverages']]);
     }
 
-    public function testAReportAverageOfAFrozenYearIsNotDeleted(): void
+    public function testAReportAverageOfAFrozenYearIsDeleted(): void
     {
         $this->signUp('parent@example.org');
         $maelle = $this->createChild('Maëlle', '4e');
 
         $this->call('DELETE', '/api/children/'.$maelle.'/report-averages/'.(SchoolYear::current()->value - 2).'/1/maths');
-        self::assertResponseStatusCodeSame(400);
-        self::assertSame('year', $this->json()['violations'][0]['field']);
+        self::assertResponseStatusCodeSame(204);
+    }
+
+    public function testPeriodsAloneDoNotListAYear(): void
+    {
+        $this->signUp('parent@example.org');
+        $maelle = $this->createChild('Maëlle', '4e');
+        $previous = SchoolYear::current()->value - 1;
+
+        $this->call('PUT', '/api/children/'.$maelle.'/grade-years/'.$previous, ['kind' => 'semester']);
+        self::assertResponseStatusCodeSame(204);
+        $this->call('GET', '/api/children/'.$maelle.'/grades');
+        self::assertSame([SchoolYear::current()->value], $this->json()['years']);
     }
 
     public function testAtMost400GradesPerSchoolYear(): void

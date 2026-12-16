@@ -619,7 +619,7 @@ Toute matière de `subjects` ou de `gradeSubjects` est aussi une matière des no
 de 30 caractères au plus) s'ajoute au même rang dans l'énumération `GradeSubject` de l'API
 (`api/src/Domain/Grade/GradeSubject.php`), du contrat (`oas/schemas/grade.yaml`) et de l'espace parents
 (`GRADE_SUBJECTS`, `app/src/grades.ts`). `GradeSubjectsTest` compare l'API, le contrat et ce fichier
-(`mise run qa:back`) ; `tests/unit/grades.test.ts` compare l'espace parents à ce fichier (`mise run qa:app`).
+(`mise run qa:back`) ; `app/tests/unit/grades.test.ts` compare l'espace parents à ce fichier (`mise run qa:app`).
 
 ### Chapitre « par groupes » (même cours, plusieurs niveaux de difficulté)
 

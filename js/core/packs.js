@@ -32,19 +32,17 @@
   // Raw catalogue data: validated field by field below.
   /** @type {any} */
   var C = window.CATALOG && typeof window.CATALOG === "object" ? window.CATALOG : {};
-  /** @type {CatalogSubject[]} */
-  var subjects = (Array.isArray(C.subjects) ? C.subjects : []).filter(/** @param {any} s raw */ function (s) {
-    return s && typeof s.id === "string" && ID_RE.test(s.id);
-  }).map(/** @param {any} s */ function (s) {
-    return { id: s.id, label: str(s.label, 40) || s.id, icon: str(s.icon, 16), color: color(s.color, "#7C4DFF") };
-  });
-  /** Report-card subjects without a chapter in the game (EPS, latin…): only for the grades of a child.
-      @type {CatalogSubject[]} */
-  var gradeSubjects = (Array.isArray(C.gradeSubjects) ? C.gradeSubjects : []).filter(/** @param {any} s raw */ function (s) {
-    return s && typeof s.id === "string" && ID_RE.test(s.id);
-  }).map(/** @param {any} s */ function (s) {
-    return { id: s.id, label: str(s.label, 40) || s.id, icon: str(s.icon, 16), color: color(s.color, "#7C4DFF") };
-  });
+  /** A list of subjects of the catalogue, validated. @param {any} raw @returns {CatalogSubject[]} */
+  function subjectsOf(raw) {
+    return (Array.isArray(raw) ? raw : []).filter(/** @param {any} s raw */ function (s) {
+      return s && typeof s.id === "string" && ID_RE.test(s.id);
+    }).map(/** @param {any} s */ function (s) {
+      return { id: s.id, label: str(s.label, 40) || s.id, icon: str(s.icon, 16), color: color(s.color, "#7C4DFF") };
+    });
+  }
+  var subjects = subjectsOf(C.subjects);
+  /** Report-card subjects without a chapter in the game (EPS, latin…): only for the grades of a child. */
+  var gradeSubjects = subjectsOf(C.gradeSubjects);
   /** @type {CatalogLevel[]} */
   var levels = (Array.isArray(C.levels) ? C.levels : []).filter(/** @param {any} l raw */ function (l) {
     return l && typeof l.id === "string" && ID_RE.test(l.id);

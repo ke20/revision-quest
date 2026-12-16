@@ -51,7 +51,7 @@ final readonly class GradeBookReader
 
         return new GradeBookOutput(
             $year->value,
-            $this->years($childId, true),
+            $this->years($childId, withCurrent: true, withPeriods: false),
             PeriodsOutput::of($periods, $gradingYear instanceof GradingYear),
             array_map(static fn (Grade $grade): GradeOutput => GradeOutput::of($grade, $periods), $grades),
             array_map(ReportAverageOutput::of(...), $reports),
@@ -67,18 +67,21 @@ final readonly class GradeBookReader
      */
     public function readAll(ChildId $childId): array
     {
-        return array_map(fn (int $year): GradeBookOutput => $this->read($childId, SchoolYear::of($year)), $this->years($childId, false));
+        return array_map(fn (int $year): GradeBookOutput => $this->read($childId, SchoolYear::of($year)), $this->years($childId, withCurrent: false, withPeriods: true));
     }
 
     /**
-     * Les années qui ont des notes, des moyennes du bulletin ou des périodes réglées (avec l'année en cours si
-     * $withCurrent), de la plus récente à la plus ancienne.
+     * Les années qui ont des notes ou des moyennes du bulletin, de la plus récente à la plus ancienne. $withCurrent
+     * ajoute l'année en cours ; $withPeriods, les années aux périodes réglées (export).
      *
      * @return list<int>
      */
-    private function years(ChildId $childId, bool $withCurrent): array
+    private function years(ChildId $childId, bool $withCurrent, bool $withPeriods): array
     {
-        $years = [...$this->grades->yearsOf($childId), ...$this->reports->yearsOf($childId), ...$this->gradingYears->yearsOf($childId)];
+        $years = [...$this->grades->yearsOf($childId), ...$this->reports->yearsOf($childId)];
+        if ($withPeriods) {
+            array_push($years, ...$this->gradingYears->yearsOf($childId));
+        }
         if ($withCurrent) {
             $years[] = SchoolYear::current()->value;
         }

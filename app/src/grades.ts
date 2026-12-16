@@ -214,8 +214,7 @@ export interface GradeChart {
   classLine: string;
 }
 
-/** Le tracé d'une ligne par ses points (vide sans point). */
-/** Un tracé SVG qui s'interrompt aux valeurs absentes. */
+/** Un tracé SVG qui s'interrompt aux valeurs absentes (vide sans point). */
 const path = (points: ({ x: number; y: number } | null)[]): string => {
   let out = "";
   let open = false;

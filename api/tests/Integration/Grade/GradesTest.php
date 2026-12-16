@@ -157,25 +157,21 @@ final class GradesTest extends IntegrationTestCase
         $this->report($parent, $child, $old);
 
         self::mockTime('2026-12-16 10:00:00');
-        foreach ([
-            'date' => new UpdateGradeInput($parent, $child, $id, value: 13),
-            'year' => new DeleteReportAverageInput($parent, $child, $old, 1, GradeSubject::Maths),
-        ] as $field => $input) {
-            try {
-                $this->commandBus()->dispatch($input);
-                self::fail($input::class.' passe sur une année figée');
-            } catch (InvalidGradeException $e) {
-                self::assertSame($field, $e->field);
-            }
+        try {
+            $this->commandBus()->dispatch(new UpdateGradeInput($parent, $child, $id, value: 13));
+            self::fail('UpdateGradeInput passe sur une année figée');
+        } catch (InvalidGradeException $e) {
+            self::assertSame('date', $e->field);
         }
         $this->entityManager()->clear();
         self::assertSame(12.0, $this->grades()->getForChild($id, $child)->mark()->onTwenty());
-        self::assertCount(1, $this->reports()->findByChildAndYear($child, $old));
 
-        // la suppression d'une note reste permise, pour effacer des données
+        // la suppression d'une note ou d'une moyenne du bulletin reste permise, pour effacer des données
         $this->commandBus()->dispatch(new DeleteGradeInput($parent, $child, $id));
+        $this->commandBus()->dispatch(new DeleteReportAverageInput($parent, $child, $old, 1, GradeSubject::Maths));
         $this->entityManager()->clear();
         self::assertSame(0, $this->grades()->countByChildAndYear($child, $old));
+        self::assertCount(0, $this->reports()->findByChildAndYear($child, $old));
     }
 
     /**
