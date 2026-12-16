@@ -162,7 +162,7 @@ reportAverage:
     - name: year
       in: path
       required: true
-      description: L'année scolaire en cours ou la précédente.
+      description: L'année scolaire.
       schema:
         $ref: ../schemas/grade.yaml#/SchoolYear
     - name: period
@@ -182,7 +182,9 @@ reportAverage:
     tags: [grades]
     operationId: setReportAverage
     summary: Saisir la moyenne du bulletin d'une matière sur une période
-    description: Elle remplace la moyenne calculée à partir des notes de cette période ; les notes restent.
+    description: >-
+      Elle remplace la moyenne calculée à partir des notes de cette période ; les notes restent. Pour l'année scolaire
+      en cours ou la précédente (400 sur `year` sinon).
     security:
       - adultSession: []
     requestBody:

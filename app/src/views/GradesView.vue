@@ -42,6 +42,12 @@ const editable = computed(() => sixthOrLater.value && !!book.value && editableYe
 const kept = computed(() => !sixthOrLater.value && !!book.value && hasGradeData(book.value));
 const reportDeletable = computed(() => kept.value || (sixthOrLater.value && !editable.value));
 const kind = computed<PeriodKind>(() => book.value?.periods.kind ?? "trimester");
+/** Les années du sélecteur, avec l'année affichée même quand ses dernières données viennent d'être effacées. */
+const years = computed(() => {
+  const b = book.value;
+  if (!b) return [];
+  return b.years.includes(b.year) ? b.years : [...b.years, b.year].sort((x, y) => y - x);
+});
 const empty = computed(() => !!book.value && !book.value.grades.length && !book.value.reportAverages.length);
 /** Les matières du jeu, puis les autres matières du bulletin. */
 const subjectGroups = computed(() => {
@@ -204,8 +210,8 @@ async function removeReport(): Promise<void> {
   status.value = done;
 }
 
-/** Avant la 6e : efface une moyenne du bulletin depuis sa carte. */
-async function removeKeptReport(subject: GradeSubject, period: number): Promise<void> {
+/** Efface une moyenne du bulletin depuis sa carte : avant la 6e, ou sur une année qui ne se modifie plus. */
+async function removeReportFromCard(subject: GradeSubject, period: number): Promise<void> {
   if (busy.value || !book.value) return;
   busy.value = true;
   status.value = "";
@@ -341,10 +347,10 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
     <RouterLink :to="{ name: 'child', params: { id: child.id } }" class="back">← {{ child.pseudo }}</RouterLink>
     <div class="head-row">
       <h1>Les notes de {{ child.pseudo }}</h1>
-      <label v-if="book && book.years.length > 1" class="inline">
+      <label v-if="book && years.length > 1" class="inline">
         Année
         <select :value="book.year" @change="changeYear">
-          <option v-for="y in book.years" :key="y" :value="y">{{ yearLabel(y) }}</option>
+          <option v-for="y in years" :key="y" :value="y">{{ yearLabel(y) }}</option>
         </select>
       </label>
       <span v-else-if="book" class="muted">{{ yearLabel(book.year) }}</span>
@@ -495,7 +501,7 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
               <span v-if="p.average !== null"><b>{{ num(p.average) }}</b><span v-if="p.source === 'report'" class="tag">bulletin</span></span>
               <span v-else class="muted">—</span>
               <span v-if="p.classAverage !== null" class="muted small">classe {{ num(p.classAverage) }}<template v-if="comparedText(p.average, p.comparableAverage, child.pseudo)"> · {{ comparedText(p.average, p.comparableAverage, child.pseudo) }}</template></span>
-              <button v-if="reportDeletable && reportOf(s.subject, p.period)" type="button" class="link small" :disabled="busy" @click="removeKeptReport(s.subject, p.period)">effacer le bulletin<span class="sr-only"> : {{ info(s.subject).label }}, {{ periodName(kind, p.period, true) }}</span></button>
+              <button v-if="reportDeletable && reportOf(s.subject, p.period)" type="button" class="link small" :disabled="busy" @click="removeReportFromCard(s.subject, p.period)">effacer le bulletin<span class="sr-only"> : {{ info(s.subject).label }}, {{ periodName(kind, p.period, true) }}</span></button>
               <button v-if="editable" type="button" class="link small" @click="editReport(s.subject, p.period)">{{ reportOf(s.subject, p.period) ? "modifier le bulletin" : "+ bulletin" }}<span class="sr-only"> : {{ info(s.subject).label }}, {{ periodName(kind, p.period, true) }}</span></button>
             </li>
           </ul>

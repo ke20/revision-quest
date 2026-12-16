@@ -231,6 +231,9 @@ final class GradesTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
         $this->call('GET', '/api/children/'.$maelle.'/grades');
         self::assertSame([SchoolYear::current()->value], $this->json()['years']);
+        // l'export garde les périodes réglées
+        $this->call('GET', '/api/me/export');
+        self::assertSame([$previous], array_column($this->json()['children'][0]['gradeBooks'], 'year'));
     }
 
     public function testAtMost400GradesPerSchoolYear(): void

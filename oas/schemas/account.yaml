@@ -97,8 +97,8 @@ Export:
               $ref: event.yaml#/Event
           gradeBooks:
             description: >-
-              Les notes de l'enfant, une année scolaire par élément (les années de `GradeBook.years` qui ont des
-              données), de la plus récente à la plus ancienne.
+              Les notes de l'enfant, une année scolaire par élément (les années qui ont des notes, des moyennes du
+              bulletin ou des périodes réglées), de la plus récente à la plus ancienne.
             type: array
             items:
               $ref: grade.yaml#/GradeBook

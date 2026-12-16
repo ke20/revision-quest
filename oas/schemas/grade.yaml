@@ -308,8 +308,8 @@ GradeBook:
       $ref: '#/SchoolYear'
     years:
       description: >-
-        Les années qui ont des notes, des moyennes du bulletin ou des périodes réglées, plus l'année scolaire en cours,
-        de la plus récente à la plus ancienne.
+        Les années qui ont des notes ou des moyennes du bulletin, plus l'année scolaire en cours, de la plus récente à
+        la plus ancienne.
       type: array
       items:
         $ref: '#/SchoolYear'
