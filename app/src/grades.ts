@@ -215,7 +215,17 @@ export interface GradeChart {
 }
 
 /** Le tracé d'une ligne par ses points (vide sans point). */
-const path = (points: { x: number; y: number }[]): string => points.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1)).join(" ");
+/** Un tracé SVG qui s'interrompt aux valeurs absentes. */
+const path = (points: ({ x: number; y: number } | null)[]): string => {
+  let out = "";
+  let open = false;
+  for (const p of points) {
+    if (!p) { open = false; continue; }
+    out += (out ? " " : "") + (open ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1);
+    open = true;
+  }
+  return out;
+};
 
 /** Le cadre commun des graphiques de notes : la zone de tracé, l'échelle de 0 à 20 et ses lignes. */
 function frame(width: number, height: number): { plot: GradeChart["plot"]; y: (onTwentyValue: number) => number; yTicks: GradeChart["yTicks"] } {
@@ -290,18 +300,6 @@ export interface OverallChart {
   runningClassLine: string;
 }
 
-/** Un tracé qui s'interrompt aux valeurs absentes. */
-const brokenPath = (points: ({ x: number; y: number } | null)[]): string => {
-  let out = "";
-  let open = false;
-  for (const p of points) {
-    if (!p) { open = false; continue; }
-    out += (out ? " " : "") + (open ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1);
-    open = true;
-  }
-  return out;
-};
-
 /** Le graphique de la moyenne générale, mois par mois, sur l'année scolaire, à la largeur donnée (en pixels). */
 export function overallChart(overall: MonthAverage[], year: number, width: number, height = 200): OverallChart {
   const { plot, y, yTicks } = frame(width, height);
@@ -335,8 +333,8 @@ export function overallChart(overall: MonthAverage[], year: number, width: numbe
     yTicks,
     bands,
     points: bands.flatMap((b) => (b.data?.average == null ? [] : [{ x: b.x, y: y(b.data.average), month: b.month }])),
-    monthLine: brokenPath(at((m) => m.average)),
-    runningLine: brokenPath(at((m) => m.runningAverage)),
-    runningClassLine: brokenPath(at((m) => m.runningClassAverage)),
+    monthLine: path(at((m) => m.average)),
+    runningLine: path(at((m) => m.runningAverage)),
+    runningClassLine: path(at((m) => m.runningClassAverage)),
   };
 }

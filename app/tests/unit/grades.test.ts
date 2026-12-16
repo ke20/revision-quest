@@ -1,5 +1,12 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test } from "vitest";
 import { comparedText, hasGradeData, overallChart, monthLong, defaultEnds, readGrade, readReport, MAX_COEFFICIENT, MAX_LABEL, MAX_OUT_OF, type GradeFields, editableYear, gradeChart, gradeSubjectInfo, GRADE_SUBJECTS, hasGrades, markText, num, parseNumber, periodName, periodOf, schoolYearOf, trendInfo, yearLabel, type Grade, type Periods } from "../../src/grades";
+
+test("the grade subjects are those of the catalogue: its subjects, then the report-card ones", () => {
+  const file = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../packs/levels-subjects.json"), "utf8")) as { subjects: { id: string }[]; gradeSubjects: { id: string }[] };
+  expect(GRADE_SUBJECTS).toEqual([...file.subjects, ...file.gradeSubjects].map((s) => s.id));
+});
 
 test("grades start in 6e; the subjects follow the contract, labels come from the catalogue", () => {
   expect(hasGrades("cm2")).toBe(false);

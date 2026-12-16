@@ -107,7 +107,7 @@ function overallCard(m) {
   return '<div class="card grades-card" style="--c:#7C3AED">' +
     '<div class="grades-head"><h3>🎯 Ma moyenne générale</h3>' +
       '<p class="grades-big"><b>' + Grades.num(/** @type {number} */ (m.runningAverage)) + "</b><small>/20</small></p></div>" +
-    whereHtml(where, m.runningComparableAverage, m.runningClassAverage) +
+    whereHtml(where, m.runningComparableAverage, m.runningClassAverage, false) +
     '<div class="grades-plot" data-chart="overall"></div>' +
     '<p class="grades-tip" aria-live="polite">Depuis septembre, chaque matière compte autant.</p>' +
     '<ul class="grades-legend"><li><span class="key-running" aria-hidden="true"></span>Moi, depuis septembre</li>' +
@@ -117,12 +117,14 @@ function overallCard(m) {
 }
 
 /** The place against the class, with the two numbers it compares: the child's average on the grades that have a class
-    average, and the class's.
-    @param {{ cls: string, text: string } | null} where @param {number | null} mine @param {number | null} theirs */
-function whereHtml(where, mine, theirs) {
+    average, or the report card's, and the class's.
+    @param {{ cls: string, text: string } | null} where @param {number | null} mine @param {number | null} theirs
+    @param {boolean} fromReport */
+function whereHtml(where, mine, theirs, fromReport) {
   if (!where || typeof mine !== "number" || typeof theirs !== "number") return "";
   return '<p class="grades-where ' + where.cls + '">' + E(where.text) + "</p>" +
-    '<p class="grades-compared">Sur les devoirs notés aussi pour la classe : toi ' + Grades.num(mine) + ", la classe " + Grades.num(theirs) + ".</p>";
+    '<p class="grades-compared">' + (fromReport ? "Sur le bulletin" : "Sur les devoirs notés aussi pour la classe") +
+      " : toi " + Grades.num(mine) + ", la classe " + Grades.num(theirs) + ".</p>";
 }
 
 /** @param {GradeSubjectSummary} s @param {number} i @param {GradePeriodKind} kind */
@@ -140,7 +142,7 @@ function subjectCard(s, i, kind) {
       (typeof s.yearAverage === "number" ? '<p class="grades-big"><b>' + Grades.num(s.yearAverage) + "</b><small>/20</small></p>" : "") + "</div>" +
     (trend ? '<p class="grades-trend ' + trend.cls + '"><span aria-hidden="true">' + trend.icon + "</span> " + E(trend.text) + "</p>"
       : '<p class="grades-trend none">Encore quelques notes et tu verras si ça monte ou si ça baisse.</p>') +
-    (last ? whereHtml(where, last.comparableAverage, last.classAverage) : "") +
+    (last ? whereHtml(where, last.comparableAverage, last.classAverage, last.source === "report") : "") +
     '<div class="grades-plot" data-chart="subject" data-i="' + i + '"></div>' +
     '<p class="grades-tip" aria-live="polite">Touche un point pour voir la note.</p>' +
     (periods ? '<p class="grades-periods">' + periods + "</p>" : "") +

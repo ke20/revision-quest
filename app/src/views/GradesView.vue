@@ -3,7 +3,7 @@
 // une année scolaire découpée en trimestres, semestres ou d'un seul tenant. Le serveur calcule les moyennes et la
 // tendance ; la page les montre par matière (graphique, moyennes de chaque période) et dans un tableau. Avant la 6e,
 // les notes déjà saisies restent lisibles et supprimables.
-import { computed, nextTick, onMounted, reactive, ref, shallowRef } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, shallowRef } from "vue";
 import { useRouter } from "vue-router";
 import { api, apiError, call, errorMessage, type ApiError, type Child } from "../api/client";
 import { loadCatalog, type Catalog } from "../catalog";
@@ -13,7 +13,7 @@ import OverallChart from "../components/OverallChart.vue";
 import {
   comparedText, dayLong, dayShort, defaultEnds, editableYear, GRADE_SUBJECTS, gradeSubjectInfo, hasGradeData, hasGrades,
   isGameSubject, KIND_LABELS, markText, num, periodCount, periodName, readGrade, readReport, schoolYearOf, trendInfo,
-  yearFirst, yearLabel, type Grade, type GradeBook, type GradeFields as Fields, type GradeSubject, type PeriodKind,
+  yearFirst, yearLabel, yearLast, type Grade, type GradeBook, type GradeFields as Fields, type GradeSubject, type PeriodKind,
   type SubjectSummary,
 } from "../grades";
 import { LEVEL_LABELS } from "../levels";
@@ -24,21 +24,23 @@ import { useChildren } from "../stores/children";
 const props = defineProps<{ id: string }>();
 const children = useChildren();
 const router = useRouter();
-const today = todayInParis();
+/** Le jour, relu quand la page revient au premier plan (un onglet resté ouvert passe minuit). */
+const today = ref(todayInParis());
+const refreshToday = (): void => { if (document.visibilityState === "visible") today.value = todayInParis(); };
 const child = shallowRef<Child | null>(null);
 const book = shallowRef<GradeBook | null>(null);
 const catalog = shallowRef<Catalog>({ packs: [] });
 const error = ref("");
 const status = ref("");
 
-/** Les notes se saisissent et se corrigent à partir de la 6e, sur l'année en cours et la précédente. */
+/** Les notes se saisissent et se corrigent à partir de la 6e, sur l'année en cours et la précédente. Une note se
+    supprime sur toute année (comme le serveur). */
 const sixthOrLater = computed(() => !!child.value && hasGrades(child.value.level));
-const editable = computed(() => sixthOrLater.value && !!book.value && editableYear(book.value.year, today));
+const editable = computed(() => sixthOrLater.value && !!book.value && editableYear(book.value.year, today.value));
 /** Avant la 6e, les notes déjà saisies se suppriment encore : notes de toute année, moyennes du bulletin des années
     modifiables (comme le serveur). */
 const kept = computed(() => !sixthOrLater.value && !!book.value && hasGradeData(book.value));
-const gradeDeletable = computed(() => editable.value || kept.value);
-const reportDeletable = computed(() => kept.value && !!book.value && editableYear(book.value.year, today));
+const reportDeletable = computed(() => kept.value && !!book.value && editableYear(book.value.year, today.value));
 const kind = computed<PeriodKind>(() => book.value?.periods.kind ?? "trimester");
 const empty = computed(() => !!book.value && !book.value.grades.length && !book.value.reportAverages.length);
 /** Les matières du jeu, puis les autres matières du bulletin. */
@@ -53,7 +55,10 @@ const info = (id: string) => gradeSubjectInfo(catalog.value, id);
 const gradesOf = (subject: string): Grade[] => (book.value?.grades ?? []).filter((g) => g.subject === subject);
 const reportOf = (subject: string, period: number) => book.value?.reportAverages.find((r) => r.subject === subject && r.period === period) ?? null;
 
+onUnmounted(() => { document.removeEventListener("visibilitychange", refreshToday); });
+
 onMounted(async () => {
+  document.addEventListener("visibilitychange", refreshToday);
   void loadCatalog().then((c) => { catalog.value = c; });
   const { child: found, error: e } = await children.get(props.id);
   if (e) { if (!sessionExpired(e)) error.value = errorMessage(e); return; }
@@ -91,7 +96,7 @@ function changeYear(event: Event): void {
 const mode = ref<"grade" | "report">("grade");
 const addBox = ref<HTMLElement | null>(null);
 
-const blankGrade = (): Fields => ({ subject: "", date: today, value: "", outOf: "20", coefficient: "1", classAverage: "", label: "" });
+const blankGrade = (): Fields => ({ subject: "", date: today.value, value: "", outOf: "20", coefficient: "1", classAverage: "", label: "" });
 const added = reactive<Fields>(blankGrade());
 const addErrors = ref<Record<string, string>>({});
 const busy = ref(false);
@@ -105,7 +110,7 @@ function serverErrors(e: ApiError, errors: Record<string, string>): string {
 const addError = ref("");
 async function addGrade(): Promise<void> {
   if (busy.value) return;
-  const { grade: g, errors } = readGrade(added, today);
+  const { grade: g, errors } = readGrade(added, today.value);
   addErrors.value = errors;
   addError.value = "";
   status.value = "";
@@ -212,7 +217,7 @@ function startEdit(g: Grade): void {
 
 async function saveEdit(g: Grade): Promise<void> {
   if (busy.value || !book.value) return;
-  const { grade: fields, errors } = readGrade(edited, today);
+  const { grade: fields, errors } = readGrade(edited, today.value);
   editErrors.value = errors;
   editError.value = "";
   status.value = "";
@@ -223,8 +228,10 @@ async function saveEdit(g: Grade): Promise<void> {
   const e = apiError(r.response, r.error);
   if (e) { if (!sessionExpired(e)) { const f: Record<string, string> = {}; editError.value = serverErrors(e, f); editErrors.value = f; } return; }
   editing.value = null;
-  await loadBook(book.value.year);
-  status.value = "Note corrigée.";
+  const year = schoolYearOf(fields.date); // une date changée peut ranger la note dans une autre année
+  const moved = year !== book.value.year;
+  await loadBook(year);
+  status.value = moved ? "Note corrigée, rangée dans l'année " + yearLabel(year) + "." : "Note corrigée.";
 }
 
 async function removeGrade(g: Grade): Promise<void> {
@@ -342,7 +349,7 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
       <p v-if="!book && !error" class="muted">Chargement…</p>
 
       <template v-if="book">
-        <p v-if="sixthOrLater && !editable" class="note warn">Les années avant {{ yearLabel(schoolYearOf(today) - 1) }} ne se modifient plus.</p>
+        <p v-if="sixthOrLater && !editable" class="note warn">Les années avant {{ yearLabel(schoolYearOf(today) - 1) }} ne se modifient plus : leurs notes peuvent encore être supprimées.</p>
 
         <section v-if="book.overall.length" class="card" aria-labelledby="overall-title">
           <div class="head-row">
@@ -500,7 +507,7 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
                     <button type="button" class="btn danger small" :disabled="busy" @click="removeGrade(g)">Supprimer</button>
                     <button type="button" class="btn ghost small" @click="deleting = null">Annuler</button>
                   </span>
-                  <span v-else-if="gradeDeletable" class="row-actions">
+                  <span v-else class="row-actions">
                     <button v-if="editable" type="button" class="btn ghost small" @click="startEdit(g)">Modifier<span class="sr-only"> : {{ g.label ?? "devoir" }} du {{ dayLong(g.date) }}</span></button>
                     <button type="button" class="btn ghost small" @click="deleting = g.id; editing = null">Supprimer<span class="sr-only"> : {{ g.label ?? "devoir" }} du {{ dayLong(g.date) }}</span></button>
                   </span>
@@ -519,7 +526,7 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
             <div v-if="ends.length" class="period-ends">
               <div v-for="(end, i) in ends" :key="i" class="field">
                 <label :for="'end-' + i">Fin du {{ periodName(periodKind, i + 1, true) }}</label>
-                <input :id="'end-' + i" :value="end" type="date" :min="yearFirst(book.year)" :max="book.year + 1 + '-08-31'" @change="setEnd(i, $event)" />
+                <input :id="'end-' + i" :value="end" type="date" :min="yearFirst(book.year)" :max="yearLast(book.year)" @change="setEnd(i, $event)" />
               </div>
             </div>
             <p v-else class="muted small">Une seule période : l'année entière.</p>

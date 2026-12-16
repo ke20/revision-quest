@@ -1,6 +1,6 @@
 // Les notes d'un enfant (à partir de la 6e) : ajouter, corriger et supprimer une note, la moyenne du bulletin qui
-// remplace la moyenne calculée, le changement de découpage de l'année, rien avant la 6e, et les notes gardées d'un
-// enfant passé avant la 6e (lues et supprimées).
+// remplace la moyenne calculée, le changement de découpage de l'année, rien avant la 6e, une année figée (notes
+// supprimées seulement), et les notes gardées d'un enfant passé avant la 6e (lues et supprimées).
 import { child, gradeYear, LEO, mockApi, progressOf } from "./api";
 import { expect, test, today } from "./fixtures";
 import { schoolYearOf, yearFirst, yearLabel } from "../../src/grades";
@@ -155,6 +155,24 @@ test("no grades before 6e; an empty year says so", async ({ page }) => {
   await expect(page.getByText("Pas encore de note pour " + yearLabel(year) + ".")).toBeVisible();
   await expect(page.locator(".grade-table")).toHaveCount(0);
   await expect(page.locator("details.periods summary")).toContainText("Trimestres");
+});
+
+test("an old year is frozen: its grades are deleted, not corrected", async ({ page }) => {
+  const old = year - 2;
+  const book = gradeYear(old, [{ id: "a1000000-0000-4000-8000-000000000009", subject: "maths", date: old + "-10-05", value: 12, outOf: 20, coefficient: 1, classAverage: null, label: "Fractions" }]);
+  const api = await mockApi(page, { children: [MAELLE], progress: { [MAELLE.id]: progressOf(MAELLE, today()) }, grades: { [MAELLE.id]: book } });
+  await page.goto("/suivi/enfants/" + MAELLE.id + "/notes");
+  await expect(page.getByText("Les années avant " + yearLabel(year - 1) + " ne se modifient plus : leurs notes peuvent encore être supprimées.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ajouter" })).toHaveCount(0);
+  const card = page.locator(".subject-grades", { hasText: "Maths" });
+  await card.locator("summary").click();
+  await expect(card.getByRole("button", { name: /^Modifier/ })).toHaveCount(0);
+  await card.getByRole("button", { name: "Supprimer : Fractions" }).click();
+  await card.locator(".confirm").getByRole("button", { name: "Supprimer" }).click();
+  await expect(page.getByRole("status")).toHaveText("Note supprimée.");
+  expect(api.requests.filter((r) => r.method !== "GET").map((r) => r.method + " " + r.path)).toEqual([
+    "DELETE /children/" + MAELLE.id + "/grades/a1000000-0000-4000-8000-000000000009",
+  ]);
 });
 
 test("a child moved below 6e keeps its grades: the parents read and delete them, and add nothing", async ({ page }) => {

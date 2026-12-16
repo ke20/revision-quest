@@ -27,4 +27,5 @@ when@prod:
     framework:
         trusted_hosts: '%env(TRUSTED_HOSTS)%'
         trusted_proxies: '%env(TRUSTED_PROXIES)%'
-        trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']
+        # le port vient de l'adresse d'origine (Host) : X-Forwarded-Port n'est pas cru
+        trusted_headers: ['x-forwarded-for', 'x-forwarded-proto']

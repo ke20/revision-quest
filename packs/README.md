@@ -618,8 +618,8 @@ Le catalogue (`packs/catalog.js`) les reprend dans `gradeSubjects`.
 Toute matière de `subjects` ou de `gradeSubjects` est aussi une matière des notes : une matière ajoutée (identifiant
 de 30 caractères au plus) s'ajoute au même rang dans l'énumération `GradeSubject` de l'API
 (`api/src/Domain/Grade/GradeSubject.php`), du contrat (`oas/schemas/grade.yaml`) et de l'espace parents
-(`GRADE_SUBJECTS`, `app/src/grades.ts`). `GradeSubjectsTest` vérifie que ces listes sont identiques
-(`mise run qa:back`).
+(`GRADE_SUBJECTS`, `app/src/grades.ts`). `GradeSubjectsTest` compare l'API, le contrat et ce fichier
+(`mise run qa:back`) ; `tests/unit/grades.test.ts` compare l'espace parents à ce fichier (`mise run qa:app`).
 
 ### Chapitre « par groupes » (même cours, plusieurs niveaux de difficulté)
 

@@ -43,7 +43,7 @@ TooManyRequests:
         $ref: ../schemas/problem.yaml#/Problem
 GradesUnavailable:
   description: >-
-    Les notes se saisissent et se modifient à partir de la 6e (niveau de l'enfant avant la 6e), type
+    Les notes de l'enfant ne sont pas disponibles pour cette opération : son niveau est avant la 6e. Type
     `/problems/grades-unavailable`.
   content:
     application/problem+json:
