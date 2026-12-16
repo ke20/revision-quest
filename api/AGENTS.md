@@ -89,8 +89,12 @@ sont permises dans le domaine et l'application, plus les attributs et les collec
 - **Services applicatifs** : une logique partagée par plusieurs cas d'usage (`Application/Service`, par exemple
   `DeviceLocator`, `ChildPinVerifier`).
 - **Événements** : une conséquence qui ne doit pas annuler la commande (un e-mail) est un événement du domaine
-  (`Domain/<Contexte>/Event`, `DomainEvent`), publié par `EventBus` et traité après la transaction par un
-  `EventHandler` (`Application/EventHandler/<Contexte>/`). La classe d'un événement est un contrat de message.
+  (`Domain/<Contexte>/Event`, `DomainEvent`), publié par `EventBus` dans la file `async` (table de la base, écrite
+  dans la transaction de la commande) et traité par le worker dans un `EventHandler`
+  (`Application/EventHandler/<Contexte>/`). L'événement porte des valeurs simples (ids, textes) ; le handler relit
+  l'état, qui a pu changer depuis. La classe d'un événement est un contrat de message. Un lien ou une adresse du site
+  dans un e-mail vient de `framework.router.default_uri`, jamais de la requête. Tests : `tests/MessageWorker.php`
+  traite la file après chaque requête (`ApiTestCase`) ou commande (`IntegrationTestCase::commandBus()`).
 - **Commandes exclusives** : un Input qui ne doit jamais tourner deux fois en même temps pour la même ressource
   (essais comptés, code à usage unique) implémente `ExclusiveInput` ; `ExclusiveInputMiddleware` prend son verrou
   (`lockKey()`, sans secret en clair) avant la transaction.

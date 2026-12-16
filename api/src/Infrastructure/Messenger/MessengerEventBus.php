@@ -7,11 +7,10 @@ namespace App\Infrastructure\Messenger;
 use App\Application\Bus\EventBus;
 use App\Domain\Shared\DomainEvent;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
 
 /**
- * Bus d'événements Messenger (event.bus). Publié pendant une commande, l'événement attend la fin de la commande et de
- * sa transaction (DispatchAfterCurrentBusStamp) : une commande annulée ne publie rien.
+ * Bus d'événements Messenger (event.bus). L'événement part dans le transport `async` (table de la base), dans la
+ * transaction de la commande qui le publie : une commande annulée ne publie rien. Le worker le traite ensuite.
  */
 final readonly class MessengerEventBus implements EventBus
 {
@@ -22,6 +21,6 @@ final readonly class MessengerEventBus implements EventBus
 
     public function publish(DomainEvent $event): void
     {
-        $this->eventBus->dispatch($event, [new DispatchAfterCurrentBusStamp()]);
+        $this->eventBus->dispatch($event);
     }
 }

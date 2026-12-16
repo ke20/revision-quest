@@ -1,7 +1,7 @@
 framework:
     mailer:
         dsn: '%env(MAILER_DSN)%'
-        # envoi direct, pas par le bus de commandes (rien d'asynchrone pour l'instant)
+        # envoi direct par le handler de l'événement, déjà dans le worker
         message_bus: false
         headers:
             From: 'Révision Quest <%env(default:mailer_from_default:MAILER_FROM)%>'

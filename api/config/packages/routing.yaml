@@ -14,3 +14,9 @@ when@prod:
     framework:
         router:
             strict_requirements: null
+
+# les liens des e-mails envoyés par le worker dans les tests (le client de test appelle http://localhost)
+when@test:
+    framework:
+        router:
+            default_uri: 'http://localhost'

@@ -1,10 +1,17 @@
 # CQRS léger : un bus de commandes (écritures, dans une transaction), un bus de requêtes (lectures) et un bus
-# d'événements (traités après la commande qui les publie), synchrones. Les handlers implémentent
-# App\Application\Bus\CommandHandler, QueryHandler ou EventHandler (voir services.yaml) : l'Application ne dépend pas de
-# Symfony. Une commande ExclusiveInput prend son verrou avant la transaction.
+# d'événements. Les handlers implémentent App\Application\Bus\CommandHandler, QueryHandler ou EventHandler (voir
+# services.yaml) : l'Application ne dépend pas de Symfony. Une commande ExclusiveInput prend son verrou avant la
+# transaction.
+#
+# Les événements du domaine partent dans le transport `async` : une table de la base (transport Doctrine), écrite dans
+# la transaction de la commande qui les publie. Une commande annulée n'envoie rien ; une commande validée ne perd
+# aucun événement. Le service `worker` les traite (messenger:consume async) ; un échec est réessayé, puis gardé dans
+# le transport `failed` (messenger:failed:show, messenger:failed:retry). Dans les tests, la même table, annulée avec
+# chaque test ; les classes de test traitent les événements après chaque requête ou commande (tests/MessageWorker.php).
 framework:
     messenger:
         default_bus: command.bus
+        failure_transport: failed
         buses:
             command.bus:
                 middleware:
@@ -15,5 +22,25 @@ framework:
                 default_middleware:
                     enabled: true
                     allow_no_handlers: true
+                middleware:
+                    # le worker garde la connexion ouverte des heures : elle est vérifiée avant chaque message (DoctrineBundle
+                    # vide l'EntityManager entre deux messages)
+                    - doctrine_ping_connection
         transports:
             sync: 'sync://'
+            # use_notify: false : le worker interroge la table chaque seconde (LISTEN/NOTIFY de PostgreSQL demande un
+            # déclencheur, que la migration ne crée pas)
+            async:
+                dsn: 'doctrine://default?queue_name=async&auto_setup=0'
+                options: { use_notify: false }
+                # 1 min, 5 min, 25 min, 2 h : une panne du serveur d'e-mails de quelques heures ne perd rien
+                retry_strategy:
+                    max_retries: 4
+                    delay: 60000
+                    multiplier: 5
+            failed:
+                dsn: 'doctrine://default?queue_name=failed&auto_setup=0'
+                options: { use_notify: false }
+        routing:
+            App\Domain\Shared\DomainEvent: async
+

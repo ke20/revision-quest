@@ -14,6 +14,7 @@ Un seul projet Compose (`revision-quest`), un seul réseau (`revision-quest`) :
 | Service | Rôle | Adresse |
 |---|---|---|
 | `php` | FrankenPHP (Caddy + PHP) : le jeu en fichiers statiques, l'espace parents sous `/suivi` (`app/dist`, construit par `mise run up`) et l'API sous `/api` | https://revision-quest.localhost |
+| `worker` | Même image : traite la file des événements (e-mails), `messenger:consume async` | — |
 | `database` | PostgreSQL 19 | interne au réseau Docker |
 | `mailer` | Mailpit : attrape les e-mails envoyés en local (aucun ne part vraiment) | https://mail.revision-quest.localhost |
 | `adminneo` | AdminNeo : administration de la base | https://db.revision-quest.localhost |
@@ -71,7 +72,8 @@ Les erreurs sortent en Problem Details (RFC 9457).
   de débit par IP (10 / 15 min) et par e-mail (3 / 15 min, clé = empreinte de l'e-mail).
 - Le lien ouvre la session (`rq_session`) et crée le compte à la première connexion. Usage unique : signé avec le
   nombre de connexions, et gardé en cache une fois utilisé (`max_uses: 1`).
-- Le lien est construit sur le nom d'hôte de la requête : `framework.trusted_hosts` limite les noms acceptés.
+- Le worker envoie l'e-mail (file `async`, réessayée 4 fois en 2 h, puis `messenger:failed:show`). Le lien est
+  construit sur l'adresse publique du site (`framework.router.default_uri`, variable `DEFAULT_URI` en production).
 - Une requête qui modifie (POST, PUT, PATCH, DELETE) doit porter l'en-tête `Origin` du site (contre le CSRF).
 - En local, les e-mails arrivent dans Mailpit : https://mail.revision-quest.localhost
 

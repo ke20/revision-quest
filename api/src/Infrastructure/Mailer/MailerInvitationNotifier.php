@@ -7,18 +7,17 @@ namespace App\Infrastructure\Mailer;
 use App\Application\Port\InvitationNotifier;
 use App\Domain\Family\Pseudo;
 use App\Domain\Shared\Email as EmailAddress;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 
 /**
- * L'adresse de l'espace parents est construite sur le nom d'hôte de la requête, limité par framework.trusted_hosts.
+ * L'adresse de l'espace parents vient de ParentSpaceUrl (adresse publique du site).
  */
 final readonly class MailerInvitationNotifier implements InvitationNotifier
 {
     public function __construct(
         private MailerInterface $mailer,
-        private RequestStack $requests,
+        private ParentSpaceUrl $parentSpace,
     ) {
     }
 
@@ -58,7 +57,7 @@ final readonly class MailerInvitationNotifier implements InvitationNotifier
 
     private function space(): string
     {
-        return ($this->requests->getMainRequest()?->getSchemeAndHttpHost() ?? '').'/suivi/';
+        return (string) $this->parentSpace;
     }
 
     private function send(EmailAddress $to, string $subject, string $text): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Tests\Contract\OpenApiContract;
+use App\Tests\MessageWorker;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -39,6 +40,7 @@ abstract class ApiTestCase extends WebTestCase
             server: ['HTTP_ORIGIN' => 'http://localhost', 'CONTENT_TYPE' => $contentType, 'HTTP_ACCEPT' => 'application/json'],
             content: \is_array($body) ? json_encode($body, \JSON_THROW_ON_ERROR) : $body,
         );
+        MessageWorker::run(self::getContainer());
     }
 
     /**

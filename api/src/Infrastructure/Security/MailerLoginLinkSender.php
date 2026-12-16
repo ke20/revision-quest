@@ -6,17 +6,20 @@ namespace App\Infrastructure\Security;
 
 use App\Application\Port\LoginLinkSender;
 use App\Domain\Shared\Email as EmailAddress;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 
 /**
- * Le lien est construit sur le nom d'hôte de la requête, limité par framework.trusted_hosts.
+ * Le lien est construit sur l'adresse publique du site (framework.router.default_uri) : il part du worker, hors de
+ * toute requête.
  */
 final readonly class MailerLoginLinkSender implements LoginLinkSender
 {
     public function __construct(
         private AdultUserProvider $users,
+        #[Autowire(service: 'security.authenticator.login_link_handler.main')]
         private LoginLinkHandlerInterface $loginLinks,
         private MailerInterface $mailer,
     ) {
