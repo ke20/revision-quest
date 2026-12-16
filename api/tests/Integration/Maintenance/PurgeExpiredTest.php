@@ -40,6 +40,8 @@ final class PurgeExpiredTest extends IntegrationTestCase
         $this->commandBus()->dispatch(new RemoveDeviceChildInput($family->deviceKey, $zoe));
         // un enfant sans parent, ce qu'aucun cas d'usage ne laisse
         $this->entityManager()->getConnection()->executeStatement('DELETE FROM child_guardian WHERE child_id = ?', [$mia->value]);
+        $this->failedMessage('2026-11-14 10:00:00');
+        $this->failedMessage('2026-11-16 10:00:00');
 
         self::mockTime('2026-12-15 10:00:00');
         $this->commandBus()->dispatch(new InviteGuardianInput($parent, $zoe, Email::fromString('autre@example.org')));
@@ -49,7 +51,7 @@ final class PurgeExpiredTest extends IntegrationTestCase
         $output = $this->commandBus()->dispatch(new PurgeExpiredInput());
 
         // appareils : celui que Zoé a quitté, et le poste partagé vidé de Léo juste avant
-        self::assertEquals(new PurgeExpiredOutput(invitations: 1, pairingCodes: 1, classPostCodes: 0, sharedProfiles: 1, devices: 2, orphanChildren: 1), $output);
+        self::assertEquals(new PurgeExpiredOutput(invitations: 1, pairingCodes: 1, classPostCodes: 0, sharedProfiles: 1, devices: 2, orphanChildren: 1, failedMessages: 1), $output);
         // restent : l'invitation et le code récents, Zoé sur son poste partagé, l'appareil de Mia (vide depuis sa
         // suppression, il part la nuit suivante)
         self::assertSame(['invitation' => 1, 'pairing_code' => 1, 'device_child' => 1, 'device' => 2, 'child' => 2], [
@@ -71,6 +73,17 @@ final class PurgeExpiredTest extends IntegrationTestCase
         $code = $this->commandBus()->dispatch(new CreatePairingCodeInput($parent, $childId))->code;
 
         return $this->commandBus()->dispatch(PairDeviceInput::withPairingCode($code, shared: $shared))->paired ?? self::fail('The device is not paired.');
+    }
+
+    /**
+     * Un message en échec arrivé à cette date (UTC), comme le transport `failed` l'écrit.
+     */
+    private function failedMessage(string $at): void
+    {
+        $this->entityManager()->getConnection()->executeStatement(
+            "INSERT INTO messenger_messages (body, headers, queue_name, created_at, available_at) VALUES ('{}', '{}', 'failed', :at, :at)",
+            ['at' => $at],
+        );
     }
 
     private function rows(string $table): int

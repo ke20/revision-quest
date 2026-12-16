@@ -25,7 +25,6 @@ final readonly class MailerInvitationNotifier implements InvitationNotifier
     {
         $paris = $expiresAt->setTimezone(new \DateTimeZone('Europe/Paris'));
         $until = $paris->format('d/m/Y').' à '.$paris->format('H').' h '.$paris->format('i');
-        $space = $this->space();
 
         $this->send($to, \sprintf('Invitation à suivre « %s » sur Révision Quest', $pseudo->value), <<<TEXT
             Bonjour,
@@ -36,7 +35,7 @@ final readonly class MailerInvitationNotifier implements InvitationNotifier
             Pour accepter, connectez-vous à l'espace parents avec cette adresse e-mail : l'invitation vous y attend
             jusqu'au {$until} (heure de Paris).
 
-            {$space}
+            {$this->parentSpace}
 
             Si vous ne connaissez pas ce parent, ignorez ce message : rien ne se passe sans vous.
             TEXT);
@@ -51,13 +50,8 @@ final readonly class MailerInvitationNotifier implements InvitationNotifier
             mêmes droits que vous.
 
             Si personne ne l'a invité, connectez-vous à l'espace parents pour voir les parents de l'enfant :
-            {$this->space()}
+            {$this->parentSpace}
             TEXT);
-    }
-
-    private function space(): string
-    {
-        return (string) $this->parentSpace;
     }
 
     private function send(EmailAddress $to, string $subject, string $text): void

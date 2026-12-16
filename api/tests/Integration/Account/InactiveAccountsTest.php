@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Account;
 
+use App\Application\Bus\CommandBus;
 use App\Application\Command\Account\DeleteInactiveAccount\DeleteInactiveAccountInput;
 use App\Application\Command\Account\RecordLogin\RecordLoginInput;
 use App\Application\Command\Account\WarnInactiveAccount\WarnInactiveAccountInput;
@@ -11,6 +12,7 @@ use App\Application\Command\Family\CreateChild\CreateChildInput;
 use App\Application\Query\Account\ListInactiveAccounts\InactiveAccountsOutput;
 use App\Application\Query\Account\ListInactiveAccounts\ListInactiveAccountsInput;
 use App\Domain\Account\Adult;
+use App\Domain\Account\Role;
 use App\Domain\Family\Avatar;
 use App\Domain\Family\Child;
 use App\Domain\Family\Level;
@@ -68,6 +70,32 @@ final class InactiveAccountsTest extends IntegrationTestCase
         self::assertEquals(new InactiveAccountsOutput([], []), $this->inactive());
         self::assertFalse($this->commandBus()->dispatch(new DeleteInactiveAccountInput($parent))->deleted);
         self::assertNotNull($this->entityManager()->find(Adult::class, $parent->value));
+    }
+
+    public function testALoginBeforeTheWarningIsSentStopsIt(): void
+    {
+        self::mockTime('2024-03-01 10:00:00');
+        $parent = $this->adult('parent@example.org');
+        self::mockTime('2026-02-01 10:00:00');
+        // l'avertissement attend dans la file (bus sans worker), puis l'adulte se connecte
+        $this->service(CommandBus::class)->dispatch(new WarnInactiveAccountInput($parent));
+
+        $this->commandBus()->dispatch(new RecordLoginInput(Email::fromString('parent@example.org')));
+
+        self::assertEmailCount(0);
+    }
+
+    public function testATeacherIsToldItsClassroomsGoToo(): void
+    {
+        self::mockTime('2024-03-01 10:00:00');
+        $teacher = $this->adult('prof@example.org', Role::Teacher);
+        self::mockTime('2026-02-01 10:00:00');
+
+        $this->commandBus()->dispatch(new WarnInactiveAccountInput($teacher));
+
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Message::class, $email);
+        self::assertEmailTextBodyContains($email, 'avec vos classes');
     }
 
     private function inactive(): InactiveAccountsOutput

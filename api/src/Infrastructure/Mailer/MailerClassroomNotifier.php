@@ -35,7 +35,7 @@ final readonly class MailerClassroomNotifier implements ClassroomNotifier
             Quest. Son enseignant ({$teacherHint}) voit maintenant sa progression {$what}, à partir d'aujourd'hui.
 
             Vous pouvez retirer l'enfant de cette classe depuis sa fiche dans l'espace parents :
-            {$this->space()}
+            {$this->parentSpace}
             TEXT);
     }
 
@@ -81,7 +81,7 @@ final readonly class MailerClassroomNotifier implements ClassroomNotifier
 
             Pour le débloquer, choisissez un nouveau code avec lui depuis l'espace parents, ou demandez à son
             enseignant ({$teacherHint}) de le faire en classe :
-            {$this->space()}
+            {$this->parentSpace}
             TEXT);
     }
 
@@ -95,13 +95,8 @@ final readonly class MailerClassroomNotifier implements ClassroomNotifier
             marche plus.
 
             Si besoin, vous pouvez en choisir un autre avec lui depuis l'espace parents :
-            {$this->space()}
+            {$this->parentSpace}
             TEXT);
-    }
-
-    private function space(): string
-    {
-        return (string) $this->parentSpace;
     }
 
     private function send(EmailAddress $to, string $subject, string $text): void

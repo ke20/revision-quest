@@ -10,6 +10,7 @@ use App\Domain\Account\Adult;
 use App\Domain\Account\AdultId;
 use App\Domain\Account\AdultRepository;
 use App\Domain\Account\Event\InactiveAccountWarned;
+use App\Domain\Account\Role;
 
 /**
  * Envoie l'avertissement, sauf si l'adulte s'est connecté depuis (avertissements remis à zéro) ou a supprimé son
@@ -29,6 +30,6 @@ final readonly class NotifyInactiveAccountHandler implements EventHandler
         if (!$adult instanceof Adult || 0 === $adult->deletionWarnings()) {
             return;
         }
-        $this->notifier->deletionPlanned($adult->email(), new \DateTimeImmutable($event->deletionAt), $event->last);
+        $this->notifier->deletionPlanned($adult->email(), new \DateTimeImmutable($event->deletionAt), $event->last, Role::Teacher === $adult->role());
     }
 }

@@ -10,6 +10,7 @@ use App\Application\Command\Account\DeleteInactiveAccount\DeleteInactiveAccountI
 use App\Application\Command\Account\WarnInactiveAccount\WarnInactiveAccountInput;
 use App\Application\Query\Account\ListInactiveAccounts\ListInactiveAccountsInput;
 use App\Domain\Account\AdultId;
+use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -27,6 +28,7 @@ final readonly class DeleteInactiveAccountsCommand
         private CommandBus $commandBus,
         private QueryBus $queryBus,
         private LoggerInterface $logger,
+        private ManagerRegistry $doctrine,
     ) {
     }
 
@@ -41,6 +43,8 @@ final readonly class DeleteInactiveAccountsCommand
                 $warned += (int) $this->commandBus->dispatch(new WarnInactiveAccountInput(AdultId::fromString($adultId)))->warned;
             } catch (\Throwable $e) {
                 ++$failed;
+                // une erreur à l'écriture ferme l'EntityManager : un neuf pour les suivants
+                $this->doctrine->resetManager();
                 $this->logger->error('Avertissement d\'un compte inactif échoué.', ['adult' => $adultId, 'exception' => $e]);
             }
         }
@@ -52,6 +56,8 @@ final readonly class DeleteInactiveAccountsCommand
                 }
             } catch (\Throwable $e) {
                 ++$failed;
+                // une erreur à l'écriture ferme l'EntityManager : un neuf pour les suivants
+                $this->doctrine->resetManager();
                 $this->logger->error('Suppression d\'un compte inactif échouée.', ['adult' => $adultId, 'exception' => $e]);
             }
         }

@@ -15,6 +15,10 @@ framework:
     messenger:
         default_bus: task.bus
         failure_transport: failed
+        # en JSON par le Serializer de Symfony, jamais par unserialize() : une ligne écrite dans la table ne peut pas
+        # créer d'objet arbitraire
+        serializer:
+            default_serializer: messenger.transport.symfony_serializer
         buses:
             command.bus:
                 middleware:
@@ -37,7 +41,8 @@ framework:
             async:
                 dsn: 'doctrine://default?queue_name=async&auto_setup=0'
                 options: { use_notify: false }
-                # 1 min, 5 min, 25 min, 2 h : une panne du serveur d'e-mails de quelques heures ne perd rien
+                # 1, 5, 25 puis 125 min : une panne du serveur d'e-mails de plus de 2 h 30 envoie le message dans
+                # `failed`, gardé 30 jours (app:purge-expired)
                 retry_strategy:
                     max_retries: 4
                     delay: 60000

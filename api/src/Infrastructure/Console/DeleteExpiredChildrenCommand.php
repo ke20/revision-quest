@@ -9,6 +9,7 @@ use App\Application\Bus\QueryBus;
 use App\Application\Command\Family\DeleteExpiredChild\DeleteExpiredChildInput;
 use App\Application\Query\Family\ListDueChildDeletions\ListDueChildDeletionsInput;
 use App\Domain\Family\ChildId;
+use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -25,6 +26,7 @@ final readonly class DeleteExpiredChildrenCommand
         private CommandBus $commandBus,
         private QueryBus $queryBus,
         private LoggerInterface $logger,
+        private ManagerRegistry $doctrine,
     ) {
     }
 
@@ -40,6 +42,8 @@ final readonly class DeleteExpiredChildrenCommand
                 }
             } catch (\Throwable $e) {
                 ++$failed;
+                // une erreur à l'écriture ferme l'EntityManager : un neuf pour les suivants
+                $this->doctrine->resetManager();
                 $this->logger->error('Suppression d\'un enfant échouée.', ['child' => $childId, 'exception' => $e]);
             }
         }

@@ -21,7 +21,9 @@ final readonly class RecordLoginHandler implements CommandHandler
 
     public function __invoke(RecordLoginInput $input): RecordLoginOutput
     {
-        $adult = $this->adults->findByEmail($input->email);
+        $found = $this->adults->findByEmail($input->email);
+        // verrouillé puis relu : un avertissement de compte inactif écrit en même temps ne survit pas à la connexion
+        $adult = $found instanceof Adult ? $this->adults->lock($found->id()) : null;
         if ($adult instanceof Adult) {
             $adult->logIn();
 

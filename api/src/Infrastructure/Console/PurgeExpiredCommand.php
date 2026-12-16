@@ -14,7 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  * Planifiée chaque nuit (MaintenanceSchedule).
  */
-#[AsCommand(name: 'app:purge-expired', description: 'Supprime les invitations et codes échus, les profils inutilisés des postes partagés, les appareils vides et les enfants sans parent')]
+#[AsCommand(name: 'app:purge-expired', description: 'Supprime les invitations et codes échus, les profils inutilisés des postes partagés, les appareils vides, les enfants sans parent et les messages en échec depuis 30 jours')]
 final readonly class PurgeExpiredCommand
 {
     public function __construct(
@@ -28,13 +28,14 @@ final readonly class PurgeExpiredCommand
         $output = $this->commandBus->dispatch(new PurgeExpiredInput());
         $this->logger->info('Données échues supprimées.', get_object_vars($output));
         $io->success(\sprintf(
-            'Supprimés : %d invitation(s), %d code(s) de liaison, %d code(s) de poste, %d profil(s) de poste partagé, %d appareil(s) vide(s), %d enfant(s) sans parent.',
+            'Supprimés : %d invitation(s), %d code(s) de liaison, %d code(s) de poste, %d profil(s) de poste partagé, %d appareil(s) vide(s), %d enfant(s) sans parent, %d message(s) en échec.',
             $output->invitations,
             $output->pairingCodes,
             $output->classPostCodes,
             $output->sharedProfiles,
             $output->devices,
             $output->orphanChildren,
+            $output->failedMessages,
         ));
 
         return Command::SUCCESS;

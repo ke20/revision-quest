@@ -13,6 +13,7 @@ interface InactiveAccountNotifier
 {
     /**
      * @param bool $last le dernier avertissement avant la suppression
+     * @param bool $teacher un compte enseignant : ses classes partent avec lui
      */
-    public function deletionPlanned(Email $to, \DateTimeImmutable $deletionAt, bool $last): void;
+    public function deletionPlanned(Email $to, \DateTimeImmutable $deletionAt, bool $last, bool $teacher): void;
 }

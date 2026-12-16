@@ -15,6 +15,7 @@ final readonly class PurgeExpiredOutput implements Output
         public int $sharedProfiles,
         public int $devices,
         public int $orphanChildren,
+        public int $failedMessages,
     ) {
     }
 }

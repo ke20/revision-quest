@@ -210,7 +210,7 @@ final readonly class DevSeedCommand
 
     /**
      * Supprime les comptes d'exemple et ce qui leur appartient. Les appareils des enfants d'exemple partent d'abord :
-     * sinon ils resteraient sans enfant (la purge de ces appareils n'arrive qu'à l'étape 9).
+     * sinon ils resteraient sans enfant jusqu'à la purge de nuit (app:purge-expired).
      */
     private function reset(): void
     {

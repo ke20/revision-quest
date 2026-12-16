@@ -72,7 +72,8 @@ Les erreurs sortent en Problem Details (RFC 9457).
   de débit par IP (10 / 15 min) et par e-mail (3 / 15 min, clé = empreinte de l'e-mail).
 - Le lien ouvre la session (`rq_session`) et crée le compte à la première connexion. Usage unique : signé avec le
   nombre de connexions, et gardé en cache une fois utilisé (`max_uses: 1`).
-- Le worker envoie l'e-mail (file `async`, réessayée 4 fois en 2 h, puis `messenger:failed:show`). Le lien est
+- Le worker envoie l'e-mail (file `async`, réessayée 4 fois en 2 h 30 environ : 1, 5, 25 puis 125 min ; ensuite
+  gardée 30 jours dans `failed` : `messenger:failed:show`, `messenger:failed:retry`). Le lien est
   construit sur l'adresse publique du site (`framework.router.default_uri`, variable `DEFAULT_URI` en production).
 - Une requête qui modifie (POST, PUT, PATCH, DELETE) doit porter l'en-tête `Origin` du site (contre le CSRF).
 - En local, les e-mails arrivent dans Mailpit : https://mail.revision-quest.localhost
@@ -86,8 +87,8 @@ commande console qui se lance aussi à la main (`mise run api:console -- <comman
   avant (une connexion remet à zéro), supprimés après le second avertissement (jamais moins de 7 jours après) ;
 - 03:00 `app:children:delete-expired` : enfants dont la demande de suppression a dépassé le délai d'opposition, une
   transaction par enfant ;
-- 03:15 `app:purge-expired` : invitations et codes échus, enfants reliés par leur carte à un poste partagé et absents
-  depuis 30 jours, appareils sans enfant ni classe depuis un jour, enfants sans parent ;
+- 03:15 `app:purge-expired` : invitations et codes échus, enfants absents depuis 30 jours d'un poste partagé (sauf
+  ceux reliés par leur classe), appareils sans enfant ni classe depuis un jour, enfants sans parent, messages en échec (`failed`) depuis 30 jours ;
 - 03:30 `cache:pool:prune` : entrées échues des caches en fichiers (limites de débit, liens utilisés).
 
 `mise run api:console -- debug:scheduler` montre les prochains passages.
