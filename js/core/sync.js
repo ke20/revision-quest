@@ -731,7 +731,8 @@
   /** The grade book of a child for the current school year (GET /devices/me/children/{id}/grades), read each time,
       never kept: on a family device only, the child linked and unlocked. « locked »: the server locked the child (its
       unlock ended or another child unlocked), the code is asked again; « unavailable »: before 6e, a shared post,
-      a child no longer on this device; « offline »: no answer; « error »: any other answer.
+      a child no longer on this device; « offline »: no answer; « error »: any other answer, or a refusal that the
+      device list, not read again or still saying unlocked, does not explain (the child may try again).
       @param {string} childId @returns {Promise<GradeBookResult>} */
   function grades(childId) {
     if (!available || !/^[0-9a-f-]{36}$/.test(childId)) return Promise.resolve({ ok: false, reason: "unavailable" });
@@ -740,13 +741,20 @@
         return { ok: true, book: /** @type {GradeBook} */ (r.body) };
       }
       if (r.status === 401) { forgetAll(); return { ok: false, reason: "unavailable" }; }
-      if (r.status === 403) return refreshDevice().then(function (list) {
-        var child = (list || []).filter(function (c) { return c.id === childId; })[0];
-        if (!child || child.unlocked) return /** @type {GradeBookResult} */ ({ ok: false, reason: "unavailable" });
-        var cur = Engine.currentProfile(), link = cur ? linkOf(cur.id) : null;
-        if (link && link.childId === childId) setStatus("locked");
-        return /** @type {GradeBookResult} */ ({ ok: false, reason: "locked" });
-      });
+      if (r.status === 403) {
+        var before = deviceChildren;
+        return refreshDevice().then(function (list) {
+          // the same list: not read again (no answer), so no conclusion from it
+          if (list === before && readStore().paired) return /** @type {GradeBookResult} */ ({ ok: false, reason: "error" });
+          var child = (list || []).filter(function (c) { return c.id === childId; })[0];
+          if (!child) return /** @type {GradeBookResult} */ ({ ok: false, reason: "unavailable" });
+          // still unlocked for the server that just refused: a shared post, or a list already out of date
+          if (child.unlocked) return /** @type {GradeBookResult} */ ({ ok: false, reason: readStore().shared ? "unavailable" : "error" });
+          var cur = Engine.currentProfile(), link = cur ? linkOf(cur.id) : null;
+          if (link && link.childId === childId) setStatus("locked");
+          return /** @type {GradeBookResult} */ ({ ok: false, reason: "locked" });
+        });
+      }
       if (r.status === 404 || r.status === 409) return { ok: false, reason: "unavailable" };
       return { ok: false, reason: r.status === 0 ? "offline" : "error" };
     });

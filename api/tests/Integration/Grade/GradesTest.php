@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Grade;
 
 use App\Application\Command\Family\CreateChild\CreateChildInput;
+use App\Application\Command\Family\UpdateChild\UpdateChildInput;
 use App\Application\Command\Grade\AddGrade\AddGradeInput;
 use App\Application\Command\Grade\DeleteGrade\DeleteGradeInput;
 use App\Application\Command\Grade\DeleteReportAverage\DeleteReportAverageInput;
 use App\Application\Command\Grade\SetGradeYear\SetGradeYearInput;
 use App\Application\Command\Grade\SetReportAverage\SetReportAverageInput;
 use App\Application\Command\Grade\UpdateGrade\UpdateGradeInput;
+use App\Application\Query\Grade\GetGradeBook\GetGradeBookInput;
 use App\Domain\Account\AdultId;
 use App\Domain\Family\Avatar;
 use App\Domain\Family\ChildId;
@@ -18,6 +20,8 @@ use App\Domain\Family\Level;
 use App\Domain\Family\Pseudo;
 use App\Domain\Grade\Day;
 use App\Domain\Grade\Exception\GradeNotFoundException;
+use App\Domain\Grade\Exception\GradesUnavailableException;
+use App\Domain\Grade\Exception\InvalidGradeException;
 use App\Domain\Grade\GradeLabel;
 use App\Domain\Grade\GradeRepository;
 use App\Domain\Grade\GradeSubject;
@@ -111,6 +115,67 @@ final class GradesTest extends IntegrationTestCase
         $this->entityManager()->clear();
 
         self::assertSame([], $this->reports()->findByChildAndYear($child, $year));
+    }
+
+    public function testAChildMovedBelow6eKeepsGradesThatTheParentsReadAndDelete(): void
+    {
+        self::mockTime('2026-12-16 10:00:00');
+        [$parent, $child] = $this->parentAndChild();
+        $year = SchoolYear::of(2026);
+        $id = $this->commandBus()->dispatch(new AddGradeInput($parent, $child, GradeSubject::Maths, Day::fromString('2026-10-01'), Mark::of(12)))->gradeId;
+        $this->report($parent, $child, $year);
+        $this->commandBus()->dispatch(new UpdateChildInput($parent, $child, level: Level::fromString('cm2')));
+        $this->entityManager()->clear();
+
+        $book = $this->queryBus()->ask(new GetGradeBookInput($parent, $child, $year));
+        self::assertSame([1, 1], [\count($book->grades), \count($book->reportAverages)]);
+        foreach ([
+            new UpdateGradeInput($parent, $child, $id, value: 13),
+            new AddGradeInput($parent, $child, GradeSubject::Maths, Day::fromString('2026-10-02'), Mark::of(12)),
+            new SetReportAverageInput($parent, $child, $year, 1, GradeSubject::Maths, Mark::of(13)),
+            new SetGradeYearInput($parent, $child, $year, PeriodKind::Semester),
+        ] as $input) {
+            try {
+                $this->commandBus()->dispatch($input);
+                self::fail($input::class.' passe avant la 6e');
+            } catch (GradesUnavailableException) {
+            }
+        }
+
+        $this->commandBus()->dispatch(new DeleteGradeInput($parent, $child, $id));
+        $this->commandBus()->dispatch(new DeleteReportAverageInput($parent, $child, $year, 1, GradeSubject::Maths));
+        $this->entityManager()->clear();
+        self::assertSame([0, []], [$this->grades()->countByChildAndYear($child, $year), $this->reports()->findByChildAndYear($child, $year)]);
+    }
+
+    public function testTheYearsBeforeThePreviousOneNoLongerChange(): void
+    {
+        self::mockTime('2025-06-10 10:00:00');
+        [$parent, $child] = $this->parentAndChild();
+        $old = SchoolYear::of(2024);
+        $id = $this->commandBus()->dispatch(new AddGradeInput($parent, $child, GradeSubject::Maths, Day::fromString('2025-06-02'), Mark::of(12)))->gradeId;
+        $this->report($parent, $child, $old);
+
+        self::mockTime('2026-12-16 10:00:00');
+        foreach ([
+            'date' => new UpdateGradeInput($parent, $child, $id, value: 13),
+            'year' => new DeleteReportAverageInput($parent, $child, $old, 1, GradeSubject::Maths),
+        ] as $field => $input) {
+            try {
+                $this->commandBus()->dispatch($input);
+                self::fail($input::class.' passe sur une année figée');
+            } catch (InvalidGradeException $e) {
+                self::assertSame($field, $e->field);
+            }
+        }
+        $this->entityManager()->clear();
+        self::assertSame(12.0, $this->grades()->getForChild($id, $child)->mark()->onTwenty());
+        self::assertCount(1, $this->reports()->findByChildAndYear($child, $old));
+
+        // la suppression d'une note reste permise, pour effacer des données
+        $this->commandBus()->dispatch(new DeleteGradeInput($parent, $child, $id));
+        $this->entityManager()->clear();
+        self::assertSame(0, $this->grades()->countByChildAndYear($child, $old));
     }
 
     /**

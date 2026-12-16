@@ -4,7 +4,7 @@
 // survol, au toucher ou au clavier ; chaque colonne a son texte (aria-label).
 import { computed, ref } from "vue";
 import { useChartWidth } from "../chart-width";
-import { monthLong, num, overallChart, type MonthAverage } from "../grades";
+import { comparedText, monthLong, num, overallChart, type MonthAverage } from "../grades";
 
 const props = defineProps<{ overall: MonthAverage[]; year: number; pseudo: string }>();
 
@@ -16,9 +16,15 @@ const shown = ref<number | null>(null);
 const value = (v: number | null): string => (v === null ? "—" : num(v));
 /** Les lignes de l'infobulle et du texte d'un mois. */
 function lines(m: MonthAverage): string[] {
-  const out = [m.average === null ? "Pas de note ce mois-ci" : "Ce mois : " + num(m.average) + (m.classAverage !== null ? " (classe " + num(m.classAverage) + ")" : "")];
-  if (m.runningAverage !== null) out.push("Depuis sept. : " + num(m.runningAverage) + (m.runningClassAverage !== null ? " (classe " + num(m.runningClassAverage) + ")" : ""));
+  const out = [m.average === null ? "Pas de note ce mois-ci" : "Ce mois : " + num(m.average) + classPart(m.average, m.comparableAverage, m.classAverage)];
+  if (m.runningAverage !== null) out.push("Depuis sept. : " + num(m.runningAverage) + classPart(m.runningAverage, m.runningComparableAverage, m.runningClassAverage));
   return out;
+}
+/** « (classe 10) », ou « (classe 10, Maëlle 8 sur les mêmes devoirs) » quand la moyenne comparée à la classe diffère. */
+function classPart(average: number | null, comparable: number | null, cls: number | null): string {
+  if (cls === null) return "";
+  const same = comparedText(average, comparable, props.pseudo);
+  return " (classe " + num(cls) + (same ? ", " + same : "") + ")";
 }
 const tip = computed(() => {
   const b = shown.value === null ? undefined : chart.value.bands[shown.value];

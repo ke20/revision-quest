@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { overallChart, monthLong, defaultEnds, readGrade, readReport, MAX_COEFFICIENT, MAX_LABEL, MAX_OUT_OF, type GradeFields, editableYear, gradeChart, gradeSubjectInfo, GRADE_SUBJECTS, hasGrades, markText, num, parseNumber, periodName, periodOf, schoolYearOf, trendInfo, yearLabel, type Grade, type Periods } from "../../src/grades";
+import { comparedText, hasGradeData, overallChart, monthLong, defaultEnds, readGrade, readReport, MAX_COEFFICIENT, MAX_LABEL, MAX_OUT_OF, type GradeFields, editableYear, gradeChart, gradeSubjectInfo, GRADE_SUBJECTS, hasGrades, markText, num, parseNumber, periodName, periodOf, schoolYearOf, trendInfo, yearLabel, type Grade, type Periods } from "../../src/grades";
 
 test("grades start in 6e; the subjects follow the contract, labels come from the catalogue", () => {
   expect(hasGrades("cm2")).toBe(false);
@@ -111,4 +111,17 @@ test("readReport: an average of the report card on 20", () => {
   expect(readReport("maths", "13,25", "")).toEqual({ report: { subject: "maths", value: 13.25, classAverage: null }, errors: {} });
   expect(readReport("maths", "13", "12").report?.classAverage).toBe(12);
   expect(Object.keys(readReport("", "21", "x").errors)).toEqual(["subject", "value", "classAverage"]);
+});
+
+test("hasGradeData: grades or report averages this year, or another year with data", () => {
+  const book = { year: 2026, years: [2026], grades: [], reportAverages: [] };
+  expect(hasGradeData(book)).toBe(false);
+  expect(hasGradeData({ ...book, years: [2025, 2026] })).toBe(true);
+  expect(hasGradeData({ ...book, reportAverages: [{ subject: "maths", period: 1, value: 12, classAverage: null }] })).toBe(true);
+});
+
+test("comparedText: the child's average on the same tests as the class, only when it differs", () => {
+  expect(comparedText(13, 8, "Maëlle")).toBe("Maëlle 8 sur les mêmes devoirs");
+  expect(comparedText(11.5, 11.5, "Maëlle")).toBeNull();
+  expect(comparedText(13, null, "Maëlle")).toBeNull();
 });

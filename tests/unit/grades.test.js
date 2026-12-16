@@ -100,12 +100,17 @@ test("overallChart: one column per month from September to June, lines cut on mo
 
 /* ---------- Sync.grades: the grade book read from the server ---------- */
 
-function syncWith(response, deviceChildren = []) {
+function syncWith(response, deviceChildren = [], devicesAfter = null) {
   const calls = [];
   const fetch = (url, opts) => {
     calls.push((opts.method || "GET") + " " + url);
     if (url === "/api/health") return Promise.resolve({ status: 200, json: () => Promise.resolve({ status: "ok" }) });
-    if (url === "/api/devices/me/children") return Promise.resolve({ status: 200, json: () => Promise.resolve(deviceChildren) });
+    if (url === "/api/devices/me/children") {
+      // devicesAfter: the answer once the grade book was asked (the list read again after a refusal)
+      const asked = calls.some((c) => c.endsWith("/grades"));
+      if (asked && devicesAfter === "network") return Promise.reject(new TypeError("Failed to fetch"));
+      return Promise.resolve({ status: 200, json: () => Promise.resolve(asked && devicesAfter ? devicesAfter : deviceChildren) });
+    }
     if (response === "network") return Promise.reject(new TypeError("Failed to fetch"));
     return Promise.resolve({ status: response.status, json: () => Promise.resolve(response.body) });
   };
@@ -140,14 +145,27 @@ test("Sync.grades: the book, or why it cannot be shown", async (t) => {
 
 test("Sync.grades: a child the server locked asks for its code again, it is not refused", async (t) => {
   const kid = { id: CHILD, pseudo: "Maëlle", level: "4e", avatar: "🦊", hasPin: true, pinKind: "mixed", classroomId: null };
-  for (const [unlocked, reason] of [[false, "locked"], [true, "unavailable"]]) {
+  for (const [unlocked, shared, reason] of [[false, false, "locked"], [true, false, "error"], [true, true, "unavailable"]]) {
     const { Sync, window, calls } = syncWith({ status: 403, body: { type: "about:blank" } }, [Object.assign({ unlocked }, kid)]);
+    t.after(() => Sync._reset());
+    window.localStorage.setItem("revisionQuest.sync", JSON.stringify({ links: {}, paired: true, shared }));
+    assert.strictEqual(await Sync.detect(), true);
+    const res = j(await Sync.grades(CHILD));
+    assert.deepStrictEqual(res, { ok: false, reason }, "unlocked: " + unlocked + ", shared: " + shared);
+    assert.ok(calls.filter((c) => c === "GET /api/devices/me/children").length >= 1, "the device is read again");
+    if (!unlocked) assert.strictEqual(Sync.deviceChildren()[0].unlocked, false);
+  }
+});
+
+test("Sync.grades: a refusal while the device list cannot be read again is not taken as final", async (t) => {
+  const kid = { id: CHILD, pseudo: "Maëlle", level: "4e", avatar: "🦊", hasPin: true, pinKind: "mixed", classroomId: null, unlocked: true };
+  for (const after of ["network", []]) {
+    const { Sync, window } = syncWith({ status: 403, body: { type: "about:blank" } }, [kid], after);
     t.after(() => Sync._reset());
     window.localStorage.setItem("revisionQuest.sync", JSON.stringify({ links: {}, paired: true, shared: false }));
     assert.strictEqual(await Sync.detect(), true);
-    const res = j(await Sync.grades(CHILD));
-    assert.deepStrictEqual(res, { ok: false, reason }, "unlocked: " + unlocked);
-    assert.ok(calls.filter((c) => c === "GET /api/devices/me/children").length >= 1, "the device is read again");
-    if (!unlocked) assert.strictEqual(Sync.deviceChildren()[0].unlocked, false);
+    await Sync.refreshDevice();
+    const expected = after === "network" ? "error" : "unavailable";
+    assert.deepStrictEqual(j(await Sync.grades(CHILD)), { ok: false, reason: expected }, "device list: " + JSON.stringify(after));
   }
 });

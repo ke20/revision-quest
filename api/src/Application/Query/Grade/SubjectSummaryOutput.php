@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Application\Query\Grade;
 
-use App\Domain\Grade\PeriodAverage;
 use App\Domain\Grade\SubjectSummary;
 
 final readonly class SubjectSummaryOutput
 {
     /**
-     * @param list<array{period: int, average: ?float, classAverage: ?float, comparableAverage: ?float, source: ?string}> $periods
+     * @param list<PeriodAverageOutput> $periods
      */
     public function __construct(
         public string $subject,
@@ -24,13 +23,7 @@ final readonly class SubjectSummaryOutput
     {
         return new self(
             $summary->subject->value,
-            array_map(static fn (PeriodAverage $average): array => [
-                'period' => $average->period,
-                'average' => $average->average,
-                'classAverage' => $average->classAverage,
-                'comparableAverage' => $average->comparableAverage,
-                'source' => $average->source?->value,
-            ], $summary->periods),
+            array_map(PeriodAverageOutput::of(...), $summary->periods),
             $summary->yearAverage,
             $summary->trend?->value,
         );

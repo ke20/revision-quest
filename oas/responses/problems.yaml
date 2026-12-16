@@ -42,7 +42,9 @@ TooManyRequests:
       schema:
         $ref: ../schemas/problem.yaml#/Problem
 GradesUnavailable:
-  description: Les notes commencent en 6e (niveau de l'enfant avant la 6e), type `/problems/grades-unavailable`.
+  description: >-
+    Les notes se saisissent et se modifient à partir de la 6e (niveau de l'enfant avant la 6e), type
+    `/problems/grades-unavailable`.
   content:
     application/problem+json:
       schema:

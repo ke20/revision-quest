@@ -1,17 +1,20 @@
 <script setup lang="ts">
-// Les notes d'un enfant, à partir de la 6e, saisies par ses parents : notes des devoirs et moyennes du bulletin, sur
+// Les notes d'un enfant, saisies par ses parents à partir de la 6e : notes des devoirs et moyennes du bulletin, sur
 // une année scolaire découpée en trimestres, semestres ou d'un seul tenant. Le serveur calcule les moyennes et la
-// tendance ; la page les montre par matière (graphique, moyennes de chaque période) et dans un tableau.
+// tendance ; la page les montre par matière (graphique, moyennes de chaque période) et dans un tableau. Avant la 6e,
+// les notes déjà saisies restent lisibles et supprimables.
 import { computed, nextTick, onMounted, reactive, ref, shallowRef } from "vue";
 import { useRouter } from "vue-router";
 import { api, apiError, call, errorMessage, type ApiError, type Child } from "../api/client";
 import { loadCatalog, type Catalog } from "../catalog";
 import GradeChart from "../components/GradeChart.vue";
+import GradeFields from "../components/GradeFields.vue";
 import OverallChart from "../components/OverallChart.vue";
 import {
-  dayLong, dayShort, defaultEnds, editableYear, GRADE_SUBJECTS, gradeSubjectInfo, hasGrades, isGameSubject, KIND_LABELS,
-  markText, num, periodCount, periodName, readGrade, readReport, schoolYearOf, trendInfo, yearFirst, yearLabel,
-  type Grade, type GradeBook, type GradeFields, type GradeSubject, type PeriodKind, type SubjectSummary,
+  comparedText, dayLong, dayShort, defaultEnds, editableYear, GRADE_SUBJECTS, gradeSubjectInfo, hasGradeData, hasGrades,
+  isGameSubject, KIND_LABELS, markText, num, periodCount, periodName, readGrade, readReport, schoolYearOf, trendInfo,
+  yearFirst, yearLabel, type Grade, type GradeBook, type GradeFields as Fields, type GradeSubject, type PeriodKind,
+  type SubjectSummary,
 } from "../grades";
 import { LEVEL_LABELS } from "../levels";
 import { todayInParis } from "../progress";
@@ -28,7 +31,14 @@ const catalog = shallowRef<Catalog>({ packs: [] });
 const error = ref("");
 const status = ref("");
 
-const editable = computed(() => !!book.value && editableYear(book.value.year, today));
+/** Les notes se saisissent et se corrigent à partir de la 6e, sur l'année en cours et la précédente. */
+const sixthOrLater = computed(() => !!child.value && hasGrades(child.value.level));
+const editable = computed(() => sixthOrLater.value && !!book.value && editableYear(book.value.year, today));
+/** Avant la 6e, les notes déjà saisies se suppriment encore : notes de toute année, moyennes du bulletin des années
+    modifiables (comme le serveur). */
+const kept = computed(() => !sixthOrLater.value && !!book.value && hasGradeData(book.value));
+const gradeDeletable = computed(() => editable.value || kept.value);
+const reportDeletable = computed(() => kept.value && !!book.value && editableYear(book.value.year, today));
 const kind = computed<PeriodKind>(() => book.value?.periods.kind ?? "trimester");
 const empty = computed(() => !!book.value && !book.value.grades.length && !book.value.reportAverages.length);
 /** Les matières du jeu, puis les autres matières du bulletin. */
@@ -49,7 +59,7 @@ onMounted(async () => {
   if (e) { if (!sessionExpired(e)) error.value = errorMessage(e); return; }
   if (!found) { await router.replace({ name: "children" }); return; }
   child.value = found;
-  if (hasGrades(found.level)) await loadBook(null);
+  await loadBook(null);
 });
 
 /** Le carnet d'une année (null : l'année scolaire en cours). */
@@ -61,6 +71,7 @@ async function loadBook(year: number | null): Promise<void> {
   error.value = "";
   resetPeriods();
   report.period = Math.min(report.period, periodCount(r.data.periods.kind));
+  fillReport(); // le formulaire du bulletin suit l'année et le découpage relus
 }
 
 function failure(e: ApiError): string {
@@ -80,8 +91,8 @@ function changeYear(event: Event): void {
 const mode = ref<"grade" | "report">("grade");
 const addBox = ref<HTMLElement | null>(null);
 
-const blankGrade = (): GradeFields => ({ subject: "", date: today, value: "", outOf: "20", coefficient: "1", classAverage: "", label: "" });
-const added = reactive<GradeFields>(blankGrade());
+const blankGrade = (): Fields => ({ subject: "", date: today, value: "", outOf: "20", coefficient: "1", classAverage: "", label: "" });
+const added = reactive<Fields>(blankGrade());
 const addErrors = ref<Record<string, string>>({});
 const busy = ref(false);
 
@@ -167,14 +178,26 @@ async function removeReport(): Promise<void> {
   if (e) { if (!sessionExpired(e)) reportError.value = failure(e); return; }
   const done = "Moyenne du bulletin effacée : " + info(report.subject).label + ", " + periodName(kind.value, report.period, true) + ".";
   await loadBook(book.value.year);
-  fillReport();
   status.value = done;
+}
+
+/** Avant la 6e : efface une moyenne du bulletin depuis sa carte. */
+async function removeKeptReport(subject: GradeSubject, period: number): Promise<void> {
+  if (busy.value || !book.value) return;
+  busy.value = true;
+  status.value = "";
+  const r = await call(api.DELETE("/children/{childId}/report-averages/{year}/{period}/{subject}", { params: { path: { childId: props.id, year: book.value.year, period, subject } } }));
+  busy.value = false;
+  const e = apiError(r.response, r.error);
+  if (e) { if (!sessionExpired(e)) error.value = failure(e); return; }
+  await loadBook(book.value.year);
+  status.value = "Moyenne du bulletin effacée : " + info(subject).label + ", " + periodName(kind.value, period, true) + ".";
 }
 
 // --- corriger ou supprimer une note ---
 
 const editing = ref<string | null>(null);
-const edited = reactive<GradeFields>(blankGrade());
+const edited = reactive<Fields>(blankGrade());
 const editErrors = ref<Record<string, string>>({});
 const editError = ref("");
 const deleting = ref<string | null>(null);
@@ -302,12 +325,15 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
       <span v-else-if="book" class="muted">{{ yearLabel(book.year) }}</span>
     </div>
 
-    <section v-if="!hasGrades(child.level)" class="card">
+    <section v-if="!sixthOrLater && book && !kept" class="card">
       <p>Les notes commencent en 6e : {{ child.pseudo }} est en {{ LEVEL_LABELS[child.level] }}.</p>
       <RouterLink :to="{ name: 'child', params: { id: child.id } }" class="btn ghost">← Retour au suivi</RouterLink>
     </section>
     <template v-else>
-      <p class="note info">
+      <p v-if="kept" class="note warn">
+        Les notes commencent en 6e : celles déjà saisies restent visibles et peuvent être supprimées.
+      </p>
+      <p v-else-if="sixthOrLater" class="note info">
         Facultatif : notez ici les notes de {{ child.pseudo }} pour suivre leur évolution. {{ child.pseudo }} les voit
         dans le jeu sur un appareil familial relié, jamais sur un ordinateur de l'école. Son enseignant ne les voit pas.
       </p>
@@ -316,14 +342,14 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
       <p v-if="!book && !error" class="muted">Chargement…</p>
 
       <template v-if="book">
-        <p v-if="!editable" class="note warn">Les années avant {{ yearLabel(schoolYearOf(today) - 1) }} ne se modifient plus.</p>
+        <p v-if="sixthOrLater && !editable" class="note warn">Les années avant {{ yearLabel(schoolYearOf(today) - 1) }} ne se modifient plus.</p>
 
         <section v-if="book.overall.length" class="card" aria-labelledby="overall-title">
           <div class="head-row">
             <h2 id="overall-title">Moyenne générale</h2>
             <span v-if="current?.runningAverage != null" class="overall-figures">
               <span>Depuis septembre : <b>{{ num(current.runningAverage) }}</b></span>
-              <span v-if="current.runningClassAverage !== null" class="muted">classe {{ num(current.runningClassAverage) }}</span>
+              <span v-if="current.runningClassAverage !== null" class="muted">classe {{ num(current.runningClassAverage) }}<template v-if="comparedText(current.runningAverage, current.runningComparableAverage, child.pseudo)"> · {{ comparedText(current.runningAverage, current.runningComparableAverage, child.pseudo) }}</template></span>
             </span>
           </div>
           <OverallChart :overall="book.overall" :year="book.year" :pseudo="child.pseudo" />
@@ -341,46 +367,7 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
           </div>
 
           <form v-if="mode === 'grade'" class="grade-form" novalidate @submit.prevent="addGrade">
-            <div class="field wide">
-              <label for="add-subject">Matière</label>
-              <select id="add-subject" v-model="added.subject" :aria-invalid="!!addErrors.subject">
-                <option value="" disabled>Choisir…</option>
-                <optgroup v-for="group in subjectGroups" :key="group.label" :label="group.label">
-                  <option v-for="s in group.items" :key="s.id" :value="s.id">{{ s.label }}</option>
-                </optgroup>
-              </select>
-              <p v-if="addErrors.subject" class="field-error">{{ addErrors.subject }}</p>
-            </div>
-            <div class="field">
-              <label for="add-date">Jour du devoir</label>
-              <input id="add-date" v-model="added.date" type="date" :max="today" :min="yearFirst(schoolYearOf(today) - 1)" :aria-invalid="!!addErrors.date" />
-              <p v-if="addErrors.date" class="field-error">{{ addErrors.date }}</p>
-            </div>
-            <div class="field">
-              <label for="add-value">Note</label>
-              <span class="mark-input">
-                <input id="add-value" v-model="added.value" type="text" inputmode="decimal" autocomplete="off" placeholder="14,5" :aria-invalid="!!addErrors.value" />
-                <span aria-hidden="true">/</span>
-                <input id="add-out-of" v-model="added.outOf" type="text" inputmode="decimal" autocomplete="off" aria-label="Barème (sur combien)" :aria-invalid="!!addErrors.outOf" />
-              </span>
-              <p v-if="addErrors.value" class="field-error">{{ addErrors.value }}</p>
-              <p v-if="addErrors.outOf" class="field-error">{{ addErrors.outOf }}</p>
-            </div>
-            <div class="field">
-              <label for="add-coef">Coefficient</label>
-              <input id="add-coef" v-model="added.coefficient" type="text" inputmode="decimal" autocomplete="off" :aria-invalid="!!addErrors.coefficient" />
-              <p v-if="addErrors.coefficient" class="field-error">{{ addErrors.coefficient }}</p>
-            </div>
-            <div class="field">
-              <label for="add-class">Moyenne de la classe</label>
-              <input id="add-class" v-model="added.classAverage" type="text" inputmode="decimal" autocomplete="off" placeholder="facultatif" :aria-invalid="!!addErrors.classAverage" />
-              <p v-if="addErrors.classAverage" class="field-error">{{ addErrors.classAverage }}</p>
-            </div>
-            <div class="field wide">
-              <label for="add-label">Intitulé <span class="muted small">(facultatif)</span></label>
-              <input id="add-label" v-model="added.label" type="text" maxlength="60" autocomplete="off" placeholder="Contrôle sur les fractions" :aria-invalid="!!addErrors.label" />
-              <p v-if="addErrors.label" class="field-error">{{ addErrors.label }}</p>
-            </div>
+            <GradeFields v-model="added" id-prefix="add" :errors="addErrors" :today="today" :subject-groups="subjectGroups" />
             <p v-if="addError" class="field-error wide" role="alert">{{ addError }}</p>
             <div class="actions wide">
               <button type="submit" class="btn" :disabled="busy">{{ busy ? "Enregistrement…" : "Ajouter la note" }}</button>
@@ -447,7 +434,7 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
                     <template v-if="periodOfSummary(s, p)?.average != null">
                       <b>{{ num(periodOfSummary(s, p)?.average ?? 0) }}</b>
                       <span v-if="periodOfSummary(s, p)?.source === 'report'" class="tag">bulletin</span>
-                      <span v-if="periodOfSummary(s, p)?.classAverage != null" class="muted small cell-class">classe {{ num(periodOfSummary(s, p)?.classAverage ?? 0) }}</span>
+                      <span v-if="periodOfSummary(s, p)?.classAverage != null" class="muted small cell-class">classe {{ num(periodOfSummary(s, p)?.classAverage ?? 0) }}<template v-if="comparedText(periodOfSummary(s, p)?.average ?? null, periodOfSummary(s, p)?.comparableAverage ?? null, child.pseudo)"> · {{ comparedText(periodOfSummary(s, p)?.average ?? null, periodOfSummary(s, p)?.comparableAverage ?? null, child.pseudo) }}</template></span>
                     </template>
                     <span v-else class="muted">—</span>
                   </td>
@@ -482,7 +469,8 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
               <span class="period-name">{{ kind === "none" ? "Année" : periodName(kind, p.period) }}</span>
               <span v-if="p.average !== null"><b>{{ num(p.average) }}</b><span v-if="p.source === 'report'" class="tag">bulletin</span></span>
               <span v-else class="muted">—</span>
-              <span v-if="p.classAverage !== null" class="muted small">classe {{ num(p.classAverage) }}</span>
+              <span v-if="p.classAverage !== null" class="muted small">classe {{ num(p.classAverage) }}<template v-if="comparedText(p.average, p.comparableAverage, child.pseudo)"> · {{ comparedText(p.average, p.comparableAverage, child.pseudo) }}</template></span>
+              <button v-if="reportDeletable && reportOf(s.subject, p.period)" type="button" class="link small" :disabled="busy" @click="removeKeptReport(s.subject, p.period)">effacer le bulletin<span class="sr-only"> : {{ info(s.subject).label }}, {{ periodName(kind, p.period, true) }}</span></button>
               <button v-if="editable" type="button" class="link small" @click="editReport(s.subject, p.period)">{{ reportOf(s.subject, p.period) ? "modifier le bulletin" : "+ bulletin" }}<span class="sr-only"> : {{ info(s.subject).label }}, {{ periodName(kind, p.period, true) }}</span></button>
             </li>
           </ul>
@@ -493,45 +481,7 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
               <li v-for="g in gradesOf(s.subject)" :key="g.id">
                 <template v-if="editing === g.id">
                   <form class="grade-form" novalidate @submit.prevent="saveEdit(g)">
-                    <div class="field wide">
-                      <label :for="'edit-subject-' + g.id">Matière</label>
-                      <select :id="'edit-subject-' + g.id" v-model="edited.subject" :aria-invalid="!!editErrors.subject">
-                        <optgroup v-for="group in subjectGroups" :key="group.label" :label="group.label">
-                          <option v-for="o in group.items" :key="o.id" :value="o.id">{{ o.label }}</option>
-                        </optgroup>
-                      </select>
-                      <p v-if="editErrors.subject" class="field-error">{{ editErrors.subject }}</p>
-                    </div>
-                    <div class="field">
-                      <label :for="'edit-date-' + g.id">Jour du devoir</label>
-                      <input :id="'edit-date-' + g.id" v-model="edited.date" type="date" :max="today" :aria-invalid="!!editErrors.date" />
-                      <p v-if="editErrors.date" class="field-error">{{ editErrors.date }}</p>
-                    </div>
-                    <div class="field">
-                      <label :for="'edit-value-' + g.id">Note</label>
-                      <span class="mark-input">
-                        <input :id="'edit-value-' + g.id" v-model="edited.value" type="text" inputmode="decimal" autocomplete="off" :aria-invalid="!!editErrors.value" />
-                        <span aria-hidden="true">/</span>
-                        <input v-model="edited.outOf" type="text" inputmode="decimal" autocomplete="off" aria-label="Barème (sur combien)" :aria-invalid="!!editErrors.outOf" />
-                      </span>
-                      <p v-if="editErrors.value" class="field-error">{{ editErrors.value }}</p>
-                      <p v-if="editErrors.outOf" class="field-error">{{ editErrors.outOf }}</p>
-                    </div>
-                    <div class="field">
-                      <label :for="'edit-coef-' + g.id">Coefficient</label>
-                      <input :id="'edit-coef-' + g.id" v-model="edited.coefficient" type="text" inputmode="decimal" autocomplete="off" :aria-invalid="!!editErrors.coefficient" />
-                      <p v-if="editErrors.coefficient" class="field-error">{{ editErrors.coefficient }}</p>
-                    </div>
-                    <div class="field">
-                      <label :for="'edit-class-' + g.id">Moyenne de la classe</label>
-                      <input :id="'edit-class-' + g.id" v-model="edited.classAverage" type="text" inputmode="decimal" autocomplete="off" :aria-invalid="!!editErrors.classAverage" />
-                      <p v-if="editErrors.classAverage" class="field-error">{{ editErrors.classAverage }}</p>
-                    </div>
-                    <div class="field wide">
-                      <label :for="'edit-label-' + g.id">Intitulé</label>
-                      <input :id="'edit-label-' + g.id" v-model="edited.label" type="text" maxlength="60" autocomplete="off" :aria-invalid="!!editErrors.label" />
-                      <p v-if="editErrors.label" class="field-error">{{ editErrors.label }}</p>
-                    </div>
+                    <GradeFields v-model="edited" :id-prefix="'edit-' + g.id" :errors="editErrors" :today="today" :subject-groups="subjectGroups" />
                     <p v-if="editError" class="field-error wide" role="alert">{{ editError }}</p>
                     <div class="actions wide">
                       <button type="button" class="btn ghost small" @click="editing = null">Annuler</button>
@@ -550,8 +500,8 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
                     <button type="button" class="btn danger small" :disabled="busy" @click="removeGrade(g)">Supprimer</button>
                     <button type="button" class="btn ghost small" @click="deleting = null">Annuler</button>
                   </span>
-                  <span v-else-if="editable" class="row-actions">
-                    <button type="button" class="btn ghost small" @click="startEdit(g)">Modifier<span class="sr-only"> : {{ g.label ?? "devoir" }} du {{ dayLong(g.date) }}</span></button>
+                  <span v-else-if="gradeDeletable" class="row-actions">
+                    <button v-if="editable" type="button" class="btn ghost small" @click="startEdit(g)">Modifier<span class="sr-only"> : {{ g.label ?? "devoir" }} du {{ dayLong(g.date) }}</span></button>
                     <button type="button" class="btn ghost small" @click="deleting = g.id; editing = null">Supprimer<span class="sr-only"> : {{ g.label ?? "devoir" }} du {{ dayLong(g.date) }}</span></button>
                   </span>
                 </template>
@@ -560,7 +510,7 @@ const gradeLine = (g: Grade): string => markText(g.value, g.outOf) + (g.coeffici
           </details>
         </section>
 
-        <details class="card periods">
+        <details v-if="sixthOrLater" class="card periods">
           <summary><b>Périodes de l'année</b> : {{ periodsText }}</summary>
           <form v-if="editable" novalidate @submit.prevent="savePeriods">
             <div class="seg" role="group" aria-label="Découpage de l'année">

@@ -27,6 +27,19 @@ export function hasGrades(level: Level): boolean {
   return LEVELS.indexOf(level) >= LEVELS.indexOf("6e");
 }
 
+/** Le carnet porte des données : des notes ou des moyennes du bulletin cette année, ou une autre année listée
+    (`years` : les années qui ont des données, plus l'année en cours). */
+export function hasGradeData(book: Pick<GradeBook, "year" | "years" | "grades" | "reportAverages">): boolean {
+  return book.grades.length > 0 || book.reportAverages.length > 0 || book.years.some((y) => y !== book.year);
+}
+
+/** La moyenne de l'enfant sur les mêmes devoirs que la classe, quand elle diffère de la moyenne affichée :
+    « Maëlle 8 sur les mêmes devoirs » ; null sinon. */
+export function comparedText(average: number | null, comparable: number | null, pseudo: string): string | null {
+  if (comparable === null || comparable === average) return null;
+  return pseudo + " " + num(comparable) + " sur les mêmes devoirs";
+}
+
 /** Une matière du bulletin : celle du catalogue du jeu, sinon celle de sa liste `gradeSubjects`, sinon son id. */
 export function gradeSubjectInfo(catalog: Catalog, id: string): CatalogSubject {
   return catalog.subjects?.find((s) => s.id === id) ?? catalog.gradeSubjects?.find((s) => s.id === id) ?? { id, label: id, ...DEFAULT_SUBJECT };

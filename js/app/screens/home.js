@@ -5,6 +5,7 @@ import { openPack, showCatalog } from "./catalog.js";
 import { season } from "../ui/comfort.js";
 import { route, setNav } from "../nav.js";
 import { pauseGuard } from "./play.js";
+import { S } from "../state.js";
 import { gradesButtonHtml, showGrades } from "./grades.js";
 import { deviceChildOf, sessionHtml, syncChipHtml } from "./link.js";
 import { showLeaderboard, showProfiles } from "./profiles.js";
@@ -92,6 +93,7 @@ export function showHome() {
   leavePack();
   route("");
   setNav(null, showHome);
+  homeToken = S.loadToken;
   var li = Engine.levelInfo();
   var streak = Engine.streak();
   var nb = Engine.state.badges.length;
@@ -165,10 +167,20 @@ export function showHome() {
   show(node);
 }
 
+/** The navigation token when the home screen was last drawn (S.loadToken): another screen, or a chapter being
+    opened from the home screen, changes S.loadToken. @type {number} */
+var homeToken = -1;
+
+/** The home screen is shown and left alone since it was drawn: nothing opened from it, no window above it.
+    @returns {boolean} */
+export function homeIdle() {
+  return !!document.querySelector(".screen.home") && S.loadToken === homeToken && !Engine.session && !openModals.length;
+}
+
 /* « Mes notes » depends on the children of this device, which the server lists after the home screen is first drawn:
    when a sync status comes (the list is known by then), the home screen is drawn again if the button changed. */
 Sync.onStatus(function () {
   var home = document.querySelector(".screen.home"), me = Engine.currentProfile();
-  if (!home || !me || Engine.session || openModals.length) return;
+  if (!home || !me || !homeIdle()) return;
   if (!!home.querySelector('[data-act="grades"]') !== !!gradesButtonHtml(me)) showHome();
 });

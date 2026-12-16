@@ -1120,13 +1120,13 @@ body.theme-hiver::after { background: #E0F2FE; opacity: .22; }
 .grades-big { margin: 0; display: flex; align-items: baseline; gap: 4px; color: var(--ink); }
 .grades-big b { font-size: 1.7rem; color: var(--c); }
 .grades-big small { color: var(--ink-soft); font-weight: 600; }
-.grades-class { margin-left: 8px; color: var(--ink-soft); font-weight: 600; }
 .grades-trend, .grades-where { margin: 6px 0 0; font-weight: 600; }
 .grades-trend.up { color: var(--green-dark); }
 .grades-trend.down { color: #B45309; }
 .grades-trend.flat, .grades-trend.none { color: var(--ink-soft); }
 .grades-trend.none { font-weight: 500; font-size: .95rem; }
 .grades-where { font-size: .95rem; color: var(--ink-soft); }
+.grades-compared { margin: 2px 0 0; font-size: .9rem; color: var(--ink-soft); }
 .grades-where.above { color: var(--green-dark); }
 .grades-plot { margin-top: 8px; min-height: 190px; }
 .grades-svg { display: block; max-width: 100%; height: auto; overflow: visible; }

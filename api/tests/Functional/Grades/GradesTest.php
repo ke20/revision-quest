@@ -160,22 +160,20 @@ final class GradesTest extends ApiTestCase
         self::assertSame([], $this->json()['grades']);
     }
 
-    public function testGradesStartIn6e(): void
+    public function testGradesAreEnteredFrom6e(): void
     {
         $this->signUp('parent@example.org');
         $leo = $this->createChild('Léo', 'cm2');
+        $year = SchoolYear::current()->value;
 
         $this->call('GET', '/api/children/'.$leo.'/grades');
-        self::assertResponseStatusCodeSame(409);
-        self::assertSame('/problems/grades-unavailable', $this->json()['type']);
-        $year = SchoolYear::current()->value;
+        self::assertResponseIsSuccessful();
+        self::assertSame([[], []], [$this->json()['grades'], $this->json()['reportAverages']]);
         foreach ([
             ['POST', '/grades', ['subject' => 'maths', 'date' => Day::today()->value, 'value' => 12]],
             ['PATCH', '/grades/'.self::UNKNOWN, ['value' => 12]],
-            ['DELETE', '/grades/'.self::UNKNOWN, null],
             ['PUT', '/grade-years/'.$year, ['kind' => 'semester']],
             ['PUT', '/report-averages/'.$year.'/1/maths', ['value' => 12]],
-            ['DELETE', '/report-averages/'.$year.'/1/maths', null],
         ] as [$method, $path, $body]) {
             $this->call($method, '/api/children/'.$leo.$path, $body);
             self::assertResponseStatusCodeSame(409, $method.' '.$path);
@@ -185,6 +183,43 @@ final class GradesTest extends ApiTestCase
         $this->pair($leo);
         $this->call('GET', '/api/devices/me/children/'.$leo.'/grades');
         self::assertResponseStatusCodeSame(409);
+    }
+
+    public function testAChildMovedBelow6eKeepsGradesThatTheParentsReadAndDelete(): void
+    {
+        $this->signUp('parent@example.org');
+        $maelle = $this->createChild('Maëlle', '6e');
+        $grades = '/api/children/'.$maelle.'/grades';
+        $report = '/api/children/'.$maelle.'/report-averages/'.SchoolYear::current()->value.'/1/maths';
+        $this->call('POST', $grades, ['subject' => 'maths', 'date' => Day::today()->value, 'value' => 12]);
+        $grade = $this->json()['id'];
+        self::assertIsString($grade);
+        $this->call('PUT', $report, ['value' => 13]);
+        self::assertResponseStatusCodeSame(204);
+        $this->call('PATCH', '/api/children/'.$maelle, ['level' => 'cm2']);
+        self::assertResponseIsSuccessful();
+
+        $this->call('GET', $grades);
+        self::assertResponseIsSuccessful();
+        self::assertSame([1, 1], [\count($this->json()['grades']), \count($this->json()['reportAverages'])]);
+        $this->call('PATCH', $grades.'/'.$grade, ['value' => 14]);
+        self::assertResponseStatusCodeSame(409);
+        $this->call('DELETE', $grades.'/'.$grade);
+        self::assertResponseStatusCodeSame(204);
+        $this->call('DELETE', $report);
+        self::assertResponseStatusCodeSame(204);
+        $this->call('GET', $grades);
+        self::assertSame([[], []], [$this->json()['grades'], $this->json()['reportAverages']]);
+    }
+
+    public function testAReportAverageOfAFrozenYearIsNotDeleted(): void
+    {
+        $this->signUp('parent@example.org');
+        $maelle = $this->createChild('Maëlle', '4e');
+
+        $this->call('DELETE', '/api/children/'.$maelle.'/report-averages/'.(SchoolYear::current()->value - 2).'/1/maths');
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame('year', $this->json()['violations'][0]['field']);
     }
 
     public function testAtMost400GradesPerSchoolYear(): void

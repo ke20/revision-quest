@@ -12,7 +12,8 @@ use App\Domain\Grade\ReportAverageRepository;
 
 /**
  * Un parent efface la moyenne du bulletin d'une matière sur une période : la moyenne calculée revient. Pas de
- * moyenne saisie : rien ne change.
+ * moyenne saisie : rien ne change. À tout niveau (les moyennes d'un enfant passé avant la 6e restent supprimables),
+ * pour l'année scolaire en cours ou la précédente.
  */
 final readonly class DeleteReportAverageHandler implements CommandHandler
 {
@@ -25,7 +26,7 @@ final readonly class DeleteReportAverageHandler implements CommandHandler
     public function __invoke(DeleteReportAverageInput $input): DeleteReportAverageOutput
     {
         $child = $this->children->getForGuardian($input->childId, $input->adultId);
-        Grade::assertAvailableFor($child);
+        Grade::assertEditableYear($input->year);
         $report = $this->reports->find($child->id(), $input->year, $input->period, $input->subject);
         if ($report instanceof ReportAverage) {
             $this->reports->remove($report);

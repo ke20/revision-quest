@@ -5,7 +5,9 @@ gradeBook:
     tags: [grades]
     operationId: getGradeBook
     summary: Les notes d'un enfant sur une année scolaire (parents)
-    description: Seulement à partir de la 6e (409 `/problems/grades-unavailable` avant).
+    description: >-
+      À tout niveau : les notes se saisissent à partir de la 6e, et celles d'un enfant dont le niveau est ensuite
+      passé avant la 6e restent lisibles.
     security:
       - adultSession: []
     parameters:
@@ -23,8 +25,6 @@ gradeBook:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
-      '409':
-        $ref: ../responses/problems.yaml#/GradesUnavailable
   post:
     tags: [grades]
     operationId: addGrade
@@ -71,8 +71,9 @@ grade:
     operationId: updateGrade
     summary: Corriger une note
     description: >-
-      Une date dans une autre année scolaire déplace la note dans cette année (400 notes au plus par année, 409
-      `/problems/too-many-grades`).
+      Seulement à partir de la 6e, et pour une note de l'année scolaire en cours ou de la précédente (400 sur `date`
+      sinon). Une date dans une autre année scolaire déplace la note dans cette année (400 notes au plus par année,
+      409 `/problems/too-many-grades`).
     security:
       - adultSession: []
     requestBody:
@@ -108,6 +109,7 @@ grade:
     tags: [grades]
     operationId: deleteGrade
     summary: Supprimer une note
+    description: À tout niveau, même après un passage du niveau avant la 6e.
     security:
       - adultSession: []
     responses:
@@ -117,8 +119,6 @@ grade:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
-      '409':
-        $ref: ../responses/problems.yaml#/GradesUnavailable
 gradeYear:
   parameters:
     - $ref: parameters.yaml#/childId
@@ -208,7 +208,10 @@ reportAverage:
     tags: [grades]
     operationId: deleteReportAverage
     summary: Effacer la moyenne du bulletin d'une matière sur une période
-    description: La moyenne calculée à partir des notes revient. Pas de moyenne saisie, 204, rien ne change.
+    description: >-
+      La moyenne calculée à partir des notes revient. Pas de moyenne saisie, 204, rien ne change. À tout niveau, même
+      après un passage du niveau avant la 6e ; pour l'année scolaire en cours ou la précédente (400 sur `year`
+      sinon).
     security:
       - adultSession: []
     responses:
@@ -220,8 +223,6 @@ reportAverage:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
-      '409':
-        $ref: ../responses/problems.yaml#/GradesUnavailable
 deviceGradeBook:
   parameters:
     - $ref: parameters.yaml#/childId

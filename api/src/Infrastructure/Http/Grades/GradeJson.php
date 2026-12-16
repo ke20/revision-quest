@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Grades;
 use App\Application\Query\Grade\GradeBookOutput;
 use App\Application\Query\Grade\GradeOutput;
 use App\Application\Query\Grade\MonthAverageOutput;
+use App\Application\Query\Grade\PeriodAverageOutput;
 use App\Application\Query\Grade\ReportAverageOutput;
 use App\Application\Query\Grade\SubjectSummaryOutput;
 
@@ -81,7 +82,13 @@ final class GradeJson
     {
         return [
             'subject' => $summary->subject,
-            'periods' => $summary->periods,
+            'periods' => array_map(static fn (PeriodAverageOutput $average): array => [
+                'period' => $average->period,
+                'average' => $average->average,
+                'classAverage' => $average->classAverage,
+                'comparableAverage' => $average->comparableAverage,
+                'source' => $average->source,
+            ], $summary->periods),
             'yearAverage' => $summary->yearAverage,
             'trend' => $summary->trend,
         ];

@@ -3,7 +3,7 @@
 import { S } from "./state.js";
 import { openPack, showCatalog } from "./screens/catalog.js";
 import { Confetti } from "./ui/confetti.js";
-import { showHome } from "./screens/home.js";
+import { homeIdle, showHome } from "./screens/home.js";
 import { takeCardSecret } from "./screens/link.js";
 import { showMap } from "./screens/map.js";
 import { goRoute, openCard, parseRoute, rerender } from "./nav.js";
@@ -71,7 +71,7 @@ export function boot() {
     if (notes && start) {
       var route = start;
       Sync.refreshDevice().then(function () {
-        if (document.querySelector(".screen.home") && !Engine.session && !openModals.length) goRoute(route);
+        if (homeIdle()) goRoute(route);
       });
     } else if (rerender && !Engine.session && !openModals.length) rerender();
     // where the code is asked: after 10 min without a write the session ends, here as on the server

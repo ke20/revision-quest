@@ -615,6 +615,11 @@ Les chapitres y sont rangés par chemin. Une nouvelle matière ou un nouveau niv
 La liste `gradeSubjects` du même fichier (même forme qu'une matière) donne les matières du bulletin sans chapitre
 dans le jeu (EPS, langues anciennes…) : elles servent aux notes saisies par les parents, jamais à un chapitre.
 Le catalogue (`packs/catalog.js`) les reprend dans `gradeSubjects`.
+Toute matière de `subjects` ou de `gradeSubjects` est aussi une matière des notes : une matière ajoutée (identifiant
+de 30 caractères au plus) s'ajoute au même rang dans l'énumération `GradeSubject` de l'API
+(`api/src/Domain/Grade/GradeSubject.php`), du contrat (`oas/schemas/grade.yaml`) et de l'espace parents
+(`GRADE_SUBJECTS`, `app/src/grades.ts`). `GradeSubjectsTest` vérifie que ces listes sont identiques
+(`mise run qa:back`).
 
 ### Chapitre « par groupes » (même cours, plusieurs niveaux de difficulté)
 

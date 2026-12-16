@@ -41,8 +41,9 @@ tags:
       resté seul après le départ d'un autre.
   - name: grades
     description: >-
-      Les notes d'un enfant à partir de la 6e, saisies par ses parents (facultatif) : notes des devoirs, moyennes du
-      bulletin, périodes de l'année ; l'enfant les voit dans le jeu sur un appareil familial.
+      Les notes d'un enfant, saisies par ses parents à partir de la 6e (facultatif) : notes des devoirs, moyennes du
+      bulletin, périodes de l'année ; l'enfant les voit dans le jeu sur un appareil familial. Un enfant dont le
+      niveau passe avant la 6e garde ses notes : ses parents les lisent et les suppriment.
   - name: sync
     description: Sauvegarde versionnée d'un profil ; la fusion se fait dans le jeu.
   - name: events

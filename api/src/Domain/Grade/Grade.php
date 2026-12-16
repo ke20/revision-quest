@@ -112,19 +112,22 @@ class Grade
      */
     public static function assertEditableYear(SchoolYear $year): void
     {
-        $current = SchoolYear::current();
-        if (!$year->equals($current) && !$year->equals($current->previous())) {
-            throw InvalidGradeException::field('year', \sprintf('Seules les années scolaires %d et %d se modifient.', $current->previous()->value, $current->value));
+        if (!self::isEditableYear($year)) {
+            throw InvalidGradeException::field('year', self::editableYearsMessage());
         }
     }
 
     /**
-     * Corrige la note. $day : un nouveau jour (vérifié comme à la saisie), null pour garder le sien.
+     * Corrige la note, si elle est de l'année scolaire en cours ou de la précédente. $day : un nouveau jour (vérifié
+     * comme à la saisie), null pour garder le sien.
      *
      * @throws InvalidGradeException
      */
     public function correct(GradeSubject $subject, ?Day $day, Mark $mark, ?GradeLabel $label): void
     {
+        if (!self::isEditableYear($this->schoolYear())) {
+            throw InvalidGradeException::field('date', self::editableYearsMessage());
+        }
         if ($day instanceof Day && !$day->equals($this->day())) {
             self::assertRecordable($day);
             $this->moveTo($day);
@@ -170,6 +173,20 @@ class Grade
     public function label(): ?GradeLabel
     {
         return $this->label;
+    }
+
+    private static function isEditableYear(SchoolYear $year): bool
+    {
+        $current = SchoolYear::current();
+
+        return $year->equals($current) || $year->equals($current->previous());
+    }
+
+    private static function editableYearsMessage(): string
+    {
+        $current = SchoolYear::current();
+
+        return \sprintf('Seules les années scolaires %d et %d se modifient.', $current->previous()->value, $current->value);
     }
 
     private function moveTo(Day $day): void

@@ -1,5 +1,6 @@
 // Les notes d'un enfant (à partir de la 6e) : ajouter, corriger et supprimer une note, la moyenne du bulletin qui
-// remplace la moyenne calculée, le changement de découpage de l'année, et rien avant la 6e.
+// remplace la moyenne calculée, le changement de découpage de l'année, rien avant la 6e, et les notes gardées d'un
+// enfant passé avant la 6e (lues et supprimées).
 import { child, gradeYear, LEO, mockApi, progressOf } from "./api";
 import { expect, test, today } from "./fixtures";
 import { schoolYearOf, yearFirst, yearLabel } from "../../src/grades";
@@ -108,6 +109,9 @@ test("the report average replaces the computed one; changing the split of the ye
   await page.goto("/suivi/enfants/" + MAELLE.id + "/notes");
 
   const card = page.locator(".subject-grades", { hasText: "Maths" });
+  const maths = page.locator(".grade-table tbody tr", { hasText: "Maths" });
+  // la classe se compare aux seuls devoirs qui ont une moyenne de classe (la note de 10 n'en a pas)
+  await expect(maths.locator("td").first()).toContainText("classe 11,08 · Maëlle 12 sur les mêmes devoirs");
   await card.getByRole("button", { name: "+ bulletin : Maths, 1er trimestre" }).click();
   const add = page.locator("section", { has: page.getByRole("heading", { name: "Ajouter" }) });
   await expect(add.getByLabel("Matière")).toHaveValue("maths");
@@ -117,7 +121,6 @@ test("the report average replaces the computed one; changing the split of the ye
   await add.getByRole("button", { name: "Enregistrer la moyenne" }).click();
   await expect(page.getByRole("status")).toHaveText("Moyenne du bulletin enregistrée : Maths, 1er trimestre.");
   expect(api.requests.filter((r) => r.method === "PUT").map((r) => [r.path, r.body])).toEqual([["/children/" + MAELLE.id + "/report-averages/" + year + "/1/maths", { value: 13.25 }]]);
-  const maths = page.locator(".grade-table tbody tr", { hasText: "Maths" });
   await expect(maths.locator("td").first()).toHaveText(/^13,25\s*bulletin$/);
   await expect(add.getByRole("button", { name: "Changer la moyenne" })).toBeVisible();
 
@@ -131,6 +134,9 @@ test("the report average replaces the computed one; changing the split of the ye
   await expect(page.getByRole("status")).toHaveText("Périodes enregistrées.");
   expect(api.requests.filter((r) => r.path.includes("/grade-years/")).map((r) => [r.path, r.body])).toEqual([["/children/" + MAELLE.id + "/grade-years/" + year, { kind: "semester" }]]);
   await expect(page.locator(".grade-table thead")).toContainText("S1");
+  // le formulaire du bulletin suit le carnet relu : la moyenne effacée n'y reste pas
+  await expect(add.getByLabel("Moyenne sur 20")).toHaveValue("");
+  await expect(add.getByRole("button", { name: "Enregistrer la moyenne" })).toBeVisible();
   await expect(page.locator(".grade-table .tag")).toHaveCount(0);
   expect(await page.evaluate(noOverflow)).toBe(true);
 });
@@ -143,10 +149,36 @@ test("no grades before 6e; an empty year says so", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Notes" })).toHaveCount(0);
   await page.goto("/suivi/enfants/" + LEO.id + "/notes");
   await expect(page.getByText("Les notes commencent en 6e : Léo est en CM2.")).toBeVisible();
-  expect(api.requests.filter((r) => r.path.includes("/grades"))).toEqual([]);
+  expect(api.requests.filter((r) => r.path.includes("/grades")).every((r) => r.method === "GET")).toBe(true);
 
   await page.goto("/suivi/enfants/" + empty.id + "/notes");
   await expect(page.getByText("Pas encore de note pour " + yearLabel(year) + ".")).toBeVisible();
   await expect(page.locator(".grade-table")).toHaveCount(0);
   await expect(page.locator("details.periods summary")).toContainText("Trimestres");
+});
+
+test("a child moved below 6e keeps its grades: the parents read and delete them, and add nothing", async ({ page }) => {
+  const moved = { ...MAELLE, level: "cm2" as const };
+  const book = maelleGrades();
+  book.reports = [{ subject: "maths", period: 1, value: 13.25, classAverage: null }];
+  const api = await mockApi(page, { children: [moved], progress: { [moved.id]: progressOf(moved, today()) }, grades: { [moved.id]: book } });
+  await page.goto("/suivi/enfants/" + moved.id);
+  await page.getByRole("link", { name: "Notes" }).click();
+  await expect(page.getByText("Les notes commencent en 6e : celles déjà saisies restent visibles et peuvent être supprimées.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ajouter" })).toHaveCount(0);
+  await expect(page.locator("details.periods")).toHaveCount(0);
+
+  const card = page.locator(".subject-grades", { hasText: "Maths" });
+  await card.getByRole("button", { name: "effacer le bulletin : Maths, 1er trimestre" }).click();
+  await expect(page.getByRole("status")).toHaveText("Moyenne du bulletin effacée : Maths, 1er trimestre.");
+  await card.locator("summary").click();
+  await expect(card.getByRole("button", { name: /^Modifier/ })).toHaveCount(0);
+  await card.getByRole("button", { name: "Supprimer : Pythagore" }).click();
+  await card.locator(".confirm").getByRole("button", { name: "Supprimer" }).click();
+  await expect(page.getByRole("status")).toHaveText("Note supprimée.");
+  expect(api.requests.filter((r) => r.method !== "GET").map((r) => r.method + " " + r.path)).toEqual([
+    "DELETE /children/" + moved.id + "/report-averages/" + year + "/1/maths",
+    "DELETE /children/" + moved.id + "/grades/a1000000-0000-4000-8000-000000000005",
+  ]);
+  expect(await page.evaluate(noOverflow)).toBe(true);
 });

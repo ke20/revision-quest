@@ -69,7 +69,7 @@ test("family device in 4e: « Mes notes » shows the general average and one car
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(0)).toContainText("Ma moyenne générale");
   await expect(cards.nth(0).locator(".grades-big b")).toHaveText("14,5");
-  await expect(cards.nth(0)).toContainText("classe 11,17");
+  await expect(cards.nth(0).locator(".grades-compared")).toHaveText("Sur les devoirs notés aussi pour la classe : toi 12, la classe 11,17.");
   await expect(cards.nth(0).locator(".grades-where")).toHaveText(/Au-dessus de la moyenne de la classe/);
   await expect(cards.nth(1)).toContainText("Maths");
   await expect(cards.nth(1).locator(".grades-trend")).toHaveText(/Ça monte, bravo/);

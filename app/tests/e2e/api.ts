@@ -191,7 +191,9 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
   const grades = (route: Route, method: string, childId: string, gradeId: string, kind: string, rest: string, body: Record<string, unknown> | undefined) => {
     const c = state.children.find((x) => x.id === childId);
     if (!c) return json(route, 404, problem(404));
-    if (!hasGrades(c.level)) return json(route, 409, problem(409, "/problems/grades-unavailable"));
+    // avant la 6e, comme le serveur : lire et supprimer seulement
+    const write = method === "POST" || method === "PATCH" || method === "PUT";
+    if (!hasGrades(c.level) && write) return json(route, 409, problem(409, "/problems/grades-unavailable"));
     const y = state.grades[childId] ?? gradeYear(schoolYearOf(todayInParis()));
     state.grades[childId] = y;
     if (kind === "grades" && !rest && method === "GET") return json(route, 200, gradeBookOf(y));

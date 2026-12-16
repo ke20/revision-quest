@@ -13,7 +13,7 @@ import PeriodPicker from "../components/PeriodPicker.vue";
 import PlayTimeChart from "../components/PlayTimeChart.vue";
 import SubjectTimeChart from "../components/SubjectTimeChart.vue";
 import { loadCatalog, type Catalog } from "../catalog";
-import { hasGrades } from "../grades";
+import { hasGradeData, hasGrades } from "../grades";
 import { LEVEL_LABELS } from "../levels";
 import { periodText, usePeriod } from "../period";
 import { dateTime, duration, todayInParis } from "../progress";
@@ -69,8 +69,17 @@ onMounted(async () => {
   const p = await fetchProgress();
   if (!p) return;
   progress.value = p;
+  if (!hasGrades(p.child.level)) void loadKeptGrades();
   await loadActivity();
 });
+
+/** Avant la 6e, des notes saisies plus tôt (niveau changé depuis) : la page des notes reste ouverte pour les lire et les
+    supprimer. */
+const keptGrades = ref(false);
+async function loadKeptGrades(): Promise<void> {
+  const r = await call(api.GET("/children/{childId}/grades", { params: { path: { childId: props.id } } }));
+  keptGrades.value = !!r.data && hasGradeData(r.data);
+}
 
 async function loadActivity(): Promise<void> {
   const a = await call(api.GET("/children/{childId}/activity", { params: { path: { childId: props.id } } }));
@@ -108,7 +117,7 @@ async function cancelDeletion(): Promise<void> {
         <p class="muted">{{ LEVEL_LABELS[progress.child.level] }}</p>
       </div>
       <span class="row-actions">
-        <RouterLink v-if="hasGrades(progress.child.level)" :to="{ name: 'child-grades', params: { id: progress.child.id } }" class="btn ghost small">Notes</RouterLink>
+        <RouterLink v-if="hasGrades(progress.child.level) || keptGrades" :to="{ name: 'child-grades', params: { id: progress.child.id } }" class="btn ghost small">Notes</RouterLink>
         <RouterLink :to="{ name: 'child-edit', params: { id: progress.child.id } }" class="btn ghost small">Modifier</RouterLink>
       </span>
     </header>
