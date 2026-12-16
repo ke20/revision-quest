@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration\Maintenance;
+
+use App\Application\Command\Device\CreatePairingCode\CreatePairingCodeInput;
+use App\Application\Command\Device\PairDevice\PairDeviceInput;
+use App\Application\Command\Device\PairDevice\PairedDeviceOutput;
+use App\Application\Command\Device\RemoveDeviceChild\RemoveDeviceChildInput;
+use App\Application\Command\Family\CreateChild\CreateChildInput;
+use App\Application\Command\Family\InviteGuardian\InviteGuardianInput;
+use App\Application\Command\Maintenance\PurgeExpired\PurgeExpiredInput;
+use App\Application\Command\Maintenance\PurgeExpired\PurgeExpiredOutput;
+use App\Domain\Account\AdultId;
+use App\Domain\Family\Avatar;
+use App\Domain\Family\ChildId;
+use App\Domain\Family\Level;
+use App\Domain\Family\Pseudo;
+use App\Domain\Shared\Email;
+use App\Tests\Integration\IntegrationTestCase;
+
+/**
+ * La purge de nuit : ce qui ne sert plus part, le reste est gardé.
+ */
+final class PurgeExpiredTest extends IntegrationTestCase
+{
+    public function testTheNightlyPurgeRemovesWhatNoLongerServes(): void
+    {
+        self::mockTime('2026-11-01 10:00:00');
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $zoe = $this->createChild($parent, 'Zoé');
+        $mia = $this->createChild($parent, 'Mia');
+        $this->commandBus()->dispatch(new InviteGuardianInput($parent, $leo, Email::fromString('autre@example.org')));
+        $this->commandBus()->dispatch(new CreatePairingCodeInput($parent, $zoe));
+        $this->pair($parent, $leo, shared: true);
+        $family = $this->pair($parent, $zoe, shared: false);
+        $this->pair($parent, $mia, shared: false);
+        $this->commandBus()->dispatch(new RemoveDeviceChildInput($family->deviceKey, $zoe));
+        // un enfant sans parent, ce qu'aucun cas d'usage ne laisse
+        $this->entityManager()->getConnection()->executeStatement('DELETE FROM child_guardian WHERE child_id = ?', [$mia->value]);
+
+        self::mockTime('2026-12-15 10:00:00');
+        $this->commandBus()->dispatch(new InviteGuardianInput($parent, $zoe, Email::fromString('autre@example.org')));
+        $this->commandBus()->dispatch(new CreatePairingCodeInput($parent, $zoe));
+        $this->pair($parent, $zoe, shared: true);
+
+        $output = $this->commandBus()->dispatch(new PurgeExpiredInput());
+
+        // appareils : celui que Zoé a quitté, et le poste partagé vidé de Léo juste avant
+        self::assertEquals(new PurgeExpiredOutput(invitations: 1, pairingCodes: 1, classPostCodes: 0, sharedProfiles: 1, devices: 2, orphanChildren: 1), $output);
+        // restent : l'invitation et le code récents, Zoé sur son poste partagé, l'appareil de Mia (vide depuis sa
+        // suppression, il part la nuit suivante)
+        self::assertSame(['invitation' => 1, 'pairing_code' => 1, 'device_child' => 1, 'device' => 2, 'child' => 2], [
+            'invitation' => $this->rows('invitation'),
+            'pairing_code' => $this->rows('pairing_code'),
+            'device_child' => $this->rows('device_child'),
+            'device' => $this->rows('device'),
+            'child' => $this->rows('child'),
+        ]);
+    }
+
+    private function createChild(AdultId $parent, string $pseudo): ChildId
+    {
+        return $this->commandBus()->dispatch(new CreateChildInput($parent, Pseudo::fromString($pseudo), Level::fromString('cm2'), Avatar::fromString('🦊')))->childId;
+    }
+
+    private function pair(AdultId $parent, ChildId $childId, bool $shared): PairedDeviceOutput
+    {
+        $code = $this->commandBus()->dispatch(new CreatePairingCodeInput($parent, $childId))->code;
+
+        return $this->commandBus()->dispatch(PairDeviceInput::withPairingCode($code, shared: $shared))->paired ?? self::fail('The device is not paired.');
+    }
+
+    private function rows(string $table): int
+    {
+        return (int) $this->entityManager()->getConnection()->fetchOne('SELECT COUNT(*) FROM '.$table);
+    }
+}

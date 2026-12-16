@@ -27,6 +27,11 @@ final readonly class DoctrineClassPostCodeRepository extends DoctrineRepository 
         $this->entityManager->remove($code);
     }
 
+    public function removeExpired(\DateTimeImmutable $now): int
+    {
+        return (int) $this->entityManager->getConnection()->executeStatement('DELETE FROM class_post_code WHERE expires_at <= :now', ['now' => $now], ['now' => 'datetime_immutable']);
+    }
+
     protected function entityClass(): string
     {
         return ClassPostCode::class;

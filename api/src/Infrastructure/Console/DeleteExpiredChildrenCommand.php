@@ -5,28 +5,46 @@ declare(strict_types=1);
 namespace App\Infrastructure\Console;
 
 use App\Application\Bus\CommandBus;
-use App\Application\Command\Family\DeleteExpiredChildren\DeleteExpiredChildrenInput;
+use App\Application\Bus\QueryBus;
+use App\Application\Command\Family\DeleteExpiredChild\DeleteExpiredChildInput;
+use App\Application\Query\Family\ListDueChildDeletions\ListDueChildDeletionsInput;
+use App\Domain\Family\ChildId;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * À lancer chaque jour (planification à l'étape 9) : supprime les enfants dont la suppression demandée n'a pas reçu
- * d'opposition dans le délai.
+ * Planifiée chaque nuit (MaintenanceSchedule) : supprime les enfants dont la suppression demandée n'a pas reçu
+ * d'opposition dans le délai, une transaction par enfant. Un échec est journalisé et n'arrête pas les autres.
  */
 #[AsCommand(name: 'app:children:delete-expired', description: 'Supprime les enfants dont la suppression demandée a dépassé le délai d\'opposition')]
 final readonly class DeleteExpiredChildrenCommand
 {
     public function __construct(
         private CommandBus $commandBus,
+        private QueryBus $queryBus,
+        private LoggerInterface $logger,
     ) {
     }
 
     public function __invoke(SymfonyStyle $io): int
     {
-        $output = $this->commandBus->dispatch(new DeleteExpiredChildrenInput());
-        $io->success(\sprintf('%d enfant(s) supprimé(s).', $output->deleted));
+        $deleted = 0;
+        $failed = 0;
+        foreach ($this->queryBus->ask(new ListDueChildDeletionsInput())->childIds as $childId) {
+            try {
+                if ($this->commandBus->dispatch(new DeleteExpiredChildInput(ChildId::fromString($childId)))->deleted) {
+                    ++$deleted;
+                    $this->logger->info('Enfant supprimé après le délai d\'opposition.', ['child' => $childId]);
+                }
+            } catch (\Throwable $e) {
+                ++$failed;
+                $this->logger->error('Suppression d\'un enfant échouée.', ['child' => $childId, 'exception' => $e]);
+            }
+        }
+        $io->success(\sprintf('%d enfant(s) supprimé(s), %d échec(s).', $deleted, $failed));
 
-        return Command::SUCCESS;
+        return 0 === $failed ? Command::SUCCESS : Command::FAILURE;
     }
 }

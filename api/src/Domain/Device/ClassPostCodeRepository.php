@@ -14,4 +14,9 @@ interface ClassPostCodeRepository
     public function add(ClassPostCode $code): void;
 
     public function remove(ClassPostCode $code): void;
+
+    /**
+     * Supprime les codes de poste de classe échus ; rend leur nombre.
+     */
+    public function removeExpired(\DateTimeImmutable $now): int;
 }

@@ -141,6 +141,13 @@ final readonly class DoctrineChildRepository extends DoctrineRepository implemen
         $this->entityManager->remove($child);
     }
 
+    public function removeWithoutGuardian(): int
+    {
+        return (int) $this->entityManager->getConnection()->executeStatement(
+            'DELETE FROM child c WHERE NOT EXISTS (SELECT 1 FROM child_guardian g WHERE g.child_id = c.id)',
+        );
+    }
+
     protected function entityClass(): string
     {
         return Child::class;

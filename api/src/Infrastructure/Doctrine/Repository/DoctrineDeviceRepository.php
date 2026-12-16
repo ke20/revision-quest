@@ -140,6 +140,26 @@ final readonly class DoctrineDeviceRepository extends DoctrineRepository impleme
         $this->entityManager->remove($device);
     }
 
+    public function removeUnusedSharedLinks(\DateTimeImmutable $unusedSince): int
+    {
+        return (int) $this->entityManager->getConnection()->executeStatement(
+            'DELETE FROM device_child l USING device d WHERE l.device_id = d.id AND d.shared AND l.classroom_id IS NULL AND l.last_used_at < :since',
+            ['since' => $unusedSince],
+            ['since' => 'datetime_immutable'],
+        );
+    }
+
+    public function removeEmpty(\DateTimeImmutable $untouchedSince): int
+    {
+        return (int) $this->entityManager->getConnection()->executeStatement(
+            'DELETE FROM device d WHERE d.updated_at < :since'
+            .' AND NOT EXISTS (SELECT 1 FROM device_child l WHERE l.device_id = d.id)'
+            .' AND NOT EXISTS (SELECT 1 FROM device_classroom c WHERE c.device_id = d.id)',
+            ['since' => $untouchedSince],
+            ['since' => 'datetime_immutable'],
+        );
+    }
+
     protected function entityClass(): string
     {
         return Device::class;

@@ -7,13 +7,14 @@ namespace App\Tests\Integration\Family;
 use App\Application\Command\Account\DeleteAccount\DeleteAccountInput;
 use App\Application\Command\Family\CancelChildDeletion\CancelChildDeletionInput;
 use App\Application\Command\Family\CreateChild\CreateChildInput;
-use App\Application\Command\Family\DeleteExpiredChildren\DeleteExpiredChildrenInput;
+use App\Application\Command\Family\DeleteExpiredChild\DeleteExpiredChildInput;
 use App\Application\Command\Family\LeaveChild\LeaveChildInput;
 use App\Application\Command\Family\RequestChildDeletion\RequestChildDeletionInput;
 use App\Application\Command\Family\UpdateChild\UpdateChildInput;
 use App\Application\Query\Family\ChildOutput;
 use App\Application\Query\Family\GetChild\GetChildInput;
 use App\Application\Query\Family\ListChildren\ListChildrenInput;
+use App\Application\Query\Family\ListDueChildDeletions\ListDueChildDeletionsInput;
 use App\Domain\Account\Adult;
 use App\Domain\Account\AdultId;
 use App\Domain\Family\Avatar;
@@ -235,9 +236,12 @@ final class ChildrenTest extends IntegrationTestCase
         $this->commandBus()->dispatch(new RequestChildDeletionInput($other, $pending));
 
         self::mockTime('2026-12-15 10:00:00');
-        $output = $this->commandBus()->dispatch(new DeleteExpiredChildrenInput());
+        $due = $this->queryBus()->ask(new ListDueChildDeletionsInput())->childIds;
+        self::assertSame([$expired->value], $due);
+        self::assertTrue($this->commandBus()->dispatch(new DeleteExpiredChildInput($expired))->deleted);
+        // demande pas encore échue : l'enfant reste, même si la tâche le reçoit
+        self::assertFalse($this->commandBus()->dispatch(new DeleteExpiredChildInput($pending))->deleted);
 
-        self::assertSame(1, $output->deleted);
         // les deux demandes, puis le profil supprimé : seul l'autre parent que l'auteur de la demande est prévenu
         self::assertEmailCount(3);
         $email = self::getMailerMessage(2);

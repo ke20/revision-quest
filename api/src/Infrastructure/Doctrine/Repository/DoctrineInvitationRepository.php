@@ -78,6 +78,11 @@ final readonly class DoctrineInvitationRepository extends DoctrineRepository imp
         $this->entityManager->remove($invitation);
     }
 
+    public function removeExpired(\DateTimeImmutable $now): int
+    {
+        return (int) $this->entityManager->getConnection()->executeStatement('DELETE FROM invitation WHERE expires_at <= :now', ['now' => $now], ['now' => 'datetime_immutable']);
+    }
+
     protected function entityClass(): string
     {
         return Invitation::class;

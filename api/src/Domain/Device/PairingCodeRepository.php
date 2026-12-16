@@ -14,4 +14,9 @@ interface PairingCodeRepository
     public function add(PairingCode $code): void;
 
     public function remove(PairingCode $code): void;
+
+    /**
+     * Supprime les codes de liaison échus ; rend leur nombre.
+     */
+    public function removeExpired(\DateTimeImmutable $now): int;
 }

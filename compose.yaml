@@ -46,7 +46,7 @@ services:
       context: .
       dockerfile: api/Dockerfile
       target: dev
-    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600", "--memory-limit=128M", "-v"]
+    command: ["php", "bin/console", "messenger:consume", "async", "scheduler_default", "--time-limit=3600", "--memory-limit=128M", "-v"]
     restart: unless-stopped                # relancé après --time-limit, ou si la table des messages manque encore
     environment:
       APP_SECRET: ${APP_SECRET:-dev-only-not-a-secret}

@@ -56,4 +56,15 @@ interface DeviceRepository
     public function add(Device $device): void;
 
     public function remove(Device $device): void;
+
+    /**
+     * Retire des postes partagés les enfants reliés par leur carte et inutilisés depuis cette date (un élève relié par
+     * sa classe reste) ; rend leur nombre.
+     */
+    public function removeUnusedSharedLinks(\DateTimeImmutable $unusedSince): int;
+
+    /**
+     * Supprime les appareils sans enfant ni classe, inchangés depuis cette date ; rend leur nombre.
+     */
+    public function removeEmpty(\DateTimeImmutable $untouchedSince): int;
 }

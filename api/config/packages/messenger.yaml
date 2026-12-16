@@ -8,9 +8,12 @@
 # aucun événement. Le service `worker` les traite (messenger:consume async) ; un échec est réessayé, puis gardé dans
 # le transport `failed` (messenger:failed:show, messenger:failed:retry). Dans les tests, la même table, annulée avec
 # chaque test ; les classes de test traitent les événements après chaque requête ou commande (tests/MessageWorker.php).
+#
+# Les tâches planifiées (MaintenanceSchedule) arrivent sans bus nommé : elles vont au bus par défaut, task.bus, sans
+# transaction (chaque commande console envoie ses propres commandes, une transaction chacune).
 framework:
     messenger:
-        default_bus: command.bus
+        default_bus: task.bus
         failure_transport: failed
         buses:
             command.bus:
@@ -18,6 +21,7 @@ framework:
                     - App\Infrastructure\Messenger\ExclusiveInputMiddleware
                     - doctrine_transaction
             query.bus: ~
+            task.bus: ~
             event.bus:
                 default_middleware:
                     enabled: true

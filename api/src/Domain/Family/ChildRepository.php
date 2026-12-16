@@ -59,4 +59,9 @@ interface ChildRepository
     public function add(Child $child): void;
 
     public function remove(Child $child): void;
+
+    /**
+     * Supprime les enfants sans parent (aucun cas d'usage n'en laisse : filet de sécurité) ; rend leur nombre.
+     */
+    public function removeWithoutGuardian(): int;
 }

@@ -14,7 +14,7 @@ use App\Domain\Family\Event\ChildDeletionRequested;
 
 /**
  * Seul parent : le profil est supprimé tout de suite. Sinon, les autres parents sont prévenus par e-mail et ont
- * DeletionRequest::DELAY pour s'y opposer ; DeleteExpiredChildren supprime ensuite.
+ * DeletionRequest::DELAY pour s'y opposer ; DeleteExpiredChild supprime ensuite (tâche de nuit).
  */
 final readonly class RequestChildDeletionHandler implements CommandHandler
 {

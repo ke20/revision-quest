@@ -37,4 +37,9 @@ interface InvitationRepository
     public function add(Invitation $invitation): void;
 
     public function remove(Invitation $invitation): void;
+
+    /**
+     * Supprime les invitations échus ; rend leur nombre.
+     */
+    public function removeExpired(\DateTimeImmutable $now): int;
 }

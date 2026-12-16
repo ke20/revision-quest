@@ -70,7 +70,7 @@ serveur est donc à jour avant le client qui utilise un changement (il refuse le
 sont permises dans le domaine et l'application, plus les attributs et les collections de Doctrine dans le domaine.
 
 - **Un dossier par cas d'usage** : `Application/Command/<Contexte>/<CasDUsage>/{…Input, …Handler, …Output}.php`, de
-  même sous `Query/` (contextes : `Account`, `Classroom`, `Device`, `Family`, `Grade`, `Health`, `Progress`, `Sync`). L'Input déclare son
+  même sous `Query/` (contextes : `Account`, `Classroom`, `Device`, `Family`, `Grade`, `Health`, `Maintenance`, `Progress`, `Sync`). L'Input déclare son
   Output en générique PHPStan (`@implements CommandInput<RecordLoginOutput>`). Le handler implémente `CommandHandler`
   ou `QueryHandler`.
 - **Outputs** : en types simples ; un Output de commande peut rendre l'id créé (`CreateChildOutput`), un secret montré

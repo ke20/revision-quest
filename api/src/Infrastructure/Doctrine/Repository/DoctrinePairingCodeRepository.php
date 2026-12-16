@@ -27,6 +27,11 @@ final readonly class DoctrinePairingCodeRepository extends DoctrineRepository im
         $this->entityManager->remove($code);
     }
 
+    public function removeExpired(\DateTimeImmutable $now): int
+    {
+        return (int) $this->entityManager->getConnection()->executeStatement('DELETE FROM pairing_code WHERE expires_at <= :now', ['now' => $now], ['now' => 'datetime_immutable']);
+    }
+
     protected function entityClass(): string
     {
         return PairingCode::class;
