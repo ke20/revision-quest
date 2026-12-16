@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Domain;
 use App\Domain\Account\Adult;
 use App\Domain\Account\Exception\RoleLockedException;
 use App\Domain\Account\Exception\WrongRoleException;
+use App\Domain\Account\InactivityStep;
 use App\Domain\Account\Role;
 use App\Domain\Family\Exception\PrivacyNotAcceptedException;
 use App\Domain\Shared\Email;
@@ -117,5 +118,56 @@ final class AdultTest extends TestCase
         $adult->acceptPrivacy();
 
         return $adult;
+    }
+
+    public function testAnInactiveAccountIsWarnedTwiceThenDeleted(): void
+    {
+        self::mockTime('2024-03-01 10:00:00');
+        $adult = Adult::firstLogin(Email::fromString('parent@example.org'));
+        $at = static fn (string $now): InactivityStep => $adult->inactivityStep(new \DateTimeImmutable($now));
+
+        self::assertSame(InactivityStep::Nothing, $at('2026-01-30 09:00:00'));
+        self::assertSame(InactivityStep::Warn, $at('2026-01-30 10:00:00'));
+
+        self::mockTime('2026-01-30 10:00:00');
+        self::assertEquals(new \DateTimeImmutable('2026-03-01 10:00:00'), $adult->warnOfDeletion());
+        self::assertFalse($adult->lastDeletionWarning());
+        self::assertSame(InactivityStep::Nothing, $at('2026-02-21 10:00:00'));
+        self::assertSame(InactivityStep::Warn, $at('2026-02-22 10:00:00'));
+
+        self::mockTime('2026-02-22 10:00:00');
+        self::assertEquals(new \DateTimeImmutable('2026-03-01 10:00:00'), $adult->warnOfDeletion());
+        self::assertTrue($adult->lastDeletionWarning());
+        self::assertSame(InactivityStep::Nothing, $at('2026-03-01 09:00:00'));
+        self::assertSame(InactivityStep::Delete, $at('2026-03-01 10:00:00'));
+    }
+
+    public function testALateWarningPushesTheDeletionBack(): void
+    {
+        self::mockTime('2024-03-01 10:00:00');
+        $adult = Adult::firstLogin(Email::fromString('parent@example.org'));
+
+        // le worker arrêté plusieurs semaines : le premier avertissement part après la date prévue
+        self::mockTime('2026-03-10 10:00:00');
+        self::assertSame(InactivityStep::Warn, $adult->inactivityStep(new \DateTimeImmutable()));
+        self::assertEquals(new \DateTimeImmutable('2026-04-09 10:00:00'), $adult->warnOfDeletion());
+        self::assertSame(InactivityStep::Warn, $adult->inactivityStep(new \DateTimeImmutable('2026-04-02 10:00:00')));
+
+        self::mockTime('2026-04-02 10:00:00');
+        self::assertEquals(new \DateTimeImmutable('2026-04-09 10:00:00'), $adult->warnOfDeletion());
+    }
+
+    public function testALoginCancelsTheWarnings(): void
+    {
+        self::mockTime('2024-03-01 10:00:00');
+        $adult = Adult::firstLogin(Email::fromString('parent@example.org'));
+        self::mockTime('2026-02-01 10:00:00');
+        $adult->warnOfDeletion();
+
+        $adult->logIn();
+
+        self::assertSame(0, $adult->deletionWarnings());
+        self::assertNull($adult->deletionWarnedAt());
+        self::assertEquals(new \DateTimeImmutable('2028-02-01 10:00:00'), $adult->inactivityDeletionAt());
     }
 }

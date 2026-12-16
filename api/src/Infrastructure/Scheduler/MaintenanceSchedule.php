@@ -22,6 +22,7 @@ use Symfony\Contracts\Cache\CacheInterface;
 final readonly class MaintenanceSchedule implements ScheduleProviderInterface
 {
     public const array TASKS = [
+        '02:45' => 'app:accounts:delete-inactive',
         '03:00' => 'app:children:delete-expired',
         '03:15' => 'app:purge-expired',
         // entrées échues du cache des limites de débit et des liens déjà utilisés (fichiers)

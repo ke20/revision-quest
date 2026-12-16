@@ -24,6 +24,13 @@ class Adult
 {
     use TimestampsTrait;
 
+    /** Un compte sans connexion pendant cette durée est supprimé. */
+    public const string INACTIVE_FOR = 'P2Y';
+
+    /** Les e-mails d'avertissement, tant de jours avant la suppression ; elle n'arrive jamais avant le délai du dernier
+     * avertissement envoyé. */
+    public const array DELETION_WARNINGS = ['P30D', 'P7D'];
+
     #[ORM\Id]
     #[ORM\Column(type: 'adult_id')]
     private AdultId $id;
@@ -42,9 +49,14 @@ class Adult
     #[ORM\Column(length: Role::MAX_LENGTH, nullable: true, enumType: Role::class)]
     private ?Role $role = null;
 
-    /** Date de l'e-mail d'avertissement avant suppression (2 ans sans connexion) ; remis à null à chaque connexion. */
+    /** Date du dernier e-mail d'avertissement avant suppression (INACTIVE_FOR sans connexion) ; remis à null à chaque
+     * connexion. */
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $deletionWarnedAt = null;
+
+    /** Nombre d'e-mails d'avertissement envoyés (DELETION_WARNINGS) ; remis à 0 à chaque connexion. */
+    #[ORM\Column(options: ['default' => 0])]
+    private int $deletionWarnings = 0;
 
     private function __construct(
         #[ORM\Column(type: 'email', length: Email::MAX_LENGTH, unique: true)]
@@ -68,6 +80,56 @@ class Adult
         $this->lastLoginAt = Clock::get()->now();
         ++$this->loginCount;
         $this->deletionWarnedAt = null;
+        $this->deletionWarnings = 0;
+    }
+
+    /**
+     * La date de suppression du compte sans connexion : INACTIVE_FOR après la dernière connexion, et au moins le délai
+     * du dernier avertissement après son envoi.
+     */
+    public function inactivityDeletionAt(): \DateTimeImmutable
+    {
+        $due = $this->lastLoginAt->add(new \DateInterval(self::INACTIVE_FOR));
+        $delay = self::DELETION_WARNINGS[$this->deletionWarnings - 1] ?? null;
+        if (null === $delay || !$this->deletionWarnedAt instanceof \DateTimeImmutable) {
+            return $due;
+        }
+
+        return max($due, $this->deletionWarnedAt->add(new \DateInterval($delay)));
+    }
+
+    public function inactivityStep(\DateTimeImmutable $now): InactivityStep
+    {
+        $deletionAt = $this->inactivityDeletionAt();
+        if ($this->deletionWarnings >= \count(self::DELETION_WARNINGS)) {
+            return $now >= $deletionAt ? InactivityStep::Delete : InactivityStep::Nothing;
+        }
+
+        return $now >= $deletionAt->sub(new \DateInterval(self::DELETION_WARNINGS[$this->deletionWarnings])) ? InactivityStep::Warn : InactivityStep::Nothing;
+    }
+
+    /**
+     * Un e-mail d'avertissement part : la date de suppression qu'il annonce.
+     */
+    public function warnOfDeletion(): \DateTimeImmutable
+    {
+        $this->deletionWarnedAt = Clock::get()->now();
+        ++$this->deletionWarnings;
+
+        return $this->inactivityDeletionAt();
+    }
+
+    public function deletionWarnings(): int
+    {
+        return $this->deletionWarnings;
+    }
+
+    /**
+     * L'avertissement envoyé est le dernier avant la suppression.
+     */
+    public function lastDeletionWarning(): bool
+    {
+        return $this->deletionWarnings >= \count(self::DELETION_WARNINGS);
     }
 
     /**

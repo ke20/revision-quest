@@ -82,6 +82,8 @@ Les erreurs sortent en Problem Details (RFC 9457).
 `src/Infrastructure/Scheduler/MaintenanceSchedule.php`, heure de Paris, lancées par le worker ; chacune est une
 commande console qui se lance aussi à la main (`mise run api:console -- <commande>`) :
 
+- 02:45 `app:accounts:delete-inactive` : comptes sans connexion depuis 2 ans, avertis par e-mail 30 jours puis 7 jours
+  avant (une connexion remet à zéro), supprimés après le second avertissement (jamais moins de 7 jours après) ;
 - 03:00 `app:children:delete-expired` : enfants dont la demande de suppression a dépassé le délai d'opposition, une
   transaction par enfant ;
 - 03:15 `app:purge-expired` : invitations et codes échus, enfants reliés par leur carte à un poste partagé et absents
