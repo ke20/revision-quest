@@ -34,9 +34,9 @@ class ChildEvent
     /** Exercices répondus en une session, au plus. */
     public const int MAX_ANSWERED = 500;
 
-    /** Chapitres rendus par les statistiques, au plus (les plus récemment joués). Le chemin d'un chapitre est un texte
-     * libre envoyé par l'appareil : sans cette borne, un appareil relié pourrait en inventer assez pour alourdir la
-     * réponse sans fin. */
+    /** Chapitres rendus par les statistiques, au plus (les plus récemment joués). Le chemin d'un chapitre vient de
+     * l'appareil : il suit le motif du contrat mais n'est pas comparé au catalogue, donc sans cette borne un appareil
+     * relié pourrait en inventer assez pour alourdir la réponse sans fin. */
     public const int MAX_CHAPTERS_IN_STATS = 300;
 
     private function __construct(

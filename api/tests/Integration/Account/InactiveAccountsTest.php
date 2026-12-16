@@ -85,6 +85,22 @@ final class InactiveAccountsTest extends IntegrationTestCase
         self::assertEmailCount(0);
     }
 
+    public function testALoginWrittenAfterAConcurrentWarningClearsIt(): void
+    {
+        self::mockTime('2024-03-01 10:00:00');
+        $parent = $this->adult('parent@example.org');
+        self::mockTime('2026-02-01 10:00:00');
+        // la connexion a lu l'adulte (aucun avertissement) ; l'avertissement est validé par un autre processus
+        $this->entityManager()->find(Adult::class, $parent->value);
+        $connection = $this->entityManager()->getConnection();
+        $connection->executeStatement('UPDATE adult SET deletion_warnings = 1, deletion_warned_at = NOW() WHERE id = ?', [$parent->value]);
+
+        $this->commandBus()->dispatch(new RecordLoginInput(Email::fromString('parent@example.org')));
+
+        // relu sous verrou, le compte repart de zéro
+        self::assertSame(0, (int) $connection->fetchOne('SELECT deletion_warnings FROM adult WHERE id = ?', [$parent->value]));
+    }
+
     public function testATeacherIsToldItsClassroomsGoToo(): void
     {
         self::mockTime('2024-03-01 10:00:00');
