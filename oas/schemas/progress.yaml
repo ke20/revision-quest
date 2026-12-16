@@ -60,7 +60,9 @@ ChapterStats:
           enum: [7, 30]
         - type: 'null'
     chapters:
-      description: Les chapitres joués ou ratés pendant la période (dans un ordre quelconque).
+      description: >-
+        Les chapitres joués ou ratés pendant la période, 300 au plus (les plus récemment joués), dans un ordre
+        quelconque.
       type: array
       items:
         $ref: '#/ChapterStat'
@@ -114,7 +116,8 @@ ChildActivity:
   required: [days]
   properties:
     days:
-      description: Les jours joués pendant la période (temps de jeu en secondes), du plus ancien au plus récent.
+      description: >-
+        Les jours joués pendant la période (temps de jeu en secondes), du plus ancien au plus récent.
       type: array
       items:
         type: object

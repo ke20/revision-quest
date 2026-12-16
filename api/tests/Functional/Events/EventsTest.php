@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Events;
 
 use App\Tests\Functional\ApiTestCase;
 use App\Tests\SaveExample;
+use Doctrine\DBAL\Connection;
 use Symfony\Component\Uid\Uuid;
 
 final class EventsTest extends ApiTestCase
@@ -33,9 +34,9 @@ final class EventsTest extends ApiTestCase
 
         $this->call('POST', '/api/children/'.$leo.'/events', ['events' => [$mistake, $session]]);
         self::assertResponseStatusCodeSame(202);
-        self::assertSame(['accepted' => 2, 'duplicates' => 0], $this->json());
+        self::assertSame(['accepted' => 2, 'duplicates' => 0, 'ignored' => 0], $this->json());
         $this->call('POST', '/api/children/'.$leo.'/events', ['events' => [$mistake]]);
-        self::assertSame(['accepted' => 0, 'duplicates' => 1], $this->json());
+        self::assertSame(['accepted' => 0, 'duplicates' => 1, 'ignored' => 0], $this->json());
         $this->call('PUT', '/api/sync/'.$leo, ['baseVersion' => 0, 'data' => SaveExample::data()]);
         self::assertResponseIsSuccessful();
 
@@ -103,7 +104,7 @@ final class EventsTest extends ApiTestCase
             ['pack' => '4e/anglais/present-simple'] + $this->mistake($ago('-60 days')),
         ];
         $this->call('POST', '/api/children/'.$leo.'/events', ['events' => $events]);
-        self::assertSame(['accepted' => 8, 'duplicates' => 0], $this->json());
+        self::assertSame(['accepted' => 8, 'duplicates' => 0, 'ignored' => 0], $this->json());
 
         $this->call('GET', '/api/children/'.$leo.'/chapter-stats?days=7');
         self::assertResponseIsSuccessful();
@@ -220,6 +221,10 @@ final class EventsTest extends ApiTestCase
         self::assertIsString($id);
         $this->call('PUT', '/api/children/'.$id.'/pin', ['pin' => '2580']);
         self::assertResponseStatusCodeSame(204);
+        // profil créé bien avant les événements des tests (un événement daté d'avant l'enfant est ignoré)
+        $connection = self::getContainer()->get(Connection::class);
+        self::assertInstanceOf(Connection::class, $connection);
+        $connection->executeStatement("UPDATE child SET created_at = '2020-01-01' WHERE id = ?", [$id]);
 
         return $id;
     }

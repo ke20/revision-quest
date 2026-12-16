@@ -317,10 +317,46 @@ final class ProgressTest extends IntegrationTestCase
         return array_map(static fn (EventOutput $event): string => $event->occurredAt->format('Y-m-d H:i:s'), $events);
     }
 
+    public function testTheChapterStatsKeepTheMostRecentChapters(): void
+    {
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->createChild($parent, 'Léo');
+        $tablet = $this->pair($parent, $leo);
+        $events = [];
+        for ($i = 0; $i <= ChildEvent::MAX_CHAPTERS_IN_STATS; ++$i) {
+            // le chapitre 0 est le plus ancien
+            $events[] = EventInput::mistake(EventId::generate(), new \DateTimeImmutable('2026-06-01')->modify('+'.$i.' hours'), \sprintf('5e/maths/chapitre-%03d', $i), self::EXERCISE, '3/4');
+        }
+        $this->record($tablet, $leo, $events);
+
+        $chapters = array_map(static fn (ChapterStatOutput $chapter): string => $chapter->pack, $this->queryBus()->ask(new GetChildChapterStatsInput($parent, $leo))->chapters);
+
+        self::assertCount(ChildEvent::MAX_CHAPTERS_IN_STATS, $chapters);
+        self::assertNotContains('5e/maths/chapitre-000', $chapters);
+        self::assertContains('5e/maths/chapitre-300', $chapters);
+    }
+
+    public function testAnEventDatedBeforeTheChildIsIgnored(): void
+    {
+        self::mockTime('2026-12-10 10:00:00');
+        $parent = $this->adult('parent@example.org');
+        $leo = $this->commandBus()->dispatch(new CreateChildInput($parent, Pseudo::fromString('Léo'), Level::fromString('cm2'), Avatar::fromString('🦊')))->childId;
+        $this->commandBus()->dispatch(new SetChildPinInput($parent, $leo, '2580'));
+        $tablet = $this->pair($parent, $leo);
+
+        // la veille de la création compte encore (décalage d'horloge), pas avant
+        $output = $this->record($tablet, $leo, [$this->mistake('2026-12-09 11:00:00'), $this->mistake('2026-12-09 09:00:00'), $this->session('1990-01-01 08:00:00', 60)]);
+
+        self::assertEquals(new RecordEventsOutput(accepted: 1, duplicates: 0, ignored: 2), $output);
+    }
+
     private function createChild(AdultId $parent, string $pseudo): ChildId
     {
         $childId = $this->commandBus()->dispatch(new CreateChildInput($parent, Pseudo::fromString($pseudo), Level::fromString('cm2'), Avatar::fromString('🦊')))->childId;
         $this->commandBus()->dispatch(new SetChildPinInput($parent, $childId, '2580'));
+        // profil créé bien avant les événements des tests (un événement daté d'avant l'enfant est ignoré)
+        $this->entityManager()->getConnection()->executeStatement("UPDATE child SET created_at = '2020-01-01' WHERE id = ?", [$childId->value]);
+        $this->entityManager()->clear();
 
         return $childId;
     }

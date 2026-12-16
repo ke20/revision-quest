@@ -139,6 +139,8 @@ final readonly class DoctrineChildEventRepository extends DoctrineRepository imp
                     COALESCE(SUM(seconds) FILTER (WHERE type = :session), 0) AS seconds
                 FROM events LEFT JOIN repeated ON repeated.pack = events.pack
                 GROUP BY events.pack
+                ORDER BY MAX(events.occurred_at) DESC
+                LIMIT :max
                 SQL,
             [
                 'child' => $childId->value,
@@ -147,6 +149,7 @@ final readonly class DoctrineChildEventRepository extends DoctrineRepository imp
                 'until' => $until instanceof \DateTimeImmutable ? $this->utc($until) : 'infinity',
                 'mistake' => EventType::Mistake->value,
                 'session' => EventType::Session->value,
+                'max' => ChildEvent::MAX_CHAPTERS_IN_STATS,
                 ...$params,
             ],
             $types,
@@ -156,6 +159,8 @@ final readonly class DoctrineChildEventRepository extends DoctrineRepository imp
         foreach ($rows as $row) {
             $stats[(string) $row['pack']] = self::packStats($row);
         }
+        // les plus récents ont été gardés ; rendus par chemin, dans un ordre stable
+        ksort($stats);
 
         return $stats;
     }

@@ -83,7 +83,7 @@ EventBatch:
         $ref: '#/Event'
 EventBatchResult:
   type: object
-  required: [accepted, duplicates]
+  required: [accepted, duplicates, ignored]
   properties:
     accepted:
       description: Nombre d'événements nouveaux enregistrés.
@@ -91,5 +91,11 @@ EventBatchResult:
       minimum: 0
     duplicates:
       description: Nombre d'événements déjà reçus (même UUID), ignorés. Le jeu peut les retirer de sa file.
+      type: integer
+      minimum: 0
+    ignored:
+      description: >-
+        Nombre d'événements datés de plus d'un jour avant la création du profil (horloge de l'appareil fausse), non
+        enregistrés. Le jeu peut les retirer de sa file.
       type: integer
       minimum: 0

@@ -82,7 +82,7 @@ final readonly class PostEventsAction
 
         $output = $this->commandBus->dispatch(new RecordEventsInput($key, $childId, $events));
 
-        return new JsonResponse(['accepted' => $output->accepted, 'duplicates' => $output->duplicates], 202, ['Cache-Control' => 'no-store']);
+        return new JsonResponse(['accepted' => $output->accepted, 'duplicates' => $output->duplicates, 'ignored' => $output->ignored], 202, ['Cache-Control' => 'no-store']);
     }
 
     /**

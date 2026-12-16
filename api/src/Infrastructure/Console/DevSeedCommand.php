@@ -383,12 +383,17 @@ final readonly class DevSeedCommand
      */
     private function child(AdultId $parent, array $data, string $code, string $displayName, int $joinedDaysAgo, ?AdultId $secondParent = null): ChildId
     {
-        $childId = $this->commandBus->dispatch(new CreateChildInput(
-            $parent,
-            Pseudo::fromString($data['pseudo']),
-            Level::fromString($data['level']),
-            Avatar::fromString($data['avatar']),
-        ))->childId;
+        // créé avant son historique (le serveur ignore un événement daté d'avant l'enfant)
+        $childId = null;
+        $this->asOf(Clock::get()->now()->modify('-90 days'), function () use ($parent, $data, &$childId): void {
+            $childId = $this->commandBus->dispatch(new CreateChildInput(
+                $parent,
+                Pseudo::fromString($data['pseudo']),
+                Level::fromString($data['level']),
+                Avatar::fromString($data['avatar']),
+            ))->childId;
+        });
+        \assert($childId instanceof ChildId);
         $this->commandBus->dispatch(new SetChildPinInput($parent, $childId, $data['pin']));
         if ($secondParent instanceof AdultId) {
             $invitationId = $this->commandBus->dispatch(new InviteGuardianInput($parent, $childId, Email::fromString(self::SECOND_PARENT)))->invitationId;

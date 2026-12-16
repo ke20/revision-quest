@@ -27,7 +27,8 @@ interface ChildEventRepository
 
     /**
      * Les chapitres qui ont des événements entre $since (null : depuis toujours) et $until (exclu ; null : sans fin,
-     * comme le temps de jeu, qui compte aussi un appareil en avance).
+     * comme le temps de jeu, qui compte aussi un appareil en avance) : ChildEvent::MAX_CHAPTERS_IN_STATS au plus, les
+     * plus récemment joués.
      *
      * @param list<Subject>|null $subjects seulement les chapitres de ces matières (null : toutes)
      *
@@ -36,7 +37,8 @@ interface ChildEventRepository
     public function statsByPack(ChildId $childId, ?\DateTimeImmutable $since, ?\DateTimeImmutable $until, ?array $subjects = null): array;
 
     /**
-     * Le temps de jeu par jour joué depuis $since (null : depuis toujours), jour à Paris.
+     * Le temps de jeu par jour joué depuis $since (null : depuis toujours), jour à Paris. Les événements ne sont jamais
+     * datés de plus d'un jour avant la création de l'enfant (RecordEvents) : le nombre de jours reste borné.
      *
      * @return array<string, int> secondes par jour (`2026-12-07`), du plus ancien au plus récent
      */

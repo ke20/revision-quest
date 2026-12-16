@@ -10,7 +10,8 @@ events:
       tous les événements du lot dès la réponse 202.
 
       Seulement pour un enfant relié à cet appareil et déverrouillé (comme `putSave`) : la file d'un enfant verrouillé
-      attend son prochain déverrouillage. Un événement daté de plus de 24 heures dans le futur est refusé (400).
+      attend son prochain déverrouillage. Un événement daté de plus de 24 heures dans le futur est refusé (400). Un
+      événement daté de plus d'un jour avant la création du profil est ignoré et compté dans `ignored`.
       Limite de débit : 30 lots / 15 min par enfant et par appareil.
     security:
       - deviceKey: []

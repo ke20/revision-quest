@@ -34,6 +34,9 @@ class ChildEvent
     /** Exercices répondus en une session, au plus. */
     public const int MAX_ANSWERED = 500;
 
+    /** Chapitres rendus par les statistiques, au plus (les plus récemment joués) : le chemin vient de l'appareil. */
+    public const int MAX_CHAPTERS_IN_STATS = 300;
+
     private function __construct(
         #[ORM\Id]
         #[ORM\Column(type: 'event_id')]
