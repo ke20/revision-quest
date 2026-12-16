@@ -72,7 +72,7 @@ Export:
       type: array
       items:
         type: object
-        required: [child, save, worlds, events, devices]
+        required: [child, save, worlds, events, devices, gradeBooks]
         properties:
           child:
             $ref: child.yaml#/Child
@@ -95,6 +95,13 @@ Export:
             type: array
             items:
               $ref: event.yaml#/Event
+          gradeBooks:
+            description: >-
+              Les notes de l'enfant, une année scolaire par élément (les années de `GradeBook.years` qui ont des
+              données), de la plus récente à la plus ancienne.
+            type: array
+            items:
+              $ref: grade.yaml#/GradeBook
     classrooms:
       description: >-
         Les classes de l'adulte (enseignant), avec les postes préparés pour chacune, sans leurs élèves (données des

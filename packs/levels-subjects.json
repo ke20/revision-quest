@@ -128,5 +128,49 @@
       "label": "Terminale",
       "order": 12
     }
+  ],
+  "gradeSubjects": [
+    {
+      "id": "eps",
+      "label": "EPS",
+      "icon": "🏃",
+      "color": "#EA580C"
+    },
+    {
+      "id": "arts-plastiques",
+      "label": "Arts plastiques",
+      "icon": "🎨",
+      "color": "#DB2777"
+    },
+    {
+      "id": "education-musicale",
+      "label": "Éducation musicale",
+      "icon": "🎵",
+      "color": "#9333EA"
+    },
+    {
+      "id": "allemand",
+      "label": "Allemand",
+      "icon": "🇩🇪",
+      "color": "#CA8A04"
+    },
+    {
+      "id": "italien",
+      "label": "Italien",
+      "icon": "🇮🇹",
+      "color": "#16A34A"
+    },
+    {
+      "id": "latin",
+      "label": "Latin",
+      "icon": "🏛️",
+      "color": "#78716C"
+    },
+    {
+      "id": "grec",
+      "label": "Grec",
+      "icon": "🏺",
+      "color": "#0369A1"
+    }
   ]
 }

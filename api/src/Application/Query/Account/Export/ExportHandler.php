@@ -13,6 +13,7 @@ use App\Application\Query\Family\ChildOutput;
 use App\Application\Query\Progress\EventOutput;
 use App\Application\Query\Progress\WorldRecordOutput;
 use App\Application\Query\Sync\SaveOutput;
+use App\Application\Service\GradeBookReader;
 use App\Domain\Account\AdultRepository;
 use App\Domain\Classroom\Classroom;
 use App\Domain\Classroom\ClassroomRepository;
@@ -36,6 +37,7 @@ final readonly class ExportHandler implements QueryHandler
         private WorldProgressRepository $worlds,
         private ChildEventRepository $events,
         private ClassroomRepository $classrooms,
+        private GradeBookReader $gradeBooks,
     ) {
     }
 
@@ -55,6 +57,7 @@ final readonly class ExportHandler implements QueryHandler
                     $this->save($child),
                     array_map(WorldRecordOutput::of(...), $this->worlds->findByChild($child->id())),
                     array_map(EventOutput::of(...), $this->events->findByChild($child->id())),
+                    $this->gradeBooks->readAll($child->id()),
                 ),
                 $children,
             ),

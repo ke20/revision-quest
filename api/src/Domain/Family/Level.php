@@ -31,4 +31,12 @@ enum Level: string implements StringValue
     {
         return self::tryFrom($value) ?? throw new \InvalidArgumentException('Niveau scolaire inconnu.');
     }
+
+    /**
+     * Les notes commencent en 6e : pas de notes à l'école primaire.
+     */
+    public function hasGrades(): bool
+    {
+        return !\in_array($this, [self::Cp, self::Ce1, self::Ce2, self::Cm1, self::Cm2], true);
+    }
 }

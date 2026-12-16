@@ -22,6 +22,8 @@ use App\Application\Command\Family\AcceptInvitation\AcceptInvitationInput;
 use App\Application\Command\Family\CreateChild\CreateChildInput;
 use App\Application\Command\Family\InviteGuardian\InviteGuardianInput;
 use App\Application\Command\Family\SetChildPin\SetChildPinInput;
+use App\Application\Command\Grade\AddGrade\AddGradeInput;
+use App\Application\Command\Grade\SetReportAverage\SetReportAverageInput;
 use App\Application\Command\Progress\RecordEvents\EventInput;
 use App\Application\Command\Progress\RecordEvents\RecordEventsInput;
 use App\Application\Command\Sync\PutSave\PutSaveInput;
@@ -46,6 +48,11 @@ use App\Domain\Family\ChildId;
 use App\Domain\Family\ChildRepository;
 use App\Domain\Family\Level;
 use App\Domain\Family\Pseudo;
+use App\Domain\Grade\Day;
+use App\Domain\Grade\GradeLabel;
+use App\Domain\Grade\GradeSubject;
+use App\Domain\Grade\Mark;
+use App\Domain\Grade\SchoolYear;
 use App\Domain\Progress\EventId;
 use App\Domain\Shared\Email;
 use App\Domain\Sync\SaveData;
@@ -66,7 +73,7 @@ use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
  * Des comptes d'exemple connus, pour essayer l'espace adulte à la main (jamais en production) : un enseignant et ses
  * deux classes, un parent et ses deux enfants (code, appareil, sauvegarde, sessions et erreurs des 30 derniers jours),
  * un deuxième parent, et d'autres familles dont les enfants remplissent les classes ; un poste de classe qui porte
- * les deux classes, où Jade est bloquée (5 codes faux). Tout passe par les vrais cas d'usage. Rejouable : les comptes d'exemple sont supprimés puis recréés. La progression vient de dev-seed.json, tiré
+ * les deux classes, où Jade est bloquée (5 codes faux) ; des notes pour Maëlle (4e). Tout passe par les vrais cas d'usage. Rejouable : les comptes d'exemple sont supprimés puis recréés. La progression vient de dev-seed.json, tiré
  * une fois des vrais packs (chapitres, mondes, UUID d'exercices) ; les autres élèves en sont des variantes.
  *
  * @phpstan-type EventData array{daysAgo: int, minute: int, type: string, pack: string, exercise?: string, given?: string, world?: string, seconds?: int, answered?: int, correct?: int}
@@ -115,6 +122,22 @@ final readonly class DevSeedCommand
     private const string POST = 'Salle info, poste 1';
     /** Bloqué sur les postes de sa classe (5 codes faux), pour essayer le déblocage par l'enseignant. */
     private const string BLOCKED = 'Jade';
+    /** L'enfant qui a des notes. */
+    private const string GRADED = 'maelle';
+    /**
+     * Ses notes : matière => [il y a combien de jours, note, barème, coefficient, moyenne de la classe, intitulé]. Les
+     * maths montent, l'anglais baisse, le français reste stable.
+     */
+    private const array GRADES = [
+        'maths' => [
+            [98, 9, 20, 1, 10.5, 'Nombres relatifs'], [84, 10, 20, 1, 11, null], [63, 11.5, 20, 2, 11, 'Contrôle des fractions'],
+            [42, 6, 10, 1, 5.5, 'Interrogation'], [21, 14, 20, 2, 11.5, 'Contrôle du théorème de Pythagore'], [6, 15.5, 20, 1, 12, null],
+        ],
+        'francais' => [[95, 13, 20, 1, 12, 'Dictée'], [70, 12.5, 20, 2, 11.5, 'Rédaction'], [45, 13.5, 20, 1, null, null], [28, 13, 20, 1, 12.5, 'Dictée'], [9, 12.5, 20, 2, 11, 'Lecture']],
+        'anglais' => [[90, 17, 20, 1, 13, 'Vocabulary'], [66, 16, 20, 1, 12.5, null], [40, 14, 20, 2, 12, 'Present perfect'], [24, 12, 20, 1, 12, null], [5, 11.5, 20, 1, 11.5, 'Irregular verbs']],
+        'svt' => [[80, 15, 20, 1, 12, 'La digestion'], [30, 16, 20, 1, 13, null]],
+        'eps' => [[50, 17, 20, 1, null, 'Demi-fond']],
+    ];
 
     public function __construct(
         private CommandBus $commandBus,
@@ -157,6 +180,7 @@ final readonly class DevSeedCommand
             $seed['classrooms'],
         ));
         $io->text(\sprintf('Poste de classe « %s » (les deux classes) ; %s y est bloquée (5 codes faux).', self::POST, self::BLOCKED));
+        $io->text('Maëlle (4e) a des notes : maths en hausse, anglais en baisse, une moyenne du bulletin en maths.');
         $this->printLinks($io);
 
         return Command::SUCCESS;
@@ -259,7 +283,10 @@ final readonly class DevSeedCommand
             $templates[$data['key']] = $data;
             $isLeo = 'leo' === $data['key'];
             [$classroom, $displayName] = self::MEMBERSHIPS[$data['key']];
-            $this->child($parents[self::PARENT], $data, $codes[$classroom], $displayName, self::JOINED_DAYS_AGO, $isLeo ? $secondParent : null);
+            $childId = $this->child($parents[self::PARENT], $data, $codes[$classroom], $displayName, self::JOINED_DAYS_AGO, $isLeo ? $secondParent : null);
+            if (self::GRADED === $data['key']) {
+                $this->grades($parents[self::PARENT], $childId);
+            }
             $children[] = [
                 'pseudo' => $data['pseudo'],
                 'level' => $data['level'],
@@ -318,6 +345,27 @@ final readonly class DevSeedCommand
         for ($i = 0; $i < 5; ++$i) {
             $this->commandBus->dispatch(new UnlockClassPupilInput($key, $blockedIn, $blocked, '1111'));
         }
+    }
+
+    /**
+     * Les notes d'un enfant (GRADES), et la moyenne du bulletin de maths au premier trimestre de l'année en cours.
+     */
+    private function grades(AdultId $parent, ChildId $childId): void
+    {
+        $today = Clock::get()->now();
+        foreach (self::GRADES as $subject => $grades) {
+            foreach ($grades as [$daysAgo, $value, $outOf, $coefficient, $classAverage, $label]) {
+                $this->commandBus->dispatch(new AddGradeInput(
+                    $parent,
+                    $childId,
+                    GradeSubject::from($subject),
+                    Day::fromDate($today->modify(\sprintf('-%d days', $daysAgo))->setTimezone(new \DateTimeZone(Day::TIMEZONE))),
+                    Mark::of($value, $outOf, $coefficient, $classAverage),
+                    null === $label ? null : GradeLabel::fromString($label),
+                ));
+            }
+        }
+        $this->commandBus->dispatch(new SetReportAverageInput($parent, $childId, SchoolYear::current(), 1, GradeSubject::Maths, Mark::of(11.25, Mark::TWENTY, 1.0, 11.5)));
     }
 
     private function postCode(AdultId $teacher, ClassroomId $classroomId): string

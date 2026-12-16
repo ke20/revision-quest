@@ -8,6 +8,7 @@ use App\Domain\Classroom\Classroom;
 use App\Domain\Classroom\ClassroomChild;
 use App\Domain\Device\DeviceChild;
 use App\Domain\Family\Child;
+use App\Domain\Grade\Grade;
 
 /**
  * Les types d'erreur propres à l'API (membre `type` d'un Problem Details), décrits dans le contrat oas/.
@@ -32,6 +33,8 @@ enum ProblemType: string
     case RoleLocked = '/problems/role-locked';
     case PupilBlocked = '/problems/pupil-blocked';
     case FamilyDevice = '/problems/family-device';
+    case GradesUnavailable = '/problems/grades-unavailable';
+    case TooManyGrades = '/problems/too-many-grades';
 
     public function status(): int
     {
@@ -40,7 +43,7 @@ enum ProblemType: string
             self::PrivacyNotAccepted, self::WrongPin, self::WrongRole, self::PupilBlocked => 403,
             self::LastGuardian, self::PinNotSet, self::SaveConflict, self::TooManyChildren, self::AlreadyGuardian, self::TooManyGuardians,
             self::TooManyClassrooms, self::ClassroomFull, self::ChildInTooManyClassrooms, self::AlreadyInClassroom, self::DisplayNameTaken,
-            self::RoleLocked, self::FamilyDevice => 409,
+            self::RoleLocked, self::FamilyDevice, self::GradesUnavailable, self::TooManyGrades => 409,
         };
     }
 
@@ -65,6 +68,8 @@ enum ProblemType: string
             self::RoleLocked => 'Le rôle de ce compte est fixé.',
             self::PupilBlocked => 'Bloqué sur les postes de la classe.',
             self::FamilyDevice => 'Cet appareil est un appareil familial.',
+            self::GradesUnavailable => 'Les notes commencent en 6e.',
+            self::TooManyGrades => 'Trop de notes dans cette année scolaire.',
         };
     }
 
@@ -89,6 +94,8 @@ enum ProblemType: string
             self::RoleLocked => 'Ce compte suit déjà un enfant ou a déjà une classe : ouvrez un autre compte, avec une autre adresse, pour l\'autre rôle.',
             self::PupilBlocked => \sprintf('Après %d codes faux de suite, l\'élève est bloqué sur les postes de la classe : son enseignant ou un parent choisit un nouveau code avec lui.', ClassroomChild::MAX_PIN_ATTEMPTS),
             self::FamilyDevice => 'Un appareil familial ne devient pas poste de classe : préparez un ordinateur de l\'école.',
+            self::GradesUnavailable => 'Changez d\'abord le niveau de l\'enfant s\'il est passé au collège.',
+            self::TooManyGrades => \sprintf('Une année scolaire a au plus %d notes : supprimez celles en double.', Grade::MAX_PER_YEAR),
         };
     }
 }

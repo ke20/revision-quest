@@ -32,3 +32,16 @@ days:
   schema:
     type: integer
     enum: [7, 30]
+gradeId:
+  name: gradeId
+  in: path
+  required: true
+  schema:
+    $ref: ../schemas/common.yaml#/Uuid
+year:
+  name: year
+  in: query
+  required: false
+  description: L'année scolaire (2026 = 2026-2027) ; absent = l'année scolaire en cours.
+  schema:
+    $ref: ../schemas/grade.yaml#/SchoolYear

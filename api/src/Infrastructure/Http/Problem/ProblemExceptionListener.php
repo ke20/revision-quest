@@ -29,6 +29,10 @@ use App\Domain\Family\Exception\PinNotSetException;
 use App\Domain\Family\Exception\PrivacyNotAcceptedException;
 use App\Domain\Family\Exception\TooManyChildrenException;
 use App\Domain\Family\Exception\TooManyGuardiansException;
+use App\Domain\Grade\Exception\GradeNotFoundException;
+use App\Domain\Grade\Exception\GradesUnavailableException;
+use App\Domain\Grade\Exception\InvalidGradeException;
+use App\Domain\Grade\Exception\TooManyGradesException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -127,6 +131,12 @@ final readonly class ProblemExceptionListener
             $exception instanceof DisplayNameTakenException => Problem::of(ProblemType::DisplayNameTaken),
             $exception instanceof PupilBlockedException => Problem::of(ProblemType::PupilBlocked),
             $exception instanceof FamilyDeviceException => Problem::of(ProblemType::FamilyDevice),
+            $exception instanceof GradesUnavailableException => Problem::of(ProblemType::GradesUnavailable),
+            $exception instanceof TooManyGradesException => Problem::of(ProblemType::TooManyGrades),
+            // note inconnue, ou d'un autre enfant : même réponse
+            $exception instanceof GradeNotFoundException => Problem::response(404),
+            // une note, une moyenne ou une période qui ne suit pas ses règles : refusée comme un champ invalide
+            $exception instanceof InvalidGradeException => Problem::of(ProblemType::Validation, ['violations' => [['field' => $exception->field, 'message' => $exception->getMessage()]]]),
             default => null,
         };
     }

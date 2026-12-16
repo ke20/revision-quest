@@ -14,6 +14,8 @@ doctrine:
             device_label: App\Infrastructure\Doctrine\Type\DeviceLabelType
             display_name: App\Infrastructure\Doctrine\Type\DisplayNameType
             event_id: App\Infrastructure\Doctrine\Type\EventIdType
+            grade_id: App\Infrastructure\Doctrine\Type\GradeIdType
+            grade_label: App\Infrastructure\Doctrine\Type\GradeLabelType
             invitation_id: App\Infrastructure\Doctrine\Type\InvitationIdType
             email: App\Infrastructure\Doctrine\Type\EmailType
             join_code: App\Infrastructure\Doctrine\Type\JoinCodeType

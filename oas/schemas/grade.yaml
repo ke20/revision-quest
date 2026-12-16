@@ -1,0 +1,276 @@
+# Les notes d'un enfant (collège et lycée), saisies par ses parents.
+GradeSubject:
+  type: string
+  description: >-
+    Une matière du bulletin : une matière du catalogue du jeu, ou une matière de la liste `gradeSubjects` de
+    `packs/levels-subjects.json` (matières du bulletin sans chapitre dans le jeu).
+  enum:
+    - anglais
+    - espagnol
+    - francais
+    - maths
+    - histoire
+    - geographie
+    - emc
+    - sciences
+    - physique-chimie
+    - technologie
+    - svt
+    - eps
+    - arts-plastiques
+    - education-musicale
+    - allemand
+    - italien
+    - latin
+    - grec
+  examples: [maths]
+SchoolYear:
+  type: integer
+  description: Une année scolaire, du 1er septembre au 31 août, par son année de début (2026 = 2026-2027).
+  minimum: 2000
+  maximum: 2100
+  examples: [2026]
+Day:
+  type: string
+  format: date
+  description: Un jour (AAAA-MM-JJ).
+  examples: ['2026-10-12']
+PeriodKind:
+  type: string
+  description: >-
+    Le découpage de l'année : `trimester` (3 périodes), `semester` (2 périodes) ou `none` (une seule période,
+    l'année entière).
+  enum: [trimester, semester, none]
+Periods:
+  description: >-
+    Les périodes d'une année scolaire. Une note est dans la première période dont la fin (`ends`) est le jour de la
+    note ou après ; une note après la dernière fin est dans la dernière période. Sans réglage du parent : trimestres
+    jusqu'au 30 novembre, 15 mars et 30 juin.
+  type: object
+  required: [kind, ends, custom]
+  properties:
+    kind:
+      $ref: '#/PeriodKind'
+    ends:
+      description: Le dernier jour de chaque période, dans l'ordre (vide pour `none`).
+      type: array
+      maxItems: 3
+      items:
+        $ref: '#/Day'
+    custom:
+      description: Le parent a réglé les périodes de cette année ; sinon ce sont celles par défaut.
+      type: boolean
+PeriodsSet:
+  description: >-
+    Les périodes d'une année. `ends` absent : les dates par défaut (trimestres : 30 novembre, 15 mars, 30 juin ;
+    semestres : 31 janvier, 30 juin). Sinon une date par période (3, 2 ou aucune), dans l'ordre, toutes dans l'année
+    scolaire.
+  type: object
+  required: [kind]
+  additionalProperties: false
+  properties:
+    kind:
+      $ref: '#/PeriodKind'
+    ends:
+      type: array
+      maxItems: 3
+      items:
+        $ref: '#/Day'
+Grade:
+  description: La note d'un devoir. `value` et `classAverage` sont sur `outOf`.
+  type: object
+  required: [id, subject, date, value, outOf, coefficient, classAverage, label, period]
+  properties:
+    id:
+      $ref: common.yaml#/Uuid
+    subject:
+      $ref: '#/GradeSubject'
+    date:
+      $ref: '#/Day'
+    value:
+      type: number
+      minimum: 0
+      maximum: 100
+      examples: [14.5]
+    outOf:
+      description: Le barème (20 pour une note sur 20).
+      type: number
+      exclusiveMinimum: 0
+      maximum: 100
+      examples: [20]
+    coefficient:
+      type: number
+      exclusiveMinimum: 0
+      maximum: 10
+      examples: [1]
+    classAverage:
+      description: La moyenne de la classe à ce devoir, sur le même barème ; null si le parent ne l'a pas.
+      type: [number, 'null']
+      minimum: 0
+      maximum: 100
+    label:
+      description: L'intitulé du devoir (« Contrôle sur les fractions »), facultatif.
+      type: [string, 'null']
+      maxLength: 60
+    period:
+      description: Le numéro de sa période dans l'année (1 pour la première).
+      type: integer
+      minimum: 1
+      maximum: 3
+GradeCreate:
+  description: >-
+    Une note : au plus 2 décimales ; `value` et `classAverage` entre 0 et `outOf` (20 par défaut, au plus 100) ;
+    `coefficient` au-dessus de 0, jusqu'à 10 (1 par défaut) ; date ni dans le futur, ni avant l'année scolaire
+    précédente.
+  type: object
+  required: [subject, date, value]
+  additionalProperties: false
+  properties:
+    subject:
+      $ref: '#/GradeSubject'
+    date:
+      $ref: '#/Day'
+    value:
+      type: number
+    outOf:
+      type: number
+    coefficient:
+      type: number
+    classAverage:
+      type: number
+    label:
+      type: string
+      maxLength: 60
+GradeUpdate:
+  description: >-
+    Les champs à changer, au moins un, avec les règles de `GradeCreate` : absent, inchangé. `classAverage` et
+    `label` à null les effacent ; null est refusé pour les autres.
+  type: object
+  minProperties: 1
+  additionalProperties: false
+  properties:
+    subject:
+      $ref: '#/GradeSubject'
+    date:
+      $ref: '#/Day'
+    value:
+      type: number
+    outOf:
+      type: number
+    coefficient:
+      type: number
+    classAverage:
+      type: [number, 'null']
+    label:
+      type: [string, 'null']
+      maxLength: 60
+ReportAverage:
+  description: >-
+    La moyenne d'une matière sur une période, recopiée du bulletin, sur 20. Elle remplace la moyenne calculée à
+    partir des notes de cette période.
+  type: object
+  required: [subject, period, value, classAverage]
+  properties:
+    subject:
+      $ref: '#/GradeSubject'
+    period:
+      type: integer
+      minimum: 1
+      maximum: 3
+    value:
+      type: number
+      minimum: 0
+      maximum: 20
+    classAverage:
+      type: [number, 'null']
+      minimum: 0
+      maximum: 20
+ReportAverageSet:
+  description: La moyenne du bulletin et celle de la classe (facultative), sur 20, au plus 2 décimales.
+  type: object
+  required: [value]
+  additionalProperties: false
+  properties:
+    value:
+      type: number
+    classAverage:
+      type: number
+SubjectSummary:
+  description: >-
+    Une matière sur l'année, calculée par le serveur, toutes notes ramenées sur 20 et pondérées par leur coefficient.
+  type: object
+  required: [subject, periods, yearAverage, trend]
+  properties:
+    subject:
+      $ref: '#/GradeSubject'
+    periods:
+      description: >-
+        Chaque période de l'année, dans l'ordre. `average` : la moyenne du bulletin (`source` `report`) si le parent
+        l'a saisie, sinon celle des notes de la période (`grades`), sinon null. `classAverage` : celle du bulletin
+        s'il y en a un, sinon celle des moyennes de classe des devoirs qui en ont une, sinon null.
+      type: array
+      minItems: 1
+      maxItems: 3
+      items:
+        type: object
+        required: [period, average, classAverage, source]
+        properties:
+          period:
+            type: integer
+            minimum: 1
+            maximum: 3
+          average:
+            type: [number, 'null']
+            minimum: 0
+            maximum: 20
+          classAverage:
+            type: [number, 'null']
+            minimum: 0
+            maximum: 20
+          source:
+            type: [string, 'null']
+            enum: [grades, report, null]
+    yearAverage:
+      description: La moyenne des moyennes des périodes qui en ont une ; null sans aucune.
+      type: [number, 'null']
+      minimum: 0
+      maximum: 20
+    trend:
+      description: >-
+        La moyenne des 3 dernières notes de l'année comparée à celle des 3 notes d'avant (ou moins) : `up` à partir
+        d'1 point de plus, `down` à partir d'1 point de moins, `stable` sinon ; null avant 4 notes.
+      type: [string, 'null']
+      enum: [up, down, stable, null]
+GradeBook:
+  description: >-
+    Les notes d'un enfant sur une année scolaire, et ce que le serveur en calcule (moyennes, tendance) : la page de
+    suivi et le jeu n'ont qu'à les afficher.
+  type: object
+  required: [year, years, periods, grades, reportAverages, subjects]
+  properties:
+    year:
+      $ref: '#/SchoolYear'
+    years:
+      description: >-
+        Les années qui ont des notes, des moyennes du bulletin ou des périodes réglées, plus l'année scolaire en cours,
+        de la plus récente à la plus ancienne.
+      type: array
+      items:
+        $ref: '#/SchoolYear'
+    periods:
+      $ref: '#/Periods'
+    grades:
+      description: Les notes de l'année, de la plus ancienne à la plus récente (400 au plus).
+      type: array
+      maxItems: 400
+      items:
+        $ref: '#/Grade'
+    reportAverages:
+      type: array
+      items:
+        $ref: '#/ReportAverage'
+    subjects:
+      description: Les matières qui ont une note ou une moyenne du bulletin cette année, dans l'ordre du catalogue.
+      type: array
+      items:
+        $ref: '#/SubjectSummary'

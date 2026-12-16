@@ -39,6 +39,10 @@ tags:
       familial ne porte qu'une famille ; un poste partagé (école, CDI) en porte plusieurs. Le code de l'enfant est
       demandé sur un poste partagé, sur un appareil familial qui porte plusieurs enfants, et une fois pour un enfant
       resté seul après le départ d'un autre.
+  - name: grades
+    description: >-
+      Les notes d'un enfant à partir de la 6e, saisies par ses parents (facultatif) : notes des devoirs, moyennes du
+      bulletin, périodes de l'année ; l'enfant les voit dans le jeu sur un appareil familial.
   - name: sync
     description: Sauvegarde versionnée d'un profil ; la fusion se fait dans le jeu.
   - name: events
@@ -139,12 +143,22 @@ paths:
     $ref: paths/devices.yaml#/myChild
   /devices/me/children/{childId}/unlock:
     $ref: paths/devices.yaml#/unlock
+  /devices/me/children/{childId}/grades:
+    $ref: paths/grades.yaml#/deviceGradeBook
   /devices/{deviceId}:
     $ref: paths/devices.yaml#/device
   /sync/{childId}:
     $ref: paths/sync.yaml#/sync
   /children/{childId}/events:
     $ref: paths/events.yaml#/events
+  /children/{childId}/grades:
+    $ref: paths/grades.yaml#/gradeBook
+  /children/{childId}/grades/{gradeId}:
+    $ref: paths/grades.yaml#/grade
+  /children/{childId}/grade-years/{year}:
+    $ref: paths/grades.yaml#/gradeYear
+  /children/{childId}/report-averages/{year}/{period}/{subject}:
+    $ref: paths/grades.yaml#/reportAverage
 
 components:
   securitySchemes:

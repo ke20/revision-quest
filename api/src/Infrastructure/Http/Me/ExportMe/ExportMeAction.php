@@ -14,6 +14,7 @@ use App\Infrastructure\Http\Children\ProgressJson;
 use App\Infrastructure\Http\Classrooms\ClassroomJson;
 use App\Infrastructure\Http\Devices\DeviceJson;
 use App\Infrastructure\Http\Events\EventJson;
+use App\Infrastructure\Http\Grades\GradeJson;
 use App\Infrastructure\Http\JsonDate;
 use App\Infrastructure\Http\Me\AccountJson;
 use App\Infrastructure\Http\Sync\SyncJson;
@@ -51,6 +52,7 @@ final readonly class ExportMeAction
                     'worlds' => array_map(ProgressJson::world(...), $exported->worlds),
                     'events' => array_map(EventJson::of(...), $exported->events),
                     'devices' => array_map(DeviceJson::device(...), $exported->devices),
+                    'gradeBooks' => array_map(GradeJson::book(...), $exported->gradeBooks),
                 ], $export->children),
                 'classrooms' => array_map(static fn (ExportedClassroomOutput $exported): array => [
                     ...ClassroomJson::of($exported->classroom),

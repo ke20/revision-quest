@@ -7,6 +7,7 @@ namespace App\Application\Query\Account\Export;
 use App\Application\Bus\Output;
 use App\Application\Query\Device\DeviceOutput;
 use App\Application\Query\Family\ChildOutput;
+use App\Application\Query\Grade\GradeBookOutput;
 use App\Application\Query\Progress\EventOutput;
 use App\Application\Query\Progress\WorldRecordOutput;
 use App\Application\Query\Sync\SaveOutput;
@@ -21,6 +22,7 @@ final readonly class ExportedChildOutput implements Output
      * @param SaveOutput|null $save sa sauvegarde (null s'il n'a encore rien écrit)
      * @param list<WorldRecordOutput> $worlds l'historique par monde
      * @param list<EventOutput> $events ses erreurs et sessions, de la plus ancienne à la plus récente
+     * @param list<GradeBookOutput> $gradeBooks ses notes, une année scolaire par élément, de la plus récente à la plus ancienne
      */
     public function __construct(
         public ChildOutput $child,
@@ -28,6 +30,7 @@ final readonly class ExportedChildOutput implements Output
         public ?SaveOutput $save,
         public array $worlds,
         public array $events,
+        public array $gradeBooks,
     ) {
     }
 }

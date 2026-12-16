@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Grade;
+
+/**
+ * Les calculs sur les notes d'une année scolaire, toutes ramenées sur 20 et pondérées par leur coefficient :
+ * - moyenne d'une période : celle du bulletin si le parent l'a saisie, sinon celle des notes de la période ;
+ * - moyenne de classe d'une période : celle du bulletin s'il y en a un, sinon celle des moyennes de classe des
+ *   devoirs qui en ont une ;
+ * - moyenne de l'année : celle des moyennes des périodes qui en ont une ;
+ * - tendance : la moyenne des TREND_WINDOW dernières notes comparée à celle des TREND_WINDOW notes d'avant (ou moins),
+ *   en hausse ou en baisse à partir de TREND_THRESHOLD point d'écart ; rien avant TREND_WINDOW + 1 notes.
+ * Les moyennes rendues sont arrondies à 2 décimales.
+ */
+final class GradeBook
+{
+    public const int TREND_WINDOW = 3;
+    public const float TREND_THRESHOLD = 1.0;
+
+    /**
+     * Les matières qui ont une note ou une moyenne du bulletin, dans l'ordre de GradeSubject.
+     *
+     * @param list<Grade> $grades les notes de l'année
+     * @param list<ReportAverage> $reports les moyennes du bulletin de l'année
+     *
+     * @return list<SubjectSummary>
+     */
+    public static function summarize(Periods $periods, array $grades, array $reports): array
+    {
+        $summaries = [];
+        foreach (GradeSubject::cases() as $subject) {
+            $subjectGrades = self::sorted(array_values(array_filter($grades, static fn (Grade $grade): bool => $grade->subject() === $subject)));
+            $subjectReports = array_values(array_filter($reports, static fn (ReportAverage $report): bool => $report->subject() === $subject));
+            if ([] === $subjectGrades && [] === $subjectReports) {
+                continue;
+            }
+            $summaries[] = self::summary($subject, $periods, $subjectGrades, $subjectReports);
+        }
+
+        return $summaries;
+    }
+
+    /**
+     * Les notes de la plus ancienne à la plus récente (même jour : par ordre de saisie).
+     *
+     * @param list<Grade> $grades
+     *
+     * @return list<Grade>
+     */
+    public static function sorted(array $grades): array
+    {
+        usort($grades, static fn (Grade $a, Grade $b): int => [$a->day()->value, $a->createdAt(), $a->id()->value] <=> [$b->day()->value, $b->createdAt(), $b->id()->value]);
+
+        return $grades;
+    }
+
+    /**
+     * @param list<Grade> $grades les notes d'une matière, de la plus ancienne à la plus récente
+     */
+    public static function trend(array $grades): ?Trend
+    {
+        $count = \count($grades);
+        if ($count <= self::TREND_WINDOW) {
+            return null;
+        }
+        $last = \array_slice($grades, -self::TREND_WINDOW);
+        $start = max(0, $count - 2 * self::TREND_WINDOW);
+        $before = \array_slice($grades, $start, $count - self::TREND_WINDOW - $start);
+        $gap = round((self::average($last) ?? 0.0) - (self::average($before) ?? 0.0), 2);
+
+        return match (true) {
+            $gap >= self::TREND_THRESHOLD => Trend::Up,
+            $gap <= -self::TREND_THRESHOLD => Trend::Down,
+            default => Trend::Stable,
+        };
+    }
+
+    /**
+     * La moyenne des notes sur 20, pondérée par leur coefficient ; null sans note.
+     *
+     * @param list<Grade> $grades
+     */
+    public static function average(array $grades): ?float
+    {
+        return self::weighted(array_map(static fn (Grade $grade): array => [$grade->mark()->onTwenty(), $grade->mark()->coefficient], $grades));
+    }
+
+    /**
+     * @param list<Grade> $grades
+     * @param list<ReportAverage> $reports
+     */
+    private static function summary(GradeSubject $subject, Periods $periods, array $grades, array $reports): SubjectSummary
+    {
+        $averages = [];
+        for ($period = 1; $period <= $periods->count(); ++$period) {
+            $periodGrades = array_values(array_filter($grades, static fn (Grade $grade): bool => $periods->periodOf($grade->day()) === $period));
+            $report = array_values(array_filter($reports, static fn (ReportAverage $report): bool => $report->period() === $period))[0] ?? null;
+            $averages[] = $report instanceof ReportAverage
+                ? new PeriodAverage($period, round($report->value(), 2), self::rounded($report->classAverage()), AverageSource::Report)
+                : self::fromGrades($period, $periodGrades);
+        }
+        $known = array_values(array_filter(array_map(static fn (PeriodAverage $average): ?float => $average->average, $averages), static fn (?float $average): bool => null !== $average));
+
+        return new SubjectSummary(
+            $subject,
+            $averages,
+            [] === $known ? null : round(array_sum($known) / \count($known), 2),
+            self::trend($grades),
+        );
+    }
+
+    /**
+     * @param list<Grade> $grades
+     */
+    private static function fromGrades(int $period, array $grades): PeriodAverage
+    {
+        if ([] === $grades) {
+            return new PeriodAverage($period, null, null, null);
+        }
+        $classAverages = [];
+        foreach ($grades as $grade) {
+            $classAverage = $grade->mark()->classAverageOnTwenty();
+            if (null !== $classAverage) {
+                $classAverages[] = [$classAverage, $grade->mark()->coefficient];
+            }
+        }
+
+        return new PeriodAverage($period, self::rounded(self::average($grades)), self::rounded(self::weighted($classAverages)), AverageSource::Grades);
+    }
+
+    /**
+     * @param list<array{float, float}> $values [valeur, coefficient]
+     */
+    private static function weighted(array $values): ?float
+    {
+        $sum = 0.0;
+        $weights = 0.0;
+        foreach ($values as [$value, $weight]) {
+            $sum += $value * $weight;
+            $weights += $weight;
+        }
+
+        return $weights > 0 ? $sum / $weights : null;
+    }
+
+    private static function rounded(?float $value): ?float
+    {
+        return null === $value ? null : round($value, 2);
+    }
+}

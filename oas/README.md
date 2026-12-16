@@ -7,8 +7,8 @@ commence ici.
 ```
 oas/
   openapi.yaml        racine : infos, serveurs, sécurité, liste des chemins
-  paths/              une famille de routes par fichier (auth, me, children, invitations, classrooms, devices, sync, events)
-  schemas/            les objets (child, device, classroom, sync, event, progress, account, problem, common)
+  paths/              une famille de routes par fichier (auth, me, children, invitations, classrooms, devices, grades, sync, events)
+  schemas/            les objets (child, device, classroom, grade, sync, event, progress, account, problem, common)
   schemas/profile-save.yaml   la sauvegarde d'un profil : schéma PARTAGÉ avec le jeu
   responses/          réponses d'erreur communes
   redocly.yaml        règles du lint ; .redocly.lint-ignore.yaml pour les exceptions justifiées

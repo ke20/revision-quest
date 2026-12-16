@@ -1,0 +1,253 @@
+gradeBook:
+  parameters:
+    - $ref: parameters.yaml#/childId
+  get:
+    tags: [grades]
+    operationId: getGradeBook
+    summary: Les notes d'un enfant sur une année scolaire (parents)
+    description: Seulement à partir de la 6e (409 `/problems/grades-unavailable` avant).
+    security:
+      - adultSession: []
+    parameters:
+      - $ref: parameters.yaml#/year
+    responses:
+      '200':
+        description: Les notes de l'année et leurs moyennes.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/grade.yaml#/GradeBook
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        $ref: ../responses/problems.yaml#/GradesUnavailable
+  post:
+    tags: [grades]
+    operationId: addGrade
+    summary: Ajouter la note d'un devoir
+    description: >-
+      Seulement à partir de la 6e. Au plus 400 notes par année scolaire (409 `/problems/too-many-grades` au-delà).
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/grade.yaml#/GradeCreate
+    responses:
+      '201':
+        description: La note ajoutée.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/grade.yaml#/Grade
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        description: >-
+          Enfant avant la 6e (`/problems/grades-unavailable`), ou déjà 400 notes dans cette année scolaire
+          (`/problems/too-many-grades`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+grade:
+  parameters:
+    - $ref: parameters.yaml#/childId
+    - $ref: parameters.yaml#/gradeId
+  patch:
+    tags: [grades]
+    operationId: updateGrade
+    summary: Corriger une note
+    description: >-
+      Une date dans une autre année scolaire déplace la note dans cette année (400 notes au plus par année, 409
+      `/problems/too-many-grades`).
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/grade.yaml#/GradeUpdate
+    responses:
+      '200':
+        description: La note à jour.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/grade.yaml#/Grade
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        description: >-
+          Enfant avant la 6e (`/problems/grades-unavailable`), ou déjà 400 notes dans l'année de la nouvelle date
+          (`/problems/too-many-grades`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+  delete:
+    tags: [grades]
+    operationId: deleteGrade
+    summary: Supprimer une note
+    security:
+      - adultSession: []
+    responses:
+      '204':
+        description: Note supprimée.
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        $ref: ../responses/problems.yaml#/GradesUnavailable
+gradeYear:
+  parameters:
+    - $ref: parameters.yaml#/childId
+    - name: year
+      in: path
+      required: true
+      description: L'année scolaire en cours ou la précédente.
+      schema:
+        $ref: ../schemas/grade.yaml#/SchoolYear
+  put:
+    tags: [grades]
+    operationId: setGradeYear
+    summary: Régler les périodes d'une année scolaire
+    description: >-
+      Changer le découpage (`kind`) efface les moyennes du bulletin de cette année, saisies pour l'ancien découpage ;
+      changer seulement les dates les garde.
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/grade.yaml#/PeriodsSet
+    responses:
+      '204':
+        description: Périodes réglées.
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        $ref: ../responses/problems.yaml#/GradesUnavailable
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+reportAverage:
+  parameters:
+    - $ref: parameters.yaml#/childId
+    - name: year
+      in: path
+      required: true
+      description: L'année scolaire en cours ou la précédente.
+      schema:
+        $ref: ../schemas/grade.yaml#/SchoolYear
+    - name: period
+      in: path
+      required: true
+      description: Le numéro de la période (1 pour la première), parmi celles de l'année.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 3
+    - name: subject
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/grade.yaml#/GradeSubject
+  put:
+    tags: [grades]
+    operationId: setReportAverage
+    summary: Saisir la moyenne du bulletin d'une matière sur une période
+    description: Elle remplace la moyenne calculée à partir des notes de cette période ; les notes restent.
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/grade.yaml#/ReportAverageSet
+    responses:
+      '204':
+        description: Moyenne enregistrée.
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        $ref: ../responses/problems.yaml#/GradesUnavailable
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+  delete:
+    tags: [grades]
+    operationId: deleteReportAverage
+    summary: Effacer la moyenne du bulletin d'une matière sur une période
+    description: La moyenne calculée à partir des notes revient. Pas de moyenne saisie, 204, rien ne change.
+    security:
+      - adultSession: []
+    responses:
+      '204':
+        description: Moyenne effacée.
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        $ref: ../responses/problems.yaml#/GradesUnavailable
+deviceGradeBook:
+  parameters:
+    - $ref: parameters.yaml#/childId
+  get:
+    tags: [grades]
+    operationId: getDeviceGradeBook
+    summary: Ses notes, pour l'enfant dans le jeu
+    description: >-
+      Les mêmes notes que pour ses parents, sur un appareil familial seulement : relié à l'enfant, et déverrouillé si
+      son code est demandé. Jamais sur un poste partagé ni un poste de classe (403).
+    security:
+      - deviceKey: []
+    parameters:
+      - $ref: parameters.yaml#/year
+    responses:
+      '200':
+        description: Les notes de l'année et leurs moyennes.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/grade.yaml#/GradeBook
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        $ref: ../responses/problems.yaml#/Forbidden
+      '409':
+        $ref: ../responses/problems.yaml#/GradesUnavailable
