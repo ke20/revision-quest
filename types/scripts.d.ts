@@ -124,6 +124,8 @@ interface PacksApi {
   /** A chapter or a group, by id; else a private course of « Mes cours » (mine: true). */
   get(id: string): CatalogPack | null;
   subject(id: string): CatalogSubject | null;
+  /** A subject of the grades: a game subject, or a report-card subject without chapters (gradeSubjects). */
+  gradeSubject(id: string): CatalogSubject | null;
   level(id: string): CatalogLevel | null;
   loaded(id: string): LoadedPack | null;
   load(id: string, cb: (err: PackLoadError | null, data?: LoadedPack | null) => void): void;
@@ -295,6 +297,86 @@ interface DeviceChild {
   /** Class post: the class the child opened its game from (it comes back through that list); null or absent otherwise. */
   classroomId?: string | null;
 }
+/* ---------- grades of a child (oas/schemas/grade.yaml), read by the game on a family device ---------- */
+
+type GradePeriodKind = "trimester" | "semester" | "none";
+type GradeTrend = "up" | "down" | "stable" | null;
+interface GradePeriods { kind: GradePeriodKind; ends: string[]; custom: boolean }
+/** A grade of a test: value and classAverage on outOf. */
+interface GradeEntry {
+  id: string;
+  subject: string;
+  date: string;
+  value: number;
+  outOf: number;
+  coefficient: number;
+  classAverage: number | null;
+  label: string | null;
+  period: number;
+}
+interface GradeSubjectPeriod { period: number; average: number | null; classAverage: number | null; source: "grades" | "report" | null }
+interface GradeSubjectSummary { subject: string; periods: GradeSubjectPeriod[]; yearAverage: number | null; trend: GradeTrend }
+/** The general average of a month (oas MonthAverage), all on /20. */
+interface GradeMonth { month: string; average: number | null; classAverage: number | null; runningAverage: number | null; runningClassAverage: number | null }
+interface GradeBook {
+  year: number;
+  years: number[];
+  periods: GradePeriods;
+  grades: GradeEntry[];
+  subjects: GradeSubjectSummary[];
+  overall: GradeMonth[];
+}
+type GradeBookResult = { ok: true; book: GradeBook } | { ok: false; reason: "unavailable" | "offline" | "error" };
+
+/* ---------- js/core/grades.js (window.Grades) ---------- */
+
+interface GradeChartPlot { left: number; right: number; top: number; bottom: number }
+interface SubjectChart {
+  width: number;
+  height: number;
+  plot: GradeChartPlot;
+  yTicks: { y: number; label: string }[];
+  /** Month starts that have room for their name. */
+  months: { x: number; label: string }[];
+  /** The periods of the year: their span and name ("" for a single period). */
+  bands: { x1: number; x2: number; label: string }[];
+  /** The child's grades on /20, oldest first, and the class averages of the tests that have one. */
+  points: { x: number; y: number; grade: GradeEntry }[];
+  classPoints: { x: number; y: number; grade: GradeEntry }[];
+  line: string;
+  classLine: string;
+}
+interface OverallChart {
+  width: number;
+  height: number;
+  plot: GradeChartPlot;
+  yTicks: { y: number; label: string }[];
+  /** One column per month; data: the server's average of that month, null for a month to come. */
+  columns: { x1: number; x2: number; x: number; label: string; month: string; data: GradeMonth | null }[];
+  points: { x: number; y: number }[];
+  monthLine: string;
+  runningLine: string;
+  runningClassLine: string;
+  /** The height of a value on /20. */
+  y(v: number): number;
+}
+interface GradesApi {
+  MIN_LEVEL_ORDER: number;
+  /** « Mes notes » is shown: family device, child linked and unlocked, 6e or above. */
+  canShow(device: { available: boolean; paired: boolean; shared: boolean }, child: DeviceChild | null): boolean;
+  num(n: number): string;
+  trendWords(trend: GradeTrend): { icon: string; text: string; cls: "up" | "down" | "flat" } | null;
+  classWords(mine: number | null, cls: number | null): { text: string; cls: "above" | "level" | "below" } | null;
+  lastWithClass(s: GradeSubjectSummary): GradeSubjectPeriod | null;
+  periodName(kind: GradePeriodKind, n: number): string;
+  yearLabel(year: number): string;
+  monthLong(month: string): string;
+  dayLong(day: string): string;
+  onTwenty(value: number, outOf: number): number;
+  subjectChart(grades: GradeEntry[], periods: GradePeriods, year: number, width: number, height?: number): SubjectChart;
+  overallChart(overall: GradeMonth[], year: number, width: number, height?: number): OverallChart;
+}
+
 /** A mistake or a session waiting to be sent (oas MistakeEvent, SessionEvent). */
 interface GameEvent {
   id: string;
@@ -354,6 +436,8 @@ interface SyncApi {
   recordSession(profileId: string, pack: string, world: string, startedAt: number, endedAt: number, answered: number, correct: number): void;
   /** Events waiting to be sent for this player. */
   pendingEvents(profileId: string): number;
+  /** The grade book of a child for the current school year, read from the server each time (never kept). */
+  grades(childId: string): Promise<GradeBookResult>;
   _reset(): void;
   _keepAlive(): void;
 }

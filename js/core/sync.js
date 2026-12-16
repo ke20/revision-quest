@@ -728,6 +728,22 @@
     });
   }
 
+  /** The grade book of a child for the current school year (GET /devices/me/children/{id}/grades), read each time,
+      never kept: on a family device only, the child linked and unlocked. « unavailable »: before 6e, a shared post,
+      a child no longer on this device; « offline »: no answer; « error »: any other answer.
+      @param {string} childId @returns {Promise<GradeBookResult>} */
+  function grades(childId) {
+    if (!available || !/^[0-9a-f-]{36}$/.test(childId)) return Promise.resolve({ ok: false, reason: "unavailable" });
+    return request("GET", "/devices/me/children/" + childId + "/grades").then(function (r) {
+      if (r.status === 200 && r.body && typeof r.body === "object" && Array.isArray(r.body.subjects) && Array.isArray(r.body.grades) && Array.isArray(r.body.overall)) {
+        return { ok: true, book: /** @type {GradeBook} */ (r.body) };
+      }
+      if (r.status === 401) { forgetAll(); return { ok: false, reason: "unavailable" }; }
+      if (r.status === 403 || r.status === 404 || r.status === 409) return { ok: false, reason: "unavailable" };
+      return { ok: false, reason: r.status === 0 ? "offline" : "error" };
+    });
+  }
+
   /** @type {SyncApi} */
   var Sync = {
     PIN_EMOJI: PIN_EMOJI,
@@ -758,6 +774,7 @@
     recordMistake: recordMistake,
     recordSession: recordSession,
     pendingEvents: function (profileId) { return eventsOf(profileId).length; },
+    grades: grades,
     /** Used by the unit tests only. */
     _reset: function () { deviceChildren = null; deviceClassrooms = null; unlockedUntil = {}; available = false; started = false; status = "off"; listeners = []; lastSync = {}; running = {}; edits = {}; if (timer) clearTimeout(timer); timer = null; timerId = null; },
     /** Used by the unit tests only. */

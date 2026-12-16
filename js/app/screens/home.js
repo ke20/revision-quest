@@ -5,13 +5,14 @@ import { openPack, showCatalog } from "./catalog.js";
 import { season } from "../ui/comfort.js";
 import { route, setNav } from "../nav.js";
 import { pauseGuard } from "./play.js";
+import { gradesButtonHtml, showGrades } from "./grades.js";
 import { deviceChildOf, sessionHtml, syncChipHtml } from "./link.js";
 import { showLeaderboard, showProfiles } from "./profiles.js";
 import { showSavePanel } from "./save.js";
 import { showSettings } from "./settings.js";
 import { showTrophies } from "./trophies.js";
 import { Sound } from "../ui/sound.js";
-import { each, h, leavePack, on, show, toast } from "../ui/ui.js";
+import { each, h, leavePack, on, openModals, show, toast } from "../ui/ui.js";
 import { APP_ICON, APP_NAME, E, must, safeColor } from "../ui/util.js";
 
 /* ================= Home ================= */
@@ -134,6 +135,7 @@ export function showHome() {
       '<div class="home-row">' +
         '<button class="btn btn-white" data-act="badges">🏅 Badges</button>' +
         '<button class="btn btn-white" data-act="trophies">🏆 Trophées</button>' +
+        gradesButtonHtml(me) +
         '<button class="btn btn-white" data-act="ranking">📊 Classement</button>' +
         '<button class="btn btn-white" data-act="save">💾 Ma sauvegarde</button>' +
         '<button class="btn btn-white" data-act="settings">⚙️ Réglages</button>' +
@@ -147,6 +149,7 @@ export function showHome() {
   on(node, "catalog", function () { Sound.unlock(); Sound.tap(); showCatalog(); });
   on(node, "badges", function () { Sound.tap(); showBadges(); });
   on(node, "trophies", function () { Sound.tap(); showTrophies(); });
+  on(node, "grades", function () { Sound.tap(); showGrades(); });
   on(node, "settings", function () { Sound.tap(); showSettings(); });
   on(node, "switch", function () { Sound.tap(); showProfiles(); });
   on(node, "fullscreen", function () { Sound.tap(); fsToggle(); });
@@ -161,3 +164,11 @@ export function showHome() {
   });
   show(node);
 }
+
+/* « Mes notes » depends on the children of this device, which the server lists after the home screen is first drawn:
+   when a sync status comes (the list is known by then), the home screen is drawn again if the button changed. */
+Sync.onStatus(function () {
+  var home = document.querySelector(".screen.home"), me = Engine.currentProfile();
+  if (!home || !me || Engine.session || openModals.length) return;
+  if (!!home.querySelector('[data-act="grades"]') !== !!gradesButtonHtml(me)) showHome();
+});

@@ -38,6 +38,13 @@
   }).map(/** @param {any} s */ function (s) {
     return { id: s.id, label: str(s.label, 40) || s.id, icon: str(s.icon, 16), color: color(s.color, "#7C4DFF") };
   });
+  /** Report-card subjects without a chapter in the game (EPS, latin…): only for the grades of a child.
+      @type {CatalogSubject[]} */
+  var gradeSubjects = (Array.isArray(C.gradeSubjects) ? C.gradeSubjects : []).filter(/** @param {any} s raw */ function (s) {
+    return s && typeof s.id === "string" && ID_RE.test(s.id);
+  }).map(/** @param {any} s */ function (s) {
+    return { id: s.id, label: str(s.label, 40) || s.id, icon: str(s.icon, 16), color: color(s.color, "#7C4DFF") };
+  });
   /** @type {CatalogLevel[]} */
   var levels = (Array.isArray(C.levels) ? C.levels : []).filter(/** @param {any} l raw */ function (l) {
     return l && typeof l.id === "string" && ID_RE.test(l.id);
@@ -189,6 +196,7 @@
     /** A chapter or a group, by id; else a private course of « Mes cours » (mine: true). */
     get: function (id) { return find(packs, id) || find(units, id) || (window.MyCourses ? window.MyCourses.get(id) : null); },
     subject: function (id) { return find(subjects, id); },
+    gradeSubject: function (id) { return find(subjects, id) || find(gradeSubjects, id); },
     level: function (id) { return find(levels, id); },
     loaded: function (id) { return own(registry, id) ? registry[id] : null; },
     load: load

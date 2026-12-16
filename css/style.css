@@ -658,7 +658,7 @@ code { background: #F3E8FF; padding: 1px 6px; border-radius: 6px; }
 .lesson-title { color: var(--ink); filter: none; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 4px; text-underline-offset: 4px; }
 
 /* ---------- players, leaderboard, save ---------- */
-.screen-help { color: #fff; margin: -6px 0 14px; font-size: 1rem; opacity: .95; }
+.screen-help { color: #fff; margin: -6px 0 14px; font-size: 1rem; opacity: .95; text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 8px rgba(0, 0, 0, .45); }
 .who { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 2px solid var(--line); }
 .who-avatar { font-size: 2rem; width: 48px; height: 48px; border-radius: 14px; background: #FAF6FF; display: grid; place-items: center; flex: none; }
 .who-name { flex: 1; min-width: 0; font-size: 1.3rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1110,3 +1110,51 @@ body.theme-hiver::after { background: #E0F2FE; opacity: .22; }
 .pupil-pick small { color: var(--ink-soft); font-size: .82rem; font-weight: 600; }
 .pupil-pick:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
 .pupil-pick:disabled { cursor: default; opacity: .7; box-shadow: none; transform: none; }
+
+/* ---------- « Mes notes » (js/app/screens/grades.js): general average, then one card per subject, scale 0 to 20 ---------- */
+.grades { display: flex; flex-direction: column; gap: 14px; }
+.grades .screen-help { margin: -6px 0 0; }
+.grades-card { border-top: 6px solid var(--c); padding: 16px 16px 14px; }
+.grades-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.grades-head h3 { margin: 0; font-size: 1.25rem; }
+.grades-big { margin: 0; display: flex; align-items: baseline; gap: 4px; color: var(--ink); }
+.grades-big b { font-size: 1.7rem; color: var(--c); }
+.grades-big small { color: var(--ink-soft); font-weight: 600; }
+.grades-class { margin-left: 8px; color: var(--ink-soft); font-weight: 600; }
+.grades-trend, .grades-where { margin: 6px 0 0; font-weight: 600; }
+.grades-trend.up { color: var(--green-dark); }
+.grades-trend.down { color: #B45309; }
+.grades-trend.flat, .grades-trend.none { color: var(--ink-soft); }
+.grades-trend.none { font-weight: 500; font-size: .95rem; }
+.grades-where { font-size: .95rem; color: var(--ink-soft); }
+.grades-where.above { color: var(--green-dark); }
+.grades-plot { margin-top: 8px; min-height: 190px; }
+.grades-svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.grades-svg text { font-family: var(--font); font-size: 11px; }
+.grades-grid { stroke: var(--line); stroke-width: 1; }
+.grades-axis { fill: var(--ink-soft); }
+.grades-band { fill: transparent; }
+.grades-band.odd { fill: #F6F1FD; }
+.grades-band-label { fill: var(--ink-soft); font-weight: 700; }
+.grades-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.grades-class-line { fill: none; stroke: #8B80A0; stroke-width: 2; stroke-dasharray: 6 5; }
+.grades-class-mark { fill: #fff; stroke: #8B80A0; stroke-width: 1.5; }
+.grades-hit { fill: transparent; }
+.grades-dot { stroke: #fff; stroke-width: 2; }
+.grades-point { cursor: pointer; outline: none; }
+.grades-point.on .grades-dot, .grades-point:focus-visible .grades-dot { stroke: var(--ink); stroke-width: 3; }
+.grades-month { fill: transparent; cursor: pointer; outline: none; }
+.grades-month:hover, .grades-month:focus-visible { fill: rgba(124, 58, 237, .08); }
+.grades-month-line { fill: none; stroke: #B9A4F0; stroke-width: 1.5; }
+.grades-month-dot { fill: #B9A4F0; }
+.grades-running-line { fill: none; stroke: #7C3AED; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.grades-tip { margin: 6px 0 0; min-height: 1.4em; font-size: .95rem; color: var(--ink); }
+.grades-periods { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; }
+.grades-period small { color: var(--ink-soft); }
+.grades-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; padding: 0; font-size: .88rem; color: var(--ink-soft); }
+.grades-legend li { display: flex; align-items: center; gap: 6px; }
+.grades-legend span { display: inline-block; flex: none; }
+.grades-legend .key-dot { width: 10px; height: 10px; border-radius: 50%; }
+.grades-legend .key-class { width: 18px; border-top: 2px dashed #8B80A0; }
+.grades-legend .key-running { width: 18px; border-top: 4px solid #7C3AED; border-radius: 2px; }
+.grades-legend .key-month { width: 10px; height: 10px; border-radius: 50%; background: #B9A4F0; }
