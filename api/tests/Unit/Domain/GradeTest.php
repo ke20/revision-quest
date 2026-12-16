@@ -19,6 +19,7 @@ use App\Domain\Grade\GradeBook;
 use App\Domain\Grade\GradeLabel;
 use App\Domain\Grade\GradeSubject;
 use App\Domain\Grade\Mark;
+use App\Domain\Grade\MonthAverage;
 use App\Domain\Grade\PeriodAverage;
 use App\Domain\Grade\PeriodKind;
 use App\Domain\Grade\Periods;
@@ -195,6 +196,39 @@ final class GradeTest extends TestCase
         self::assertSame(14.75, $maths->yearAverage);
         self::assertNull($maths->trend);
         self::assertSame([null, 9.0, null], array_map(static fn (PeriodAverage $average): ?float => $average->average, $summaries[0]->periods));
+    }
+
+    public function testTheOverallAverageOfEachMonthIsTheMeanOfTheSubjectAverages(): void
+    {
+        $child = $this->child();
+        $grades = [
+            // septembre : maths (12 × 1 + 16 × 2) / 3 = 14,67 ; français 10 ; générale 12,33 ; classe : maths 10 seulement
+            $this->grade($child, '2026-09-10', Mark::of(12, 20, 1, 10)),
+            $this->grade($child, '2026-09-20', Mark::of(8, 10, 2)),
+            $this->grade($child, '2026-09-15', Mark::of(10), GradeSubject::Francais),
+            // novembre : maths 14, français 16 ; classe : 12 et 14
+            $this->grade($child, '2026-11-05', Mark::of(14, 20, 1, 12)),
+            $this->grade($child, '2026-11-20', Mark::of(16, 20, 1, 14), GradeSubject::Francais),
+        ];
+
+        $overall = GradeBook::overall(SchoolYear::of(2026), $grades, Day::today());
+
+        // jusqu'au mois d'aujourd'hui (mars) ; depuis septembre : maths 58 / 4 = 14,5, français 13 ; classe : 11 et 14
+        self::assertEquals([
+            new MonthAverage('2026-09', 12.33, 10.0, 12.33, 10.0),
+            new MonthAverage('2026-10', null, null, 12.33, 10.0),
+            new MonthAverage('2026-11', 15.0, 13.0, 13.75, 12.5),
+            new MonthAverage('2026-12', null, null, 13.75, 12.5),
+            new MonthAverage('2027-01', null, null, 13.75, 12.5),
+            new MonthAverage('2027-02', null, null, 13.75, 12.5),
+            new MonthAverage('2027-03', null, null, 13.75, 12.5),
+        ], $overall);
+        // une année passée s'arrête au mois de sa dernière note ; sans note, rien
+        self::assertSame(['2025-09', '2025-10'], array_map(
+            static fn (MonthAverage $month): string => $month->month,
+            GradeBook::overall(SchoolYear::of(2025), [$this->grade($child, '2025-10-02', Mark::of(11))], Day::today()),
+        ));
+        self::assertSame([], GradeBook::overall(SchoolYear::of(2026), [], Day::today()));
     }
 
     /**

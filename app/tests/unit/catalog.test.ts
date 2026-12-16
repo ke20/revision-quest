@@ -13,8 +13,9 @@ const catalog = readCatalog({
 test("the catalogue keeps only valid entries", () => {
   expect(catalog.packs.map((p) => p.path)).toEqual(["5e/maths/fractions", "cm2/francais/dictee"]);
   expect(catalog.packs[1]?.groups).toEqual([{ id: "g1", label: "Groupe 1", worldCount: 5 }]);
-  expect(readCatalog(undefined)).toEqual({ subjects: [], packs: [] });
+  expect(readCatalog(undefined)).toEqual({ subjects: [], gradeSubjects: [], packs: [] });
   expect(readCatalog({ subjects: [{ id: "svt", label: "SVT", icon: "🌱", color: "red" }], packs: [] }).subjects).toEqual([{ id: "svt", label: "SVT", icon: "🌱", color: "#7C3AED" }]);
+  expect(readCatalog({ gradeSubjects: [{ id: "eps", label: "EPS", icon: "🏃", color: "#EA580C" }, { label: "sans id" }], packs: [] }).gradeSubjects).toEqual([{ id: "eps", label: "EPS", icon: "🏃", color: "#EA580C" }]);
 });
 
 test("a chapter, the group of a chapter by groups, or only its path", () => {

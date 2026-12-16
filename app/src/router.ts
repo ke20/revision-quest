@@ -12,6 +12,7 @@ import ChildrenView from "./views/ChildrenView.vue";
 import ClassroomsView from "./views/ClassroomsView.vue";
 import ClassroomView from "./views/ClassroomView.vue";
 import ChildView from "./views/ChildView.vue";
+import GradesView from "./views/GradesView.vue";
 import LoginView from "./views/LoginView.vue";
 import PinView from "./views/PinView.vue";
 import PrivacyView from "./views/PrivacyView.vue";
@@ -41,6 +42,7 @@ export const router = createRouter({
     { path: "/enfants/:id/modifier", name: "child-edit", component: ChildFormView, props: true, meta: { title: "Modifier le profil", role: "parent" } },
     { path: "/enfants/:id/a-travailler", name: "child-work", component: ChildReportView, props: (r) => ({ id: r.params.id, view: "travailler" }), meta: { title: "À travailler", role: "parent" } },
     { path: "/enfants/:id/reussites", name: "child-wins", component: ChildReportView, props: (r) => ({ id: r.params.id, view: "reussites" }), meta: { title: "Réussites", role: "parent" } },
+    { path: "/enfants/:id/notes", name: "child-grades", component: GradesView, props: true, meta: { title: "Notes", role: "parent" } },
     { path: "/enfants/:id/code", name: "child-pin", component: PinView, props: true, meta: { title: "Code de l'enfant", role: "parent" } },
     { path: "/enfants/:id/carte", name: "child-card", component: CardView, props: true, meta: { title: "Carte de connexion", role: "parent" } },
     { path: "/classes", name: "classrooms", component: ClassroomsView, meta: { title: "Mes classes", role: "teacher" } },

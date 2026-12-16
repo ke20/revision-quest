@@ -614,6 +614,7 @@ Les chapitres y sont rangés par chemin. Une nouvelle matière ou un nouveau niv
 `packs/levels-subjects.json` (matière : `{ "id", "label", "icon", "color" }` ; niveau : `{ "id", "label", "order" }`).
 La liste `gradeSubjects` du même fichier (même forme qu'une matière) donne les matières du bulletin sans chapitre
 dans le jeu (EPS, langues anciennes…) : elles servent aux notes saisies par les parents, jamais à un chapitre.
+Le catalogue (`packs/catalog.js`) les reprend dans `gradeSubjects`.
 
 ### Chapitre « par groupes » (même cours, plusieurs niveaux de difficulté)
 

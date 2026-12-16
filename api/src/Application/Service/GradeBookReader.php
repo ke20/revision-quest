@@ -6,10 +6,12 @@ namespace App\Application\Service;
 
 use App\Application\Query\Grade\GradeBookOutput;
 use App\Application\Query\Grade\GradeOutput;
+use App\Application\Query\Grade\MonthAverageOutput;
 use App\Application\Query\Grade\PeriodsOutput;
 use App\Application\Query\Grade\ReportAverageOutput;
 use App\Application\Query\Grade\SubjectSummaryOutput;
 use App\Domain\Family\ChildId;
+use App\Domain\Grade\Day;
 use App\Domain\Grade\Grade;
 use App\Domain\Grade\GradeBook;
 use App\Domain\Grade\GradeRepository;
@@ -54,6 +56,7 @@ final readonly class GradeBookReader
             array_map(static fn (Grade $grade): GradeOutput => GradeOutput::of($grade, $periods), $grades),
             array_map(ReportAverageOutput::of(...), $reports),
             array_map(SubjectSummaryOutput::of(...), GradeBook::summarize($periods, $grades, $reports)),
+            array_map(MonthAverageOutput::of(...), GradeBook::overall($year, $grades, Day::today())),
         );
     }
 

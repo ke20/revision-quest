@@ -13,6 +13,7 @@ import PeriodPicker from "../components/PeriodPicker.vue";
 import PlayTimeChart from "../components/PlayTimeChart.vue";
 import SubjectTimeChart from "../components/SubjectTimeChart.vue";
 import { loadCatalog, type Catalog } from "../catalog";
+import { hasGrades } from "../grades";
 import { LEVEL_LABELS } from "../levels";
 import { periodText, usePeriod } from "../period";
 import { dateTime, duration, todayInParis } from "../progress";
@@ -106,7 +107,10 @@ async function cancelDeletion(): Promise<void> {
         <h1>{{ progress.child.pseudo }}</h1>
         <p class="muted">{{ LEVEL_LABELS[progress.child.level] }}</p>
       </div>
-      <RouterLink :to="{ name: 'child-edit', params: { id: progress.child.id } }" class="btn ghost small">Modifier</RouterLink>
+      <span class="row-actions">
+        <RouterLink v-if="hasGrades(progress.child.level)" :to="{ name: 'child-grades', params: { id: progress.child.id } }" class="btn ghost small">Notes</RouterLink>
+        <RouterLink :to="{ name: 'child-edit', params: { id: progress.child.id } }" class="btn ghost small">Modifier</RouterLink>
+      </span>
     </header>
     <div v-if="progress.child.pendingDeletion" class="note warn" role="status">
       <p>

@@ -29,8 +29,8 @@ const CHAPTER_FILE = "chapter.json";
 /** @typedef {{ path: string, title: any, description: any, icon: any, color?: any, lang: Pack["lang"], groups: CatalogGroup[] }} ChapterEntry */
 /** A catalogue entry: one pack (no groups) or a chapter "par groupes". */
 /** @typedef {(CatalogEntry & { groups?: undefined }) | ChapterEntry} CatalogItem */
-/** subjects and levels come from packs/levels-subjects.json as written (checked by tools/validate-pack.js). */
-/** @typedef {{ subjects: any, levels: any, packs: CatalogItem[] }} Catalog */
+/** subjects, gradeSubjects and levels come from packs/levels-subjects.json as written (checked by tools/validate-pack.js). */
+/** @typedef {{ subjects: any, gradeSubjects: any, levels: any, packs: CatalogItem[] }} Catalog */
 /** @typedef {{ catalog: Catalog, errors: string[] }} BuildResult */
 
 const HEADER = "/* Généré par tools/catalog.js depuis les fichiers de packs et packs/levels-subjects.json (pas dans git). */\n";
@@ -44,7 +44,7 @@ function list(root, rel, dirs) {
 }
 
 /**
- * The catalogue as the pack files describe it: { catalog: { subjects, levels, packs }, errors }.
+ * The catalogue as the pack files describe it: { catalog: { subjects, gradeSubjects, levels, packs }, errors }.
  * opts.extra: { "packs/<path>.js": text } read as if it were in the repo (tools/pack-add.js, before copying a file).
  * @param {string} [root] @param {{ extra?: Record<string, string> }} [opts] @returns {BuildResult}
  */
@@ -115,7 +115,7 @@ function buildCatalog(root = ROOT, opts = {}) {
     }
   }
   packs.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)); // stable order: a diff shows only real changes
-  return { catalog: { subjects: base.subjects, levels: base.levels, packs }, errors };
+  return { catalog: { subjects: base.subjects, gradeSubjects: base.gradeSubjects, levels: base.levels, packs }, errors };
 }
 
 /** Text of packs/catalog.js. @param {Catalog} catalog @returns {string} */

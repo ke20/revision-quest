@@ -6,7 +6,8 @@ import { expectedOf, type Expected } from "./answers";
 export interface CatalogGroup { id: string; label: string; worldCount: number }
 export interface CatalogEntry { path: string; title: string; icon?: string; worldCount?: number; groups?: CatalogGroup[] }
 export interface CatalogSubject { id: string; label: string; icon: string; color: string }
-export interface Catalog { packs: CatalogEntry[]; subjects?: CatalogSubject[] }
+/** gradeSubjects : les matières du bulletin sans chapitre dans le jeu (EPS, latin…), pour les notes. */
+export interface Catalog { packs: CatalogEntry[]; subjects?: CatalogSubject[]; gradeSubjects?: CatalogSubject[] }
 
 /** L'icône et la couleur d'une matière que le catalogue ne décrit pas (ou décrit mal). */
 export const DEFAULT_SUBJECT = { icon: "📘", color: "#7C3AED" };
@@ -36,13 +37,18 @@ const num = (x: unknown): number | null => (typeof x === "number" && Number.isFi
 /** Le catalogue brut (window.CATALOG) vérifié champ par champ. */
 export function readCatalog(raw: unknown): Catalog {
   const packs = raw && typeof raw === "object" && Array.isArray((raw as { packs?: unknown }).packs) ? (raw as { packs: unknown[] }).packs : [];
-  const subjects = raw && typeof raw === "object" && Array.isArray((raw as { subjects?: unknown }).subjects) ? (raw as { subjects: unknown[] }).subjects : [];
+  const list = (key: "subjects" | "gradeSubjects"): unknown[] => {
+    const value = raw && typeof raw === "object" ? (raw as Record<string, unknown>)[key] : undefined;
+    return Array.isArray(value) ? value : [];
+  };
+  const subjects = (items: unknown[]): CatalogSubject[] => items.flatMap((x): CatalogSubject[] => {
+    const r = x && typeof x === "object" ? (x as Record<string, unknown>) : {};
+    // une couleur venue d'un fichier ne passe que si c'est bien une couleur (#RRGGBB)
+    return str(r.id) ? [{ id: str(r.id), label: str(r.label) || str(r.id), icon: str(r.icon) || DEFAULT_SUBJECT.icon, color: /^#[0-9A-Fa-f]{6}$/.test(str(r.color)) ? str(r.color) : DEFAULT_SUBJECT.color }] : [];
+  });
   return {
-    subjects: subjects.flatMap((x): CatalogSubject[] => {
-      const r = x && typeof x === "object" ? (x as Record<string, unknown>) : {};
-      // une couleur venue d'un fichier ne passe que si c'est bien une couleur (#RRGGBB)
-      return str(r.id) ? [{ id: str(r.id), label: str(r.label) || str(r.id), icon: str(r.icon) || DEFAULT_SUBJECT.icon, color: /^#[0-9A-Fa-f]{6}$/.test(str(r.color)) ? str(r.color) : DEFAULT_SUBJECT.color }] : [];
-    }),
+    subjects: subjects(list("subjects")),
+    gradeSubjects: subjects(list("gradeSubjects")),
     packs: packs.flatMap((p): CatalogEntry[] => {
       if (!p || typeof p !== "object") return [];
       const e = p as Record<string, unknown>;

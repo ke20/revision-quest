@@ -1,0 +1,138 @@
+// Les notes d'un enfant (à partir de la 6e) : ajouter, corriger et supprimer une note, la moyenne du bulletin qui
+// remplace la moyenne calculée, le changement de découpage de l'année, et rien avant la 6e.
+import { child, gradeYear, LEO, mockApi, progressOf } from "./api";
+import { expect, test, today } from "./fixtures";
+import { schoolYearOf, yearFirst, yearLabel } from "../../src/grades";
+
+const noOverflow = () => document.documentElement.scrollWidth <= innerWidth;
+
+const MAELLE = child("3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f", "Maëlle", "4e", "🐼");
+const year = schoolYearOf(today());
+/** Un jour de l'année scolaire en cours, tant de jours après le 1er septembre. */
+const day = (offset: number): string => new Date(Date.parse(yearFirst(year) + "T00:00:00Z") + offset * 86400000).toISOString().slice(0, 10);
+
+/** Cinq notes de maths au premier trimestre (moyenne 11,71, en hausse) et une d'anglais. */
+function maelleGrades() {
+  return gradeYear(year, [
+    { id: "a1000000-0000-4000-8000-000000000001", subject: "maths", date: day(4), value: 9, outOf: 20, coefficient: 1, classAverage: 10.5, label: "Nombres relatifs" },
+    { id: "a1000000-0000-4000-8000-000000000002", subject: "maths", date: day(19), value: 10, outOf: 20, coefficient: 1, classAverage: null, label: null },
+    { id: "a1000000-0000-4000-8000-000000000003", subject: "maths", date: day(32), value: 11.5, outOf: 20, coefficient: 2, classAverage: 11, label: "Contrôle des fractions" },
+    { id: "a1000000-0000-4000-8000-000000000004", subject: "maths", date: day(49), value: 6, outOf: 10, coefficient: 1, classAverage: 5.5, label: "Interrogation" },
+    { id: "a1000000-0000-4000-8000-000000000005", subject: "maths", date: day(70), value: 14, outOf: 20, coefficient: 2, classAverage: 11.5, label: "Pythagore" },
+    { id: "a1000000-0000-4000-8000-000000000006", subject: "anglais", date: day(20), value: 16, outOf: 20, coefficient: 1, classAverage: null, label: "Vocabulary" },
+  ]);
+}
+
+test("a parent opens the grades from the child page, adds, corrects and deletes a grade", async ({ page }) => {
+  const api = await mockApi(page, { children: [MAELLE], progress: { [MAELLE.id]: progressOf(MAELLE, today()) }, grades: { [MAELLE.id]: maelleGrades() } });
+  await page.goto("/suivi/enfants/" + MAELLE.id);
+  await page.getByRole("link", { name: "Notes" }).click();
+  await expect(page).toHaveURL(new RegExp("/suivi/enfants/" + MAELLE.id + "/notes$"));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Les notes de Maëlle");
+  await expect(page.locator(".head-row").first()).toContainText(yearLabel(year));
+
+  const maths = page.locator(".grade-table tbody tr", { hasText: "Maths" });
+  await expect(maths.locator("td").first()).toContainText("11,71");
+  await expect(maths.locator("td").first()).toContainText("classe 11,08");
+  await expect(maths).toContainText("En hausse");
+  await expect(page.locator(".grade-table tbody tr", { hasText: "Anglais" })).toContainText("16");
+
+  // moyenne générale : maths 11,71 et anglais 16, chacune comptant autant ; classe : maths seulement
+  const overall = page.locator("section", { has: page.getByRole("heading", { name: "Moyenne générale" }) });
+  await expect(overall.locator(".overall-figures")).toHaveText(/Depuis septembre : 13,86\s*classe 11,08/);
+  const october = overall.getByRole("img", { name: /^octobre \d{4} : / });
+  await october.hover();
+  await expect(overall.locator(".gc-tip")).toContainText("Ce mois : ");
+  await expect(overall.locator(".legend")).toContainText("La classe, depuis septembre");
+
+  const card = page.locator(".subject-grades", { hasText: "Maths" });
+  await expect(card.getByText("Moyenne de l'année : 11,71")).toBeVisible();
+  const point = card.getByRole("img", { name: /^Contrôle des fractions, .* : 11,5\/20, classe 11\/20$/ });
+  await point.hover();
+  await expect(card.locator(".gc-tip")).toContainText("11,5/20, coef. 2");
+  await expect(card.locator(".gc-tip")).toContainText("Classe : 11/20");
+  await expect(card.locator(".legend")).toHaveText(/Maëlle\s*Moyenne de la classe/);
+  expect(await page.evaluate(noOverflow)).toBe(true);
+
+  // ajouter : vérifiée avant l'envoi, puis par le serveur
+  const add = page.locator("section", { has: page.getByRole("heading", { name: "Ajouter" }) });
+  await add.getByRole("button", { name: "Ajouter la note" }).click();
+  await expect(add.getByText("Choisissez la matière.")).toBeVisible();
+  await add.getByLabel("Matière").selectOption("maths");
+  await add.getByLabel("Note", { exact: true }).fill("25");
+  await add.getByRole("button", { name: "Ajouter la note" }).click();
+  await expect(add.getByText("La note dépasse le barème (20).")).toBeVisible();
+  await add.getByLabel("Note", { exact: true }).fill("15,5");
+  await add.getByLabel("Moyenne de la classe").fill("12");
+  await add.getByLabel("Intitulé").fill("Équations");
+  await add.getByRole("button", { name: "Ajouter la note" }).click();
+  await expect(page.getByRole("status")).toHaveText("Note ajoutée en Maths.");
+  expect(api.requests.filter((r) => r.method === "POST").map((r) => r.body)).toEqual([{ subject: "maths", date: today(), value: 15.5, outOf: 20, coefficient: 1, classAverage: 12, label: "Équations" }]);
+  await expect(add.getByLabel("Note", { exact: true })).toHaveValue("");
+
+  // corriger
+  await card.getByText("Les notes (6)").click();
+  await card.getByRole("button", { name: /^Modifier : Contrôle des fractions/ }).click();
+  const form = card.locator("form");
+  await form.getByLabel("Note", { exact: true }).fill("13");
+  await form.getByLabel("Moyenne de la classe").fill("");
+  await form.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByRole("status")).toHaveText("Note corrigée.");
+  expect(api.requests.filter((r) => r.method === "PATCH").map((r) => r.body)).toEqual([{ subject: "maths", date: day(32), value: 13, outOf: 20, coefficient: 2, classAverage: null, label: "Contrôle des fractions" }]);
+  await expect(card.locator(".grade-list li", { hasText: "Contrôle des fractions" })).toContainText("13/20 · coef. 2");
+
+  // supprimer, après confirmation
+  await card.getByRole("button", { name: /^Supprimer : Interrogation/ }).click();
+  await card.locator(".confirm").getByRole("button", { name: "Supprimer" }).click();
+  await expect(page.getByRole("status")).toHaveText("Note supprimée.");
+  await expect(card.getByText("Les notes (5)")).toBeVisible();
+  expect(api.requests.filter((r) => r.method === "DELETE").map((r) => r.path)).toEqual(["/children/" + MAELLE.id + "/grades/a1000000-0000-4000-8000-000000000004"]);
+});
+
+test("the report average replaces the computed one; changing the split of the year clears it after a warning", async ({ page }) => {
+  const api = await mockApi(page, { children: [MAELLE], grades: { [MAELLE.id]: maelleGrades() } });
+  await page.goto("/suivi/enfants/" + MAELLE.id + "/notes");
+
+  const card = page.locator(".subject-grades", { hasText: "Maths" });
+  await card.getByRole("button", { name: "+ bulletin : Maths, 1er trimestre" }).click();
+  const add = page.locator("section", { has: page.getByRole("heading", { name: "Ajouter" }) });
+  await expect(add.getByLabel("Matière")).toHaveValue("maths");
+  await expect(add.getByLabel("Période")).toHaveValue("1");
+  await expect(add.getByLabel("Moyenne sur 20")).toBeFocused();
+  await add.getByLabel("Moyenne sur 20").fill("13,25");
+  await add.getByRole("button", { name: "Enregistrer la moyenne" }).click();
+  await expect(page.getByRole("status")).toHaveText("Moyenne du bulletin enregistrée : Maths, 1er trimestre.");
+  expect(api.requests.filter((r) => r.method === "PUT").map((r) => [r.path, r.body])).toEqual([["/children/" + MAELLE.id + "/report-averages/" + year + "/1/maths", { value: 13.25 }]]);
+  const maths = page.locator(".grade-table tbody tr", { hasText: "Maths" });
+  await expect(maths.locator("td").first()).toHaveText(/^13,25\s*bulletin$/);
+  await expect(add.getByRole("button", { name: "Changer la moyenne" })).toBeVisible();
+
+  const periods = page.locator("details.periods");
+  await expect(periods.locator("summary")).toContainText("Trimestres (fin le 30 nov., 15 mars, 30 juin), dates par défaut");
+  await periods.locator("summary").click();
+  await periods.getByRole("button", { name: "Semestres" }).click();
+  await expect(periods.getByLabel("Fin du 1er semestre")).toHaveValue(year + 1 + "-01-31");
+  await expect(periods.locator(".note.warn")).toHaveText("Changer de découpage efface la moyenne du bulletin saisie pour " + yearLabel(year) + ". Les notes restent.");
+  await periods.getByRole("button", { name: "Enregistrer les périodes" }).click();
+  await expect(page.getByRole("status")).toHaveText("Périodes enregistrées.");
+  expect(api.requests.filter((r) => r.path.includes("/grade-years/")).map((r) => [r.path, r.body])).toEqual([["/children/" + MAELLE.id + "/grade-years/" + year, { kind: "semester" }]]);
+  await expect(page.locator(".grade-table thead")).toContainText("S1");
+  await expect(page.locator(".grade-table .tag")).toHaveCount(0);
+  expect(await page.evaluate(noOverflow)).toBe(true);
+});
+
+test("no grades before 6e; an empty year says so", async ({ page }) => {
+  const empty = { ...MAELLE, id: "4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f70", pseudo: "Inès" };
+  const api = await mockApi(page, { children: [LEO, empty], progress: { [LEO.id]: progressOf(LEO, today()) } });
+  await page.goto("/suivi/enfants/" + LEO.id);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Léo");
+  await expect(page.getByRole("link", { name: "Notes" })).toHaveCount(0);
+  await page.goto("/suivi/enfants/" + LEO.id + "/notes");
+  await expect(page.getByText("Les notes commencent en 6e : Léo est en CM2.")).toBeVisible();
+  expect(api.requests.filter((r) => r.path.includes("/grades"))).toEqual([]);
+
+  await page.goto("/suivi/enfants/" + empty.id + "/notes");
+  await expect(page.getByText("Pas encore de note pour " + yearLabel(year) + ".")).toBeVisible();
+  await expect(page.locator(".grade-table")).toHaveCount(0);
+  await expect(page.locator("details.periods summary")).toContainText("Trimestres");
+});

@@ -16,6 +16,7 @@ final readonly class GradeBookOutput implements Output
      * @param list<GradeOutput> $grades de la plus ancienne à la plus récente
      * @param list<ReportAverageOutput> $reportAverages
      * @param list<SubjectSummaryOutput> $subjects dans l'ordre du catalogue
+     * @param list<MonthAverageOutput> $overall la moyenne générale de chaque mois, depuis septembre
      */
     public function __construct(
         public int $year,
@@ -24,6 +25,7 @@ final readonly class GradeBookOutput implements Output
         public array $grades,
         public array $reportAverages,
         public array $subjects,
+        public array $overall,
     ) {
     }
 }

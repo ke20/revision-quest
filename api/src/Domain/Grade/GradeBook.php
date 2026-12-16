@@ -12,6 +12,10 @@ namespace App\Domain\Grade;
  * - moyenne de l'année : celle des moyennes des périodes qui en ont une ;
  * - tendance : la moyenne des TREND_WINDOW dernières notes comparée à celle des TREND_WINDOW notes d'avant (ou moins),
  *   en hausse ou en baisse à partir de TREND_THRESHOLD point d'écart ; rien avant TREND_WINDOW + 1 notes.
+ * - moyenne générale d'un mois (overall) : la moyenne des moyennes des matières, sans coefficient entre matières,
+ *   chaque matière pondérée par les coefficients de ses notes ; celle des notes du mois, et celle depuis le début de
+ *   l'année scolaire jusqu'à la fin du mois. Notes des devoirs seulement : les moyennes du bulletin n'y entrent pas.
+ *   Pour la classe, les moyennes de classe des devoirs ; une matière sans aucune ne compte pas.
  * Les moyennes rendues sont arrondies à 2 décimales.
  */
 final class GradeBook
@@ -40,6 +44,43 @@ final class GradeBook
         }
 
         return $summaries;
+    }
+
+    /**
+     * La moyenne générale de chaque mois de l'année scolaire, de septembre au mois de la dernière note, ou au mois
+     * d'aujourd'hui s'il est plus tard dans l'année ; rien sans note.
+     *
+     * @param list<Grade> $grades les notes de l'année
+     *
+     * @return list<MonthAverage>
+     */
+    public static function overall(SchoolYear $year, array $grades, Day $today): array
+    {
+        if ([] === $grades) {
+            return [];
+        }
+        $monthOf = static fn (Day $day): string => substr($day->value, 0, 7);
+        $last = max(array_map(static fn (Grade $grade): string => $monthOf($grade->day()), $grades));
+        if ($year->contains($today)) {
+            $last = max($last, $monthOf($today));
+        }
+        $months = [];
+        $month = $year->first()->toDate();
+        while ($month->format('Y-m') <= $last) {
+            $key = $month->format('Y-m');
+            $inMonth = array_values(array_filter($grades, static fn (Grade $grade): bool => $monthOf($grade->day()) === $key));
+            $sinceStart = array_values(array_filter($grades, static fn (Grade $grade): bool => $monthOf($grade->day()) <= $key));
+            $months[] = new MonthAverage(
+                $key,
+                self::general($inMonth, false),
+                self::general($inMonth, true),
+                self::general($sinceStart, false),
+                self::general($sinceStart, true),
+            );
+            $month = $month->modify('first day of next month');
+        }
+
+        return $months;
     }
 
     /**
@@ -128,6 +169,27 @@ final class GradeBook
         }
 
         return new PeriodAverage($period, self::rounded(self::average($grades)), self::rounded(self::weighted($classAverages)), AverageSource::Grades);
+    }
+
+    /**
+     * La moyenne des moyennes des matières (sans coefficient entre matières), arrondie ; null sans aucune. $class :
+     * celle des moyennes de classe des devoirs.
+     *
+     * @param list<Grade> $grades
+     */
+    private static function general(array $grades, bool $class): ?float
+    {
+        /** @var array<string, list<array{float, float}>> $bySubject */
+        $bySubject = [];
+        foreach ($grades as $grade) {
+            $value = $class ? $grade->mark()->classAverageOnTwenty() : $grade->mark()->onTwenty();
+            if (null !== $value) {
+                $bySubject[$grade->subject()->value][] = [$value, $grade->mark()->coefficient];
+            }
+        }
+        $averages = array_values(array_filter(array_map(self::weighted(...), $bySubject), static fn (?float $average): bool => null !== $average));
+
+        return [] === $averages ? null : round(array_sum($averages) / \count($averages), 2);
     }
 
     /**

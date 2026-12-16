@@ -40,8 +40,8 @@ final class GradesTest extends ApiTestCase
         $this->call('GET', $grades);
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
-        self::assertSame([$year->value, [$year->value], 'trimester', false, [], []], [
-            $this->json()['year'], $this->json()['years'], $this->json()['periods']['kind'], $this->json()['periods']['custom'], $this->json()['grades'], $this->json()['subjects'],
+        self::assertSame([$year->value, [$year->value], 'trimester', false, [], [], []], [
+            $this->json()['year'], $this->json()['years'], $this->json()['periods']['kind'], $this->json()['periods']['custom'], $this->json()['grades'], $this->json()['subjects'], $this->json()['overall'],
         ]);
 
         $this->call('POST', $grades, ['subject' => 'maths', 'date' => $first, 'value' => 15]);
@@ -95,6 +95,9 @@ final class GradesTest extends ApiTestCase
         $this->call('GET', $grades);
         self::assertSame([['subject' => 'maths', 'period' => 1, 'value' => 13.5, 'classAverage' => 12]], $this->json()['reportAverages']);
         self::assertSame(['period' => 1, 'average' => 13.5, 'classAverage' => 12, 'source' => 'report'], $this->json()['subjects'][0]['periods'][0]);
+        // la moyenne générale vient des notes seulement : (15 + 16 × 2) / 3, de septembre au mois en cours
+        $overall = $this->json()['overall'];
+        self::assertSame([substr($first, 0, 7), substr($today, 0, 7), 15.67, 12.5], [$overall[0]['month'], $overall[\count($overall) - 1]['month'], $overall[\count($overall) - 1]['runningAverage'], $overall[\count($overall) - 1]['runningClassAverage']]);
         foreach ([
             'period' => '/api/children/'.$maelle.'/report-averages/'.$year->value.'/4/maths',
             'subject' => '/api/children/'.$maelle.'/report-averages/'.$year->value.'/1/cuisine',

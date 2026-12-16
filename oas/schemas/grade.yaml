@@ -241,12 +241,47 @@ SubjectSummary:
         d'1 point de plus, `down` à partir d'1 point de moins, `stable` sinon ; null avant 4 notes.
       type: [string, 'null']
       enum: [up, down, stable, null]
+MonthAverage:
+  description: >-
+    La moyenne générale d'un mois, calculée à partir des notes des devoirs seulement (les moyennes du bulletin n'y
+    entrent pas), toutes ramenées sur 20. La moyenne générale est la moyenne des moyennes des matières, sans
+    coefficient entre matières ; la moyenne d'une matière est pondérée par les coefficients de ses notes.
+  type: object
+  required: [month, average, classAverage, runningAverage, runningClassAverage]
+  properties:
+    month:
+      description: Le mois (AAAA-MM).
+      type: string
+      pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+      examples: ['2026-10']
+    average:
+      description: La moyenne générale des notes du mois ; null sans note ce mois-là.
+      type: [number, 'null']
+      minimum: 0
+      maximum: 20
+    classAverage:
+      description: >-
+        La même moyenne pour la classe, à partir des moyennes de classe des devoirs du mois (une matière sans moyenne
+        de classe ce mois-là ne compte pas) ; null sans aucune.
+      type: [number, 'null']
+      minimum: 0
+      maximum: 20
+    runningAverage:
+      description: La moyenne générale des notes depuis le début de l'année scolaire jusqu'à la fin du mois.
+      type: [number, 'null']
+      minimum: 0
+      maximum: 20
+    runningClassAverage:
+      description: La même moyenne pour la classe, depuis le début de l'année scolaire ; null sans aucune.
+      type: [number, 'null']
+      minimum: 0
+      maximum: 20
 GradeBook:
   description: >-
     Les notes d'un enfant sur une année scolaire, et ce que le serveur en calcule (moyennes, tendance) : la page de
     suivi et le jeu n'ont qu'à les afficher.
   type: object
-  required: [year, years, periods, grades, reportAverages, subjects]
+  required: [year, years, periods, grades, reportAverages, subjects, overall]
   properties:
     year:
       $ref: '#/SchoolYear'
@@ -274,3 +309,11 @@ GradeBook:
       type: array
       items:
         $ref: '#/SubjectSummary'
+    overall:
+      description: >-
+        La moyenne générale mois par mois, de septembre au mois en cours (ou au mois de la dernière note) ; vide sans
+        note dans l'année.
+      type: array
+      maxItems: 12
+      items:
+        $ref: '#/MonthAverage'

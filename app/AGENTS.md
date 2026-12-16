@@ -18,7 +18,8 @@ qa:app`, `app:watch`, `app:e2e`, `app:e2e:api`).
   confidentialité pas acceptée : `/confidentialite` d'abord (le serveur refuse sinon toute action sur un enfant).
 - Ce qui se calcule sans Vue (regroupements, dates, durées, réponse attendue et diff) vit dans un module TypeScript
   testé par Vitest (`src/progress.ts`, `src/catalog.ts`, `src/answers.ts`, `src/skills.ts` : seuils des priorités et
-  des réussites, `src/charts.ts` : données des graphiques).
+  des réussites, `src/charts.ts` : données des graphiques, `src/grades.ts` : années scolaires, périodes et
+  graphique des notes).
 - Graphiques : SVG ou HTML dessinés à la main (`src/components/*Chart.vue`, `ActivityCalendar.vue`), sans
   bibliothèque ; chacun a son équivalent en texte (tableau, légende, `aria-label`).
 - La réponse attendue d'une erreur se lit dans le pack, au format de la réponse donnée que le jeu envoie

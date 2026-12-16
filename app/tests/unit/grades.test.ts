@@ -1,0 +1,89 @@
+import { expect, test } from "vitest";
+import { overallChart, monthLong, defaultEnds, editableYear, gradeChart, gradeSubjectInfo, GRADE_SUBJECTS, hasGrades, markText, num, parseNumber, periodName, periodOf, schoolYearOf, trendInfo, yearLabel, type Grade, type Periods } from "../../src/grades";
+
+test("grades start in 6e; the subjects follow the contract, labels come from the catalogue", () => {
+  expect(hasGrades("cm2")).toBe(false);
+  expect(hasGrades("6e")).toBe(true);
+  expect(hasGrades("terminale")).toBe(true);
+  expect(GRADE_SUBJECTS.slice(0, 4)).toEqual(["anglais", "espagnol", "francais", "maths"]);
+  expect(GRADE_SUBJECTS).toContain("eps");
+  const catalog = { packs: [], subjects: [{ id: "maths", label: "Maths", icon: "🔢", color: "#2563EB" }], gradeSubjects: [{ id: "eps", label: "EPS", icon: "🏃", color: "#EA580C" }] };
+  expect(gradeSubjectInfo(catalog, "eps").label).toBe("EPS");
+  expect(gradeSubjectInfo(catalog, "maths").label).toBe("Maths");
+  expect(gradeSubjectInfo(catalog, "latin").label).toBe("latin");
+});
+
+test("school years, default period ends, period of a day and period names", () => {
+  expect(schoolYearOf("2026-09-01")).toBe(2026);
+  expect(schoolYearOf("2027-08-31")).toBe(2026);
+  expect(yearLabel(2026)).toBe("2026-2027");
+  expect(editableYear(2025, "2026-12-16")).toBe(true);
+  expect(editableYear(2024, "2026-12-16")).toBe(false);
+  expect(defaultEnds(2026, "trimester")).toEqual(["2026-11-30", "2027-03-15", "2027-06-30"]);
+  expect(defaultEnds(2026, "semester")).toEqual(["2027-01-31", "2027-06-30"]);
+  expect(defaultEnds(2026, "none")).toEqual([]);
+  const periods: Periods = { kind: "trimester", ends: defaultEnds(2026, "trimester"), custom: false };
+  expect(periodOf(periods, "2026-11-30")).toBe(1);
+  expect(periodOf(periods, "2026-12-01")).toBe(2);
+  expect(periodOf(periods, "2027-07-04")).toBe(3);
+  expect(periodOf({ kind: "none", ends: [], custom: false }, "2027-01-04")).toBe(1);
+  expect(periodName("trimester", 1)).toBe("T1");
+  expect(periodName("semester", 2, true)).toBe("2e semestre");
+  expect(periodName("trimester", 1, true)).toBe("1er trimestre");
+  expect(periodName("none", 1)).toBe("Année");
+});
+
+test("numbers typed with a comma or a dot, shown the French way; trend words", () => {
+  expect(parseNumber(" 14,5 ")).toBe(14.5);
+  expect(parseNumber("14.25")).toBe(14.25);
+  expect(parseNumber("20")).toBe(20);
+  expect(parseNumber("14,555")).toBeNull();
+  expect(parseNumber("-2")).toBeNull();
+  expect(parseNumber("")).toBeNull();
+  expect(num(11.25)).toBe("11,25");
+  expect(markText(6, 10)).toBe("6/10");
+  expect(trendInfo("up")).toEqual({ arrow: "↗", text: "En hausse", cls: "up" });
+  expect(trendInfo("stable")?.text).toBe("Stable");
+  expect(trendInfo(null)).toBeNull();
+});
+
+const grade = (date: string, value: number, outOf = 20, classAverage: number | null = null): Grade => ({ id: date, subject: "maths", date, value, outOf, coefficient: 1, classAverage, label: null, period: 1 });
+
+test("the chart of a subject: 0 to 20 from 1 September to the last period end, grades on 20, period boundaries", () => {
+  const periods: Periods = { kind: "trimester", ends: defaultEnds(2026, "trimester"), custom: false };
+  const c = gradeChart([grade("2026-09-01", 10), grade("2027-06-30", 5, 10, 8)], periods, 2026, 400, 200);
+  expect(c.plot).toEqual({ left: 30, right: 390, top: 22, bottom: 178 });
+  expect(c.yTicks.map((t) => [t.label, t.y])).toEqual([["0", 178], ["5", 139], ["10", 100], ["15", 61], ["20", 22]]);
+  expect(c.points.map((p) => [p.x, p.y])).toEqual([[30, 100], [390, 100]]);
+  expect(c.classPoints.map((p) => [p.x, Math.round(p.y * 10) / 10])).toEqual([[390, 53.2]]);
+  expect(c.line).toBe("M30.0 100.0 L390.0 100.0");
+  expect(c.periods.map((p) => [p.label, p.end])).toEqual([["T1", true], ["T2", true], ["T3", false]]);
+  expect(c.periods[0]?.x1).toBe(30);
+  expect(c.periods[2]?.x2).toBe(390);
+  expect(c.months[0]).toEqual({ x: 30, label: "sept" });
+  expect(c.months).toHaveLength(10);
+  // pas la place pour 10 noms de mois sur 260 px (téléphone) : un sur deux
+  expect(gradeChart([], periods, 2026, 300).months.map((m) => m.label)).toEqual(["sept", "nov", "janv", "mars", "mai"]);
+  // une note après la dernière fin de période étend l'axe
+  const late = gradeChart([grade("2027-07-04", 12)], periods, 2026, 400);
+  expect(late.points[0]?.x).toBe(390);
+});
+
+test("the overall chart: one column per month from September to June, the monthly line broken where a month has no grade", () => {
+  const c = overallChart([
+    { month: "2026-09", average: 10, classAverage: null, runningAverage: 10, runningClassAverage: null },
+    { month: "2026-10", average: null, classAverage: null, runningAverage: 10, runningClassAverage: null },
+    { month: "2026-11", average: 15, classAverage: 12, runningAverage: 12.5, runningClassAverage: 12 },
+  ], 2026, 430, 200);
+  expect(c.bands.map((b) => b.month)).toEqual(["2026-09", "2026-10", "2026-11", "2026-12", "2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06"]);
+  expect(c.bands[0]).toMatchObject({ x1: 30, x2: 69, x: 49.5, label: "sept" });
+  expect(c.bands[3]?.data).toBeNull();
+  expect(c.points.map((p) => p.month)).toEqual(["2026-09", "2026-11"]);
+  expect(c.monthLine).toBe("M49.5 100.0 M127.5 61.0");
+  expect(c.runningLine).toBe("M49.5 100.0 L88.5 100.0 L127.5 80.5");
+  expect(c.runningClassLine).toBe("M127.5 84.4");
+  // juillet et août seulement quand ils ont une moyenne
+  expect(overallChart([{ month: "2027-07", average: 9, classAverage: null, runningAverage: 9, runningClassAverage: null }], 2026, 430).bands).toHaveLength(11);
+  expect(overallChart([], 2026, 300).bands.map((b) => b.label).filter(Boolean)).toEqual(["sept", "nov", "janv", "mars", "mai"]);
+  expect(monthLong("2026-10")).toBe("octobre 2026");
+});

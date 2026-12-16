@@ -2,6 +2,8 @@
 // qui s'en écarte ne compile pas : vue-tsc vérifie aussi les tests). Un appel non prévu fait échouer le test.
 import { expect, type Page, type Route } from "@playwright/test";
 import type { components } from "../../src/api/schema";
+import { defaultEnds, GRADE_SUBJECTS, hasGrades, onTwenty, periodCount, periodOf, schoolYearOf } from "../../src/grades";
+import { todayInParis } from "../../src/progress";
 
 type S = components["schemas"];
 
@@ -62,6 +64,8 @@ export interface ApiState {
   posts: Record<string, S["ClassroomPost"][]>;
   /** Vrai : la création d'un code de poste répond 429 (limite de 20 par heure atteinte). */
   postCodesExhausted: boolean;
+  /** Par enfant, ses notes d'une année scolaire (le carnet est calculé comme le serveur). */
+  grades: Record<string, GradeYear>;
   requests: { method: string; path: string; query: string; body: unknown }[];
 }
 
@@ -84,12 +88,84 @@ export interface Joinable { id: string; code: string; preview: S["ClassroomPrevi
 /** Les codes donnés aux classes créées, puis à chaque changement de code, dans l'ordre. */
 export const JOIN_CODES = ["K7P2QX", "M4R8TW", "B3N6HZ", "Q9C5DV"];
 
+/** Les notes simulées d'un enfant sur une année scolaire. */
+export interface GradeYear { year: number; periods: S["Periods"]; grades: S["Grade"][]; reports: S["ReportAverage"][] }
+
+/** Une année sans note, découpée en trimestres par défaut. */
+export function gradeYear(year: number, grades: Omit<S["Grade"], "period">[] = [], reports: S["ReportAverage"][] = []): GradeYear {
+  const periods: S["Periods"] = { kind: "trimester", ends: defaultEnds(year, "trimester"), custom: false };
+  return { year, periods, grades: grades.map((g) => ({ ...g, period: periodOf(periods, g.date) })), reports };
+}
+
+const round2 = (n: number): number => Math.round(n * 100) / 100;
+const weighted = (values: [number, number][]): number | null => {
+  const weights = values.reduce((s, [, w]) => s + w, 0);
+  return weights > 0 ? values.reduce((s, [v, w]) => s + v * w, 0) / weights : null;
+};
+const averageOf = (grades: S["Grade"][]): number | null => weighted(grades.map((g) => [onTwenty(g.value, g.outOf), g.coefficient]));
+
+/** Le carnet d'une année, calculé comme GradeBook côté serveur. */
+export function gradeBookOf(y: GradeYear): S["GradeBook"] {
+  const grades = [...y.grades].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((g) => ({ ...g, period: periodOf(y.periods, g.date) }));
+  const subjects = GRADE_SUBJECTS.flatMap((subject): S["SubjectSummary"][] => {
+    const own = grades.filter((g) => g.subject === subject);
+    const reports = y.reports.filter((r) => r.subject === subject);
+    if (!own.length && !reports.length) return [];
+    const periods = Array.from({ length: periodCount(y.periods.kind) }, (_, i) => {
+      const period = i + 1;
+      const report = reports.find((r) => r.period === period);
+      if (report) return { period, average: round2(report.value), classAverage: report.classAverage, source: "report" as const };
+      const inPeriod = own.filter((g) => g.period === period);
+      if (!inPeriod.length) return { period, average: null, classAverage: null, source: null };
+      const classes = weighted(inPeriod.flatMap((g): [number, number][] => (g.classAverage === null ? [] : [[onTwenty(g.classAverage, g.outOf), g.coefficient]])));
+      return { period, average: round2(averageOf(inPeriod) ?? 0), classAverage: classes === null ? null : round2(classes), source: "grades" as const };
+    });
+    const known = periods.flatMap((p) => (p.average === null ? [] : [p.average]));
+    let trend: S["SubjectSummary"]["trend"] = null;
+    if (own.length > 3) {
+      const gap = round2((averageOf(own.slice(-3)) ?? 0) - (averageOf(own.slice(Math.max(0, own.length - 6), own.length - 3)) ?? 0));
+      trend = gap >= 1 ? "up" : gap <= -1 ? "down" : "stable";
+    }
+    return [{ subject, periods, yearAverage: known.length ? round2(known.reduce((a, b) => a + b, 0) / known.length) : null, trend }];
+  });
+  return { year: y.year, years: [y.year], periods: y.periods, grades, reportAverages: y.reports, subjects, overall: overallOf(y.year, grades) };
+}
+
+/** La moyenne des moyennes des matières (sans coefficient entre matières) ; class : celle des moyennes de classe. */
+function general(grades: S["Grade"][], cls: boolean): number | null {
+  const bySubject = new Map<string, [number, number][]>();
+  for (const g of grades) {
+    const value = cls ? (g.classAverage === null ? null : onTwenty(g.classAverage, g.outOf)) : onTwenty(g.value, g.outOf);
+    if (value !== null) bySubject.set(g.subject, [...(bySubject.get(g.subject) ?? []), [value, g.coefficient]]);
+  }
+  const averages = [...bySubject.values()].flatMap((v) => { const a = weighted(v); return a === null ? [] : [a]; });
+  return averages.length ? round2(averages.reduce((a, b) => a + b, 0) / averages.length) : null;
+}
+
+/** La moyenne générale de chaque mois, comme GradeBook::overall() : de septembre au dernier mois noté ou au mois en
+    cours. */
+function overallOf(year: number, grades: S["Grade"][]): S["MonthAverage"][] {
+  if (!grades.length) return [];
+  const today = todayInParis();
+  let last = grades.map((g) => g.date.slice(0, 7)).sort().at(-1) as string;
+  if (schoolYearOf(today) === year && today.slice(0, 7) > last) last = today.slice(0, 7);
+  const months: S["MonthAverage"][] = [];
+  for (let i = 0; i < 12; i++) {
+    const month = new Date(Date.UTC(year, 8 + i, 1)).toISOString().slice(0, 7);
+    if (month > last) break;
+    const inMonth = grades.filter((g) => g.date.slice(0, 7) === month);
+    const since = grades.filter((g) => g.date.slice(0, 7) <= month);
+    months.push({ month, average: general(inMonth, false), classAverage: general(inMonth, true), runningAverage: general(since, false), runningClassAverage: general(since, true) });
+  }
+  return months;
+}
+
 /** Une classe de l'adulte, sans ses élèves (Classroom). */
 const summary = (c: S["ClassroomDetail"]): S["Classroom"] => ({ id: c.id, name: c.name, subjects: c.subjects, joinCode: c.joinCode, createdAt: c.createdAt, childCount: c.childCount });
 
 /** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
 export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
-  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], classrooms: [], joinable: [], classProgress: {}, pupils: {}, posts: {}, postCodesExhausted: false, requests: [], ...init };
+  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], classrooms: [], joinable: [], classProgress: {}, pupils: {}, posts: {}, postCodesExhausted: false, grades: {}, requests: [], ...init };
   let codes = 0;
   const nextCode = (): string => JOIN_CODES[codes++ % JOIN_CODES.length] as string;
   /** Change un enfant dans la liste et dans son suivi. */
@@ -97,6 +173,50 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
     state.children = state.children.map((c) => (c.id === id ? { ...c, ...change } : c));
     const p = state.progress[id];
     if (p) state.progress[id] = { ...p, child: { ...p.child, ...change } };
+  };
+  /** Les notes : /children/{id}/grades[/{id}], /grade-years/{année}, /report-averages/{année}/{période}/{matière}. */
+  const grades = (route: Route, method: string, childId: string, gradeId: string, kind: string, rest: string, body: Record<string, unknown> | undefined) => {
+    const c = state.children.find((x) => x.id === childId);
+    if (!c) return json(route, 404, problem(404));
+    if (!hasGrades(c.level)) return json(route, 409, problem(409, "/problems/grades-unavailable"));
+    const y = state.grades[childId] ?? gradeYear(schoolYearOf(todayInParis()));
+    state.grades[childId] = y;
+    if (kind === "grades" && !rest && method === "GET") return json(route, 200, gradeBookOf(y));
+    if (kind === "grades" && !rest && method === "POST") {
+      const b = body as { subject: S["GradeSubject"]; date: string; value: number; outOf?: number; coefficient?: number; classAverage?: number; label?: string };
+      const outOf = b.outOf ?? 20;
+      if (b.value > outOf) return json(route, 400, problem(400, "/problems/validation", { violations: [{ field: "value", message: "La note est entre 0 et le barème." }] }));
+      const created: S["Grade"] = { id: crypto.randomUUID(), subject: b.subject, date: b.date, value: b.value, outOf, coefficient: b.coefficient ?? 1, classAverage: b.classAverage ?? null, label: b.label ?? null, period: periodOf(y.periods, b.date) };
+      y.grades.push(created);
+      return json(route, 201, created);
+    }
+    if (kind === "grades" && gradeId) {
+      const i = y.grades.findIndex((g) => g.id === gradeId);
+      if (i < 0) return json(route, 404, problem(404));
+      if (method === "DELETE") { y.grades.splice(i, 1); return json(route, 204); }
+      const changed = { ...(y.grades[i] as S["Grade"]), ...(body as Partial<S["Grade"]>) };
+      y.grades[i] = { ...changed, period: periodOf(y.periods, changed.date) };
+      return json(route, 200, y.grades[i]);
+    }
+    if (kind === "grade-years" && method === "PUT") {
+      const b = body as { kind: S["PeriodKind"]; ends?: string[] };
+      if (b.kind !== y.periods.kind) y.reports = [];
+      y.periods = { kind: b.kind, ends: b.ends ?? defaultEnds(y.year, b.kind), custom: true };
+      return json(route, 204);
+    }
+    const r = rest.match(/^\/(\d+)\/(\d+)\/([a-z-]+)$/);
+    if (kind === "report-averages" && r) {
+      const period = Number(r[2]);
+      const subject = r[3] as S["GradeSubject"];
+      y.reports = y.reports.filter((x) => !(x.subject === subject && x.period === period));
+      if (method === "PUT") {
+        const b = body as { value: number; classAverage?: number };
+        y.reports.push({ subject, period, value: b.value, classAverage: b.classAverage ?? null });
+      }
+      return json(route, 204);
+    }
+    expect.soft(method + " " + kind + rest, "appel non simulé").toBe("(aucun)");
+    return json(route, 500, problem(500));
   };
   await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
     const req = route.request();
@@ -116,6 +236,8 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
       const j = state.joinable.find((x) => x.code === code);
       return j ? json(route, 200, j.preview) : json(route, 404, problem(404));
     }
+    const gradePath = path.match(/^\/children\/[0-9a-f-]{36}\/(grades|grade-years|report-averages)(\/.*)?$/);
+    if (gradePath) return grades(route, req.method(), id, second, gradePath[1] as string, gradePath[2] ?? "", body);
     switch (key) {
       case "GET /me": return json(route, 200, state.adult);
       case "PATCH /me": state.adult = { ...state.adult, privacyAcceptedAt: "2026-12-09T08:00:00Z" }; return json(route, 200, state.adult);

@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Grades;
 
 use App\Application\Query\Grade\GradeBookOutput;
 use App\Application\Query\Grade\GradeOutput;
+use App\Application\Query\Grade\MonthAverageOutput;
 use App\Application\Query\Grade\ReportAverageOutput;
 use App\Application\Query\Grade\SubjectSummaryOutput;
 
@@ -30,6 +31,13 @@ final class GradeJson
             'grades' => array_map(self::grade(...), $book->grades),
             'reportAverages' => array_map(self::reportAverage(...), $book->reportAverages),
             'subjects' => array_map(self::subject(...), $book->subjects),
+            'overall' => array_map(static fn (MonthAverageOutput $month): array => [
+                'month' => $month->month,
+                'average' => $month->average,
+                'classAverage' => $month->classAverage,
+                'runningAverage' => $month->runningAverage,
+                'runningClassAverage' => $month->runningClassAverage,
+            ], $book->overall),
         ];
     }
 
