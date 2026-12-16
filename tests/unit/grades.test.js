@@ -49,13 +49,13 @@ test("words: numbers in French, trend and place against the class", () => {
   assert.strictEqual(G.onTwenty(6, 10), 12);
 });
 
-test("lastWithClass: the last period with both averages", () => {
+test("lastWithClass: the last period with the class average and the child's on the same grades", () => {
   const s = { subject: "maths", yearAverage: 13, trend: null, periods: [
-    { period: 1, average: 11, classAverage: 12, source: "grades" },
-    { period: 2, average: 15, classAverage: null, source: "grades" },
-    { period: 3, average: null, classAverage: null, source: null }] };
+    { period: 1, average: 11, classAverage: 12, comparableAverage: 13, source: "grades" },
+    { period: 2, average: 15, classAverage: null, comparableAverage: null, source: "grades" },
+    { period: 3, average: null, classAverage: null, comparableAverage: null, source: null }] };
   assert.strictEqual(G.lastWithClass(s).period, 1);
-  assert.strictEqual(G.lastWithClass({ subject: "eps", yearAverage: 17, trend: null, periods: [{ period: 1, average: 17, classAverage: null, source: "grades" }] }), null);
+  assert.strictEqual(G.lastWithClass({ subject: "eps", yearAverage: 17, trend: null, periods: [{ period: 1, average: 17, classAverage: null, comparableAverage: null, source: "grades" }] }), null);
 });
 
 const PERIODS = { kind: "trimester", ends: ["2026-11-30", "2027-03-15", "2027-06-30"], custom: false };
@@ -83,9 +83,9 @@ test("subjectChart: 0 to 20, from September to the end of the last period, grade
 
 test("overallChart: one column per month from September to June, lines cut on months without grades", () => {
   const months = [
-    { month: "2026-09", average: 13, classAverage: 12, runningAverage: 13, runningClassAverage: 12 },
-    { month: "2026-10", average: null, classAverage: null, runningAverage: 13, runningClassAverage: 12 },
-    { month: "2026-11", average: 15, classAverage: 11, runningAverage: 14, runningClassAverage: 11.5 }];
+    { month: "2026-09", average: 13, classAverage: 12, comparableAverage: 13, runningAverage: 13, runningClassAverage: 12, runningComparableAverage: 13 },
+    { month: "2026-10", average: null, classAverage: null, comparableAverage: null, runningAverage: 13, runningClassAverage: 12, runningComparableAverage: 13 },
+    { month: "2026-11", average: 15, classAverage: 11, comparableAverage: 15, runningAverage: 14, runningClassAverage: 11.5, runningComparableAverage: 14 }];
   const raw = G.overallChart(months, 2026, 600), c = j(raw);
   assert.strictEqual(c.columns.length, 10);
   assert.deepStrictEqual(c.columns.map((col) => col.data !== null), [true, true, true, false, false, false, false, false, false, false]);
@@ -94,23 +94,23 @@ test("overallChart: one column per month from September to June, lines cut on mo
   assert.strictEqual((c.runningLine.match(/M/g) || []).length, 1, "the running average goes on");
   assert.strictEqual(c.points[0].y, raw.y(13));
   assert.strictEqual(raw.y(20), c.plot.top);
-  const summer = j(G.overallChart(months.concat([{ month: "2027-07", average: 12, classAverage: null, runningAverage: 13.5, runningClassAverage: 11.5 }]), 2026, 600));
+  const summer = j(G.overallChart(months.concat([{ month: "2027-07", average: 12, classAverage: null, comparableAverage: null, runningAverage: 13.5, runningClassAverage: 11.5, runningComparableAverage: 14 }]), 2026, 600));
   assert.strictEqual(summer.columns.length, 11, "July shown only when it has an average");
 });
 
 /* ---------- Sync.grades: the grade book read from the server ---------- */
 
-function syncWith(response) {
+function syncWith(response, deviceChildren = []) {
   const calls = [];
   const fetch = (url, opts) => {
     calls.push((opts.method || "GET") + " " + url);
     if (url === "/api/health") return Promise.resolve({ status: 200, json: () => Promise.resolve({ status: "ok" }) });
-    if (url === "/api/devices/me/children") return Promise.resolve({ status: 200, json: () => Promise.resolve([]) });
+    if (url === "/api/devices/me/children") return Promise.resolve({ status: 200, json: () => Promise.resolve(deviceChildren) });
     if (response === "network") return Promise.reject(new TypeError("Failed to fetch"));
     return Promise.resolve({ status: response.status, json: () => Promise.resolve(response.body) });
   };
   const e = load({ globals: { fetch, location: { pathname: "/", protocol: "https:", search: "", hostname: "revision-quest.localhost" } } });
-  return { Sync: e.window.Sync, calls };
+  return { Sync: e.window.Sync, window: e.window, calls };
 }
 const BOOK = { year: 2026, years: [2026], periods: PERIODS, grades: [], subjects: [], overall: [] };
 
@@ -136,4 +136,18 @@ test("Sync.grades: the book, or why it cannot be shown", async (t) => {
   const { Sync } = syncWith({ status: 200, body: BOOK });
   t.after(() => Sync._reset());
   assert.deepStrictEqual(j(await Sync.grades(CHILD)), { ok: false, reason: "unavailable" }, "without a server, nothing is asked");
+});
+
+test("Sync.grades: a child the server locked asks for its code again, it is not refused", async (t) => {
+  const kid = { id: CHILD, pseudo: "Maëlle", level: "4e", avatar: "🦊", hasPin: true, pinKind: "mixed", classroomId: null };
+  for (const [unlocked, reason] of [[false, "locked"], [true, "unavailable"]]) {
+    const { Sync, window, calls } = syncWith({ status: 403, body: { type: "about:blank" } }, [Object.assign({ unlocked }, kid)]);
+    t.after(() => Sync._reset());
+    window.localStorage.setItem("revisionQuest.sync", JSON.stringify({ links: {}, paired: true, shared: false }));
+    assert.strictEqual(await Sync.detect(), true);
+    const res = j(await Sync.grades(CHILD));
+    assert.deepStrictEqual(res, { ok: false, reason }, "unlocked: " + unlocked);
+    assert.ok(calls.filter((c) => c === "GET /api/devices/me/children").length >= 1, "the device is read again");
+    if (!unlocked) assert.strictEqual(Sync.deviceChildren()[0].unlocked, false);
+  }
 });

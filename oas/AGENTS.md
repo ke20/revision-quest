@@ -14,7 +14,9 @@ Le contrat OpenAPI 3.1 de l'API, écrit avant le code : `api/` est testé contre
 - Deux identifications par cookie HttpOnly : `rq_session` (adulte, lien e-mail) et `rq_device` (appareil relié). Les
   requêtes qui modifient acceptent seulement du JSON et vérifient l'en-tête `Origin`.
 - Une ressource invisible pour l'appelant répond 404, pour ne pas révéler qu'elle existe.
-- Données d'un enfant réduites au minimum : pseudo, niveau, avatar de la liste du jeu, progression.
+- Données d'un enfant réduites au minimum : pseudo, niveau, avatar de la liste du jeu, progression, et ses notes
+  (facultatives, à partir de la 6e, saisies par un parent, lues par le jeu sur un appareil familial seulement, jamais
+  par l'enseignant).
 - Textes en français. Une valeur YAML qui contient « : » se met entre guillemets.
 - Une exception au lint va dans `.redocly.lint-ignore.yaml`, avec sa raison.
 

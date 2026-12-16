@@ -24,6 +24,16 @@ final class GradesTest extends ApiTestCase
         self::assertResponseStatusCodeSame(401);
         $this->call('POST', '/api/children/'.self::UNKNOWN.'/grades', ['subject' => 'maths', 'date' => '2026-10-01', 'value' => 12]);
         self::assertResponseStatusCodeSame(401);
+        $this->call('PATCH', '/api/children/'.self::UNKNOWN.'/grades/'.self::UNKNOWN, ['value' => 12]);
+        self::assertResponseStatusCodeSame(401);
+        $this->call('DELETE', '/api/children/'.self::UNKNOWN.'/grades/'.self::UNKNOWN);
+        self::assertResponseStatusCodeSame(401);
+        $this->call('PUT', '/api/children/'.self::UNKNOWN.'/grade-years/'.SchoolYear::current()->value, ['kind' => 'semester']);
+        self::assertResponseStatusCodeSame(401);
+        $this->call('PUT', '/api/children/'.self::UNKNOWN.'/report-averages/'.SchoolYear::current()->value.'/1/maths', ['value' => 12]);
+        self::assertResponseStatusCodeSame(401);
+        $this->call('DELETE', '/api/children/'.self::UNKNOWN.'/report-averages/'.SchoolYear::current()->value.'/1/maths');
+        self::assertResponseStatusCodeSame(401);
         $this->call('GET', '/api/devices/me/children/'.self::UNKNOWN.'/grades');
         self::assertResponseStatusCodeSame(401);
     }
@@ -83,6 +93,10 @@ final class GradesTest extends ApiTestCase
         }
         $this->call('PATCH', $grades.'/'.self::UNKNOWN, ['value' => 8]);
         self::assertResponseStatusCodeSame(404);
+        $this->call('PATCH', $grades.'/'.$second, 'value=8', 'application/x-www-form-urlencoded');
+        self::assertResponseStatusCodeSame(415);
+        $this->call('POST', '/api/children/'.self::UNKNOWN.'/grades', ['subject' => 'maths', 'date' => $today, 'value' => 12]);
+        self::assertResponseStatusCodeSame(404);
 
         $this->call('GET', $grades);
         self::assertSame(['maths'], array_column($this->json()['subjects'], 'subject'));
@@ -94,7 +108,7 @@ final class GradesTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
         $this->call('GET', $grades);
         self::assertSame([['subject' => 'maths', 'period' => 1, 'value' => 13.5, 'classAverage' => 12]], $this->json()['reportAverages']);
-        self::assertSame(['period' => 1, 'average' => 13.5, 'classAverage' => 12, 'source' => 'report'], $this->json()['subjects'][0]['periods'][0]);
+        self::assertSame(['period' => 1, 'average' => 13.5, 'classAverage' => 12, 'comparableAverage' => 13.5, 'source' => 'report'], $this->json()['subjects'][0]['periods'][0]);
         // la moyenne générale vient des notes seulement : (15 + 16 × 2) / 3, de septembre au mois en cours
         $overall = $this->json()['overall'];
         self::assertSame([substr($first, 0, 7), substr($today, 0, 7), 15.67, 12.5], [$overall[0]['month'], $overall[\count($overall) - 1]['month'], $overall[\count($overall) - 1]['runningAverage'], $overall[\count($overall) - 1]['runningClassAverage']]);
@@ -109,6 +123,10 @@ final class GradesTest extends ApiTestCase
         }
         $this->call('PUT', $report, ['value' => 21]);
         self::assertResponseStatusCodeSame(400);
+        $this->call('PUT', $report, 'value=12', 'application/x-www-form-urlencoded');
+        self::assertResponseStatusCodeSame(415);
+        $this->call('DELETE', '/api/children/'.$maelle.'/report-averages/'.$year->value.'/4/maths');
+        self::assertResponseStatusCodeSame(400);
 
         // périodes : un autre découpage efface les moyennes du bulletin de l'année
         $periods = '/api/children/'.$maelle.'/grade-years/'.$year->value;
@@ -122,6 +140,8 @@ final class GradesTest extends ApiTestCase
             $this->call('PUT', $periods, $body);
             self::assertResponseStatusCodeSame(400);
         }
+        $this->call('PUT', $periods, 'kind=none', 'application/x-www-form-urlencoded');
+        self::assertResponseStatusCodeSame(415);
 
         // l'export reprend les notes
         $this->call('GET', '/api/me/export');
@@ -148,7 +168,22 @@ final class GradesTest extends ApiTestCase
         $this->call('GET', '/api/children/'.$leo.'/grades');
         self::assertResponseStatusCodeSame(409);
         self::assertSame('/problems/grades-unavailable', $this->json()['type']);
-        $this->call('POST', '/api/children/'.$leo.'/grades', ['subject' => 'maths', 'date' => Day::today()->value, 'value' => 12]);
+        $year = SchoolYear::current()->value;
+        foreach ([
+            ['POST', '/grades', ['subject' => 'maths', 'date' => Day::today()->value, 'value' => 12]],
+            ['PATCH', '/grades/'.self::UNKNOWN, ['value' => 12]],
+            ['DELETE', '/grades/'.self::UNKNOWN, null],
+            ['PUT', '/grade-years/'.$year, ['kind' => 'semester']],
+            ['PUT', '/report-averages/'.$year.'/1/maths', ['value' => 12]],
+            ['DELETE', '/report-averages/'.$year.'/1/maths', null],
+        ] as [$method, $path, $body]) {
+            $this->call($method, '/api/children/'.$leo.$path, $body);
+            self::assertResponseStatusCodeSame(409, $method.' '.$path);
+            self::assertSame('/problems/grades-unavailable', $this->json()['type']);
+        }
+
+        $this->pair($leo);
+        $this->call('GET', '/api/devices/me/children/'.$leo.'/grades');
         self::assertResponseStatusCodeSame(409);
     }
 
@@ -170,6 +205,13 @@ final class GradesTest extends ApiTestCase
         $this->call('POST', '/api/children/'.$maelle.'/grades', ['subject' => 'maths', 'date' => Day::today()->value, 'value' => 12]);
         self::assertResponseStatusCodeSame(409);
         self::assertSame('/problems/too-many-grades', $this->json()['type']);
+
+        // une note de l'année précédente ne passe pas dans l'année pleine
+        $this->call('POST', '/api/children/'.$maelle.'/grades', ['subject' => 'maths', 'date' => SchoolYear::current()->previous()->first()->value, 'value' => 12]);
+        self::assertResponseStatusCodeSame(201);
+        $this->call('PATCH', '/api/children/'.$maelle.'/grades/'.$this->json()['id'], ['date' => Day::today()->value]);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame('/problems/too-many-grades', $this->json()['type']);
     }
 
     public function testOnlyTheParentsSeeTheGrades(): void
@@ -189,6 +231,14 @@ final class GradesTest extends ApiTestCase
             self::assertResponseStatusCodeSame(404);
             $this->call('DELETE', '/api/children/'.$maelle.'/grades/'.$grade);
             self::assertResponseStatusCodeSame(404);
+            $this->call('POST', '/api/children/'.$maelle.'/grades', ['subject' => 'maths', 'date' => Day::today()->value, 'value' => 12]);
+            self::assertResponseStatusCodeSame(404);
+            $this->call('PUT', '/api/children/'.$maelle.'/grade-years/'.SchoolYear::current()->value, ['kind' => 'semester']);
+            self::assertResponseStatusCodeSame(404);
+            $this->call('PUT', '/api/children/'.$maelle.'/report-averages/'.SchoolYear::current()->value.'/1/maths', ['value' => 12]);
+            self::assertResponseStatusCodeSame(404);
+            $this->call('DELETE', '/api/children/'.$maelle.'/report-averages/'.SchoolYear::current()->value.'/1/maths');
+            self::assertResponseStatusCodeSame(404);
         }
     }
 
@@ -206,6 +256,8 @@ final class GradesTest extends ApiTestCase
         self::assertSame(11, $this->json()['grades'][0]['classAverage']);
         $this->call('GET', '/api/devices/me/children/'.self::UNKNOWN.'/grades');
         self::assertResponseStatusCodeSame(403);
+        $this->call('GET', $deviceGrades.'?year=abc');
+        self::assertResponseStatusCodeSame(400);
 
         // un poste partagé : jamais les notes
         $this->client->getCookieJar()->expire('rq_device', '/api');

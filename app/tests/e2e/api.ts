@@ -114,11 +114,13 @@ export function gradeBookOf(y: GradeYear): S["GradeBook"] {
     const periods = Array.from({ length: periodCount(y.periods.kind) }, (_, i) => {
       const period = i + 1;
       const report = reports.find((r) => r.period === period);
-      if (report) return { period, average: round2(report.value), classAverage: report.classAverage, source: "report" as const };
+      if (report) return { period, average: round2(report.value), classAverage: report.classAverage, comparableAverage: report.classAverage === null ? null : round2(report.value), source: "report" as const };
       const inPeriod = own.filter((g) => g.period === period);
-      if (!inPeriod.length) return { period, average: null, classAverage: null, source: null };
-      const classes = weighted(inPeriod.flatMap((g): [number, number][] => (g.classAverage === null ? [] : [[onTwenty(g.classAverage, g.outOf), g.coefficient]])));
-      return { period, average: round2(averageOf(inPeriod) ?? 0), classAverage: classes === null ? null : round2(classes), source: "grades" as const };
+      if (!inPeriod.length) return { period, average: null, classAverage: null, comparableAverage: null, source: null };
+      const compared = withClass(inPeriod);
+      const classes = weighted(compared.map((g): [number, number] => [onTwenty(g.classAverage ?? 0, g.outOf), g.coefficient]));
+      const comparable = averageOf(compared);
+      return { period, average: round2(averageOf(inPeriod) ?? 0), classAverage: classes === null ? null : round2(classes), comparableAverage: comparable === null ? null : round2(comparable), source: "grades" as const };
     });
     const known = periods.flatMap((p) => (p.average === null ? [] : [p.average]));
     let trend: S["SubjectSummary"]["trend"] = null;
@@ -130,6 +132,9 @@ export function gradeBookOf(y: GradeYear): S["GradeBook"] {
   });
   return { year: y.year, years: [y.year], periods: y.periods, grades, reportAverages: y.reports, subjects, overall: overallOf(y.year, grades) };
 }
+
+/** Les devoirs qui ont une moyenne de classe : la moyenne de l'enfant sur eux se compare à celle de la classe. */
+const withClass = (grades: S["Grade"][]): S["Grade"][] => grades.filter((g) => g.classAverage !== null);
 
 /** La moyenne des moyennes des matières (sans coefficient entre matières) ; class : celle des moyennes de classe. */
 function general(grades: S["Grade"][], cls: boolean): number | null {
@@ -155,7 +160,15 @@ function overallOf(year: number, grades: S["Grade"][]): S["MonthAverage"][] {
     if (month > last) break;
     const inMonth = grades.filter((g) => g.date.slice(0, 7) === month);
     const since = grades.filter((g) => g.date.slice(0, 7) <= month);
-    months.push({ month, average: general(inMonth, false), classAverage: general(inMonth, true), runningAverage: general(since, false), runningClassAverage: general(since, true) });
+    months.push({
+      month,
+      average: general(inMonth, false),
+      classAverage: general(inMonth, true),
+      comparableAverage: general(withClass(inMonth), false),
+      runningAverage: general(since, false),
+      runningClassAverage: general(since, true),
+      runningComparableAverage: general(withClass(since), false),
+    });
   }
   return months;
 }

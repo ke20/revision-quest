@@ -59,6 +59,7 @@ export function showGrades() {
     if (S.loadToken !== token) return; // the player went elsewhere
     if (res.ok) { showBook(res.book); return; }
     if (res.reason === "unavailable") { refused[childId] = true; showHome(); return; }
+    if (res.reason === "locked") { showHome(); return; } // Sync asks for the code again; the button comes back after it
     var failed = h(screen('<div class="card empty-card" role="alert"><div class="result-icon">' + (res.reason === "offline" ? "📴" : "⚠️") + "</div>" +
       "<p>" + (res.reason === "offline" ? "Pas de connexion : tes notes ne peuvent pas s'afficher." : "Tes notes ne peuvent pas s'afficher pour le moment.") + "</p>" +
       '<button class="btn btn-primary" data-act="retry">↻ Réessayer</button></div>', 0));
@@ -102,7 +103,7 @@ function lastRunning(overall) {
 
 /** @param {GradeMonth} m */
 function overallCard(m) {
-  var where = Grades.classWords(m.runningAverage, m.runningClassAverage);
+  var where = Grades.classWords(m.runningComparableAverage, m.runningClassAverage); // on the same grades as the class
   return '<div class="card grades-card" style="--c:#7C3AED">' +
     '<div class="grades-head"><h3>🎯 Ma moyenne générale</h3>' +
       '<p class="grades-big"><b>' + Grades.num(/** @type {number} */ (m.runningAverage)) + "</b><small>/20</small>" +
@@ -121,7 +122,7 @@ function subjectCard(s, i, kind) {
   var info = Packs.gradeSubject(s.subject) || { id: s.subject, label: s.subject, icon: "📘", color: "#7C4DFF" };
   var trend = Grades.trendWords(s.trend);
   var last = Grades.lastWithClass(s);
-  var where = last ? Grades.classWords(last.average, last.classAverage) : null;
+  var where = last ? Grades.classWords(last.comparableAverage, last.classAverage) : null; // on the same grades as the class
   var periods = s.periods.filter(function (p) { return typeof p.average === "number"; }).map(function (p) {
     return '<span class="grades-period"><b>' + E(Grades.periodName(kind, p.period)) + "</b> " +
       Grades.num(/** @type {number} */ (p.average)) + (p.source === "report" ? ' <small>(bulletin)</small>' : "") + "</span>";

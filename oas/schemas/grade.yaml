@@ -208,12 +208,15 @@ SubjectSummary:
         Chaque période de l'année, dans l'ordre. `average` : la moyenne du bulletin (`source` `report`) si le parent
         l'a saisie, sinon celle des notes de la période (`grades`), sinon null. `classAverage` : celle du bulletin
         s'il y en a un, sinon celle des moyennes de classe des devoirs qui en ont une, sinon null.
+        `comparableAverage` : la moyenne de l'enfant à comparer à `classAverage`, sur les mêmes devoirs (seulement ceux
+        qui ont une moyenne de classe) ou la moyenne du bulletin si le bulletin a une moyenne de classe ; null sans
+        `classAverage`.
       type: array
       minItems: 1
       maxItems: 3
       items:
         type: object
-        required: [period, average, classAverage, source]
+        required: [period, average, classAverage, comparableAverage, source]
         properties:
           period:
             type: integer
@@ -224,6 +227,10 @@ SubjectSummary:
             minimum: 0
             maximum: 20
           classAverage:
+            type: [number, 'null']
+            minimum: 0
+            maximum: 20
+          comparableAverage:
             type: [number, 'null']
             minimum: 0
             maximum: 20
@@ -247,7 +254,7 @@ MonthAverage:
     entrent pas), toutes ramenées sur 20. La moyenne générale est la moyenne des moyennes des matières, sans
     coefficient entre matières ; la moyenne d'une matière est pondérée par les coefficients de ses notes.
   type: object
-  required: [month, average, classAverage, runningAverage, runningClassAverage]
+  required: [month, average, classAverage, comparableAverage, runningAverage, runningClassAverage, runningComparableAverage]
   properties:
     month:
       description: Le mois (AAAA-MM).
@@ -266,6 +273,13 @@ MonthAverage:
       type: [number, 'null']
       minimum: 0
       maximum: 20
+    comparableAverage:
+      description: >-
+        La moyenne générale de l'enfant à comparer à `classAverage` : mêmes règles, sur les seuls devoirs du mois qui
+        ont une moyenne de classe ; null sans aucun.
+      type: [number, 'null']
+      minimum: 0
+      maximum: 20
     runningAverage:
       description: La moyenne générale des notes depuis le début de l'année scolaire jusqu'à la fin du mois.
       type: [number, 'null']
@@ -273,6 +287,13 @@ MonthAverage:
       maximum: 20
     runningClassAverage:
       description: La même moyenne pour la classe, depuis le début de l'année scolaire ; null sans aucune.
+      type: [number, 'null']
+      minimum: 0
+      maximum: 20
+    runningComparableAverage:
+      description: >-
+        La moyenne générale de l'enfant à comparer à `runningClassAverage` : mêmes règles, sur les seuls devoirs qui
+        ont une moyenne de classe, depuis le début de l'année scolaire ; null sans aucun.
       type: [number, 'null']
       minimum: 0
       maximum: 20

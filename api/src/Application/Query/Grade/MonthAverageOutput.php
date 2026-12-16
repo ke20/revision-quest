@@ -12,13 +12,23 @@ final readonly class MonthAverageOutput
         public string $month,
         public ?float $average,
         public ?float $classAverage,
+        public ?float $comparableAverage,
         public ?float $runningAverage,
         public ?float $runningClassAverage,
+        public ?float $runningComparableAverage,
     ) {
     }
 
     public static function of(MonthAverage $average): self
     {
-        return new self($average->month, $average->average, $average->classAverage, $average->runningAverage, $average->runningClassAverage);
+        return new self(
+            $average->month,
+            $average->average,
+            $average->classAverage,
+            $average->comparableAverage,
+            $average->runningAverage,
+            $average->runningClassAverage,
+            $average->runningComparableAverage,
+        );
     }
 }

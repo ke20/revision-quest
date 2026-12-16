@@ -58,14 +58,22 @@ export function boot() {
   document.addEventListener("pointerdown", function once() { Sound.unlock(); document.removeEventListener("pointerdown", once); });
   var shared = takeSharedCode(), course = takeCourseCode(), card = takeCardSecret();
   var start = parseRoute();
-  if (start && Engine.currentProfile() && !pauseGuard()) goRoute(start); else showHome();
+  var routed = !!start && !!Engine.currentProfile() && !pauseGuard();
+  // « Mes notes » needs the children of this device, known once the server answers: opened after Sync.detect below
+  var notes = routed && !!start && start.screen === "notes";
+  if (start && routed && !notes) goRoute(start); else showHome();
   if (shared) importShared(shared);
   if (course) importCourse(course);
   // served by a Révision Quest server: the linking button appears and the linked player syncs (js/core/sync.js)
   Sync.detect().then(function (available) {
     if (card !== null) openCard(card, available);
     if (!available) return;
-    if (rerender && !Engine.session && !openModals.length) rerender();
+    if (notes && start) {
+      var route = start;
+      Sync.refreshDevice().then(function () {
+        if (document.querySelector(".screen.home") && !Engine.session && !openModals.length) goRoute(route);
+      });
+    } else if (rerender && !Engine.session && !openModals.length) rerender();
     // where the code is asked: after 10 min without a write the session ends, here as on the server
     setInterval(function () { if (!Engine.session) Sync.checkExpiry(); }, 30000); // « locked » → lockedOut below
   });

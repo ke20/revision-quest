@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { overallChart, monthLong, defaultEnds, editableYear, gradeChart, gradeSubjectInfo, GRADE_SUBJECTS, hasGrades, markText, num, parseNumber, periodName, periodOf, schoolYearOf, trendInfo, yearLabel, type Grade, type Periods } from "../../src/grades";
+import { overallChart, monthLong, defaultEnds, readGrade, readReport, MAX_COEFFICIENT, MAX_LABEL, MAX_OUT_OF, type GradeFields, editableYear, gradeChart, gradeSubjectInfo, GRADE_SUBJECTS, hasGrades, markText, num, parseNumber, periodName, periodOf, schoolYearOf, trendInfo, yearLabel, type Grade, type Periods } from "../../src/grades";
 
 test("grades start in 6e; the subjects follow the contract, labels come from the catalogue", () => {
   expect(hasGrades("cm2")).toBe(false);
@@ -71,9 +71,9 @@ test("the chart of a subject: 0 to 20 from 1 September to the last period end, g
 
 test("the overall chart: one column per month from September to June, the monthly line broken where a month has no grade", () => {
   const c = overallChart([
-    { month: "2026-09", average: 10, classAverage: null, runningAverage: 10, runningClassAverage: null },
-    { month: "2026-10", average: null, classAverage: null, runningAverage: 10, runningClassAverage: null },
-    { month: "2026-11", average: 15, classAverage: 12, runningAverage: 12.5, runningClassAverage: 12 },
+    { month: "2026-09", average: 10, classAverage: null, comparableAverage: null, runningAverage: 10, runningClassAverage: null, runningComparableAverage: null },
+    { month: "2026-10", average: null, classAverage: null, comparableAverage: null, runningAverage: 10, runningClassAverage: null, runningComparableAverage: null },
+    { month: "2026-11", average: 15, classAverage: 12, comparableAverage: 15, runningAverage: 12.5, runningClassAverage: 12, runningComparableAverage: 15 },
   ], 2026, 430, 200);
   expect(c.bands.map((b) => b.month)).toEqual(["2026-09", "2026-10", "2026-11", "2026-12", "2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06"]);
   expect(c.bands[0]).toMatchObject({ x1: 30, x2: 69, x: 49.5, label: "sept" });
@@ -83,7 +83,32 @@ test("the overall chart: one column per month from September to June, the monthl
   expect(c.runningLine).toBe("M49.5 100.0 L88.5 100.0 L127.5 80.5");
   expect(c.runningClassLine).toBe("M127.5 84.4");
   // juillet et août seulement quand ils ont une moyenne
-  expect(overallChart([{ month: "2027-07", average: 9, classAverage: null, runningAverage: 9, runningClassAverage: null }], 2026, 430).bands).toHaveLength(11);
+  expect(overallChart([{ month: "2027-07", average: 9, classAverage: null, comparableAverage: null, runningAverage: 9, runningClassAverage: null, runningComparableAverage: null }], 2026, 430).bands).toHaveLength(11);
   expect(overallChart([], 2026, 300).bands.map((b) => b.label).filter(Boolean)).toEqual(["sept", "nov", "janv", "mars", "mai"]);
   expect(monthLong("2026-10")).toBe("octobre 2026");
+});
+
+test("readGrade: the form checked like the server", () => {
+  const today = "2026-12-16";
+  const ok: GradeFields = { subject: "maths", date: "2026-10-01", value: "14,5", outOf: "20", coefficient: "2", classAverage: "", label: " Fractions " };
+  expect(readGrade(ok, today)).toEqual({ grade: { subject: "maths", date: "2026-10-01", value: 14.5, outOf: 20, coefficient: 2, classAverage: null, label: "Fractions" }, errors: {} });
+  expect(readGrade({ ...ok, outOf: "0,5", value: "0,5" }, today).grade?.outOf).toBe(0.5);
+  expect(readGrade({ ...ok, date: "2025-09-01" }, today).grade?.date).toBe("2025-09-01");
+  const errors = (f: Partial<GradeFields>): string[] => Object.keys(readGrade({ ...ok, ...f }, today).errors);
+  expect(errors({ subject: "" })).toEqual(["subject"]);
+  expect(errors({ date: "2026-12-17" })).toEqual(["date"]);
+  expect(errors({ date: "2025-08-31" })).toEqual(["date"]);
+  expect(errors({ value: "21" })).toEqual(["value"]);
+  expect(errors({ outOf: String(MAX_OUT_OF + 1) })).toEqual(["outOf"]);
+  expect(errors({ coefficient: "0" })).toEqual(["coefficient"]);
+  expect(errors({ coefficient: String(MAX_COEFFICIENT) + ",5" })).toEqual(["coefficient"]);
+  expect(errors({ classAverage: "25" })).toEqual(["classAverage"]);
+  expect(errors({ label: "a".repeat(MAX_LABEL + 1) })).toEqual(["label"]);
+  expect(readGrade({ ...ok, outOf: "150" }, today).errors.outOf).toBe("Un barème au-dessus de 0, jusqu'à 100 (20 pour une note sur 20).");
+});
+
+test("readReport: an average of the report card on 20", () => {
+  expect(readReport("maths", "13,25", "")).toEqual({ report: { subject: "maths", value: 13.25, classAverage: null }, errors: {} });
+  expect(readReport("maths", "13", "12").report?.classAverage).toBe(12);
+  expect(Object.keys(readReport("", "21", "x").errors)).toEqual(["subject", "value", "classAverage"]);
 });

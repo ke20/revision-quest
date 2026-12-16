@@ -729,7 +729,8 @@
   }
 
   /** The grade book of a child for the current school year (GET /devices/me/children/{id}/grades), read each time,
-      never kept: on a family device only, the child linked and unlocked. « unavailable »: before 6e, a shared post,
+      never kept: on a family device only, the child linked and unlocked. « locked »: the server locked the child (its
+      unlock ended or another child unlocked), the code is asked again; « unavailable »: before 6e, a shared post,
       a child no longer on this device; « offline »: no answer; « error »: any other answer.
       @param {string} childId @returns {Promise<GradeBookResult>} */
   function grades(childId) {
@@ -739,7 +740,14 @@
         return { ok: true, book: /** @type {GradeBook} */ (r.body) };
       }
       if (r.status === 401) { forgetAll(); return { ok: false, reason: "unavailable" }; }
-      if (r.status === 403 || r.status === 404 || r.status === 409) return { ok: false, reason: "unavailable" };
+      if (r.status === 403) return refreshDevice().then(function (list) {
+        var child = (list || []).filter(function (c) { return c.id === childId; })[0];
+        if (!child || child.unlocked) return /** @type {GradeBookResult} */ ({ ok: false, reason: "unavailable" });
+        var cur = Engine.currentProfile(), link = cur ? linkOf(cur.id) : null;
+        if (link && link.childId === childId) setStatus("locked");
+        return /** @type {GradeBookResult} */ ({ ok: false, reason: "locked" });
+      });
+      if (r.status === 404 || r.status === 409) return { ok: false, reason: "unavailable" };
       return { ok: false, reason: r.status === 0 ? "offline" : "error" };
     });
   }

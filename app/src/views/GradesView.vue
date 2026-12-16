@@ -10,8 +10,8 @@ import GradeChart from "../components/GradeChart.vue";
 import OverallChart from "../components/OverallChart.vue";
 import {
   dayLong, dayShort, defaultEnds, editableYear, GRADE_SUBJECTS, gradeSubjectInfo, hasGrades, isGameSubject, KIND_LABELS,
-  markText, num, parseNumber, periodCount, periodName, schoolYearOf, trendInfo, yearFirst, yearLabel,
-  type Grade, type GradeBook, type GradeSubject, type PeriodKind, type SubjectSummary,
+  markText, num, periodCount, periodName, readGrade, readReport, schoolYearOf, trendInfo, yearFirst, yearLabel,
+  type Grade, type GradeBook, type GradeFields, type GradeSubject, type PeriodKind, type SubjectSummary,
 } from "../grades";
 import { LEVEL_LABELS } from "../levels";
 import { todayInParis } from "../progress";
@@ -58,6 +58,7 @@ async function loadBook(year: number | null): Promise<void> {
   const e = apiError(r.response, r.error);
   if (e || !r.data) { if (e && !sessionExpired(e)) error.value = failure(e); return; }
   book.value = r.data;
+  error.value = "";
   resetPeriods();
   report.period = Math.min(report.period, periodCount(r.data.periods.kind));
 }
@@ -79,31 +80,10 @@ function changeYear(event: Event): void {
 const mode = ref<"grade" | "report">("grade");
 const addBox = ref<HTMLElement | null>(null);
 
-interface GradeFields { subject: GradeSubject | ""; date: string; value: string; outOf: string; coefficient: string; classAverage: string; label: string }
 const blankGrade = (): GradeFields => ({ subject: "", date: today, value: "", outOf: "20", coefficient: "1", classAverage: "", label: "" });
 const added = reactive<GradeFields>(blankGrade());
 const addErrors = ref<Record<string, string>>({});
 const busy = ref(false);
-
-/** Les champs d'une note vérifiés comme le serveur ; null et des messages par champ s'il y a une erreur. */
-function readGrade(f: GradeFields, errors: Record<string, string>): { subject: GradeSubject; date: string; value: number; outOf: number; coefficient: number; classAverage: number | null; label: string | null } | null {
-  const outOf = parseNumber(f.outOf);
-  const value = parseNumber(f.value);
-  const coefficient = parseNumber(f.coefficient);
-  const classAverage = f.classAverage.trim() ? parseNumber(f.classAverage) : null;
-  if (!f.subject) errors.subject = "Choisissez la matière.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) errors.date = "Choisissez le jour du devoir.";
-  else if (f.date > today) errors.date = "Le devoir ne peut pas être dans le futur.";
-  else if (f.date < yearFirst(schoolYearOf(today) - 1)) errors.date = "Seulement depuis le " + dayLong(yearFirst(schoolYearOf(today) - 1)) + ".";
-  if (outOf === null || outOf <= 0 || outOf > 100) errors.outOf = "Un barème entre 1 et 100 (20 pour une note sur 20).";
-  if (value === null) errors.value = "La note, par exemple 14,5.";
-  else if (outOf !== null && value > outOf) errors.value = "La note dépasse le barème (" + num(outOf) + ").";
-  if (coefficient === null || coefficient <= 0 || coefficient > 10) errors.coefficient = "Un coefficient au-dessus de 0, jusqu'à 10.";
-  if (f.classAverage.trim() && (classAverage === null || (outOf !== null && classAverage > outOf))) errors.classAverage = "Une moyenne entre 0 et le barème, ou rien.";
-  if (f.label.trim().length > 60) errors.label = "60 caractères au plus.";
-  if (Object.keys(errors).length || !f.subject || value === null || outOf === null || coefficient === null) return null;
-  return { subject: f.subject, date: f.date, value, outOf, coefficient, classAverage, label: f.label.trim() || null };
-}
 
 /** Les messages du serveur par champ ; le reste en message général. */
 function serverErrors(e: ApiError, errors: Record<string, string>): string {
@@ -114,8 +94,7 @@ function serverErrors(e: ApiError, errors: Record<string, string>): string {
 const addError = ref("");
 async function addGrade(): Promise<void> {
   if (busy.value) return;
-  const errors: Record<string, string> = {};
-  const g = readGrade(added, errors);
+  const { grade: g, errors } = readGrade(added, today);
   addErrors.value = errors;
   addError.value = "";
   status.value = "";
@@ -160,23 +139,19 @@ async function editReport(subject: GradeSubject, period: number): Promise<void> 
 
 async function saveReport(): Promise<void> {
   if (busy.value || !book.value) return;
-  const errors: Record<string, string> = {};
-  const value = parseNumber(report.value);
-  const classAverage = report.classAverage.trim() ? parseNumber(report.classAverage) : null;
-  if (!report.subject) errors.subject = "Choisissez la matière.";
-  if (value === null || value > 20) errors.value = "Une moyenne sur 20, par exemple 13,25.";
-  if (report.classAverage.trim() && (classAverage === null || classAverage > 20)) errors.classAverage = "Une moyenne sur 20, ou rien.";
+  const { report: read, errors } = readReport(report.subject, report.value, report.classAverage);
   reportErrors.value = errors;
   reportError.value = "";
   status.value = "";
-  if (Object.keys(errors).length || !report.subject || value === null) return;
+  if (!read) return;
   busy.value = true;
-  const path = { childId: props.id, year: book.value.year, period: report.period, subject: report.subject };
+  const { subject, value, classAverage } = read;
+  const path = { childId: props.id, year: book.value.year, period: report.period, subject };
   const r = await call(api.PUT("/children/{childId}/report-averages/{year}/{period}/{subject}", { params: { path }, body: { value, ...(classAverage === null ? {} : { classAverage }) } }));
   busy.value = false;
   const e = apiError(r.response, r.error);
   if (e) { if (!sessionExpired(e)) { const fields: Record<string, string> = {}; reportError.value = serverErrors(e, fields); reportErrors.value = fields; } return; }
-  const done = "Moyenne du bulletin enregistrée : " + info(report.subject).label + ", " + periodName(kind.value, report.period, true) + ".";
+  const done = "Moyenne du bulletin enregistrée : " + info(subject).label + ", " + periodName(kind.value, report.period, true) + ".";
   await loadBook(book.value.year);
   status.value = done;
 }
@@ -214,8 +189,7 @@ function startEdit(g: Grade): void {
 
 async function saveEdit(g: Grade): Promise<void> {
   if (busy.value || !book.value) return;
-  const errors: Record<string, string> = {};
-  const fields = readGrade(edited, errors);
+  const { grade: fields, errors } = readGrade(edited, today);
   editErrors.value = errors;
   editError.value = "";
   status.value = "";
@@ -234,10 +208,16 @@ async function removeGrade(g: Grade): Promise<void> {
   if (busy.value || !book.value) return;
   busy.value = true;
   status.value = "";
+  error.value = "";
   const r = await call(api.DELETE("/children/{childId}/grades/{gradeId}", { params: { path: { childId: props.id, gradeId: g.id } } }));
   busy.value = false;
   const e = apiError(r.response, r.error);
-  if (e) { if (!sessionExpired(e)) error.value = failure(e); return; }
+  if (e) {
+    if (sessionExpired(e)) return;
+    if (e.status === 404) { deleting.value = null; await loadBook(book.value.year); } // déjà supprimée : la liste est relue
+    error.value = e.status === 404 ? "Cette note avait déjà été supprimée." : failure(e);
+    return;
+  }
   deleting.value = null;
   await loadBook(book.value.year);
   status.value = "Note supprimée.";

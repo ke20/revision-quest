@@ -35,8 +35,10 @@ final class GradeJson
                 'month' => $month->month,
                 'average' => $month->average,
                 'classAverage' => $month->classAverage,
+                'comparableAverage' => $month->comparableAverage,
                 'runningAverage' => $month->runningAverage,
                 'runningClassAverage' => $month->runningClassAverage,
+                'runningComparableAverage' => $month->runningComparableAverage,
             ], $book->overall),
         ];
     }

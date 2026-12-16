@@ -45,12 +45,12 @@
     return { text: "Dans la moyenne de la classe", cls: "level" };
   }
 
-  /** The last period of a subject with both its average and the class average, or null.
-      @param {GradeSubjectSummary} s @returns {GradeSubjectPeriod | null} */
+  /** The last period of a subject with a class average and the child's average on the same grades
+      (comparableAverage), or null. @param {GradeSubjectSummary} s @returns {GradeSubjectPeriod | null} */
   function lastWithClass(s) {
     for (var i = s.periods.length - 1; i >= 0; i--) {
       var p = s.periods[i];
-      if (typeof p.average === "number" && typeof p.classAverage === "number") return p;
+      if (typeof p.comparableAverage === "number" && typeof p.classAverage === "number") return p;
     }
     return null;
   }

@@ -96,6 +96,50 @@ export function parseNumber(text: string): number | null {
   return /^\d{1,3}(\.\d{1,2})?$/.test(t) ? Number(t) : null;
 }
 
+/** Les bornes d'une note, comme côté serveur (Mark::MAX_OUT_OF, Mark::MAX_COEFFICIENT, GradeLabel::MAX_LENGTH). */
+export const MAX_OUT_OF = 100;
+export const MAX_COEFFICIENT = 10;
+export const MAX_LABEL = 60;
+
+/** Les champs du formulaire d'une note, tels que tapés. */
+export interface GradeFields { subject: GradeSubject | ""; date: string; value: string; outOf: string; coefficient: string; classAverage: string; label: string }
+/** Une note prête à envoyer (POST ou PATCH). */
+export interface GradeInput { subject: GradeSubject; date: string; value: number; outOf: number; coefficient: number; classAverage: number | null; label: string | null }
+
+/** Les champs d'une note vérifiés comme le serveur : la note, ou null et un message par champ. today : AAAA-MM-JJ. */
+export function readGrade(f: GradeFields, today: string): { grade: GradeInput | null; errors: Record<string, string> } {
+  const errors: Record<string, string> = {};
+  const outOf = parseNumber(f.outOf);
+  const value = parseNumber(f.value);
+  const coefficient = parseNumber(f.coefficient);
+  const classAverage = f.classAverage.trim() ? parseNumber(f.classAverage) : null;
+  const first = yearFirst(schoolYearOf(today) - 1);
+  if (!f.subject) errors.subject = "Choisissez la matière.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) errors.date = "Choisissez le jour du devoir.";
+  else if (f.date > today) errors.date = "Le devoir ne peut pas être dans le futur.";
+  else if (f.date < first) errors.date = "Seulement depuis le " + dayLong(first) + ".";
+  if (outOf === null || outOf <= 0 || outOf > MAX_OUT_OF) errors.outOf = "Un barème au-dessus de 0, jusqu'à " + MAX_OUT_OF + " (20 pour une note sur 20).";
+  if (value === null) errors.value = "La note, par exemple 14,5.";
+  else if (outOf !== null && value > outOf) errors.value = "La note dépasse le barème (" + num(outOf) + ").";
+  if (coefficient === null || coefficient <= 0 || coefficient > MAX_COEFFICIENT) errors.coefficient = "Un coefficient au-dessus de 0, jusqu'à " + MAX_COEFFICIENT + ".";
+  if (f.classAverage.trim() && (classAverage === null || (outOf !== null && classAverage > outOf))) errors.classAverage = "Une moyenne entre 0 et le barème, ou rien.";
+  if (f.label.trim().length > MAX_LABEL) errors.label = MAX_LABEL + " caractères au plus.";
+  if (Object.keys(errors).length || !f.subject || value === null || outOf === null || coefficient === null) return { grade: null, errors };
+  return { grade: { subject: f.subject, date: f.date, value, outOf, coefficient, classAverage, label: f.label.trim() || null }, errors };
+}
+
+/** Une moyenne du bulletin tapée (sur 20) : la moyenne et celle de la classe, ou null et un message par champ. */
+export function readReport(subject: GradeSubject | "", value: string, classAverage: string): { report: { subject: GradeSubject; value: number; classAverage: number | null } | null; errors: Record<string, string> } {
+  const errors: Record<string, string> = {};
+  const v = parseNumber(value);
+  const c = classAverage.trim() ? parseNumber(classAverage) : null;
+  if (!subject) errors.subject = "Choisissez la matière.";
+  if (v === null || v > 20) errors.value = "Une moyenne sur 20, par exemple 13,25.";
+  if (classAverage.trim() && (c === null || c > 20)) errors.classAverage = "Une moyenne sur 20, ou rien.";
+  if (Object.keys(errors).length || !subject || v === null) return { report: null, errors };
+  return { report: { subject, value: v, classAverage: c }, errors };
+}
+
 const NUMBER = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 
 /** 14.5 → « 14,5 » ; 11.25 → « 11,25 ». */

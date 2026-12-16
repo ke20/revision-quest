@@ -29,7 +29,10 @@ const CHAPTER_FILE = "chapter.json";
 /** @typedef {{ path: string, title: any, description: any, icon: any, color?: any, lang: Pack["lang"], groups: CatalogGroup[] }} ChapterEntry */
 /** A catalogue entry: one pack (no groups) or a chapter "par groupes". */
 /** @typedef {(CatalogEntry & { groups?: undefined }) | ChapterEntry} CatalogItem */
-/** subjects, gradeSubjects and levels come from packs/levels-subjects.json as written (checked by tools/validate-pack.js). */
+/**
+ * subjects, gradeSubjects and levels come from packs/levels-subjects.json as written. subjects and levels are checked by
+ * tools/validate-pack.js; the gradeSubjects ids are checked against the API by api/tests/Contract/GradeSubjectsTest.php.
+ */
 /** @typedef {{ subjects: any, gradeSubjects: any, levels: any, packs: CatalogItem[] }} Catalog */
 /** @typedef {{ catalog: Catalog, errors: string[] }} BuildResult */
 

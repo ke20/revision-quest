@@ -17,14 +17,14 @@ const BOOK = {
     grade("a1b2c3d4-0000-4000-8000-000000000004", "eps", "2026-11-05", 17, null, "Demi-fond")],
   subjects: [
     { subject: "maths", yearAverage: 13.38, trend: "up", periods: [
-      { period: 1, average: 11.25, classAverage: 11.5, source: "report" }, { period: 2, average: 15.5, classAverage: 12, source: "grades" }, { period: 3, average: null, classAverage: null, source: null }] },
+      { period: 1, average: 11.25, classAverage: 11.5, comparableAverage: 11.25, source: "report" }, { period: 2, average: 15.5, classAverage: 12, comparableAverage: 15.5, source: "grades" }, { period: 3, average: null, classAverage: null, comparableAverage: null, source: null }] },
     { subject: "eps", yearAverage: 17, trend: null, periods: [
-      { period: 1, average: 17, classAverage: null, source: "grades" }, { period: 2, average: null, classAverage: null, source: null }, { period: 3, average: null, classAverage: null, source: null }] }],
+      { period: 1, average: 17, classAverage: null, comparableAverage: null, source: "grades" }, { period: 2, average: null, classAverage: null, comparableAverage: null, source: null }, { period: 3, average: null, classAverage: null, comparableAverage: null, source: null }] }],
   overall: [
-    { month: "2026-09", average: 9, classAverage: 10.5, runningAverage: 9, runningClassAverage: 10.5 },
-    { month: "2026-10", average: 11.5, classAverage: 11, runningAverage: 10.25, runningClassAverage: 10.75 },
-    { month: "2026-11", average: 17, classAverage: null, runningAverage: 13.63, runningClassAverage: 10.75 },
-    { month: "2026-12", average: 15.5, classAverage: 12, runningAverage: 14.5, runningClassAverage: 11.17 }]
+    { month: "2026-09", average: 9, classAverage: 10.5, comparableAverage: 9, runningAverage: 9, runningClassAverage: 10.5, runningComparableAverage: 9 },
+    { month: "2026-10", average: 11.5, classAverage: 11, comparableAverage: 11.5, runningAverage: 10.25, runningClassAverage: 10.75, runningComparableAverage: 10.25 },
+    { month: "2026-11", average: 17, classAverage: null, comparableAverage: null, runningAverage: 13.63, runningClassAverage: 10.75, runningComparableAverage: 10.25 },
+    { month: "2026-12", average: 15.5, classAverage: 12, comparableAverage: 15.5, runningAverage: 14.5, runningClassAverage: 11.17, runningComparableAverage: 12 }]
 };
 
 /** A family device linked to a child of this level; grades(): the answer of the grade book (status, body).
@@ -85,6 +85,11 @@ test("family device in 4e: « Mes notes » shows the general average and one car
   await cards.nth(0).locator(".grades-month").nth(2).click();
   await expect(cards.nth(0).locator(".grades-tip")).toHaveText("Novembre 2026 : ce mois-ci 17, depuis septembre 13,63 (classe 10,75)");
   R.ok(await page.evaluate(() => location.hash) === "#/notes", "the address follows the screen");
+  // a reload comes back to « Mes notes » once the server has listed the children of the device
+  await page.reload();
+  await expect(page.locator(".grades-card")).toHaveCount(3);
+  R.ok(await page.evaluate(() => location.hash) === "#/notes", "the address is kept after a reload");
+  await page.evaluate(() => Engine.setSound(false));
 
   await tap(page, "[data-act=back]");
   await expect(page.locator(".screen.home")).toBeVisible();

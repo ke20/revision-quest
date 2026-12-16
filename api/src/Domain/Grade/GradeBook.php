@@ -16,6 +16,9 @@ namespace App\Domain\Grade;
  *   chaque matière pondérée par les coefficients de ses notes ; celle des notes du mois, et celle depuis le début de
  *   l'année scolaire jusqu'à la fin du mois. Notes des devoirs seulement : les moyennes du bulletin n'y entrent pas.
  *   Pour la classe, les moyennes de classe des devoirs ; une matière sans aucune ne compte pas.
+ * - moyenne comparable (d'une période ou d'un mois) : celle de l'enfant calculée sur les seuls devoirs qui ont une
+ *   moyenne de classe, pour que la comparaison avec la classe porte sur les mêmes devoirs ; pour un bulletin, sa
+ *   moyenne s'il a une moyenne de classe.
  * Les moyennes rendues sont arrondies à 2 décimales.
  */
 final class GradeBook
@@ -74,8 +77,10 @@ final class GradeBook
                 $key,
                 self::general($inMonth, false),
                 self::general($inMonth, true),
+                self::general(self::withClassAverage($inMonth), false),
                 self::general($sinceStart, false),
                 self::general($sinceStart, true),
+                self::general(self::withClassAverage($sinceStart), false),
             );
             $month = $month->modify('first day of next month');
         }
@@ -139,7 +144,13 @@ final class GradeBook
             $periodGrades = array_values(array_filter($grades, static fn (Grade $grade): bool => $periods->periodOf($grade->day()) === $period));
             $report = array_values(array_filter($reports, static fn (ReportAverage $report): bool => $report->period() === $period))[0] ?? null;
             $averages[] = $report instanceof ReportAverage
-                ? new PeriodAverage($period, round($report->value(), 2), self::rounded($report->classAverage()), AverageSource::Report)
+                ? new PeriodAverage(
+                    $period,
+                    round($report->value(), 2),
+                    self::rounded($report->classAverage()),
+                    null === $report->classAverage() ? null : round($report->value(), 2),
+                    AverageSource::Report,
+                )
                 : self::fromGrades($period, $periodGrades);
         }
         $known = array_values(array_filter(array_map(static fn (PeriodAverage $average): ?float => $average->average, $averages), static fn (?float $average): bool => null !== $average));
@@ -158,17 +169,30 @@ final class GradeBook
     private static function fromGrades(int $period, array $grades): PeriodAverage
     {
         if ([] === $grades) {
-            return new PeriodAverage($period, null, null, null);
+            return new PeriodAverage($period, null, null, null, null);
         }
-        $classAverages = [];
-        foreach ($grades as $grade) {
-            $classAverage = $grade->mark()->classAverageOnTwenty();
-            if (null !== $classAverage) {
-                $classAverages[] = [$classAverage, $grade->mark()->coefficient];
-            }
-        }
+        $compared = self::withClassAverage($grades);
+        $classAverages = array_map(static fn (Grade $grade): array => [(float) $grade->mark()->classAverageOnTwenty(), $grade->mark()->coefficient], $compared);
 
-        return new PeriodAverage($period, self::rounded(self::average($grades)), self::rounded(self::weighted($classAverages)), AverageSource::Grades);
+        return new PeriodAverage(
+            $period,
+            self::rounded(self::average($grades)),
+            self::rounded(self::weighted($classAverages)),
+            self::rounded(self::average($compared)),
+            AverageSource::Grades,
+        );
+    }
+
+    /**
+     * Les notes qui ont une moyenne de classe.
+     *
+     * @param list<Grade> $grades
+     *
+     * @return list<Grade>
+     */
+    private static function withClassAverage(array $grades): array
+    {
+        return array_values(array_filter($grades, static fn (Grade $grade): bool => null !== $grade->mark()->classAverageOnTwenty()));
     }
 
     /**

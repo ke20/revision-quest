@@ -314,10 +314,10 @@ interface GradeEntry {
   label: string | null;
   period: number;
 }
-interface GradeSubjectPeriod { period: number; average: number | null; classAverage: number | null; source: "grades" | "report" | null }
+interface GradeSubjectPeriod { period: number; average: number | null; classAverage: number | null; comparableAverage: number | null; source: "grades" | "report" | null }
 interface GradeSubjectSummary { subject: string; periods: GradeSubjectPeriod[]; yearAverage: number | null; trend: GradeTrend }
 /** The general average of a month (oas MonthAverage), all on /20. */
-interface GradeMonth { month: string; average: number | null; classAverage: number | null; runningAverage: number | null; runningClassAverage: number | null }
+interface GradeMonth { month: string; average: number | null; classAverage: number | null; comparableAverage: number | null; runningAverage: number | null; runningClassAverage: number | null; runningComparableAverage: number | null }
 interface GradeBook {
   year: number;
   years: number[];
@@ -326,7 +326,7 @@ interface GradeBook {
   subjects: GradeSubjectSummary[];
   overall: GradeMonth[];
 }
-type GradeBookResult = { ok: true; book: GradeBook } | { ok: false; reason: "unavailable" | "offline" | "error" };
+type GradeBookResult = { ok: true; book: GradeBook } | { ok: false; reason: "locked" | "unavailable" | "offline" | "error" };
 
 /* ---------- js/core/grades.js (window.Grades) ---------- */
 

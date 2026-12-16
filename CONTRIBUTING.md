@@ -144,8 +144,9 @@ npm run qa:front      # = npm run lint && npm run typecheck && npm test
   `jdx/mise-action` installe Node.js depuis `mise.toml`, puis `mise run ci` (npm ci, Chromium avec ses dépendances
   système, audit, `qa:front`, lint du contrat, tests e2e avec 2 essais en cas d'échec). Le job `api` lance `composer qa`
   avec PostgreSQL. Le job `app` (espace parents) lance sa QA, ses tests e2e avec l'API simulée, puis le parcours d'un
-  parent contre l'API démarrée dans Docker. Le rapport Playwright est publié comme artefact (7 jours) si quelque chose échoue. Permissions en
-  lecture seule.
+  parent contre l'API démarrée dans Docker. Le job `image` construit l'image de production (`api/Dockerfile`, cible
+  `prod`) à chaque push et pull request. Le rapport Playwright est publié comme artefact (7 jours) si quelque chose
+  échoue. Permissions en lecture seule, sauf pour les deux jobs de publication.
 - **Cours proposé depuis un fork** : la pull request d'un contributeur extérieur ajoute seulement son fichier dans
   `packs/`. Avant `mise run ci`, `tools/ci-proposed-packs.sh` passe chaque fichier de
   chapitre ajouté ou modifié dans `tools/pack-add.js` : format strict (le fichier n'est jamais exécuté), contrôle
@@ -153,8 +154,9 @@ npm run qa:front      # = npm run lint && npm run typecheck && npm test
   sur l'état après fusion, et le compte rendu en français s'affiche dans le résumé de la pull request. Avant de
   fusionner, il n'y a rien à régénérer.
 - **Publication** (même workflow) : sur un push de `main`, une fois tous les tests verts, les jobs `pages-build` et
-  `pages-deploy` publient les fichiers du jeu sur GitHub Pages. Seul `pages-deploy` a le droit d'écrire
-  (`pages: write`, `id-token: write`) ; les pull requests ne publient jamais rien.
+  `pages-deploy` publient les fichiers du jeu sur GitHub Pages, et le job `image` pousse l'image de production sur
+  GHCR (étiquettes `sha-<commit>` et `main`). Seuls `pages-deploy` (`pages: write`, `id-token: write`) et `image`
+  (`packages: write`) ont le droit d'écrire ; les pull requests ne publient jamais rien.
   Avant la publication, `tools/stamp.js` ajoute `?v=<commit>` à chaque fichier local (scripts, modules, styles,
   packs, polices) : un navigateur ne mélange jamais une page neuve et un script ancien encore en cache. La
   progression des élèves ne change pas : elle est rangée dans le navigateur, pas aux adresses des fichiers.

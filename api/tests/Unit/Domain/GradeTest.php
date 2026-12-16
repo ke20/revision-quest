@@ -175,7 +175,8 @@ final class GradeTest extends TestCase
         $child = $this->child();
         $year = SchoolYear::of(2026);
         $grades = [
-            // 1er trimestre : (16 × 2 + 10 × 1) / 3 = 14 ; classe : 12 (seul devoir avec une moyenne de classe)
+            // 1er trimestre : (16 × 2 + 10 × 1) / 3 = 14 ; classe : 12, à comparer à 16 (seul devoir avec une moyenne
+            // de classe)
             $this->grade($child, '2026-10-01', Mark::of(8, 10, 2, 6)),
             $this->grade($child, '2026-11-15', Mark::of(10)),
             // 2e trimestre : la moyenne du bulletin remplace celle des notes
@@ -189,9 +190,9 @@ final class GradeTest extends TestCase
         self::assertSame([GradeSubject::Francais, GradeSubject::Maths], array_map(static fn (SubjectSummary $summary): GradeSubject => $summary->subject, $summaries));
         $maths = $summaries[1];
         self::assertEquals([
-            new PeriodAverage(1, 14.0, 12.0, AverageSource::Grades),
-            new PeriodAverage(2, 15.5, 11.25, AverageSource::Report),
-            new PeriodAverage(3, null, null, null),
+            new PeriodAverage(1, 14.0, 12.0, 16.0, AverageSource::Grades),
+            new PeriodAverage(2, 15.5, 11.25, 15.5, AverageSource::Report),
+            new PeriodAverage(3, null, null, null, null),
         ], $maths->periods);
         self::assertSame(14.75, $maths->yearAverage);
         self::assertNull($maths->trend);
@@ -213,15 +214,17 @@ final class GradeTest extends TestCase
 
         $overall = GradeBook::overall(SchoolYear::of(2026), $grades, Day::today());
 
-        // jusqu'au mois d'aujourd'hui (mars) ; depuis septembre : maths 58 / 4 = 14,5, français 13 ; classe : 11 et 14
+        // jusqu'au mois d'aujourd'hui (mars) ; depuis septembre : maths 58 / 4 = 14,5, français 13 ; classe : 11 et 14.
+        // À comparer à la classe, les seuls devoirs avec une moyenne de classe : septembre maths 12 ; depuis
+        // septembre maths 13 et français 16
         self::assertEquals([
-            new MonthAverage('2026-09', 12.33, 10.0, 12.33, 10.0),
-            new MonthAverage('2026-10', null, null, 12.33, 10.0),
-            new MonthAverage('2026-11', 15.0, 13.0, 13.75, 12.5),
-            new MonthAverage('2026-12', null, null, 13.75, 12.5),
-            new MonthAverage('2027-01', null, null, 13.75, 12.5),
-            new MonthAverage('2027-02', null, null, 13.75, 12.5),
-            new MonthAverage('2027-03', null, null, 13.75, 12.5),
+            new MonthAverage('2026-09', 12.33, 10.0, 12.0, 12.33, 10.0, 12.0),
+            new MonthAverage('2026-10', null, null, null, 12.33, 10.0, 12.0),
+            new MonthAverage('2026-11', 15.0, 13.0, 15.0, 13.75, 12.5, 14.5),
+            new MonthAverage('2026-12', null, null, null, 13.75, 12.5, 14.5),
+            new MonthAverage('2027-01', null, null, null, 13.75, 12.5, 14.5),
+            new MonthAverage('2027-02', null, null, null, 13.75, 12.5, 14.5),
+            new MonthAverage('2027-03', null, null, null, 13.75, 12.5, 14.5),
         ], $overall);
         // une année passée s'arrête au mois de sa dernière note ; sans note, rien
         self::assertSame(['2025-09', '2025-10'], array_map(
@@ -229,6 +232,25 @@ final class GradeTest extends TestCase
             GradeBook::overall(SchoolYear::of(2025), [$this->grade($child, '2025-10-02', Mark::of(11))], Day::today()),
         ));
         self::assertSame([], GradeBook::overall(SchoolYear::of(2026), [], Day::today()));
+    }
+
+    public function testTheComparisonWithTheClassUsesTheSameGrades(): void
+    {
+        $child = $this->child();
+        // maths 12 (classe 12), EPS 18 sans moyenne de classe, français 10,5 : générale 13,5 ; face à la classe : 12,5
+        $grades = [
+            $this->grade($child, '2026-10-01', Mark::of(12, 20, 1, 12)),
+            $this->grade($child, '2026-10-02', Mark::of(18), GradeSubject::Eps),
+            $this->grade($child, '2026-10-05', Mark::of(8), GradeSubject::Francais),
+            $this->grade($child, '2026-10-06', Mark::of(13, 20, 1, 12), GradeSubject::Francais),
+        ];
+
+        $october = GradeBook::overall(SchoolYear::of(2026), $grades, Day::fromString('2026-10-31'))[1];
+        $francais = GradeBook::summarize(Periods::byDefault(SchoolYear::of(2026)), $grades, [])[0];
+
+        self::assertSame([13.5, 12.0, 12.5], [$october->runningAverage, $october->runningClassAverage, $october->runningComparableAverage]);
+        // français : 10,5 en tout, mais 13 face à la classe (12)
+        self::assertEquals(new PeriodAverage(1, 10.5, 12.0, 13.0, AverageSource::Grades), $francais->periods[0]);
     }
 
     /**

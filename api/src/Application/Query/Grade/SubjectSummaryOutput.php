@@ -10,7 +10,7 @@ use App\Domain\Grade\SubjectSummary;
 final readonly class SubjectSummaryOutput
 {
     /**
-     * @param list<array{period: int, average: ?float, classAverage: ?float, source: ?string}> $periods
+     * @param list<array{period: int, average: ?float, classAverage: ?float, comparableAverage: ?float, source: ?string}> $periods
      */
     public function __construct(
         public string $subject,
@@ -28,6 +28,7 @@ final readonly class SubjectSummaryOutput
                 'period' => $average->period,
                 'average' => $average->average,
                 'classAverage' => $average->classAverage,
+                'comparableAverage' => $average->comparableAverage,
                 'source' => $average->source?->value,
             ], $summary->periods),
             $summary->yearAverage,

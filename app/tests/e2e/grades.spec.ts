@@ -87,6 +87,20 @@ test("a parent opens the grades from the child page, adds, corrects and deletes 
   await expect(page.getByRole("status")).toHaveText("Note supprimée.");
   await expect(card.getByText("Les notes (5)")).toBeVisible();
   expect(api.requests.filter((r) => r.method === "DELETE").map((r) => r.path)).toEqual(["/children/" + MAELLE.id + "/grades/a1000000-0000-4000-8000-000000000004"]);
+
+  // une note déjà supprimée par l'autre parent : un message et la liste relue ; le message part au rechargement suivant
+  const book = api.grades[MAELLE.id];
+  const [ghost, next] = (book?.grades ?? []).filter((g) => g.subject === "maths" && g.label);
+  if (!book || !ghost?.label || !next?.label) throw new Error("two labelled maths grades expected");
+  book.grades = book.grades.filter((g) => g.id !== ghost.id);
+  await card.getByRole("button", { name: "Supprimer : " + ghost.label }).click();
+  await card.locator(".confirm").getByRole("button", { name: "Supprimer" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Cette note avait déjà été supprimée.");
+  await expect(card.getByText("Les notes (4)")).toBeVisible();
+  await card.getByRole("button", { name: "Supprimer : " + next.label }).click();
+  await card.locator(".confirm").getByRole("button", { name: "Supprimer" }).click();
+  await expect(page.getByRole("status")).toHaveText("Note supprimée.");
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
 test("the report average replaces the computed one; changing the split of the year clears it after a warning", async ({ page }) => {
