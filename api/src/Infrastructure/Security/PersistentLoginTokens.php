@@ -12,27 +12,41 @@ use App\Application\Command\Account\StartPersistentLogin\StartPersistentLoginInp
 use App\Application\Query\Account\FindPersistentLogin\FindPersistentLoginInput;
 use App\Domain\Account\Exception\PersistentLoginNotFoundException;
 use App\Domain\Shared\Email;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\LockInterface;
 use Symfony\Component\Security\Core\Authentication\RememberMe\PersistentToken;
 use Symfony\Component\Security\Core\Authentication\RememberMe\PersistentTokenInterface;
 use Symfony\Component\Security\Core\Authentication\RememberMe\TokenProviderInterface;
 use Symfony\Component\Security\Core\Authentication\RememberMe\TokenVerifierInterface;
 use Symfony\Component\Security\Core\Exception\TokenNotFoundException;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Les jetons du cookie rq_remember (remember_me de Symfony, security.yaml) dans la table persistent_login, par les
  * bus. Le jeton rendu à Symfony est l'empreinte gardée : la vérification passe toujours par verifyToken(), qui
  * accepte aussi le jeton précédent PersistentLogin::PREVIOUS_TOKEN_GRACE secondes après un renouvellement.
+ *
+ * Une reconnexion par le cookie (lecture, vérification, renouvellement) garde le verrou de sa série jusqu'à la fin de
+ * la requête : des requêtes parties en même temps avec le même jeton passent l'une après l'autre. La suivante lit le
+ * jeton déjà renouvelé, présente l'ancien (accepté comme précédent), et Symfony ne renouvelle pas une seconde fois
+ * (moins de 60 s) : le navigateur garde le seul nouveau jeton.
  */
-final readonly class PersistentLoginTokens implements TokenProviderInterface, TokenVerifierInterface
+final class PersistentLoginTokens implements TokenProviderInterface, TokenVerifierInterface, ResetInterface
 {
+    private ?LockInterface $lock = null;
+
     public function __construct(
-        private CommandBus $commandBus,
-        private QueryBus $queryBus,
+        private readonly CommandBus $commandBus,
+        private readonly QueryBus $queryBus,
+        #[Autowire(service: 'app.lock.factory')]
+        private readonly LockFactory $locks,
     ) {
     }
 
     public function loadTokenBySeries(string $series): PersistentTokenInterface
     {
+        $this->lockSeries($series);
         try {
             $login = $this->queryBus->ask(new FindPersistentLoginInput($series));
         } catch (PersistentLoginNotFoundException) {
@@ -71,9 +85,25 @@ final readonly class PersistentLoginTokens implements TokenProviderInterface, To
     }
 
     /**
+     * Fin de la requête : le verrou de la série est rendu.
+     */
+    public function reset(): void
+    {
+        $this->lock?->release();
+        $this->lock = null;
+    }
+
+    /**
      * Rien à faire : RenewPersistentLogin (updateToken) garde l'empreinte du jeton précédent.
      */
     public function updateExistingToken(PersistentTokenInterface $token, #[\SensitiveParameter] string $tokenValue, \DateTimeInterface $lastUsed): void
     {
+    }
+
+    private function lockSeries(string $series): void
+    {
+        $this->reset();
+        $this->lock = $this->locks->createLock('persistent-login-reauth:'.hash('sha256', $series));
+        $this->lock->acquire(true);
     }
 }

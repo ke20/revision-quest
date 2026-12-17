@@ -76,6 +76,11 @@ Les erreurs sortent en Problem Details (RFC 9457).
 - Le worker envoie l'e-mail (file `async`, réessayée 4 fois en 2 h 30 environ : 1, 5, 25 puis 125 min ; ensuite
   gardée 30 jours dans `failed` : `messenger:failed:show`, `messenger:failed:retry`). Le lien est
   construit sur l'adresse publique du site (`framework.router.default_uri`, variable `DEFAULT_URI` en production).
+- **Rester connecté 30 jours** (case décochée par défaut) : le lien porte `rememberMe=true` et pose le cookie
+  `rq_remember` (`remember_me` de Symfony). Sans session, il en rouvre une et le jeton est renouvelé ; 30 jours sans
+  visite l'arrêtent. Table `persistent_login` : empreintes (HMAC avec `APP_SECRET`) de la série et du jeton,
+  supprimées à la déconnexion de l'appareil ou avec le compte. Une reconnexion par ce cookie compte comme une visite
+  pour les comptes inactifs. Supprimer le compte demande une connexion par lien (403 `/problems/recent-login-required`).
 - Une requête qui modifie (POST, PUT, PATCH, DELETE) doit porter l'en-tête `Origin` du site (contre le CSRF).
 - En local, les e-mails arrivent dans Mailpit : https://mail.revision-quest.localhost
 
@@ -89,7 +94,8 @@ commande console qui se lance aussi à la main (`mise run api:console -- <comman
 - 03:00 `app:children:delete-expired` : enfants dont la demande de suppression a dépassé le délai d'opposition, une
   transaction par enfant ;
 - 03:15 `app:purge-expired` : invitations et codes échus, enfants absents depuis 30 jours d'un poste partagé (sauf
-  ceux reliés par leur classe), appareils sans enfant ni classe depuis un jour, enfants sans parent, messages en échec (`failed`) depuis 30 jours ;
+  ceux reliés par leur classe), appareils sans enfant ni classe depuis un jour, enfants sans parent, connexions gardées sans visite depuis 30 jours,
+  messages en échec (`failed`) depuis 30 jours ;
 - 03:30 `cache:pool:prune` : entrées échues des caches en fichiers (limites de débit, liens utilisés).
 
 `mise run api:console -- debug:scheduler` montre les prochains passages.
@@ -107,7 +113,7 @@ commande console qui se lance aussi à la main (`mise run api:console -- <comman
   profil de l'appareil.
 - Un parent qui retire un appareil le délie de ses enfants seulement.
 - Clés, codes et cartes sont gardés en empreinte (HMAC avec `APP_SECRET`) : changer `APP_SECRET` oblige à relier de
-  nouveau les appareils et à refaire les cartes.
+  nouveau les appareils et à refaire les cartes, et déconnecte les adultes restés connectés (`rq_remember`).
 
 ## Contribuer
 

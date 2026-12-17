@@ -13,8 +13,12 @@ use App\Domain\Account\Adult;
 use App\Domain\Account\AdultRepository;
 use App\Domain\Account\Exception\PersistentLoginNotFoundException;
 use App\Domain\Shared\Email;
+use App\Infrastructure\Security\PersistentLoginTokens;
 use App\Tests\Integration\IntegrationTestCase;
+use Doctrine\DBAL\DriverManager;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\DoctrineDbalPostgreSqlStore;
 
 final class PersistentLoginTest extends IntegrationTestCase
 {
@@ -63,6 +67,22 @@ final class PersistentLoginTest extends IntegrationTestCase
 
         $this->expectException(PersistentLoginNotFoundException::class);
         $this->queryBus()->ask(new FindPersistentLoginInput('series-1'));
+    }
+
+    public function testAReconnectionKeepsItsSeriesLockedUntilTheEndOfTheRequest(): void
+    {
+        $this->start('series-1', 'token-1');
+        $tokens = $this->service(PersistentLoginTokens::class);
+        // une autre requête : sa propre connexion à PostgreSQL
+        $other = new LockFactory(new DoctrineDbalPostgreSqlStore(DriverManager::getConnection($this->entityManager()->getConnection()->getParams())));
+        $lock = $other->createLock('persistent-login-reauth:'.hash('sha256', 'series-1'));
+
+        $tokens->loadTokenBySeries('series-1');
+        self::assertFalse($lock->acquire());
+
+        $tokens->reset();
+        self::assertTrue($lock->acquire());
+        $lock->release();
     }
 
     public function testRenewingAnUnknownSeriesFails(): void
