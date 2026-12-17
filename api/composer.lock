@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a7bb81aabdd0090037b54356a974734f",
+    "content-hash": "a4aa4a4afc32f84e934ebaf4c621af01",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -10326,16 +10326,16 @@
         },
         {
             "name": "shipfastlabs/pun",
-            "version": "v0.4.4",
+            "version": "v0.4.12",
             "source": {
                 "type": "git",
                 "url": "https://github.com/shipfastlabs/pun.git",
-                "reference": "8e1058b8fdcc29f5fb7d06492d3899870229e026"
+                "reference": "34c2f7fd2fa26bcf92a56aa9c2cf578f4746d6c0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/shipfastlabs/pun/zipball/8e1058b8fdcc29f5fb7d06492d3899870229e026",
-                "reference": "8e1058b8fdcc29f5fb7d06492d3899870229e026",
+                "url": "https://api.github.com/repos/shipfastlabs/pun/zipball/34c2f7fd2fa26bcf92a56aa9c2cf578f4746d6c0",
+                "reference": "34c2f7fd2fa26bcf92a56aa9c2cf578f4746d6c0",
                 "shasum": ""
             },
             "require": {
@@ -10364,9 +10364,10 @@
             ],
             "support": {
                 "issues": "https://github.com/shipfastlabs/pun/issues",
-                "source": "https://github.com/shipfastlabs/pun/tree/v0.4.4"
+                "source": "https://github.com/shipfastlabs/pun/tree/v0.4.12"
             },
-            "time": "2026-11-26T02:30:37+00:00"
+            "time": "2026-12-14T02:57:32+00:00",
+            "published-time": "2026-12-14T03:15:49+00:00"
         },
         {
             "name": "staabm/side-effects-detector",
@@ -10712,5 +10713,5 @@
         "ext-iconv": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
