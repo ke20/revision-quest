@@ -9,7 +9,8 @@ services:
       dockerfile: api/Dockerfile
       target: dev
     environment:
-      SERVER_NAME: revision-quest.localhost
+      SERVER_NAME: app.revision-quest.localhost   # le jeu, /suivi et /api
+      SITE_SERVER_NAME: revision-quest.localhost  # la vitrine (site/)
       CADDY_SERVER_EXTRA_DIRECTIVES: tls internal
       APP_SECRET: ${APP_SECRET:-dev-only-not-a-secret}   # développement seulement ; la production a son propre secret
       DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:-app-dev-only}@database:5432/app?serverVersion=19&charset=utf8
@@ -28,6 +29,7 @@ services:
       - ./fonts:/srv/game/fonts:ro
       - ./packs:/srv/game/packs:ro
       - ./app/dist:/srv/app:ro             # l'espace adulte construit (mise run app:build, ou app:watch)
+      - ./site:/srv/site:ro                # la vitrine : https://revision-quest.localhost
       - ./docker/caddy:/etc/caddy/dev:ro   # sites de développement (Mailpit, AdminNeo)
       - caddy_data:/data
       - caddy_config:/config

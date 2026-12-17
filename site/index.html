@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Page statique sans script : styles et polices de ce site seulement (Fredoka dans fonts/), aucun formulaire. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#6D28D9">
+  <meta name="description" content="Révision Quest : un jeu gratuit pour réviser ses cours, à l'école et au collège. Des chapitres tirés de vrais cours, un suivi pour les parents et les enseignants.">
+  <title>Révision Quest : réviser ses cours, un chapitre à la fois</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- /jouer, /suivi et /confidentialite renvoient vers l'application (redirections du serveur) -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="wordmark" href="/">Révision Quest</a>
+      <nav class="nav" aria-label="Navigation principale">
+        <!-- logo GitHub : Octicons « mark-github » (licence MIT) -->
+        <a class="icon-link" href="https://github.com/ke20/revision-quest" rel="noopener" aria-label="Code source sur GitHub" title="Code source sur GitHub">
+          <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+        </a>
+        <a href="/suivi">Parents et enseignants</a>
+        <a class="button button-small" href="/jouer">Jouer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow">École et collège · gratuit · <span class="badge">en construction</span></p>
+          <h1>Réviser ses cours, <span class="highlight">un&nbsp;chapitre à&nbsp;la&nbsp;fois.</span></h1>
+          <p class="lead">Révision Quest transforme une leçon en parcours de révision : une courte leçon, puis des
+            exercices variés qui deviennent plus exigeants au fil des mondes.</p>
+          <div class="actions">
+            <a class="button" href="/jouer">Commencer à jouer</a>
+            <a class="button button-ghost" href="/suivi">Espace parents et enseignants</a>
+          </div>
+          <p class="note">Sans compte pour jouer, sans publicité, sans pistage.</p>
+        </div>
+        <div class="hero-visual">
+          <img class="phone phone-back" src="img/carte-des-mondes.jpg" width="640" height="1385"
+            alt="La carte des mondes d'un chapitre sur les homophones grammaticaux : deux mondes réussis, le troisième en cours.">
+          <img class="phone phone-front" src="img/exercice.jpg" width="640" height="1385"
+            alt="Un exercice à choix multiple : la bonne réponse est validée et une explication s'affiche.">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="eleve">
+      <div class="wrap">
+        <h2 id="eleve">Pour l'élève</h2>
+        <ul class="subjects" aria-label="Matières">
+          <li class="s-francais">Français</li>
+          <li class="s-maths">Maths</li>
+          <li class="s-anglais">Anglais</li>
+          <li class="s-espagnol">Espagnol</li>
+          <li class="s-histoire">Histoire</li>
+          <li class="s-emc">EMC</li>
+          <li class="s-physique-chimie">Physique-chimie</li>
+          <li class="s-technologie">Technologie</li>
+          <li class="s-svt">SVT</li>
+        </ul>
+        <p class="notice"><strong>En construction.</strong> Il manque encore beaucoup de cours, de niveaux et de
+          matières : ils arrivent au fil du temps.</p>
+        <div class="grid grid-4">
+          <article class="feature">
+            <h3>De vrais cours</h3>
+            <p>Chaque chapitre suit une leçon ou une fiche de révision réelle : français, maths, langues, histoire, sciences…</p>
+          </article>
+          <article class="feature">
+            <h3>Des exercices variés</h3>
+            <p>QCM, tri, paires à relier, phrases à remettre dans l'ordre, textes à trous, réponses à taper.</p>
+          </article>
+          <article class="feature">
+            <h3>Une progression claire</h3>
+            <p>Des étoiles pour chaque monde, des mondes qui se débloquent, et une épreuve finale qui valide le
+              chapitre.</p>
+          </article>
+          <article class="feature">
+            <h3>Un rythme adapté</h3>
+            <p>Pauses conseillées, animations réduites, erreurs tolérées : chaque réglage se fait par enfant.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" aria-label="Pour les adultes">
+      <div class="wrap grid grid-2">
+        <article class="panel">
+          <h2>Pour les parents</h2>
+          <ul class="list">
+            <li>Un compte facultatif : la progression suit l'enfant d'un appareil à l'autre.</li>
+            <li>Ses réussites et les points à travailler, chapitre par chapitre.</li>
+            <li>Une carte de connexion avec un code, pour les plus jeunes.</li>
+            <li>À partir de la 6e, les notes et les moyennes du bulletin, avec leur évolution.</li>
+          </ul>
+        </article>
+        <article class="panel">
+          <h2>Pour les enseignants</h2>
+          <ul class="list">
+            <li>Une classe, un code à donner aux élèves.</li>
+            <li>La progression de la classe dans les matières que vous enseignez.</li>
+            <li>Un poste partagé en classe : chaque élève s'y connecte avec son propre code.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="vie-privee">
+      <div class="wrap narrow">
+        <h2 id="vie-privee">Vie privée</h2>
+        <p>L'enfant joue sous un pseudo. Sans compte, sa progression reste dans le navigateur et rien n'est envoyé.
+          Avec un compte, seuls ses parents voient sa progression, et l'enseignant d'une classe qu'il a rejointe, pour
+          les matières de cette classe.
+          Aucune publicité, aucun outil de mesure d'audience.</p>
+        <p><a href="/confidentialite">Lire la politique de confidentialité</a></p>
+      </div>
+    </section>
+    <section class="cta" aria-labelledby="cta">
+      <div class="wrap cta-inner">
+        <h2 id="cta">Prêt à réviser ?</h2>
+        <a class="button button-light" href="/jouer">Jouer maintenant</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>Révision Quest</span>
+      <a href="/confidentialite">Confidentialité</a>
+      <a href="https://github.com/ke20/revision-quest" rel="noopener">Code source</a>
+    </div>
+  </footer>
+</body>
+</html>

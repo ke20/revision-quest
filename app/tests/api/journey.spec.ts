@@ -60,8 +60,8 @@ test("a parent signs in by e-mail, accepts the privacy policy, creates a child a
   const code = (await page.locator(".lc-code").first().textContent()) ?? "";
   expect(code).toMatch(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
   await expect(page.locator(".lc-qr path").first()).toHaveAttribute("d", /^M/);
-  const device = await request.newContext({ baseURL: "https://revision-quest.localhost", ignoreHTTPSErrors: true });
-  const paired = await device.post("/api/devices/pairings", { data: { card: code.toLowerCase(), pin: "4071", label: "Tablette du salon" }, headers: { Origin: "https://revision-quest.localhost" } });
+  const device = await request.newContext({ baseURL: "https://app.revision-quest.localhost", ignoreHTTPSErrors: true });
+  const paired = await device.post("/api/devices/pairings", { data: { card: code.toLowerCase(), pin: "4071", label: "Tablette du salon" }, headers: { Origin: "https://app.revision-quest.localhost" } });
   expect(paired.status()).toBe(201);
   await device.dispose();
   await page.goBack();

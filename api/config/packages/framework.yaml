@@ -5,7 +5,7 @@ framework:
     # Noms d'hôte acceptés dans l'en-tête Host (la production a le sien, TRUSTED_HOSTS) : les adresses construites
     # depuis la requête (vérification de l'en-tête Origin, redirections) ne peuvent pas viser un autre domaine. Les
     # liens des e-mails viennent de framework.router.default_uri.
-    trusted_hosts: ['^localhost$', '^revision-quest\.localhost$']
+    trusted_hosts: ['^localhost$', '^app\.revision-quest\.localhost$']
 
     # Session d'un adulte (démarrée seulement à la connexion) : cookie HttpOnly, Secure en HTTPS, SameSite=Lax.
     session:

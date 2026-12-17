@@ -1,0 +1,178 @@
+/* Vitrine de Révision Quest, pour les adultes : texte sobre, couleurs du jeu (dégradé, couleurs des matières de
+   packs/levels-subjects.json) en accent. Fredoka (SIL Open Font License 1.1, servie depuis le dossier fonts/ du jeu
+   par le Caddyfile) pour le nom seulement. */
+@font-face {
+  font-family: "Fredoka"; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url("fonts/fredoka-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Fredoka"; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url("fonts/fredoka-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root {
+  --accent: #6D28D9;
+  --accent-dark: #5B21B6;
+  --ink: #1F1A2E;
+  --muted: #5B556B;
+  --line: #E7E3EF;
+  --bg: #FFFFFF;
+  --tint: #F7F5FB;
+  --radius: 12px;
+  --gradient: linear-gradient(135deg, #6D28D9 0%, #A21CAF 35%, #EC4899 68%, #FB923C 100%);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.narrow > * { max-width: 720px; }
+
+/* barre du haut */
+.topbar { border-bottom: 1px solid var(--line); }
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+.wordmark {
+  font-family: "Fredoka", var(--font);
+  font-weight: 600;
+  font-size: 22px;
+  font-kerning: none; /* le crénage de Fredoka colle certaines lettres */
+  color: var(--accent);
+  text-decoration: none;
+}
+.nav { display: flex; align-items: center; gap: 20px; }
+.nav a:not(.button) { color: var(--ink); text-decoration: none; font-size: 15px; }
+.icon-link { display: inline-flex; padding: 4px; }
+.icon-link svg { display: block; }
+.nav a:not(.button):hover { color: var(--accent); }
+
+/* boutons */
+.button {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.button:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.button-small { padding: 8px 16px; font-size: 15px; }
+.button-ghost { background: transparent; color: var(--accent); }
+.button-ghost:hover { background: var(--tint); color: var(--accent-dark); }
+
+/* en-tête */
+.hero { padding: 72px 0; overflow: hidden; }
+.hero-inner { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+.highlight { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-visual {
+  position: relative;
+  height: 520px;
+  border-radius: 28px;
+  background: var(--gradient);
+}
+.phone {
+  position: absolute;
+  width: 200px;
+  height: auto;
+  border-radius: 28px;
+  border: 6px solid #1F1A2E;
+  box-shadow: 0 24px 48px rgba(31, 26, 46, .35);
+}
+.phone-back { left: 12%; top: 28px; transform: rotate(-6deg); }
+.phone-front { right: 12%; top: 52px; transform: rotate(5deg); }
+.eyebrow { margin: 0 0 16px; color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+.hero h1 { margin: 0; max-width: 18ch; font-size: clamp(36px, 6vw, 56px); line-height: 1.1; letter-spacing: -.02em; }
+.lead { max-width: 60ch; margin: 24px 0 32px; font-size: 19px; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.note { margin: 20px 0 0; font-size: 14px; color: var(--muted); }
+
+/* sections */
+.section { padding: 72px 0; border-top: 1px solid var(--line); }
+.section-tint { background: var(--tint); }
+.section h2 { margin: 0 0 24px; font-size: 28px; letter-spacing: -.01em; }
+.section p { color: var(--muted); }
+
+/* matières : couleurs du jeu (packs/levels-subjects.json) */
+.subjects { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 40px; padding: 0; list-style: none; }
+.subjects li { padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #fff; background: var(--c); }
+.s-francais { --c: #7C3AED; }
+.s-maths { --c: #2563EB; }
+.s-anglais { --c: #EC4899; }
+.s-espagnol { --c: #DC2626; }
+.s-histoire { --c: #B45309; }
+.s-emc { --c: #4F46E5; }
+.s-physique-chimie { --c: #0D9488; }
+.s-technologie { --c: #475569; }
+.s-svt { --c: #65A30D; }
+
+/* projet en construction */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #FEF3C7; color: #92400E; }
+.section .notice {
+  margin: -16px 0 40px;
+  padding: 12px 16px;
+  border-left: 4px solid #F59E0B;
+  border-radius: 8px;
+  background: #FFFBEB;
+  color: #78350F;
+}
+.notice strong { color: #92400E; }
+
+.grid { display: grid; gap: 24px; }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+
+.feature { border-top: 3px solid var(--c, var(--accent)); padding-top: 16px; }
+.feature:nth-child(1) { --c: #7C3AED; }
+.feature:nth-child(2) { --c: #EC4899; }
+.feature:nth-child(3) { --c: #FB923C; }
+.feature:nth-child(4) { --c: #22C55E; }
+.feature h3 { margin: 0 0 8px; font-size: 18px; }
+.feature p { margin: 0; }
+
+.panel { background: var(--bg); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: var(--radius); padding: 32px; }
+.panel:nth-child(1) { --c: #7C3AED; }
+.panel:nth-child(2) { --c: #EC4899; }
+.panel h2 { font-size: 22px; margin-bottom: 16px; }
+.list { margin: 0; padding-left: 20px; color: var(--muted); }
+.list li + li { margin-top: 10px; }
+
+/* bandeau final */
+.cta { background: var(--gradient); color: #fff; padding: 64px 0; }
+.cta-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.cta h2 { margin: 0; font-size: 32px; letter-spacing: -.01em; }
+.button-light { background: #fff; border-color: #fff; color: var(--accent); }
+.button-light:hover { background: #F7F5FB; border-color: #F7F5FB; color: var(--accent-dark); }
+.cta .button-light:focus-visible { outline-color: #fff; }
+
+/* pied de page */
+.footer { border-top: 1px solid var(--line); padding: 32px 0; font-size: 14px; color: var(--muted); }
+.footer-inner { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.footer a { color: var(--muted); }
+.footer a:hover { color: var(--accent); }
+
+@media (max-width: 860px) {
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-visual { height: 440px; }
+  .phone { width: 170px; }
+  .phone-front { top: 40px; }
+}
+@media (max-width: 560px) {
+  .nav a:not(.button):not(.icon-link) { display: none; }
+  .hero { padding: 48px 0; }
+  .hero-visual { height: 380px; }
+  .phone { width: 150px; border-width: 4px; border-radius: 20px; }
+  .phone-back { left: 8%; top: 40px; }
+  .phone-front { right: 8%; top: 70px; }
+}

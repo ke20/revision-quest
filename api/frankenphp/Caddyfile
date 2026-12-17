@@ -1,4 +1,5 @@
-# FrankenPHP (Caddy) : le jeu en fichiers statiques à la racine, l'API Symfony sous /api.
+# FrankenPHP (Caddy) : le jeu en fichiers statiques à la racine, l'API Symfony sous /api ; la vitrine (site/) sur son
+# propre domaine.
 {
 	{$CADDY_GLOBAL_OPTIONS}
 	frankenphp {
@@ -6,10 +7,7 @@
 	}
 }
 
-{$SERVER_NAME:revision-quest.localhost} {
-	# local : « tls internal » (autorité de certification de Caddy), par compose.yaml ; production : vide, le proxy commun
-	# du VPS fait le HTTPS et ce conteneur ne sert que du HTTP (SERVER_NAME=:80)
-	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+(common) {
 	encode zstd gzip
 
 	header {
@@ -17,6 +15,13 @@
 		Referrer-Policy no-referrer
 		-Server
 	}
+}
+
+{$SERVER_NAME:app.revision-quest.localhost} {
+	# local : « tls internal » (autorité de certification de Caddy), par compose.yaml ; production : vide, le proxy commun
+	# du VPS fait le HTTPS et ce conteneur ne sert que du HTTP (SERVER_NAME=:80)
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+	import common
 
 	# L'API : Symfony. Corps limité : post_max_size de PHP ne couvre pas PUT (sauvegarde de 256 Ko au plus)
 	handle /api/* {
@@ -50,6 +55,29 @@
 	handle {
 		header Cache-Control no-cache
 		root * /srv/game
+		file_server
+	}
+}
+
+# La vitrine (site/) : pages statiques seulement, ni API ni espace adulte. Production : SITE_SERVER_NAME en http://
+# (le proxy commun fait le HTTPS) ; ce domaine passe avant SERVER_NAME=:80, qui reçoit tous les autres.
+{$SITE_SERVER_NAME:revision-quest.localhost} {
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+	import common
+
+	# Liens vers l'application, sans son adresse écrite dans les pages : DEFAULT_URI est l'adresse publique de l'app
+	redir /jouer {$DEFAULT_URI:https://app.revision-quest.localhost}/ 302
+	redir /suivi {$DEFAULT_URI:https://app.revision-quest.localhost}/suivi/ 302
+	redir /confidentialite {$DEFAULT_URI:https://app.revision-quest.localhost}/suivi/confidentialite 302
+
+	header Cache-Control no-cache
+	# la police : celle du jeu (/srv/game/fonts)
+	handle /fonts/* {
+		root * /srv/game
+		file_server
+	}
+	handle {
+		root * /srv/site
 		file_server
 	}
 }

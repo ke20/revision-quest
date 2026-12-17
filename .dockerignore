@@ -11,6 +11,7 @@
 !css/
 !fonts/
 !packs/
+!site/
 
 # jamais dans une image : secrets, dépendances installées, caches, tests, notes
 api/.env*

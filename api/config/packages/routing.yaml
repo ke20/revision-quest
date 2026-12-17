@@ -8,7 +8,7 @@ framework:
 when@dev:
     framework:
         router:
-            default_uri: 'https://revision-quest.localhost'
+            default_uri: 'https://app.revision-quest.localhost'
 
 when@prod:
     framework:

@@ -113,7 +113,7 @@ dir = "app"
 run = "npm run build"
 
 [tasks."app:watch"]
-description = "Rebuild the adult space on each change (open https://revision-quest.localhost/suivi/, reload the page)"
+description = "Rebuild the adult space on each change (open https://app.revision-quest.localhost/suivi/, reload the page)"
 dir = "app"
 run = "npm run watch"
 
@@ -167,10 +167,11 @@ description = "Print the local server addresses"
 quiet = true
 run = '''
 printf '%s\n' '' 'Serveur local démarré :' \
-  '  Jeu                https://revision-quest.localhost' \
-  '  Éditeur de cours   https://revision-quest.localhost/editeur.html' \
-  '  Espace parents     https://revision-quest.localhost/suivi/' \
-  '  API (santé)        https://revision-quest.localhost/api/health' \
+  '  Vitrine            https://revision-quest.localhost' \
+  '  Jeu                https://app.revision-quest.localhost' \
+  '  Éditeur de cours   https://app.revision-quest.localhost/editeur.html' \
+  '  Espace parents     https://app.revision-quest.localhost/suivi/' \
+  '  API (santé)        https://app.revision-quest.localhost/api/health' \
   '  E-mails (Mailpit)  https://mail.revision-quest.localhost' \
   '  Base (AdminNeo)    https://db.revision-quest.localhost' \
   '' 'Journaux : mise run logs ; arrêt : mise run down'

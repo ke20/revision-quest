@@ -114,7 +114,7 @@ function syncWith(response, deviceChildren = [], devicesAfter = null) {
     if (response === "network") return Promise.reject(new TypeError("Failed to fetch"));
     return Promise.resolve({ status: response.status, json: () => Promise.resolve(response.body) });
   };
-  const e = load({ globals: { fetch, location: { pathname: "/", protocol: "https:", search: "", hostname: "revision-quest.localhost" } } });
+  const e = load({ globals: { fetch, location: { pathname: "/", protocol: "https:", search: "", hostname: "app.revision-quest.localhost" } } });
   return { Sync: e.window.Sync, window: e.window, calls };
 }
 const BOOK = { year: 2026, years: [2026], periods: PERIODS, grades: [], subjects: [], overall: [] };

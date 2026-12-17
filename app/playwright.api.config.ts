@@ -9,7 +9,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never", outputFolder: "playwright-report-api" }]] : "list",
   use: {
     ...devices["Desktop Chrome"],
-    baseURL: "https://revision-quest.localhost",
+    baseURL: "https://app.revision-quest.localhost",
     ignoreHTTPSErrors: true,
     locale: "fr-FR",
     timezoneId: "Europe/Paris",

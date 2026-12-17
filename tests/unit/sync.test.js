@@ -28,7 +28,7 @@ function fakeServer(routes) {
 const made = [];
 test.afterEach(() => { made.splice(0).forEach((Sync) => Sync._reset()); });
 
-function setup(routes = {}, hostname = "revision-quest.localhost", globals = {}) {
+function setup(routes = {}, hostname = "app.revision-quest.localhost", globals = {}) {
   const server = fakeServer(Object.assign({ "GET /api/health": [{ status: 200, body: { status: "ok" } }] }, routes));
   const env = load({ globals: Object.assign({ fetch: server.fetch, crypto: require("crypto").webcrypto, location: { pathname: "/", protocol: "https:", search: "", hostname } }, globals) });
   made.push(env.window.Sync);

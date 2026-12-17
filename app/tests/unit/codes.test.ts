@@ -52,13 +52,14 @@ test("a classroom code is read as typed: lower case, a dash or spaces; otherwise
 });
 
 test("the QR code of a card opens the game with the secret after #", () => {
-  expect(cardLink("https://revision-quest.localhost", "s3cret_-")).toBe("https://revision-quest.localhost/#carte=s3cret_-");
+  expect(cardLink("https://app.revision-quest.localhost", "s3cret_-")).toBe("https://app.revision-quest.localhost/#carte=s3cret_-");
 });
 
 test("the QR code is drawn with the game's library: a square with a 4-cell margin", () => {
   const src = readFileSync(resolve(root, "js/vendor/qrcodegen.js"), "utf8");
   const lib = new Function(src + "\nreturn qrcodegen;")() as QrLib;
-  const drawing = qrDrawing(lib, cardLink("https://revision-quest.localhost", "a".repeat(43)));
+  // l'adresse de production : la taille du QR code dépend de la longueur du lien
+  const drawing = qrDrawing(lib, cardLink("https://app.revisionquest.fr", "a".repeat(43)));
   expect(drawing.size).toBe(37 + 8); // version 5 (37 × 37 cases) en correction moyenne
   expect(drawing.path).toMatch(/^(M\d+,\d+h1v1h-1z)+$/);
 });

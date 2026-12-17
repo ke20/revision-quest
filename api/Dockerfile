@@ -1,5 +1,5 @@
-# Révision Quest : FrankenPHP (Caddy + PHP) sert le jeu (fichiers statiques), l'espace adulte (/suivi) et Symfony
-# sous /api. Contexte de build : la racine du dépôt (voir .dockerignore). Images épinglées par empreinte, la version
+# Révision Quest : FrankenPHP (Caddy + PHP) sert le jeu (fichiers statiques), l'espace adulte (/suivi), Symfony
+# sous /api et la vitrine (site/) sur son propre domaine. Contexte de build : la racine du dépôt (voir .dockerignore). Images épinglées par empreinte, la version
 # en commentaire ; une montée de version = une Pull Request.
 
 # dunglas/frankenphp:1.14.0-php8.5-trixie
@@ -67,6 +67,8 @@ COPY packs /srv/game/packs
 COPY --from=assets /src/packs/catalog.js /srv/game/packs/catalog.js
 # l'espace adulte construit
 COPY --from=assets /src/app/dist /srv/app
+# la vitrine, servie sur son propre domaine (SITE_SERVER_NAME)
+COPY site /srv/site
 
 # utilisateur sans droits : il écrit seulement le cache de Symfony et les données de Caddy ; le port 80 reste ouvert
 # grâce à la capacité de lier les ports bas (le proxy commun du VPS fait le HTTPS)

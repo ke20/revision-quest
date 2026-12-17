@@ -13,7 +13,8 @@ Un seul projet Compose (`revision-quest`), un seul réseau (`revision-quest`) :
 
 | Service | Rôle | Adresse |
 |---|---|---|
-| `php` | FrankenPHP (Caddy + PHP) : le jeu en fichiers statiques, l'espace parents sous `/suivi` (`app/dist`, construit par `mise run up`) et l'API sous `/api` | https://revision-quest.localhost |
+| `php` | FrankenPHP (Caddy + PHP) : le jeu en fichiers statiques, l'espace parents sous `/suivi` (`app/dist`, construit par `mise run up`) et l'API sous `/api` | https://app.revision-quest.localhost |
+| | La vitrine (`site/`) : page statique, liens vers l'app par redirection | https://revision-quest.localhost |
 | `worker` | Même image : traite la file des événements (e-mails) et les tâches de nuit, `messenger:consume async scheduler_default` | — |
 | `database` | PostgreSQL 19 | interne au réseau Docker |
 | `mailer` | Mailpit : attrape les e-mails envoyés en local (aucun ne part vraiment) | https://mail.revision-quest.localhost |
@@ -21,7 +22,7 @@ Un seul projet Compose (`revision-quest`), un seul réseau (`revision-quest`) :
 
 ```bash
 mise run up            # construit, démarre et affiche les adresses
-open https://revision-quest.localhost
+open https://app.revision-quest.localhost
 mise run logs          # journaux ; mise run down pour arrêter (la base est gardée dans un volume)
 ```
 
