@@ -51,7 +51,7 @@ final class PurgeExpiredTest extends IntegrationTestCase
         $output = $this->commandBus()->dispatch(new PurgeExpiredInput());
 
         // appareils : celui que Zoé a quitté, et le poste partagé vidé de Léo juste avant
-        self::assertEquals(new PurgeExpiredOutput(invitations: 1, pairingCodes: 1, classPostCodes: 0, sharedProfiles: 1, devices: 2, orphanChildren: 1, failedMessages: 1), $output);
+        self::assertEquals(new PurgeExpiredOutput(invitations: 1, pairingCodes: 1, classPostCodes: 0, sharedProfiles: 1, devices: 2, orphanChildren: 1, persistentLogins: 0, failedMessages: 1), $output);
         // restent : l'invitation et le code récents, Zoé sur son poste partagé, l'appareil de Mia (vide depuis sa
         // suppression, il part la nuit suivante)
         self::assertSame(['invitation' => 1, 'pairing_code' => 1, 'device_child' => 1, 'device' => 2, 'child' => 2], [

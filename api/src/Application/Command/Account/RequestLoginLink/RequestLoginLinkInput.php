@@ -14,6 +14,7 @@ final readonly class RequestLoginLinkInput implements CommandInput
 {
     public function __construct(
         public Email $email,
+        public bool $rememberMe = false,
     ) {
     }
 }

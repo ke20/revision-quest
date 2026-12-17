@@ -167,7 +167,9 @@ components:
       type: apiKey
       in: cookie
       name: rq_session
-      description: Session d'un adulte, ouverte par le lien de connexion (cookie HttpOnly, Secure, SameSite=Lax).
+      description: |
+        Session d'un adulte, ouverte par le lien de connexion (cookie HttpOnly, Secure, SameSite=Lax). Sans elle, le
+        cookie `rq_remember` (« Rester connecté 30 jours », mêmes attributs) en rouvre une.
     deviceKey:
       type: apiKey
       in: cookie

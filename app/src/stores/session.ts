@@ -22,9 +22,10 @@ export const useSession = defineStore("session", () => {
     return adult.value !== null;
   }
 
-  /** Envoie un lien de connexion (le serveur répond pareil pour une adresse inconnue). */
-  async function requestLink(email: string): Promise<ApiError | null> {
-    const { response, error } = await call(api.POST("/auth/link", { body: { email } }));
+  /** Envoie un lien de connexion (le serveur répond pareil pour une adresse inconnue) ; avec rememberMe, le lien garde
+      l'adulte connecté 30 jours sur l'appareil où il l'ouvre. */
+  async function requestLink(email: string, rememberMe = false): Promise<ApiError | null> {
+    const { response, error } = await call(api.POST("/auth/link", { body: { email, rememberMe } }));
     return apiError(response, error);
   }
 

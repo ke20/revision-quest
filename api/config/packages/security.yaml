@@ -26,6 +26,19 @@ security:
                 default_target_path: /suivi
                 always_use_default_target_path: true
                 failure_handler: App\Infrastructure\Security\LoginLinkFailureHandler
+            # « Rester connecté 30 jours » : cookie rq_remember (série + jeton renouvelé à chaque reconnexion), jetons
+            # en empreintes dans persistent_login (PersistentLoginTokens), supprimés avec le compte. Posé seulement si
+            # le lien porte rememberMe=true (case décochée par défaut). signature_properties par défaut (password,
+            # absent d'AdultUser, donc ignoré) : jamais loginStamp, qui change à chaque connexion et déconnecterait les
+            # autres appareils.
+            remember_me:
+                secret: '%kernel.secret%'
+                name: rq_remember
+                lifetime: 2592000 # 30 jours, PersistentLogin::LIFETIME
+                remember_me_parameter: rememberMe
+                token_provider:
+                    service: App\Infrastructure\Security\PersistentLoginTokens
+                token_verifier: App\Infrastructure\Security\PersistentLoginTokens
             logout:
                 path: auth_logout
                 delete_cookies:

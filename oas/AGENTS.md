@@ -11,8 +11,9 @@ Le contrat OpenAPI 3.1 de l'API, écrit avant le code : `api/` est testé contre
 - Champs JSON en camelCase, identifiants en UUID v4, dates en ISO 8601 UTC (la sauvegarde garde les millisecondes du
   jeu).
 - Erreurs en Problem Details (RFC 9457, `application/problem+json`), avec `violations` pour la validation.
-- Deux identifications par cookie HttpOnly : `rq_session` (adulte, lien e-mail) et `rq_device` (appareil relié). Les
-  requêtes qui modifient acceptent seulement du JSON et vérifient l'en-tête `Origin`.
+- Deux identifications par cookie HttpOnly : `rq_session` (adulte, lien e-mail, rouverte par `rq_remember` si
+  l'adulte a choisi « Rester connecté 30 jours ») et `rq_device` (appareil relié). Les requêtes qui modifient
+  acceptent seulement du JSON et vérifient l'en-tête `Origin`.
 - Une ressource invisible pour l'appelant répond 404, pour ne pas révéler qu'elle existe.
 - Données d'un enfant réduites au minimum : pseudo, niveau, avatar de la liste du jeu, progression, et ses notes
   (facultatives, à partir de la 6e, saisies par un parent, lues par le jeu sur un appareil familial seulement, jamais

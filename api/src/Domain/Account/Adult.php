@@ -77,8 +77,17 @@ class Adult
 
     public function logIn(): void
     {
-        $this->lastLoginAt = Clock::get()->now();
         ++$this->loginCount;
+        $this->returnVisit();
+    }
+
+    /**
+     * Reconnexion par « Rester connecté 30 jours » : compte comme une connexion pour les comptes inactifs, sans changer
+     * loginCount (les liens déjà envoyés restent valables).
+     */
+    public function returnVisit(): void
+    {
+        $this->lastLoginAt = Clock::get()->now();
         $this->deletionWarnedAt = null;
         $this->deletionWarnings = 0;
     }

@@ -21,7 +21,7 @@ final readonly class RequestLoginLinkHandler implements CommandHandler
 
     public function __invoke(RequestLoginLinkInput $input): RequestLoginLinkOutput
     {
-        $this->events->publish(new LoginLinkRequested($input->email->value));
+        $this->events->publish(new LoginLinkRequested($input->email->value, $input->rememberMe));
 
         return new RequestLoginLinkOutput();
     }

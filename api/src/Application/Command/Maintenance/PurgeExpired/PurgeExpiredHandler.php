@@ -6,6 +6,8 @@ namespace App\Application\Command\Maintenance\PurgeExpired;
 
 use App\Application\Bus\CommandHandler;
 use App\Application\Port\FailedMessageStore;
+use App\Domain\Account\PersistentLogin;
+use App\Domain\Account\PersistentLoginRepository;
 use App\Domain\Device\ClassPostCodeRepository;
 use App\Domain\Device\DeviceRepository;
 use App\Domain\Device\PairingCodeRepository;
@@ -35,6 +37,7 @@ final readonly class PurgeExpiredHandler implements CommandHandler
         private DeviceRepository $devices,
         private ChildRepository $children,
         private FailedMessageStore $failedMessages,
+        private PersistentLoginRepository $persistentLogins,
     ) {
     }
 
@@ -49,6 +52,7 @@ final readonly class PurgeExpiredHandler implements CommandHandler
             sharedProfiles: $this->devices->removeUnusedSharedLinks($now->modify(self::SHARED_PROFILE_UNUSED)),
             devices: $this->devices->removeEmpty($now->modify(self::EMPTY_DEVICE_UNTOUCHED)),
             orphanChildren: $this->children->removeWithoutGuardian(),
+            persistentLogins: $this->persistentLogins->removeUnusedSince($now->sub(new \DateInterval(PersistentLogin::LIFETIME))),
             failedMessages: $this->failedMessages->removeOlderThan($now->modify(self::FAILED_MESSAGE_KEPT)),
         );
     }

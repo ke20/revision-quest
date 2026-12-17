@@ -14,6 +14,8 @@ final readonly class LoginLinkRequested implements DomainEvent
 {
     public function __construct(
         public string $email,
+        /** « Rester connecté 30 jours » ; valeur par défaut pour les messages écrits avant ce champ. */
+        public bool $rememberMe = false,
     ) {
     }
 }

@@ -41,7 +41,7 @@ final readonly class RequestLoginLinkAction
         $emailKey = hash('sha256', $email->value);
         RateLimit::consume($this->ipLimiter->create(RateLimit::clientKey($request)), $this->emailLimiter->create($emailKey));
 
-        $this->commandBus->dispatch(new RequestLoginLinkInput($email));
+        $this->commandBus->dispatch(new RequestLoginLinkInput($email, $payload->rememberMe));
 
         return new Response(status: 202);
     }

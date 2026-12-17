@@ -8,7 +8,19 @@ test("without a session: the login page asks for an e-mail and sends a link", as
   await page.getByLabel("Adresse e-mail").fill(" parent@example.org ");
   await page.getByRole("button", { name: "Recevoir un lien" }).click();
   await expect(page.getByRole("status")).toContainText("parent@example.org");
-  expect(api.requests.find((r) => r.path === "/auth/link")?.body).toEqual({ email: "parent@example.org" });
+  expect(api.requests.find((r) => r.path === "/auth/link")?.body).toEqual({ email: "parent@example.org", rememberMe: false });
+});
+
+test("the 30-day sign-in box is unchecked by default and sent when checked", async ({ page }) => {
+  const api = await mockApi(page, { adult: null });
+  await page.goto("/suivi/connexion");
+  const remember = page.getByLabel("Rester connecté 30 jours");
+  await expect(remember).not.toBeChecked();
+  await page.getByLabel("Adresse e-mail").fill("parent@example.org");
+  await remember.check();
+  await page.getByRole("button", { name: "Recevoir un lien" }).click();
+  await expect(page.getByRole("status")).toContainText("connecté 30 jours");
+  expect(api.requests.find((r) => r.path === "/auth/link")?.body).toEqual({ email: "parent@example.org", rememberMe: true });
 });
 
 test("a refused login link brings back to the login page with a message", async ({ page }) => {

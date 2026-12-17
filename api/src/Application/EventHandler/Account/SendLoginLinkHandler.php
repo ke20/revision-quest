@@ -21,6 +21,6 @@ final readonly class SendLoginLinkHandler implements EventHandler
 
     public function __invoke(LoginLinkRequested $event): void
     {
-        $this->sender->send(Email::fromString($event->email));
+        $this->sender->send(Email::fromString($event->email), $event->rememberMe);
     }
 }

@@ -13,7 +13,8 @@ use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 
 /**
  * Le lien est construit sur l'adresse publique du site (framework.router.default_uri) : il part du worker, hors de
- * toute requête.
+ * toute requête. « Rester connecté » ajoute rememberMe=true, lu par remember_me (security.yaml) ; ce paramètre
+ * n'est pas signé : qui a le lien peut déjà se connecter.
  */
 final readonly class MailerLoginLinkSender implements LoginLinkSender
 {
@@ -25,9 +26,11 @@ final readonly class MailerLoginLinkSender implements LoginLinkSender
     ) {
     }
 
-    public function send(EmailAddress $email): void
+    public function send(EmailAddress $email, bool $rememberMe): void
     {
         $link = $this->loginLinks->createLoginLink($this->users->loadUserByIdentifier($email->value));
+        $url = $link->getUrl().($rememberMe ? '&rememberMe=true' : '');
+        $remembered = $rememberMe ? "\nVous resterez connecté 30 jours sur l'appareil où vous l'ouvrez." : '';
 
         $this->mailer->send(new Email()
             ->to($email->value)
@@ -37,9 +40,9 @@ final readonly class MailerLoginLinkSender implements LoginLinkSender
 
                 Voici votre lien pour vous connecter à Révision Quest :
 
-                {$link->getUrl()}
+                {$url}
 
-                Il est valable 10 minutes et ne sert qu'une fois.
+                Il est valable 10 minutes et ne sert qu'une fois.{$remembered}
                 Si vous n'avez rien demandé, ignorez ce message : personne ne peut se connecter sans ce lien.
                 TEXT));
     }

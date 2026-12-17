@@ -54,7 +54,8 @@ me:
       était le seul parent sont supprimés avec leur sauvegarde, leurs événements et leurs appareils. Sa demande de
       suppression en cours sur un enfant qui reste tombe : les autres parents en sont prévenus par e-mail. Les
       invitations qu'il a envoyées sont retirées. Les classes de cet adulte (enseignant) sont supprimées :
-      les parents de leurs élèves en sont prévenus par e-mail.
+      les parents de leurs élèves en sont prévenus par e-mail. Demande une connexion par lien e-mail : une session
+      rouverte par le cookie `rq_remember` est refusée (403).
     security:
       - adultSession: []
     responses:
@@ -66,6 +67,14 @@ me:
               $ref: ../schemas/account.yaml#/AccountDeletion
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        description: >-
+          Session rouverte par le cookie `rq_remember` (« Rester connecté 30 jours ») : se reconnecter par un lien
+          e-mail, type `/problems/recent-login-required`.
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
 export:
   get:
     tags: [me]

@@ -42,6 +42,12 @@ LinkRequest:
   properties:
     email:
       $ref: common.yaml#/Email
+    rememberMe:
+      description: |
+        « Rester connecté 30 jours » : le lien envoyé ouvre aussi le cookie `rq_remember` sur l'appareil où il est
+        ouvert. Décoché par défaut (ordinateurs d'école, postes partagés).
+      type: boolean
+      default: false
 AccountDeletion:
   description: Résultat de la suppression d'un compte.
   type: object

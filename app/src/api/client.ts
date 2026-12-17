@@ -55,6 +55,7 @@ export function apiError(response: Response | undefined, error: unknown): ApiErr
 export function errorMessage(e: ApiError): string {
   if (e.status === 0) return "Pas de connexion. Réessayez quand le réseau revient.";
   if (e.status === 429) return "Trop de demandes. Réessayez dans quelques minutes.";
+  if (e.type === "/problems/recent-login-required") return "Par sécurité, supprimer le compte demande une connexion par lien e-mail : déconnectez-vous, puis reconnectez-vous avec un nouveau lien.";
   if (e.type === "/problems/wrong-role") return "Ce compte n'a pas le rôle qu'il faut pour cela (parent ou enseignant) : voyez « Mon compte ».";
   if (e.title) return e.title;
   return "Le serveur ne répond pas comme prévu. Réessayez plus tard.";

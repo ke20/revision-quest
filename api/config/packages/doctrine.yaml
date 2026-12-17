@@ -20,6 +20,7 @@ doctrine:
             email: App\Infrastructure\Doctrine\Type\EmailType
             join_code: App\Infrastructure\Doctrine\Type\JoinCodeType
             pairing_code_id: App\Infrastructure\Doctrine\Type\PairingCodeIdType
+            persistent_login_id: App\Infrastructure\Doctrine\Type\PersistentLoginIdType
             pseudo: App\Infrastructure\Doctrine\Type\PseudoType
             save_data: App\Infrastructure\Doctrine\Type\SaveDataType
     orm:

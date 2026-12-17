@@ -25,7 +25,7 @@ async function accept(): Promise<void> {
     <h1>Avant de commencer</h1>
     <p>Révision Quest garde le moins de données possible. Voici ce que le serveur conserve, et pourquoi.</p>
     <ul class="facts">
-      <li><b>Votre compte</b> : votre adresse e-mail, pour vous envoyer les liens de connexion. Pas de mot de passe.</li>
+      <li><b>Votre compte</b> : votre adresse e-mail, pour vous envoyer les liens de connexion. Pas de mot de passe. Si vous cochez « Rester connecté 30 jours », un cookie garde la connexion sur cet appareil ; le serveur n'en garde qu'une empreinte, effacée à la déconnexion, après 30 jours sans visite ou avec le compte.</li>
       <li><b>Chaque enfant</b> : un pseudo (plutôt qu'un prénom, jamais le nom de famille), son niveau et un avatar du jeu. Son code et sa carte de connexion sont gardés sous forme d'empreinte, jamais en clair.</li>
       <li>
         <b>Sa progression</b>, dès qu'un appareil est relié, pour que vous suiviez ses révisions :

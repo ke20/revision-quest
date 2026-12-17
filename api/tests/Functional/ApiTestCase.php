@@ -68,9 +68,9 @@ abstract class ApiTestCase extends WebTestCase
     /**
      * Demande un lien et renvoie l'adresse reçue par e-mail.
      */
-    protected function requestLoginLink(string $email): string
+    protected function requestLoginLink(string $email, bool $rememberMe = false): string
     {
-        $this->call('POST', '/api/auth/link', ['email' => $email]);
+        $this->call('POST', '/api/auth/link', $rememberMe ? ['email' => $email, 'rememberMe' => true] : ['email' => $email]);
         self::assertResponseStatusCodeSame(202);
         self::assertEmailCount(1);
         $message = self::getMailerMessage();

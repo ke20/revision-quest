@@ -5,7 +5,8 @@ link:
     summary: Demander un lien de connexion par e-mail
     description: |
       Envoie un lien valable 10 minutes, à usage unique. Répond toujours 202, même pour un e-mail inconnu (ne pas révéler
-      quels comptes existent). Le compte est créé à la première connexion.
+      quels comptes existent). Le compte est créé à la première connexion. Avec `rememberMe`, le lien porte
+      `rememberMe=true`.
     security: []
     requestBody:
       required: true
@@ -30,7 +31,8 @@ check:
     description: |
       Vérifie le lien (login_link de Symfony), pose le cookie de session et redirige vers l'espace adulte. Lien expiré,
       déjà utilisé ou modifié : redirige vers la page de connexion (`/suivi/connexion?lien=invalide`), sans dire
-      lequel des trois. Le lien s'ouvre depuis un e-mail : jamais de JSON.
+      lequel des trois. Le lien s'ouvre depuis un e-mail : jamais de JSON. Avec `rememberMe=true`, pose aussi le cookie
+      `rq_remember` (30 jours) : sans session, il en rouvre une et se renouvelle, jusqu'à 30 jours sans visite.
     security: []
     parameters:
       - name: user
@@ -48,9 +50,16 @@ check:
         required: true
         schema:
           type: string
+      - name: rememberMe
+        in: query
+        required: false
+        description: Rester connecté 30 jours (cookie `rq_remember`), si la demande du lien l'a coché.
+        schema:
+          type: boolean
+          default: false
     responses:
       '302':
-        description: Session ouverte (cookie `rq_session`) et redirection vers `/suivi` ; ou lien refusé et redirection vers `/suivi/connexion?lien=invalide`.
+        description: Session ouverte (cookie `rq_session`, plus `rq_remember` avec `rememberMe=true`) et redirection vers `/suivi` ; ou lien refusé et redirection vers `/suivi/connexion?lien=invalide`.
         headers:
           Set-Cookie:
             schema:
@@ -63,10 +72,11 @@ logout:
     tags: [auth]
     operationId: logout
     summary: Fermer la session
+    description: Ferme la session et efface le cookie `rq_remember` de cet appareil (les autres appareils restent connectés).
     security:
       - adultSession: []
     responses:
       '204':
-        description: Session fermée, cookie effacé.
+        description: Session fermée, cookies effacés.
       '401':
         $ref: ../responses/problems.yaml#/Unauthorized

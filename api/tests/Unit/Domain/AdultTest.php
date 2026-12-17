@@ -46,6 +46,21 @@ final class AdultTest extends TestCase
         self::assertEquals(new \DateTimeImmutable('2026-11-26 10:00:00'), $adult->createdAt());
     }
 
+    public function testAReturnVisitCountsForInactivityButNotAsALogin(): void
+    {
+        self::mockTime('2026-11-26 10:00:00');
+        $adult = Adult::firstLogin(Email::fromString('parent@example.org'));
+        self::mockTime('2028-10-28 10:00:00');
+        $adult->warnOfDeletion();
+
+        self::mockTime('2028-11-01 08:00:00');
+        $adult->returnVisit();
+
+        self::assertSame(1, $adult->loginCount());
+        self::assertEquals(new \DateTimeImmutable('2028-11-01 08:00:00'), $adult->lastLoginAt());
+        self::assertSame(0, $adult->deletionWarnings());
+    }
+
     public function testThePrivacyPolicyKeepsItsFirstAcceptance(): void
     {
         $adult = Adult::firstLogin(Email::fromString('parent@example.org'));
