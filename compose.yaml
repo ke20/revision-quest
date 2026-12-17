@@ -48,6 +48,8 @@ services:
       target: dev
     command: ["php", "bin/console", "messenger:consume", "async", "scheduler_default", "--time-limit=3600", "--memory-limit=128M", "-v"]
     restart: unless-stopped                # relancé après --time-limit, ou si la table des messages manque encore
+    healthcheck:                           # celui de l'image interroge Caddy, qui ne tourne pas ici
+      disable: true
     environment:
       APP_SECRET: ${APP_SECRET:-dev-only-not-a-secret}
       DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:-app-dev-only}@database:5432/app?serverVersion=19&charset=utf8
