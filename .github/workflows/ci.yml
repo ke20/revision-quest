@@ -74,7 +74,14 @@ jobs:
           persist-credentials: false
 
       - name: Build the development image
-        run: docker compose build php
+        # Docker Hub refuses a pull from time to time (401 on the token request): up to 3 attempts
+        run: |
+          for attempt in 1 2 3; do
+            docker compose pull --quiet database && docker compose build php && exit 0
+            echo "::warning::Docker images not ready (attempt $attempt of 3), retrying in 30 s"
+            sleep 30
+          done
+          exit 1
 
       - name: Install the dependencies and run composer qa
         run: docker compose run --rm -e APP_ENV=test php sh -c "composer install --no-interaction --no-progress && composer qa"
@@ -119,11 +126,21 @@ jobs:
 
       # the local server of `mise run up`: game, API, adult space and Mailpit behind Caddy (tls internal), and the
       # worker that sends the e-mails
+      - name: Build the development images
+        working-directory: .
+        # Docker Hub refuses a pull from time to time (401 on the token request): up to 3 attempts
+        run: |
+          for attempt in 1 2 3; do
+            docker compose pull --quiet database mailer && docker compose build php worker && exit 0
+            echo "::warning::Docker images not ready (attempt $attempt of 3), retrying in 30 s"
+            sleep 30
+          done
+          exit 1
+
       - name: Start the API in Docker
         working-directory: .
         run: |
           node tools/catalog.js
-          docker compose build php
           docker compose run --rm --no-deps php composer install --no-interaction --no-progress
           docker compose up -d --wait php mailer
           docker compose exec -T php bin/console doctrine:migrations:migrate --no-interaction
@@ -155,7 +172,14 @@ jobs:
           persist-credentials: false
 
       - name: Build the development image
-        run: docker compose build php
+        # Docker Hub refuses a pull from time to time (401 on the token request): up to 3 attempts
+        run: |
+          for attempt in 1 2 3; do
+            docker compose build php && exit 0
+            echo "::warning::Docker images not ready (attempt $attempt of 3), retrying in 30 s"
+            sleep 30
+          done
+          exit 1
 
       - name: pun check (report and duration kept as an artifact)
         run: >-
