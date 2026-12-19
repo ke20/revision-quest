@@ -89,10 +89,12 @@ final class EventsTest extends ApiTestCase
         $this->pair($leo);
         $ago = static fn (string $time): string => new \DateTimeImmutable($time)->format('Y-m-d\TH:i:s\Z');
         $other = 'ae931ff5-fbc7-4387-8239-94f8b18750c9';
+        // la même date pour l'erreur et la borne « before » : deux appels à $ago() peuvent tomber sur deux secondes
+        $twoDaysAgo = $ago('-2 days');
         $events = [
             // cette semaine : 2 erreurs sur le même exercice, 1 sur un autre, 10 réponses dont 6 justes
             $this->mistake($ago('-1 day')),
-            $this->mistake($ago('-2 days')),
+            $this->mistake($twoDaysAgo),
             ['exercise' => $other] + $this->mistake($ago('-3 days')),
             $this->session($ago('-1 day'), 600, 10, 6),
             // une session d'un jeu d'avant les comptes : du temps de jeu, pas de réussite
@@ -121,7 +123,7 @@ final class EventsTest extends ApiTestCase
         $this->call('GET', '/api/children/'.$leo.'/mistakes?pack=5e/maths/fractions&days=7');
         self::assertResponseIsSuccessful();
         self::assertCount(3, $this->json()['mistakes']);
-        $this->call('GET', '/api/children/'.$leo.'/mistakes?pack=5e/maths/fractions&before='.rawurlencode($ago('-2 days')));
+        $this->call('GET', '/api/children/'.$leo.'/mistakes?pack=5e/maths/fractions&before='.rawurlencode($twoDaysAgo));
         self::assertCount(2, $this->json()['mistakes']); // il y a 3 jours et 10 jours
 
         $this->call('GET', '/api/me/export');
