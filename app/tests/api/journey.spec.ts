@@ -6,19 +6,31 @@ import { expect, request, test, type Page } from "@playwright/test";
 
 const MAILPIT = "https://mail.revision-quest.localhost";
 
+/** Le JSON d'une adresse de Mailpit, ou null si la page ne s'ouvre pas (net::ERR_NETWORK_CHANGED : Chrome voit le
+    réseau changer quand Docker démarre un conteneur ; la lecture se refait au tour suivant). */
+async function readJson<T>(mail: Page, url: string): Promise<T | null> {
+  try {
+    await mail.goto(url);
+  } catch {
+    return null;
+  }
+  return JSON.parse((await mail.locator("body").textContent()) ?? "{}") as T;
+}
+
 /** Le lien de connexion du dernier e-mail reçu par cette adresse, autre que `except` (Mailpit, lu par le navigateur :
     *.localhost). */
 async function loginLink(page: Page, email: string, except = ""): Promise<string> {
   const mail = await page.context().newPage();
   try {
     for (let i = 0; i < 40; i++) {
-      await mail.goto(MAILPIT + "/api/v1/search?query=" + encodeURIComponent("to:" + email));
-      const found = JSON.parse((await mail.locator("body").textContent()) ?? "{}") as { messages?: { ID: string }[] };
-      const id = found.messages?.[0]?.ID;
+      const found = await readJson<{ messages?: { ID: string }[] }>(
+        mail,
+        MAILPIT + "/api/v1/search?query=" + encodeURIComponent("to:" + email),
+      );
+      const id = found?.messages?.[0]?.ID;
       if (id) {
-        await mail.goto(MAILPIT + "/api/v1/message/" + id);
-        const message = JSON.parse((await mail.locator("body").textContent()) ?? "{}") as { Text?: string };
-        const link = message.Text?.match(/https:\/\/app\.revision-quest\.localhost\/api\/auth\/check\?\S+/)?.[0];
+        const message = await readJson<{ Text?: string }>(mail, MAILPIT + "/api/v1/message/" + id);
+        const link = message?.Text?.match(/https:\/\/app\.revision-quest\.localhost\/api\/auth\/check\?\S+/)?.[0];
         if (link && link !== except) return link;
       }
       await mail.waitForTimeout(250);
