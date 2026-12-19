@@ -18,7 +18,7 @@ async function loginLink(page: Page, email: string, except = ""): Promise<string
       if (id) {
         await mail.goto(MAILPIT + "/api/v1/message/" + id);
         const message = JSON.parse((await mail.locator("body").textContent()) ?? "{}") as { Text?: string };
-        const link = message.Text?.match(/https:\/\/revision-quest\.localhost\/api\/auth\/check\?\S+/)?.[0];
+        const link = message.Text?.match(/https:\/\/app\.revision-quest\.localhost\/api\/auth\/check\?\S+/)?.[0];
         if (link && link !== except) return link;
       }
       await mail.waitForTimeout(250);
