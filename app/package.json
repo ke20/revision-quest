@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "openapi-fetch": "0.17.0",
-    "pinia": "4.1.0",
+    "pinia": "4.1.1",
     "vue": "3.5.47",
     "vue-router": "5.6.1"
   },
