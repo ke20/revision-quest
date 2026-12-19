@@ -54,6 +54,7 @@ RUN composer config extra.runtime.disable_dotenv true \
 	&& composer dump-autoload --classmap-authoritative --no-dev \
 	&& APP_SECRET=build-only TRUSTED_HOSTS=build-only DEFAULT_URI=http://build-only \
 		DATABASE_URL='postgresql://build-only@build-only/build-only?serverVersion=19' MAILER_DSN=null://null \
+		MAILER_FROM=build-only@build-only.invalid \
 		composer run-script --no-dev post-install-cmd
 
 # les schémas du contrat, lus à chaque PUT /sync (ContractSchema : %kernel.project_dir%/../oas/schemas)

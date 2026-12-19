@@ -56,8 +56,9 @@ docker run --env-file prod.env -p 8080:80 revision-quest   # puis : bin/console 
 ```
 
 - Aucun secret ni fichier `.env` dans l'image : une variable manquante fait échouer le démarrage. À fournir :
-  `APP_SECRET`, `DATABASE_URL`, `MAILER_DSN`, `TRUSTED_HOSTS` (expression régulière du domaine), `DEFAULT_URI`
-  (adresse publique, pour les liens écrits hors d'une requête) ; `TRUSTED_PROXIES` vaut `private_ranges` par défaut.
+  `APP_SECRET`, `DATABASE_URL`, `MAILER_DSN`, `MAILER_FROM` (adresse d'expédition des e-mails), `TRUSTED_HOSTS`
+  (expression régulière du domaine), `DEFAULT_URI` (adresse publique, pour les liens écrits hors d'une requête) ;
+  `TRUSTED_PROXIES` vaut `private_ranges` par défaut.
 - Le conteneur sert du HTTP sur le port 80 (`SERVER_NAME=:80`), sous un utilisateur sans droits : le proxy commun du VPS
   fait le HTTPS et transmet `X-Forwarded-Proto` (cookies `Secure`).
 
