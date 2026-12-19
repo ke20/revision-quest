@@ -1,10 +1,16 @@
 framework:
     cache:
-        # The "app" cache stores to the filesystem by default.
+        # cache.app (fichiers du conteneur) : ce qui se recalcule depuis l'image (schémas du contrat lus).
+        # État partagé par les conteneurs et gardé entre deux déploiements : dans PostgreSQL (table cache_items,
+        # créée par une migration ; entrées échues supprimées chaque nuit par cache:pool:prune).
+        default_doctrine_dbal_provider: doctrine.dbal.default_connection
         pools:
             # compteurs des limites de débit
             rate_limiter.cache:
-                adapter: cache.app
+                adapter: cache.adapter.doctrine_dbal
             # liens de connexion déjà utilisés (max_uses de login_link)
             login_link.used_cache:
-                adapter: cache.app
+                adapter: cache.adapter.doctrine_dbal
+            # dernier passage de chaque tâche de nuit (Scheduler)
+            scheduler.cache:
+                adapter: cache.adapter.doctrine_dbal

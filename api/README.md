@@ -96,7 +96,8 @@ commande console qui se lance aussi à la main (`mise run api:console -- <comman
 - 03:15 `app:purge-expired` : invitations et codes échus, enfants absents depuis 30 jours d'un poste partagé (sauf
   ceux reliés par leur classe), appareils sans enfant ni classe depuis un jour, enfants sans parent, connexions gardées sans visite depuis 30 jours,
   messages en échec (`failed`) depuis 30 jours ;
-- 03:30 `cache:pool:prune` : entrées échues des caches en fichiers (limites de débit, liens utilisés).
+- 03:30 `cache:pool:prune` : entrées échues des caches (limites de débit, liens utilisés et état des tâches dans
+  la table `cache_items` de PostgreSQL ; schémas du contrat en fichiers).
 
 `mise run api:console -- debug:scheduler` montre les prochains passages.
 

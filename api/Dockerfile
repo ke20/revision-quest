@@ -70,10 +70,12 @@ COPY --from=assets /src/app/dist /srv/app
 # la vitrine, servie sur son propre domaine (SITE_SERVER_NAME)
 COPY site /srv/site
 
-# utilisateur sans droits : il écrit seulement le cache de Symfony et les données de Caddy ; le port 80 reste ouvert
-# grâce à la capacité de lier les ports bas (le proxy commun du VPS fait le HTTPS)
+# utilisateur sans droits : il écrit seulement le cache de Symfony et les données de Caddy. Le port 80 s'ouvre sans
+# capacité : Docker règle net.ipv4.ip_unprivileged_port_start=0 dans chaque conteneur (le proxy commun du VPS fait le
+# HTTPS). La capacité de fichier que l'image de base pose sur frankenphp est retirée : avec cap_drop: [ALL] et
+# no-new-privileges, le noyau refuserait de lancer le programme (« Operation not permitted »).
 RUN useradd --system --uid 10001 --no-create-home app \
-	&& setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
+	&& setcap -r /usr/local/bin/frankenphp \
 	&& mkdir -p /app/var /data/caddy /config/caddy \
 	&& chown -R app:app /app/var /data /config
 USER app

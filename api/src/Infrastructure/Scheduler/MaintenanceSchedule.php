@@ -25,11 +25,12 @@ final readonly class MaintenanceSchedule implements ScheduleProviderInterface
         '02:45' => 'app:accounts:delete-inactive',
         '03:00' => 'app:children:delete-expired',
         '03:15' => 'app:purge-expired',
-        // entrées échues du cache des limites de débit et des liens déjà utilisés (fichiers)
+        // entrées échues des caches (limites de débit, liens déjà utilisés, état des tâches : PostgreSQL ; fichiers)
         '03:30' => 'cache:pool:prune',
     ];
 
     public function __construct(
+        #[Autowire(service: 'scheduler.cache')]
         private CacheInterface $cache,
         #[Autowire(service: 'app.lock.factory')]
         private LockFactory $locks,
