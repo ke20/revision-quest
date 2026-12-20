@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { useRouter } from "vue-router";
 import { errorMessage, type Child } from "../api/client";
-import { PIN_HELP, pinComplete } from "../codes";
+import { PIN_HELP, pinComplete, pinKindForLevel } from "../codes";
 import PinPad from "../components/PinPad.vue";
 import { sessionExpired } from "../session-expired";
 import { useChildren } from "../stores/children";
@@ -15,7 +15,8 @@ const pin = ref("");
 const error = ref("");
 const busy = ref(false);
 
-const kind = computed(() => child.value?.pinKind ?? "digits");
+// un nouveau code prend le type du niveau actuel (le serveur le vérifie), pas forcément celui du code d'avant
+const kind = computed(() => (child.value ? pinKindForLevel(child.value.level) : "digits"));
 const ready = computed(() => pinComplete(kind.value, pin.value));
 /** Les classes où l'enfant est bloqué (5 codes faux sur leurs postes) : le nouveau code l'y débloque. */
 const blockedIn = computed(() => child.value?.classrooms.filter((c) => c.blocked).map((c) => "« " + c.name + " »") ?? []);
@@ -36,9 +37,11 @@ async function save(): Promise<void> {
   if (!child.value || busy.value || !ready.value) return;
   busy.value = true;
   error.value = "";
+  // une carte déjà imprimée annonce le type du code d'avant
+  const kindChanged = child.value.hasPin && child.value.pinKind !== kind.value;
   const e = await children.setPin(child.value.id, pin.value);
   busy.value = false;
-  if (!e) { await router.push({ name: "child-card", params: { id: child.value.id }, query: { code: "1" } }); return; }
+  if (!e) { await router.push({ name: "child-card", params: { id: child.value.id }, query: { code: kindChanged ? "type" : "1" } }); return; }
   if (sessionExpired(e)) return;
   error.value = e.fields.pin ?? errorMessage(e);
   pin.value = "";

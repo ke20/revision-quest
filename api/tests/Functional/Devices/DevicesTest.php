@@ -195,7 +195,7 @@ final class DevicesTest extends ApiTestCase
     public function testPairingAttemptsAreLimited(): void
     {
         // les cartes regardées et les liaisons comptent ensemble
-        for ($i = 0; $i < 60; ++$i) {
+        for ($i = 0; $i < 120; ++$i) {
             if (0 === $i % 2) {
                 $this->call('POST', '/api/devices/pairings', ['pairingCode' => 'K7MP4QXR']);
             } else {

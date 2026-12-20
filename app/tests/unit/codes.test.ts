@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { cardLink, groups, joinCode, minutesLeft, PIN_EMOJI, pinComplete } from "../../src/codes";
+import { cardLink, groups, joinCode, minutesLeft, PIN_EMOJI, pinComplete, pinKindForLevel } from "../../src/codes";
 import { qrDrawing, type QrLib } from "../../src/qr";
 
 const root = resolve(import.meta.dirname, "../../..");
@@ -24,6 +24,11 @@ test("a code is complete when it has the form of its kind", () => {
   expect(pinComplete("mixed", "tigre7")).toBe(true);
   expect(pinComplete("mixed", "tigre")).toBe(false);
   expect(pinComplete("mixed", "12345")).toBe(false);
+});
+
+test("a new code takes the kind of the child's level (PinKind::forLevel)", () => {
+  expect(["cp", "ce1", "ce2", "cm1", "cm2", "6e", "terminale"].map((l) => pinKindForLevel(l as Parameters<typeof pinKindForLevel>[0])))
+    .toEqual(["emoji2", "emoji3", "digits", "digits", "digits", "mixed", "mixed"]);
 });
 
 test("a one-time code counts the minutes left, rounded up; 0 or less once expired", () => {

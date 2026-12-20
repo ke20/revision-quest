@@ -21,7 +21,9 @@ const done = ref("");
 const busy = ref(false);
 const confirmRevoke = ref(false);
 const host = location.host;
-const pinSaved = computed(() => route.query.code === "1");
+const pinSaved = computed(() => route.query.code === "1" || route.query.code === "type");
+/** Le nouveau code n'est pas du même type que l'ancien : une carte déjà imprimée annonce le mauvais clavier. */
+const kindChanged = computed(() => route.query.code === "type");
 
 onMounted(async () => {
   const { child: found, error: e } = await children.get(props.id);
@@ -73,7 +75,10 @@ function print(): void {
     <p v-else-if="!child" class="muted">Chargement…</p>
     <template v-else>
       <h1>La carte de {{ child.pseudo }}</h1>
-      <p v-if="pinSaved" class="note ok" role="status">Code enregistré. Créez maintenant la carte de connexion.</p>
+      <p v-if="kindChanged" class="note ok" role="status">
+        Code enregistré, d'un autre type que l'ancien&nbsp;: créez une nouvelle carte, l'ancienne annonce encore l'ancien type.
+      </p>
+      <p v-else-if="pinSaved" class="note ok" role="status">Code enregistré. Créez maintenant la carte de connexion.</p>
       <p>
         Avec sa carte et son code, {{ child.pseudo }} relie seul n'importe quel appareil : il scanne le QR code (téléphone,
         tablette) ou tape le code court (ordinateur). La carte ne porte ni nom de famille ni école.

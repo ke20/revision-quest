@@ -44,7 +44,8 @@ function unlinkedPlayers() {
 export let CARD_PARAM = "carte";
 
 /** The secret of a login card opened from its QR code, taken out of the address; "" for a damaged link, null without
-    one. After "#" the secret never reaches the server in the address: it is only sent with the child's code. */
+    one. After "#" the secret never reaches the server in the address: it is sent in a request body only, alone to ask
+    the kind of the child's code (Sync.cardPinKind), then with that code to link. */
 export function takeCardSecret() {
   var m = new RegExp("^#" + CARD_PARAM + "=(.*)$").exec(location.hash || "");
   if (!m) return null;
@@ -74,13 +75,13 @@ export function canBeClassPost() {
     once linked. card: the secret of a scanned card (no card code to type, only the child's code). pairingCode: a
     parent's code given by the parents' space (« Relier cet appareil-ci »), already typed.
     Steps: who (which player of this device, when there is one) → how (card or parent's code; skipped for a scanned
-    card) → card (its short code) → pin (the keypad of the kind of code the server gives for the card), or → code (a
+    card, and for a parent's code already typed: straight to code) → card (its short code) → pin (the keypad of the kind of code the server gives for the card), or → code (a
     parent's code).
     @param {(profileId: string) => void} after @param {string} [card] @param {string} [pairingCode] */
 export function showLinkDialog(after, card, pairingCode) {
-  var me = Engine.currentProfile();
   var players = unlinkedPlayers();
-  var chosen = me && !Sync.isLinked(me.id) ? me.id : players.length ? players[0].id : "";
+  /** the local player to link, picked at the step « who »; "" for a new one */
+  var chosen = "";
   var scanned = !!card;
   var who = players.map(function (p) {
     return '<button type="button" class="btn btn-white save-btn" data-who="' + E(p.id) + '">' + E(p.avatar) + " " + E(p.name) + "</button>";
@@ -124,6 +125,7 @@ export function showLinkDialog(after, card, pairingCode) {
         each(m, "[data-step]", /** @param {HTMLElement} x */ function (x) { x.hidden = x.getAttribute("data-step") !== step; });
         qs(m, ".link-shared").hidden = step !== "pin" && step !== "code";
         yes.hidden = step === "who" || step === "how";
+        yes.disabled = false; // a question about a card left unanswered by going back leaves it usable
         yes.textContent = step === "card" ? "Suivant" : "Me connecter";
         no.textContent = path.length > 1 ? "Retour" : "Annuler";
         err.textContent = "";
@@ -143,8 +145,12 @@ export function showLinkDialog(after, card, pairingCode) {
           yes.disabled = false;
           if (!res.ok || !res.pinKind) {
             holder.innerHTML = "";
-            if (res.unknown && !scanned) { path.pop(); show("card", true); } else yes.textContent = "Réessayer";
-            err.textContent = res.error || "";
+            var error = res.error || "";
+            if (res.unknown && !scanned) { path.pop(); show("card", true); }
+            // a scanned card the server does not know was replaced or disabled: trying again cannot help
+            else if (res.unknown) { yes.hidden = true; error = "Cette carte ne marche plus : demande une nouvelle carte à un parent."; }
+            else yes.textContent = "Réessayer";
+            err.textContent = error;
             Sound.wrong();
             return;
           }

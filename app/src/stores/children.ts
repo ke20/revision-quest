@@ -2,6 +2,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { api, apiError, call, type ApiError, type Child, type ChildCreate, type ChildUpdate, type PendingDeletion } from "../api/client";
+import { pinKindForLevel } from "../codes";
 
 /** Le plafond du serveur (Child::MAX_PER_GUARDIAN, 409 au-delà). */
 export const MAX_CHILDREN = 20;
@@ -51,11 +52,12 @@ export const useChildren = defineStore("children", () => {
     return { child: null, error: apiError(response, error) };
   }
 
-  /** Le code de l'enfant, choisi avec lui (PUT, 204) : il remplace l'ancien et débloque l'enfant dans ses classes. */
+  /** Le code de l'enfant, choisi avec lui (PUT, 204) : il remplace l'ancien, prend le type de son niveau et débloque
+      l'enfant dans ses classes. */
   async function setPin(id: string, pin: string): Promise<ApiError | null> {
     const { response, error } = await call(api.PUT("/children/{childId}/pin", { params: { path: { childId: id } }, body: { pin } }));
     const e = apiError(response, error);
-    if (!e) list.value = list.value.map((c) => (c.id === id ? { ...c, hasPin: true, classrooms: c.classrooms.map((r) => ({ ...r, blocked: false })) } : c));
+    if (!e) list.value = list.value.map((c) => (c.id === id ? { ...c, hasPin: true, pinKind: pinKindForLevel(c.level), classrooms: c.classrooms.map((r) => ({ ...r, blocked: false })) } : c));
     return e;
   }
 

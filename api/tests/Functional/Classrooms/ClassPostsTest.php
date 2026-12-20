@@ -237,7 +237,7 @@ final class ClassPostsTest extends ApiTestCase
 
     public function testPreparingAttemptsAreLimited(): void
     {
-        for ($i = 0; $i < 60; ++$i) {
+        for ($i = 0; $i < 120; ++$i) {
             $this->request('POST', '/api/devices/class-posts', ['postCode' => 'K7MP4QXR']);
         }
 

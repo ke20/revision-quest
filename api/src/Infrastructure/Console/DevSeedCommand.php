@@ -73,8 +73,9 @@ use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 
 /**
  * Des comptes d'exemple connus, pour essayer l'espace adulte à la main (jamais en production) : un enseignant et ses
- * deux classes, un parent et ses deux enfants (code, appareil, sauvegarde, sessions et erreurs des 30 derniers jours),
- * un deuxième parent, et d'autres familles dont les enfants remplissent les classes ; un poste de classe qui porte
+ * deux classes, un parent et ses deux enfants (code, appareil, sauvegarde, sessions et erreurs des 30 derniers jours)
+ * plus Lou en CP (code en images, sans classe ni partie), une carte de connexion par enfant de ce parent, un deuxième
+ * parent, et d'autres familles dont les enfants remplissent les classes ; un poste de classe qui porte
  * les deux classes, où Jade est bloquée (5 codes faux) ; des notes pour Maëlle (4e). Tout passe par les vrais cas d'usage. Rejouable : les comptes d'exemple sont supprimés puis recréés. La progression vient de dev-seed.json, tiré
  * une fois des vrais packs (chapitres, mondes, UUID d'exercices) ; les autres élèves en sont des variantes.
  *

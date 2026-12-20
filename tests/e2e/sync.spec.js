@@ -239,7 +239,8 @@ test("a card link opened in the game's tab opens the card, without going back", 
   await tap(page, '.modal [data-who]:not([data-who=""])'); // « Qui es-tu ? » : Léa
   await expect(page.locator(".modal .link-scanned")).toBeVisible();
   await expect(page.locator(".modal .link-scanned")).toHaveText("🪪 Carte scannée");
-  await expect(page.locator(".modal .field-error")).toContainText("Cette carte ne marche pas");
+  await expect(page.locator(".modal .field-error")).toContainText("Cette carte ne marche plus");
+  await expect(page.locator(".modal [data-act=yes]")).toBeHidden(); // « Réessayer » ne servirait à rien
   R.ok(await page.locator(".screen.catalog").count() === 1, "still on the catalog behind the dialog: no « back »");
   R.ok(!(await page.evaluate(() => location.hash)), "the secret leaves the address");
   R.done();

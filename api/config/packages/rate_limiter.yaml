@@ -1,6 +1,7 @@
 # Limites de débit (RateLimiter). La demande de lien envoie un e-mail : limitée par adresse IP et par adresse e-mail
 # (clé = empreinte de l'e-mail, jamais l'e-mail en clair). Relier un appareil : essais de codes et de cartes limités
-# par adresse IP, assez large pour une classe entière derrière la même adresse ; codes de liaison créés limités par
+# par adresse IP, consultation du type de code d'une carte comprise (deux essais par liaison avec une carte), assez
+# large pour une classe entière derrière la même adresse ; codes de liaison créés limités par
 # adulte, comme les codes de poste d'un enseignant. Codes enfant : 5 essais faux de suite par profil et par appareil (DeviceChild), plus une limite par IP et par
 # appareil. Synchro et événements : par enfant et par appareil. Demandes et oppositions de suppression d'un enfant
 # (elles envoient des e-mails aux autres parents) : par parent et par enfant. Invitations (un e-mail à une adresse
@@ -21,7 +22,7 @@ framework:
             cache_pool: rate_limiter.cache
         device_pairing_ip:
             policy: sliding_window
-            limit: 60
+            limit: 120
             interval: '15 minutes'
             cache_pool: rate_limiter.cache
         device_unlock_ip:

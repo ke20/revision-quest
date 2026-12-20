@@ -1,6 +1,6 @@
 // Le code de l'enfant (PinKind du contrat), les codes à taper (carte, code parent, code de classe) et le lien du QR
 // code de la carte.
-import type { Schemas } from "./api/client";
+import type { Level, Schemas } from "./api/client";
 
 export type PinKind = Schemas["PinKind"];
 // Les images d'un code emoji2 / emoji3 (oas : PinEmoji, pas exposé en type), dans l'ordre de la grille du jeu (5 × 5).
@@ -25,6 +25,14 @@ export const PIN_CARD: Record<PinKind, string> = {
   digits: "🔢 Ton code\u00a0: des chiffres",
   mixed: "🔤 Ton code\u00a0: lettres et chiffres",
 };
+
+/** Le type d'un nouveau code, selon le niveau de l'enfant (PinKind::forLevel) : celui que le serveur attend. Le type
+    rendu par l'API reste celui du code déjà choisi, même après un changement de niveau. */
+export function pinKindForLevel(level: Level): PinKind {
+  if (level === "cp") return "emoji2";
+  if (level === "ce1") return "emoji3";
+  return level === "ce2" || level === "cm1" || level === "cm2" ? "digits" : "mixed";
+}
 
 /** Le nombre d'images d'un code en images, 0 sinon. */
 export function pictures(kind: PinKind): number {

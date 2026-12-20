@@ -64,6 +64,19 @@ test("a child in CP chooses 2 pictures", async ({ page }) => {
   expect(api.requests.find((r) => r.method === "PUT")?.body).toEqual({ pin: "🐶🐰" });
 });
 
+test("a child now in CE2 with a code of pictures: the new code is digits, and the card must be printed again", async ({ page }) => {
+  const tom = { ...child("1c9d6b2f-4e3a-4d7c-8b8f-2e3d4c5b6a71", "Tom", "ce2", "🐸"), hasPin: true, pinKind: "emoji2" as const };
+  await mockApi(page, { children: [tom] });
+  await page.goto("/suivi/enfants/" + tom.id + "/code");
+  await expect(page.locator(".pin-key")).toHaveCount(10);
+  for (const d of "4071") await page.locator(".pin-key", { hasText: d }).click();
+  await page.getByRole("button", { name: "Enregistrer le code" }).click();
+  await expect(page).toHaveURL(/\/carte\?code=type$/);
+  await expect(page.locator(".note.ok")).toContainText("d'un autre type que l'ancien");
+  await page.getByRole("button", { name: "Créer la carte" }).click();
+  await expect(page.locator(".login-card").first().locator(".lc-kind")).toHaveText("🔢 Ton code\u00a0: des chiffres");
+});
+
 test("a card without a code is not created; a lost card is deactivated", async ({ page }) => {
   const api = await mockApi(page, { children: [LEO] });
   await page.goto("/suivi/enfants/" + LEO.id + "/carte");
