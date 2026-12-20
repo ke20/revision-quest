@@ -85,6 +85,21 @@ PairingRequest:
         10 minutes après le déverrouillage. Choisi à la création de l'appareil (false par défaut), ignoré ensuite.
       type: boolean
       default: false
+CardLookupRequest:
+  type: object
+  additionalProperties: false
+  required: [card]
+  properties:
+    card:
+      type: string
+      description: Secret du QR code, ou code court de la carte tel que tapé (comme dans `PairingRequest`).
+      pattern: '^([A-Za-z0-9_-]{32,64}|[A-HJ-NP-Za-hj-np-z2-9]{4}[ -]?[A-HJ-NP-Za-hj-np-z2-9]{4})$'
+CardLookup:
+  type: object
+  required: [pinKind]
+  properties:
+    pinKind:
+      $ref: '#/PinKind'
 PairingResult:
   type: object
   required: [deviceId, shared, child, save]

@@ -1087,7 +1087,6 @@ body.theme-hiver::after { background: #E0F2FE; opacity: .22; }
 [data-step] .save-actions { margin-top: 10px; }
 .link-shared { margin: 14px 0 4px; font-size: .9rem; }
 .link-shared summary { cursor: pointer; color: var(--ink-soft); }
-.link-pad { margin: 6px 0 4px; }
 .link-scanned { margin: 4px 0 10px; font-weight: 700; color: var(--purple); }
 .check-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: .95rem; }
 .check-row input { width: 20px; height: 20px; }

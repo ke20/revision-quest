@@ -331,6 +331,7 @@ label.check input { width: 1.2rem; height: 1.2rem; }
 .lc-who { font-weight: 700; font-size: 13pt; overflow-wrap: anywhere; }
 .lc-scan { font-size: 9pt; }
 .lc-code { font-size: 15pt; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+.lc-kind { font-size: 8pt; font-weight: 600; }
 .lc-help { font-size: 6.5pt; color: #444; overflow-wrap: anywhere; }
 @page { size: A4; margin: 10mm; }
 @media print {

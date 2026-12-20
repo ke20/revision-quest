@@ -158,6 +158,23 @@ test("pair with the card: a wrong child's code tells the attempts left; a shared
   assert.ok(!Sync.isLinked(E.currentProfile().id));
 });
 
+test("cardPinKind: the kind of code of a card, an unknown card, an answer it cannot read", async () => {
+  const { Sync, server } = setup({
+    "POST /api/devices/card-lookups": [{ status: 200, body: { pinKind: "emoji3" } }, { status: 404, body: {} }, { status: 200, body: { pinKind: "<b>" } }, "network"]
+  });
+  assert.match((await Sync.cardPinKind("B4WT9KHE")).error, /pas disponible/);
+  await Sync.detect();
+
+  const known = await Sync.cardPinKind("b4wt-9khe");
+  assert.deepStrictEqual([known.ok, known.pinKind], [true, "emoji3"]);
+  assert.deepStrictEqual(server.calls.find((c) => c.key === "POST /api/devices/card-lookups").body, { card: "b4wt-9khe" });
+  const unknown = await Sync.cardPinKind("B4WT9KHE");
+  assert.deepStrictEqual([unknown.ok, unknown.unknown], [false, true]);
+  assert.match(unknown.error, /Cette carte ne marche pas/);
+  assert.match((await Sync.cardPinKind("B4WT9KHE")).error, /ne répond pas comme prévu/);
+  assert.match((await Sync.cardPinKind("B4WT9KHE")).error, /Pas de connexion/);
+});
+
 const PAIRED = (pseudo, save) => [{ status: 201, body: { deviceId: CHILD, shared: false, child: { id: CHILD, pseudo, level: "cm2", avatar: "🦊" }, save } }];
 
 test("sync: the server's newer copy is merged, then written; a 409 is merged and written again", async () => {

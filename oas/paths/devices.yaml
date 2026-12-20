@@ -51,6 +51,41 @@ pairings:
         $ref: ../responses/problems.yaml#/UnsupportedMediaType
       '429':
         $ref: ../responses/problems.yaml#/TooManyRequests
+cardLookups:
+  post:
+    tags: [devices]
+    operationId: lookUpLoginCard
+    summary: Le type de code qui va avec une carte de connexion
+    description: |
+      Avant `pairDevice` avec la carte : le jeu montre à l'enfant le bon clavier (images, chiffres, lettres et
+      chiffres). Rend seulement le type du code, rien de l'enfant ; aucun essai n'est compté. Même limite de débit que
+      `pairDevice` (par adresse IP, essais des deux ensemble).
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device.yaml#/CardLookupRequest
+    responses:
+      '200':
+        description: Le type du code de l'enfant.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/device.yaml#/CardLookup
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '404':
+        description: Carte inconnue ou désactivée (même réponse que `pairDevice`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests
 me:
   delete:
     tags: [devices]

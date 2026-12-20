@@ -150,7 +150,7 @@ test("a linked player's wrong answer and time played are sent to the parents", a
   R.done();
 });
 
-test("a child's card scanned (#carte=…): only its code is typed, with the keypad it picks", async ({ page }) => {
+test("a child's card scanned (#carte=…): only its code is typed, on the keypad of its kind", async ({ page }) => {
   const R = H.makeReporter();
   R.watch(page, "[card]", { allow: /status of 403/ }); // the wrong code below: 403 on purpose
   const SECRET = "Zx8_kP3-mQ7vT2nW9yB4cD6fH1jL5sR0";
@@ -159,6 +159,7 @@ test("a child's card scanned (#carte=…): only its code is typed, with the keyp
     const req = route.request(), url = new URL(req.url()), key = req.method() + " " + url.pathname;
     const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     if (key === "GET /api/health") return json(200, { status: "ok" });
+    if (key === "POST /api/devices/card-lookups") return json(200, { pinKind: "emoji2" });
     if (key === "POST /api/devices/pairings") {
       const body = JSON.parse(req.postData());
       pairings.push(body);
@@ -174,8 +175,8 @@ test("a child's card scanned (#carte=…): only its code is typed, with the keyp
   await expect(page.locator(".modal .link-scanned")).toHaveText("🪪 Carte scannée");
   R.ok(!(await page.evaluate(() => location.hash)), "the secret leaves the address");
 
-  await tap(page, '.modal [data-pad="emoji"]');
   await expect(page.locator(".modal .pin-grid .pin-key")).toHaveCount(25);
+  await expect(page.locator(".modal .pin-slot")).toHaveCount(2);
   await tap(page, '.pin-key[data-pin="🐶"]'); await tap(page, '.pin-key[data-pin="🐱"]');
   await tap(page, ".modal [data-act=yes]");
   await expect(page.locator(".modal .field-error")).toContainText("Encore 4 essais");
@@ -186,9 +187,46 @@ test("a child's card scanned (#carte=…): only its code is typed, with the keyp
   R.done();
 });
 
+test("a card's code typed: an unknown card stays on its step, a known one shows the keypad of its kind", async ({ page }) => {
+  const R = H.makeReporter();
+  R.watch(page, "[typed card]", { allow: /status of 404/ }); // the wrong card below: 404 on purpose
+  const lookups = [];
+  await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
+    const req = route.request(), url = new URL(req.url()), key = req.method() + " " + url.pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (key === "GET /api/health") return json(200, { status: "ok" });
+    if (key === "POST /api/devices/card-lookups") {
+      const body = JSON.parse(req.postData());
+      lookups.push(body.card);
+      return body.card === "b4wt-9khe" ? json(200, { pinKind: "digits" }) : json(404, { type: "about:blank", title: "Introuvable.", status: 404 });
+    }
+    return json(404, { status: 404 });
+  });
+  await page.goto(BASE);
+  await page.evaluate(() => { Engine.createProfile("Léa", "🦊"); App.showHome(); });
+  await page.waitForFunction(() => Sync.available());
+  await tap(page, "[data-act=switch]"); await wait(page, 300);
+  await tap(page, "[data-act=link]");
+  await tap(page, '.modal [data-who]:not([data-who=""])');
+  await tap(page, '.modal [data-how="card"]');
+  await page.fill("#link-card", "AAAA-2222");
+  await tap(page, ".modal [data-act=yes]");
+  await expect(page.locator(".modal .field-error")).toContainText("Cette carte ne marche pas");
+  await expect(page.locator("#link-card")).toBeVisible();
+
+  await page.fill("#link-card", " b4wt-9khe ");
+  await tap(page, ".modal [data-act=yes]");
+  await expect(page.locator(".modal .pin-digits .pin-key")).toHaveCount(10);
+  await expect(page.locator(".modal [data-act=yes]")).toHaveText("Me connecter");
+  await tap(page, ".modal [data-act=no]");
+  await expect(page.locator("#link-card")).toBeVisible();
+  R.ok(JSON.stringify(lookups) === JSON.stringify(["AAAA-2222", "b4wt-9khe"]), "the card is asked as typed " + JSON.stringify(lookups));
+  R.done();
+});
+
 test("a card link opened in the game's tab opens the card, without going back", async ({ page }) => {
   const R = H.makeReporter();
-  R.watch(page, "[card in the tab]");
+  R.watch(page, "[card in the tab]", { allow: /status of 404/ }); // the card is not known to this mocked API
   const SECRET = "Zx8_kP3-mQ7vT2nW9yB4cD6fH1jL5sR0";
   await page.route((url) => url.pathname.startsWith("/api/"), (route) =>
     route.fulfill({ status: route.request().url().endsWith("/api/health") ? 200 : 404, contentType: "application/json", body: JSON.stringify({ status: "ok" }) }));
@@ -201,6 +239,7 @@ test("a card link opened in the game's tab opens the card, without going back", 
   await tap(page, '.modal [data-who]:not([data-who=""])'); // « Qui es-tu ? » : Léa
   await expect(page.locator(".modal .link-scanned")).toBeVisible();
   await expect(page.locator(".modal .link-scanned")).toHaveText("🪪 Carte scannée");
+  await expect(page.locator(".modal .field-error")).toContainText("Cette carte ne marche pas");
   R.ok(await page.locator(".screen.catalog").count() === 1, "still on the catalog behind the dialog: no « back »");
   R.ok(!(await page.evaluate(() => location.hash)), "the secret leaves the address");
   R.done();

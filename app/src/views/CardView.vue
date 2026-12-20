@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, shallowRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api, apiError, call, errorMessage, type Child, type LoginCard } from "../api/client";
-import { cardLink, groups } from "../codes";
+import { cardLink, groups, PIN_CARD } from "../codes";
 import { loadQr, qrDrawing, type QrDrawing } from "../qr";
 import { sessionExpired } from "../session-expired";
 import { useChildren } from "../stores/children";
@@ -120,6 +120,7 @@ function print(): void {
           <p class="lc-who"><span aria-hidden="true">{{ child.avatar }}</span> {{ child.pseudo }}</p>
           <p class="lc-scan">Scanne-moi pour retrouver ta partie</p>
           <p class="lc-code">{{ groups(card.code) }}</p>
+          <p class="lc-kind">{{ PIN_CARD[child.pinKind] }}</p>
           <p class="lc-help">Sur un ordinateur&nbsp;: {{ host }}, «&nbsp;Me connecter avec ma carte&nbsp;», puis tape ce code.</p>
         </div>
       </article>

@@ -126,6 +126,39 @@ final class DevicesTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
     }
 
+    public function testTheCardTellsWhichKeypadToShow(): void
+    {
+        $this->newParent('parent@example.org');
+        $leo = $this->createChild('Léo');
+        $this->call('POST', '/api/children/'.$leo.'/login-card');
+        $card = $this->json();
+
+        $this->call('POST', '/api/devices/card-lookups', ['card' => $card['secret']]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(['pinKind' => 'digits'], $this->json());
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        // le code court, tapé en minuscules avec une espace ; aucun essai compté, rien de relié
+        $this->call('POST', '/api/devices/card-lookups', ['card' => strtolower(substr($card['code'], 0, 4).' '.substr($card['code'], 4))]);
+        self::assertSame(['pinKind' => 'digits'], $this->json());
+        self::assertNull($this->client->getCookieJar()->get('rq_device', '/api'));
+
+        $this->call('DELETE', '/api/children/'.$leo.'/login-card');
+        $this->call('POST', '/api/devices/card-lookups', ['card' => $card['secret']]);
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnInvalidCardLookup(): void
+    {
+        foreach ([[], ['card' => null], ['card' => 'trop-court'], ['card' => 'B4WT9KHE', 'pin' => '2580']] as $body) {
+            $this->call('POST', '/api/devices/card-lookups', $body);
+            self::assertResponseStatusCodeSame(400, (string) json_encode($body));
+        }
+        $this->call('POST', '/api/devices/card-lookups', 'card=B4WT9KHE', 'application/x-www-form-urlencoded');
+        self::assertResponseStatusCodeSame(415);
+        $this->call('POST', '/api/devices/card-lookups', ['card' => 'B4WT9KHE']);
+        self::assertResponseStatusCodeSame(404);
+    }
+
     public function testAnInvalidPairing(): void
     {
         foreach ([
@@ -161,14 +194,21 @@ final class DevicesTest extends ApiTestCase
 
     public function testPairingAttemptsAreLimited(): void
     {
+        // les cartes regardées et les liaisons comptent ensemble
         for ($i = 0; $i < 60; ++$i) {
-            $this->call('POST', '/api/devices/pairings', ['pairingCode' => 'K7MP4QXR']);
+            if (0 === $i % 2) {
+                $this->call('POST', '/api/devices/pairings', ['pairingCode' => 'K7MP4QXR']);
+            } else {
+                $this->call('POST', '/api/devices/card-lookups', ['card' => 'B4WT9KHE']);
+            }
             self::assertResponseStatusCodeSame(404);
         }
 
         $this->call('POST', '/api/devices/pairings', ['pairingCode' => 'K7MP4QXR']);
         self::assertResponseStatusCodeSame(429);
         self::assertGreaterThan(0, (int) $this->client->getResponse()->headers->get('Retry-After'));
+        $this->call('POST', '/api/devices/card-lookups', ['card' => 'B4WT9KHE']);
+        self::assertResponseStatusCodeSame(429);
     }
 
     public function testPairingCodesAreLimited(): void

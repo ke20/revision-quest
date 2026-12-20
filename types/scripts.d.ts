@@ -265,6 +265,15 @@ interface SyncPairResult {
   /** Class post: the pupil is blocked after too many wrong codes (its teacher or a parent picks a new code). */
   blocked?: boolean;
 }
+/** The kind of the child's code that goes with a card (oas CardLookup). */
+interface SyncCardLookup {
+  ok: boolean;
+  pinKind?: "emoji2" | "emoji3" | "digits" | "mixed";
+  /** French message for the player. */
+  error?: string;
+  /** The card is not known (wrong short code, or a card replaced or disabled). */
+  unknown?: boolean;
+}
 /** A class of a class post (oas DeviceClassroom): the list pupils pick their name from. */
 interface DeviceClassroom {
   id: string;
@@ -401,6 +410,8 @@ interface SyncApi {
   onStatus(cb: (status: SyncStatus) => void): void;
   isLinked(profileId: string): boolean;
   pair(fields: SyncPairing, profileId: string | null): Promise<SyncPairResult>;
+  /** The kind of the child's code that goes with a card (QR secret or short code). */
+  cardPinKind(card: string): Promise<SyncCardLookup>;
   sync(profileId: string): Promise<void>;
   /** This device is a shared post (school, library). */
   isShared(): boolean;

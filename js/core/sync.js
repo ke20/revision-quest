@@ -354,6 +354,21 @@
     });
   }
 
+  /** The kind of the child's code that goes with a card (QR secret or short code), to draw its keypad.
+      @param {string} card @returns {Promise<SyncCardLookup>} */
+  function cardPinKind(card) {
+    if (!available) return Promise.resolve({ ok: false, error: "La synchronisation n'est pas disponible ici." });
+    return request("POST", "/devices/card-lookups", { card: card }).then(function (r) {
+      var kind = r.status === 200 && r.body ? r.body.pinKind : null;
+      if (kind === "emoji2" || kind === "emoji3" || kind === "digits" || kind === "mixed") return { ok: true, pinKind: kind };
+      if (r.status === 404) return { ok: false, error: "Cette carte ne marche pas : vérifie son code, ou demande une nouvelle carte à un parent.", unknown: true };
+      if (r.status === 400) return { ok: false, error: "Le code de la carte est mal tapé : 8 lettres et chiffres, sans 0, O, 1 ni I.", unknown: true };
+      if (r.status === 429) return { ok: false, error: "Trop d'essais. Réessaie dans quelques minutes." };
+      if (r.status === 0) return { ok: false, error: "Pas de connexion. Réessaie quand le réseau revient." };
+      return { ok: false, error: "Le serveur ne répond pas comme prévu. Réessaie plus tard." };
+    });
+  }
+
   /** Delete the local copies of these players (shared post: the server stays the reference). A copy with changes the
       server does not have stays, locked, until the child types its code again; force: deleted anyway (the server will
       never take it). @param {string[]} ids @param {boolean} [force] @returns {string[]} the players kept */
@@ -769,6 +784,7 @@
     onStatus: function (cb) { listeners.push(cb); },
     isLinked: function (id) { return !!linkOf(id); },
     pair: pair,
+    cardPinKind: cardPinKind,
     sync: sync,
     isShared: function () { return readStore().shared; },
     deviceChildren: function () { return deviceChildren ? deviceChildren.slice() : null; },

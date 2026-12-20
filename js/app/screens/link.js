@@ -60,7 +60,8 @@ export function canBeClassPost() {
 /** « Me connecter avec ma carte »: the child's card and code, or a parent's code, one step at a time. after(profileId)
     once linked. card: the secret of a scanned card (no card code to type, only the child's code).
     Steps: who (which player of this device, when there is one) → how (card or parent's code; skipped for a scanned
-    card) → card (its short code) → pin, or → code (a parent's code).
+    card) → card (its short code) → pin (the keypad of the kind of code the server gives for the card), or → code (a
+    parent's code).
     @param {(profileId: string) => void} after @param {string} [card] */
 export function showLinkDialog(after, card) {
   var me = Engine.currentProfile();
@@ -83,12 +84,7 @@ export function showLinkDialog(after, card) {
       '<input id="link-card" class="text-input" type="text" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : B4WT-9KHE" />' +
       '<p class="field-help">📷 Avec un téléphone ou une tablette, tu peux aussi scanner le QR code avec l\'appareil photo.</p></div>' +
     '<div data-step="pin" hidden>' + (scanned ? '<p class="link-scanned">🪪 Carte scannée</p>' : "") +
-      '<div class="field-label">Ton code secret, c\'est…</div>' +
-      '<div class="seg link-pad" role="group" aria-label="Sorte de code">' +
-        '<button type="button" class="seg-btn" data-pad="emoji" aria-pressed="false">🐶 Des images</button>' +
-        '<button type="button" class="seg-btn" data-pad="digits" aria-pressed="false">🔢 Des chiffres</button>' +
-        '<button type="button" class="seg-btn" data-pad="mixed" aria-pressed="false">🔤 Des lettres et des chiffres</button>' +
-      "</div>" +
+      '<div class="field-label">Ton code secret</div>' +
       '<div class="pin-pad"></div></div>' +
     '<div data-step="code" hidden><label class="field-label" for="link-code">Le code donné par ton parent</label>' +
       '<input id="link-code" class="text-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : K7MP-4QXR" />' +
@@ -102,8 +98,10 @@ export function showLinkDialog(after, card) {
       var err = qs(m, ".field-error"), no = qs(m, '[data-act="no"]'), yes = /** @type {HTMLButtonElement} */ (qs(m, '[data-act="yes"]'));
       /** the steps shown so far, the last one on screen @type {string[]} */
       var path = [];
-      /** @type {PinPad | null} */
+      /** the keypad of the card's code, once the server told its kind @type {PinPad | null} */
       var pad = null;
+      /** the last question about a card: an older answer is ignored */
+      var asked = 0;
       /** @param {string} id */
       var input = function (id) { return /** @type {HTMLInputElement} */ (qs(m, "#" + id)); };
       /** @param {string} step @param {boolean} [back] */
@@ -118,25 +116,35 @@ export function showLinkDialog(after, card) {
         if (step === "card") input("link-card").focus();
         if (step === "code") input("link-code").focus();
       };
-      var afterWho = function () { show(scanned ? "pin" : "how"); };
+      // the server tells the kind of the code that goes with the card: its keypad is drawn, nothing to choose
+      var toPin = function () {
+        var holder = qs(m, ".pin-pad"), mine = ++asked;
+        if (path[path.length - 1] !== "pin") show("pin");
+        pad = null;
+        holder.innerHTML = '<p class="field-help">…</p>';
+        yes.disabled = true;
+        yes.textContent = "Me connecter";
+        Sync.cardPinKind(input("link-card").value.trim()).then(function (res) {
+          if (mine !== asked || path[path.length - 1] !== "pin") return;
+          yes.disabled = false;
+          if (!res.ok || !res.pinKind) {
+            holder.innerHTML = "";
+            if (res.unknown && !scanned) { path.pop(); show("card", true); } else yes.textContent = "Réessayer";
+            err.textContent = res.error || "";
+            Sound.wrong();
+            return;
+          }
+          holder.innerHTML = keypadHtml(res.pinKind);
+          pad = bindKeypad(holder, res.pinKind, function () { err.textContent = ""; }, null);
+        });
+      };
+      var afterWho = function () { if (scanned) toPin(); else show("how"); };
       if (card) input("link-card").value = card;
       each(m, "[data-who]", /** @param {HTMLElement} b */ function (b) {
         b.onclick = function () { Sound.tap(); chosen = b.getAttribute("data-who") || ""; afterWho(); };
       });
       each(m, "[data-how]", /** @param {HTMLElement} b */ function (b) {
         b.onclick = function () { Sound.tap(); show(b.getAttribute("data-how") === "code" ? "code" : "card"); };
-      });
-      // the kind of the child's code is not known before linking: the child picks its keypad
-      each(m, "[data-pad]", /** @param {HTMLElement} b */ function (b) {
-        b.onclick = function () {
-          Sound.tap();
-          each(m, "[data-pad]", /** @param {HTMLElement} x */ function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
-          var holder = qs(m, ".pin-pad");
-          var kind = b.getAttribute("data-pad") || "mixed";
-          holder.innerHTML = keypadHtml(kind);
-          pad = bindKeypad(holder, kind, function () { err.textContent = ""; }, null);
-          err.textContent = "";
-        };
       });
       no.onclick = function () {
         if (path.length < 2) { close(); return; }
@@ -147,13 +155,14 @@ export function showLinkDialog(after, card) {
         var step = path[path.length - 1];
         if (step === "card") {
           if (!input("link-card").value.trim()) { err.textContent = "Tape le code de ta carte."; return; }
-          show("pin");
+          toPin();
           return;
         }
+        if (step === "pin" && !pad) { toPin(); return; }
         var fields = step === "pin"
           ? { card: input("link-card").value.trim(), pin: pad ? pad.value() : "" }
           : { pairingCode: input("link-code").value.trim() };
-        if (step === "pin" && !fields.pin) { err.textContent = pad ? "Tape ton code secret." : "Choisis ton clavier, puis tape ton code secret."; return; }
+        if (step === "pin" && !fields.pin) { err.textContent = "Tape ton code secret."; return; }
         if (step === "code" && !fields.pairingCode) { err.textContent = "Tape le code."; return; }
         yes.disabled = true;
         err.textContent = "";
@@ -215,10 +224,10 @@ export function showClassPostDialog(onReady, onCancel) {
 
 /** @typedef {{ value: () => string, clear: () => void }} PinPad */
 
-/** Pictures expected: 2 or 3 for a known kind, 1 to 3 for "emoji" (a card: the kind is not known). @param {string} kind */
-function picturesOf(kind) { return kind === "emoji2" ? 2 : kind === "emoji3" || kind === "emoji" ? 3 : 0; }
+/** Pictures expected: 2 or 3 for a code of pictures, 0 otherwise. @param {string} kind */
+function picturesOf(kind) { return kind === "emoji2" ? 2 : kind === "emoji3" ? 3 : 0; }
 
-/** The keypad of a kind of code (PinKind, or "emoji"). @param {string} kind */
+/** The keypad of a kind of code (PinKind). @param {string} kind */
 function keypadHtml(kind) {
   var size = picturesOf(kind);
   var erase = '<div class="pin-erase"><button type="button" class="btn btn-ghost btn-small" data-act="erase">⌫ Effacer</button></div>';

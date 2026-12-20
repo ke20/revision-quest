@@ -18,6 +18,14 @@ export const PIN_HELP: Record<PinKind, string> = {
   mixed: "4 à 20 lettres et chiffres, avec au moins une lettre et un chiffre.",
 };
 
+/** Sur la carte imprimée : le clavier que le jeu montrera à l'enfant. */
+export const PIN_CARD: Record<PinKind, string> = {
+  emoji2: "🐶 Ton code\u00a0: 2 images",
+  emoji3: "🐶 Ton code\u00a0: 3 images",
+  digits: "🔢 Ton code\u00a0: des chiffres",
+  mixed: "🔤 Ton code\u00a0: lettres et chiffres",
+};
+
 /** Le nombre d'images d'un code en images, 0 sinon. */
 export function pictures(kind: PinKind): number {
   return kind === "emoji2" ? 2 : kind === "emoji3" ? 3 : 0;

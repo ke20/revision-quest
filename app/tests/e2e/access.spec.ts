@@ -30,6 +30,7 @@ test("a new child: its code chosen with the digits keypad, then its card printed
   const card = page.locator(".login-card").first();
   await expect(card.locator(".lc-code")).toHaveText("B4WT-9KHE");
   await expect(card.locator(".lc-who")).toHaveText("🦊 Léo");
+  await expect(card.locator(".lc-kind")).toHaveText("🔢 Ton code\u00a0: des chiffres");
   await expect(card.locator(".lc-qr path")).toHaveAttribute("d", /^M/);
   expect(await page.evaluate(noOverflow)).toBe(true);
   await expect(page.locator(".login-card:visible")).toHaveCount(1); // une seule à l'écran

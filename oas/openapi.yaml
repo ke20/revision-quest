@@ -128,6 +128,8 @@ paths:
     $ref: paths/classrooms.yaml#/memberMistakes
   /devices/pairings:
     $ref: paths/devices.yaml#/pairings
+  /devices/card-lookups:
+    $ref: paths/devices.yaml#/cardLookups
   /devices/class-posts:
     $ref: paths/devices.yaml#/classPosts
   /devices/me/classrooms:
