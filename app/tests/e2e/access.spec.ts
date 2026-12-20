@@ -12,7 +12,7 @@ test("a new child: its code chosen with the digits keypad, then its card printed
   await page.goto("/suivi/enfants/" + LEO.id);
   await expect(page.locator(".note.info")).toContainText("reliez l'appareil où il joue");
   await page.getByRole("link", { name: "relier un appareil" }).click();
-  await expect(page.locator("#appareils")).toContainText("Pas encore choisi.");
+  await expect(page.locator("#appareils")).toContainText("À choisir avec lui.");
   await page.getByRole("link", { name: "Choisir son code" }).click();
 
   await expect(page.getByRole("heading", { name: "Le code de Léo" })).toBeVisible();
@@ -84,7 +84,11 @@ test("a parent's code, then the devices: renamed, removed", async ({ page }) => 
   const api = await mockApi(page, { children: [leo], progress: { [leo.id]: empty(leo) }, devices: { [leo.id]: [tablet, school] } });
   await page.goto("/suivi/enfants/" + leo.id);
   const access = page.locator("#appareils");
+  await expect(access.locator(".access-steps h3")).toHaveText(["Son code secret", "Sa carte de connexion", "Dans le jeu, sur son appareil"]);
+  await expect(access.locator(".access-steps li.done")).toHaveCount(2); // code choisi, appareils reliés
+  await expect(access.getByRole("link", { name: "Créer et imprimer sa carte" })).toBeVisible();
 
+  await access.getByText("Sans carte : un code à usage unique").click();
   await access.getByRole("button", { name: "Créer un code" }).click();
   await expect(access.locator(".pairing-code")).toHaveText("K7MP-4QXR");
   await expect(access.locator(".pairing")).toContainText("Encore 10 min");

@@ -120,7 +120,7 @@ function print(): void {
           <p class="lc-who"><span aria-hidden="true">{{ child.avatar }}</span> {{ child.pseudo }}</p>
           <p class="lc-scan">Scanne-moi pour retrouver ta partie</p>
           <p class="lc-code">{{ groups(card.code) }}</p>
-          <p class="lc-help">Sur un ordinateur&nbsp;: {{ host }}, «&nbsp;Relier à un compte parent&nbsp;», puis «&nbsp;Ma carte&nbsp;».</p>
+          <p class="lc-help">Sur un ordinateur&nbsp;: {{ host }}, «&nbsp;Me connecter avec ma carte&nbsp;», puis tape ce code.</p>
         </div>
       </article>
     </div>

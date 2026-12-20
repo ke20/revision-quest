@@ -40,6 +40,10 @@ test("a player is linked with a parent's code and its progress is sent", async (
   await page.waitForFunction(() => Sync.available());
   await tap(page, "[data-act=switch]"); await wait(page, 300);
   await tap(page, "[data-act=link]"); await wait(page, 300);
+  await expect(page.locator(".modal [data-who]")).toHaveText(["🦊 Léa", "➕ Je n'ai pas encore de partie ici"]);
+  await tap(page, '.modal [data-who]:not([data-who=""])');
+  await tap(page, '.modal [data-how="code"]');
+  await expect(page.locator(".modal [data-act=no]")).toHaveText("Retour");
 
   await page.fill("#link-code", "AAAA1111");
   await tap(page, ".modal [data-act=yes]"); await wait(page, 300);
@@ -194,6 +198,8 @@ test("a card link opened in the game's tab opens the card, without going back", 
   await page.evaluate(() => App.showCatalog()); // « retour » ramène à l'accueil
   await expect(page.locator(".screen.catalog")).toHaveCount(1);
   await page.evaluate((s) => { location.hash = "#carte=" + s; }, SECRET);
+  await tap(page, '.modal [data-who]:not([data-who=""])'); // « Qui es-tu ? » : Léa
+  await expect(page.locator(".modal .link-scanned")).toBeVisible();
   await expect(page.locator(".modal .link-scanned")).toHaveText("🪪 Carte scannée");
   R.ok(await page.locator(".screen.catalog").count() === 1, "still on the catalog behind the dialog: no « back »");
   R.ok(!(await page.evaluate(() => location.hash)), "the secret leaves the address");

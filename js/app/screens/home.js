@@ -1,13 +1,13 @@
 // @ts-check
 /* Révision Quest — Home screen (and the fullscreen button, source, voices and course editor links). */
 import { showBadges } from "./badges.js";
-import { openPack, showCatalog } from "./catalog.js";
+import { openPack, resetCatalogFilters, showCatalog } from "./catalog.js";
 import { season } from "../ui/comfort.js";
 import { route, setNav } from "../nav.js";
 import { pauseGuard } from "./play.js";
 import { S } from "../state.js";
 import { gradesButtonHtml, showGrades } from "./grades.js";
-import { deviceChildOf, sessionHtml, syncChipHtml } from "./link.js";
+import { connectHtml, deviceChildOf, sessionHtml, showLinkDialog, syncChipHtml } from "./link.js";
 import { showLeaderboard, showProfiles } from "./profiles.js";
 import { showSavePanel } from "./save.js";
 import { showSettings } from "./settings.js";
@@ -113,7 +113,7 @@ export function showHome() {
           '<span class="who-name">' + E(me.name) + '</span>' +
           '<button class="btn btn-ghost btn-small" data-act="switch">🔄 Changer de joueur</button>' +
         "</div>" +
-        syncChipHtml(me) + sessionHtml(me) +
+        syncChipHtml(me) + connectHtml(me) + sessionHtml(me) +
         '<div class="player-top">' +
           '<div class="lvl-badge"><span>NIV.</span><b>' + li.level + "</b></div>" +
           '<div class="player-info"><div class="rank">' + E(li.icon) + " " + E(li.name) + '</div>' +
@@ -154,6 +154,7 @@ export function showHome() {
   on(node, "grades", function () { Sound.tap(); showGrades(); });
   on(node, "settings", function () { Sound.tap(); showSettings(); });
   on(node, "switch", function () { Sound.tap(); showProfiles(); });
+  on(node, "link", function () { Sound.tap(); showLinkDialog(function () { resetCatalogFilters(); showHome(); }); });
   on(node, "fullscreen", function () { Sound.tap(); fsToggle(); });
   on(node, "ranking", function () { Sound.tap(); showLeaderboard(showHome); });
   on(node, "save", function () { Sound.tap(); showSavePanel(showHome); });

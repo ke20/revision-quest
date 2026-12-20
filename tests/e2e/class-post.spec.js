@@ -77,14 +77,14 @@ test("a teacher prepares a computer as a post of the class: the names of the cla
 
   // the parent's dialog links a player only: the class post is prepared by its own button
   await tap(page, "[data-act=link]");
-  await expect(page.locator(".modal h3")).toHaveText("🔗 Relier à un compte parent");
-  await expect(page.locator(".modal [data-mode]")).toHaveText(["Code d'un parent", "Ma carte"]);
+  await expect(page.locator(".modal h3")).toHaveText("🪪 Me connecter");
+  await expect(page.locator(".modal [data-how]")).toHaveText([/J'ai ma carte/, /Mon parent m'a donné un code/]);
   await tap(page, ".modal [data-act=no]");
   await expect(page.locator(".modal")).toHaveCount(0);
 
   await tap(page, "[data-act=classpost]");
   await expect(page.locator(".modal h3")).toHaveText("🏫 Poste de classe");
-  R.ok(await page.locator(".modal [data-mode], .modal #link-code, .modal #link-card").count() === 0, "only the post form: no parent's code nor card");
+  R.ok(await page.locator(".modal [data-how], .modal #link-code, .modal #link-card").count() === 0, "only the post form: no parent's code nor card");
   await page.fill("#post-code", "AAAA2222");
   await tap(page, ".modal [data-act=yes]");
   await expect(page.locator(".modal .field-error")).toContainText("Code inconnu");

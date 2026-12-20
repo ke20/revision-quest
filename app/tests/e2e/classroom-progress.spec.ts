@@ -89,7 +89,7 @@ test("a pupil's page: like the parent's, in the class's subjects since joining, 
   await expect(page.locator(".stats")).toContainText("de jeu sur les 30 derniers jours");
   await expect(page.locator(".calendar")).toHaveCount(0);
   await expect(page.locator(".avatar")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: /Appareils|Parents|Classes/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /Jouer avec son compte|Appareils|Parents|Classes/ })).toHaveCount(0);
   await expect(page.locator(".chapter").first()).toContainText("L'accord du verbe avec son sujet");
 
   // à travailler : le chapitre, puis l'erreur avec la réponse donnée et l'attendue

@@ -51,7 +51,7 @@ export function showProfiles() {
         (list.length ? '<button class="btn btn-white" data-act="ranking">📊 Classement</button>' : "") +
         '<button class="btn btn-white" data-act="save">💾 Ma sauvegarde</button>' +
       "</div>" +
-      (Sync.available() ? '<button class="btn btn-white btn-wide" data-act="link">🔗 Relier à un compte parent</button>' : "")) +
+      (Sync.available() ? '<button class="btn btn-white btn-wide" data-act="link">🪪 Me connecter avec ma carte</button>' : "")) +
     (canBeClassPost() ? '<button class="btn btn-white btn-wide" data-act="classpost">🏫 ' + (rooms.length ? "Ajouter une classe à ce poste" : "Poste de classe (pour l'enseignant)") + "</button>" : "") +
     "</section>");
   on(node, "back", showHome);

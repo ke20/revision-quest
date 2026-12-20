@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Relier les appareils d'un enfant : son code, sa carte, un code parent à usage unique, les appareils reliés.
+// Relier les appareils d'un enfant, en trois étapes (son code, sa carte, le jeu), un code parent à usage unique, les
+// appareils reliés.
 import { computed, onMounted, onUnmounted, ref, shallowRef } from "vue";
 import { api, apiError, call, errorMessage, type Child, type Device, type PairingCode } from "../api/client";
 import { groups, minutesLeft as left } from "../codes";
@@ -80,28 +81,54 @@ async function remove(d: Device): Promise<void> {
 
 <template>
   <section id="appareils" class="card">
-    <h2>Appareils</h2>
-
-    <h3>Son code</h3>
+    <h2>Jouer avec son compte</h2>
     <p class="muted small">
-      {{ child.hasPin ? "Choisi." : "Pas encore choisi." }} Il le tape avec sa carte, et sur un appareil partagé (une
-      tablette de la fratrie, un poste de l'école).
+      Un appareil relié garde la partie de {{ child.pseudo }} sur votre compte : vous suivez ses progrès ici, et il la
+      retrouve sur ses autres appareils.
     </p>
-    <p class="row-actions">
-      <RouterLink :to="{ name: 'child-pin', params: { id: child.id } }" class="btn small" :class="{ ghost: child.hasPin }">{{ child.hasPin ? "Changer son code" : "Choisir son code" }}</RouterLink>
-      <RouterLink v-if="child.hasPin" :to="{ name: 'child-card', params: { id: child.id } }" class="btn small ghost">Carte de connexion</RouterLink>
-    </p>
-
-    <h3>Relier un appareil maintenant</h3>
-    <p class="muted small">Un code à taper dans le jeu, sur l'appareil de l'enfant : « Relier à un compte parent ». Valable 10 minutes, une seule fois.</p>
-    <p v-if="pairing && minutesLeft > 0" class="pairing" role="status">
-      <span class="pairing-code">{{ groups(pairing.code) }}</span>
-      <span class="muted small">Encore {{ minutesLeft }} min</span>
-    </p>
-    <p v-else-if="pairing" class="muted small">Ce code a expiré.</p>
-    <p v-if="pairingError" class="note warn" role="alert">{{ pairingError }}</p>
-    <p><button type="button" class="btn small ghost" :disabled="busy" @click="createPairing">{{ pairing ? "Nouveau code" : "Créer un code" }}</button></p>
-
+    <ol class="access-steps">
+      <li :class="{ done: child.hasPin }">
+        <h3>Son code secret</h3>
+        <p class="muted small">
+          {{ child.hasPin ? "Choisi." : "À choisir avec lui." }} Il le tape pour se connecter avec sa carte, et pour jouer
+          sur un appareil partagé (une tablette de la fratrie, un poste de l'école).
+        </p>
+        <p class="row-actions">
+          <RouterLink :to="{ name: 'child-pin', params: { id: child.id } }" class="btn small" :class="{ ghost: child.hasPin }">{{ child.hasPin ? "Changer son code" : "Choisir son code" }}</RouterLink>
+        </p>
+      </li>
+      <li>
+        <h3>Sa carte de connexion</h3>
+        <p class="muted small">
+          À imprimer : un QR code à scanner (téléphone, tablette) et un code court à taper (ordinateur).
+          <template v-if="!child.hasPin">Elle se crée une fois le code secret choisi.</template>
+        </p>
+        <p v-if="child.hasPin" class="row-actions">
+          <RouterLink :to="{ name: 'child-card', params: { id: child.id } }" class="btn small">Créer et imprimer sa carte</RouterLink>
+        </p>
+      </li>
+      <li :class="{ done: !!devices?.length }">
+        <h3>Dans le jeu, sur son appareil</h3>
+        <p class="muted small">
+          Ouvrir le jeu, toucher «&nbsp;🪪 Me connecter avec ma carte&nbsp;» (sur l'accueil, ou dans «&nbsp;Changer de joueur&nbsp;»), puis
+          «&nbsp;J'ai ma carte&nbsp;» : il scanne le QR code ou tape le code court, puis son code secret.
+        </p>
+      </li>
+    </ol>
+    <details class="access-pairing" :open="!!pairing">
+      <summary>Sans carte : un code à usage unique</summary>
+      <p class="muted small">
+        Dans le jeu : «&nbsp;🪪 Me connecter avec ma carte&nbsp;», puis «&nbsp;Mon parent m'a donné un code&nbsp;». Valable 10 minutes, une
+        seule fois.
+      </p>
+      <p v-if="pairing && minutesLeft > 0" class="pairing" role="status">
+        <span class="pairing-code">{{ groups(pairing.code) }}</span>
+        <span class="muted small">Encore {{ minutesLeft }} min</span>
+      </p>
+      <p v-else-if="pairing" class="muted small">Ce code a expiré.</p>
+      <p v-if="pairingError" class="note warn" role="alert">{{ pairingError }}</p>
+      <p><button type="button" class="btn small ghost" :disabled="busy" @click="createPairing">{{ pairing ? "Nouveau code" : "Créer un code" }}</button></p>
+    </details>
     <h3>Appareils reliés</h3>
     <p v-if="error" class="note warn" role="alert">{{ error }}</p>
     <p v-else-if="!devices" class="muted">Chargement…</p>

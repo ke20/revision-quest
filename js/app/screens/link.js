@@ -23,6 +23,12 @@ export function syncChipHtml(me) {
   return '<p class="sync-chip" aria-live="polite">' + E(SYNC_LABELS[Sync.status()] || "") + "</p>";
 }
 
+/** « Me connecter avec ma carte » on the home screen of a player not linked yet (only with a server). @param {Profile} me */
+export function connectHtml(me) {
+  if (!Sync.available() || Sync.isLinked(me.id)) return "";
+  return '<button class="btn btn-ghost btn-small link-connect" data-act="link">🪪 Me connecter avec ma carte</button>';
+}
+
 Sync.onStatus(function (status) {
   each(document, ".sync-chip", /** @param {HTMLElement} chip */ function (chip) { chip.textContent = SYNC_LABELS[status] || ""; });
   if (status === "unlinked") toast("🔗 Cet appareil n'est plus relié au compte parent.");
@@ -51,36 +57,32 @@ export function canBeClassPost() {
   return Sync.available() && (!Sync.isPaired() || Sync.isShared());
 }
 
-/** « Relier à un compte parent »: a parent's code, or the child's card and code. after(profileId) once linked.
-    card: the secret of a scanned card (the dialog opens on the card, with nothing to type but the child's code).
+/** « Me connecter avec ma carte »: the child's card and code, or a parent's code, one step at a time. after(profileId)
+    once linked. card: the secret of a scanned card (no card code to type, only the child's code).
+    Steps: who (which player of this device, when there is one) → how (card or parent's code; skipped for a scanned
+    card) → card (its short code) → pin, or → code (a parent's code).
     @param {(profileId: string) => void} after @param {string} [card] */
 export function showLinkDialog(after, card) {
   var me = Engine.currentProfile();
   var players = unlinkedPlayers();
   var chosen = me && !Sync.isLinked(me.id) ? me.id : players.length ? players[0].id : "";
   var scanned = !!card;
-  var first = scanned ? "card" : "code";
-  var who = '<div class="field-label">Pour quel joueur ?</div><div class="link-who" role="radiogroup" aria-label="Joueur à relier">' +
-    players.map(function (p) {
-      var on = p.id === chosen;
-      return '<button type="button" class="seg-btn' + (on ? " on" : "") + '" data-who="' + E(p.id) + '" role="radio" aria-checked="' + on + '">' + E(p.avatar) + " " + E(p.name) + "</button>";
-    }).join("") +
-    '<button type="button" class="seg-btn' + (chosen ? "" : " on") + '" data-who="" role="radio" aria-checked="' + !chosen + '">➕ Nouveau joueur</button></div>';
-  /** @param {string} mode @param {string} label */
-  var modeBtn = function (mode, label) {
-    var on = mode === first;
-    return '<button type="button" class="seg-btn' + (on ? " on" : "") + '" data-mode="' + mode + '" aria-pressed="' + on + '">' + label + "</button>";
-  };
-  modal("<h3>🔗 Relier à un compte parent</h3>" +
-    '<p class="field-help">Ta progression sera gardée sur le compte de tes parents, et tu la retrouveras sur tes autres appareils.</p>' +
-    who +
-    '<div class="seg link-mode" role="group" aria-label="Avec quoi ?">' + modeBtn("code", "Code d'un parent") + modeBtn("card", "Ma carte") + "</div>" +
-    '<div data-for="code"' + (first === "code" ? "" : " hidden") + '><label class="field-label" for="link-code">Code donné par ton parent (8 caractères)</label>' +
-      '<input id="link-code" class="text-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : K7MP4QXR" /></div>' +
-    '<div data-for="card"' + (first === "card" ? "" : " hidden") + ">" +
-      (scanned ? '<p class="link-scanned">🪪 Carte scannée</p>' : "") +
-      '<div' + (scanned ? " hidden" : "") + '><label class="field-label" for="link-card">Code de ta carte (8 caractères)</label>' +
-      '<input id="link-card" class="text-input" type="text" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : B4WT9KHE" /></div>' +
+  var who = players.map(function (p) {
+    return '<button type="button" class="btn btn-white save-btn" data-who="' + E(p.id) + '">' + E(p.avatar) + " " + E(p.name) + "</button>";
+  }).join("") +
+    '<button type="button" class="btn btn-white save-btn" data-who="">➕ Je n\'ai pas encore de partie ici</button>';
+  modal("<h3>🪪 Me connecter</h3>" +
+    '<div data-step="who" hidden><p class="field-help">Qui es-tu ? Ta partie sur cet appareil rejoindra ton compte.</p>' +
+      '<div class="save-actions link-who">' + who + "</div></div>" +
+    '<div data-step="how" hidden><p class="field-help">Tu retrouveras ta partie sur tous tes appareils, et tes parents verront tes progrès.</p>' +
+      '<div class="save-actions">' +
+        '<button type="button" class="btn btn-primary save-btn" data-how="card">🪪 J\'ai ma carte<small>La carte imprimée par tes parents</small></button>' +
+        '<button type="button" class="btn btn-white save-btn" data-how="code">🔢 Mon parent m\'a donné un code<small>8 lettres et chiffres, valable 10 minutes</small></button>' +
+      "</div></div>" +
+    '<div data-step="card" hidden><label class="field-label" for="link-card">Le code écrit sous le QR code de ta carte</label>' +
+      '<input id="link-card" class="text-input" type="text" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : B4WT-9KHE" />' +
+      '<p class="field-help">📷 Avec un téléphone ou une tablette, tu peux aussi scanner le QR code avec l\'appareil photo.</p></div>' +
+    '<div data-step="pin" hidden>' + (scanned ? '<p class="link-scanned">🪪 Carte scannée</p>' : "") +
       '<div class="field-label">Ton code secret, c\'est…</div>' +
       '<div class="seg link-pad" role="group" aria-label="Sorte de code">' +
         '<button type="button" class="seg-btn" data-pad="emoji" aria-pressed="false">🐶 Des images</button>' +
@@ -88,32 +90,41 @@ export function showLinkDialog(after, card) {
         '<button type="button" class="seg-btn" data-pad="mixed" aria-pressed="false">🔤 Des lettres et des chiffres</button>' +
       "</div>" +
       '<div class="pin-pad"></div></div>' +
-    '<label class="check-row"><input type="checkbox" id="link-shared" /> <span>Poste partagé (école, CDI…)</span></label>' +
+    '<div data-step="code" hidden><label class="field-label" for="link-code">Le code donné par ton parent</label>' +
+      '<input id="link-code" class="text-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex : K7MP-4QXR" />' +
+      '<p class="field-help">Ton parent le crée dans son espace parents, sur ta page, et il marche 10 minutes.</p></div>' +
+    '<details class="link-shared" hidden><summary>Un ordinateur de l\'école ?</summary>' +
+      '<label class="check-row"><input type="checkbox" id="link-shared" /> <span>Oui, plusieurs élèves y jouent (école, CDI, médiathèque) : chacun y tape son code secret pour jouer.</span></label></details>' +
     '<div class="field-error" aria-live="polite"></div>' +
     '<div class="modal-actions"><button class="btn btn-ghost" data-act="no">Annuler</button>' +
-    '<button class="btn btn-primary" data-act="yes">Relier</button></div>',
+    '<button class="btn btn-primary" data-act="yes" hidden>Suivant</button></div>',
     function (m, close) {
-      var mode = first, err = qs(m, ".field-error"), yes = /** @type {HTMLButtonElement} */ (qs(m, '[data-act="yes"]'));
+      var err = qs(m, ".field-error"), no = qs(m, '[data-act="no"]'), yes = /** @type {HTMLButtonElement} */ (qs(m, '[data-act="yes"]'));
+      /** the steps shown so far, the last one on screen @type {string[]} */
+      var path = [];
       /** @type {PinPad | null} */
       var pad = null;
       /** @param {string} id */
       var input = function (id) { return /** @type {HTMLInputElement} */ (qs(m, "#" + id)); };
+      /** @param {string} step @param {boolean} [back] */
+      var show = function (step, back) {
+        if (!back) path.push(step);
+        each(m, "[data-step]", /** @param {HTMLElement} x */ function (x) { x.hidden = x.getAttribute("data-step") !== step; });
+        qs(m, ".link-shared").hidden = step !== "pin" && step !== "code";
+        yes.hidden = step === "who" || step === "how";
+        yes.textContent = step === "card" ? "Suivant" : "Me connecter";
+        no.textContent = path.length > 1 ? "Retour" : "Annuler";
+        err.textContent = "";
+        if (step === "card") input("link-card").focus();
+        if (step === "code") input("link-code").focus();
+      };
+      var afterWho = function () { show(scanned ? "pin" : "how"); };
       if (card) input("link-card").value = card;
       each(m, "[data-who]", /** @param {HTMLElement} b */ function (b) {
-        b.onclick = function () {
-          Sound.tap();
-          chosen = b.getAttribute("data-who") || "";
-          each(m, "[data-who]", /** @param {HTMLElement} x */ function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on ? "true" : "false"); });
-        };
+        b.onclick = function () { Sound.tap(); chosen = b.getAttribute("data-who") || ""; afterWho(); };
       });
-      each(m, "[data-mode]", /** @param {HTMLElement} b */ function (b) {
-        b.onclick = function () {
-          Sound.tap();
-          mode = b.getAttribute("data-mode") || "code";
-          each(m, "[data-mode]", /** @param {HTMLElement} x */ function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
-          each(m, "[data-for]", /** @param {HTMLElement} x */ function (x) { x.hidden = x.getAttribute("data-for") !== mode; });
-          err.textContent = "";
-        };
+      each(m, "[data-how]", /** @param {HTMLElement} b */ function (b) {
+        b.onclick = function () { Sound.tap(); show(b.getAttribute("data-how") === "code" ? "code" : "card"); };
       });
       // the kind of the child's code is not known before linking: the child picks its keypad
       each(m, "[data-pad]", /** @param {HTMLElement} b */ function (b) {
@@ -127,14 +138,23 @@ export function showLinkDialog(after, card) {
           err.textContent = "";
         };
       });
-      qs(m, '[data-act="no"]').onclick = close;
+      no.onclick = function () {
+        if (path.length < 2) { close(); return; }
+        path.pop();
+        show(path[path.length - 1], true);
+      };
       yes.onclick = function () {
-        var fields = mode === "card"
+        var step = path[path.length - 1];
+        if (step === "card") {
+          if (!input("link-card").value.trim()) { err.textContent = "Tape le code de ta carte."; return; }
+          show("pin");
+          return;
+        }
+        var fields = step === "pin"
           ? { card: input("link-card").value.trim(), pin: pad ? pad.value() : "" }
           : { pairingCode: input("link-code").value.trim() };
-        if (mode === "card" && !fields.card) { err.textContent = "Tape le code de ta carte."; return; }
-        if (mode === "card" && !fields.pin) { err.textContent = "Tape ton code secret."; return; }
-        if (mode !== "card" && !fields.pairingCode) { err.textContent = "Tape le code."; return; }
+        if (step === "pin" && !fields.pin) { err.textContent = pad ? "Tape ton code secret." : "Choisis ton clavier, puis tape ton code secret."; return; }
+        if (step === "code" && !fields.pairingCode) { err.textContent = "Tape le code."; return; }
         yes.disabled = true;
         err.textContent = "";
         Sync.pair(Object.assign(fields, { shared: input("link-shared").checked }), chosen || null).then(function (res) {
@@ -143,11 +163,11 @@ export function showLinkDialog(after, card) {
           close();
           Sound.levelUp();
           var p = Engine.currentProfile();
-          toast("<span>🔗 " + (p ? E(p.avatar) + " <b>" + E(p.name) + "</b> est relié" : "Relié") + " au compte parent !</span>");
+          toast("<span>🪪 " + (p ? E(p.avatar) + " <b>" + E(p.name) + "</b> est connecté" : "Connecté") + " : ta partie est gardée sur ton compte !</span>");
           after(res.profileId);
         });
       };
-      if (!scanned) input("link-code").focus();
+      if (players.length) show("who"); else afterWho();
     });
 }
 

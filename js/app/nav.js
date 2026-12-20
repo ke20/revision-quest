@@ -104,7 +104,7 @@ export function setNav(back, again) {
 export function openCard(secret, available) {
   if (!available) { toast("🪪 Le serveur ne répond pas : scanne à nouveau ta carte plus tard."); return; }
   if (Engine.session) { toast("Termine ton monde, puis scanne à nouveau ta carte."); return; }
-  if (!secret) { toast("🪪 Ce QR code est abîmé : tape le code de ta carte dans « Relier à un compte parent »."); return; }
+  if (!secret) { toast("🪪 Ce QR code est abîmé : touche « Me connecter avec ma carte », puis tape le code écrit sous le QR code."); return; }
   showLinkDialog(function () { resetCatalogFilters(); showHome(); }, secret);
 }
 window.addEventListener("popstate", function () {

@@ -80,6 +80,7 @@ test("a parent signs in by e-mail, accepts the privacy policy, creates a child a
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Léo" })).toBeVisible();
   await expect(page.locator(".devices li")).toContainText("Tablette du salon");
+  await page.getByText("Sans carte : un code à usage unique").click();
   await page.getByRole("button", { name: "Créer un code" }).click();
   await expect(page.locator(".pairing-code")).toHaveText(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
   await page.locator(".devices li").getByRole("button", { name: "Retirer" }).click();
