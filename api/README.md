@@ -36,13 +36,15 @@ mise run logs          # journaux ; mise run down pour arrêter (la base est gar
   `/usr/local/share/ca-certificates/` puis `sudo update-ca-certificates`.
 - `mise run dev` (serveur Node, sans API) reste disponible pour le jeu seul.
 - Comptes d'exemple : `mise run api:seed` (re)crée un enseignant (`enseignante@example.org`, deux classes), un parent
-  (`maman@example.org`, deux enfants avec code, appareil et un mois de progression) et un deuxième parent
+  (`maman@example.org`, deux enfants avec code, appareil et un mois de progression, plus Lou en CP, code en images,
+  sans classe ni partie) et un deuxième parent
   (`papa@example.org`), plus d'autres familles (`nadia@`, `omar@`, `ines@example.org`) dont les enfants remplissent
   les classes (rattachés avant leurs parties, sauf un depuis 10 jours ; un qui n'a pas encore joué), et un poste de
   classe qui porte les deux classes (Jade y est bloquée), des notes pour Maëlle (4e, page « Notes » de `/suivi` et
   « Mes notes » du jeu sur un appareil relié à Maëlle), puis affiche les codes, un lien de connexion par compte
-  principal et un code de poste par classe (10 min, une seule fois) ; `mise run api:seed -- --links` donne seulement
-  de nouveaux liens et codes de poste. Jamais en production.
+  principal, un code de poste par classe (10 min, une seule fois) et une carte de connexion par enfant de `maman@`
+  (code à taper dans le jeu, lien du QR code) ; `mise run api:seed -- --links` donne seulement de nouveaux liens,
+  codes de poste et cartes. Jamais en production.
 
 ## Image de production
 

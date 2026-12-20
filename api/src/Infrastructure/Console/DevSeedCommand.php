@@ -13,6 +13,7 @@ use App\Application\Command\Account\RecordLogin\RecordLoginInput;
 use App\Application\Command\Classroom\CreateClassroom\CreateClassroomInput;
 use App\Application\Command\Classroom\JoinClassroom\JoinClassroomInput;
 use App\Application\Command\Device\CreateClassPostCode\CreateClassPostCodeInput;
+use App\Application\Command\Device\CreateLoginCard\CreateLoginCardInput;
 use App\Application\Command\Device\CreatePairingCode\CreatePairingCodeInput;
 use App\Application\Command\Device\PairDevice\PairDeviceInput;
 use App\Application\Command\Device\PairDevice\PairedDeviceOutput;
@@ -67,6 +68,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\When;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 
 /**
@@ -116,6 +118,8 @@ final readonly class DevSeedCommand
         'Emma' => ['omar@example.org', 'maelle', '4e A — anglais', 'Emma V.', 35, 1.1, 3, 'velo58', '🐱'],
         'Yanis' => ['ines@example.org', 'maelle', '4e A — anglais', 'Yanis D.', 35, 0.9, 2, 'pomme24', '🐶'],
     ];
+    /** L'enfant de CP de maman@ (code en images), sans classe ni partie : pseudo => [avatar, code]. */
+    private const array YOUNG = ['Lou' => ['🐱', '🦁🚀']];
     /** Pas encore joué : ni appareil, ni sauvegarde, ni événement. */
     private const array NOT_PLAYED_YET = ['Nathan'];
     /** Le poste de classe d'exemple, qui porte les deux classes. */
@@ -152,12 +156,13 @@ final readonly class DevSeedCommand
         // celui du pare-feu main : sans requête, le gestionnaire par défaut ne sait pas lequel prendre
         #[Autowire(service: 'security.authenticator.login_link_handler.main')]
         private LoginLinkHandlerInterface $loginLinks,
+        private RouterInterface $router,
     ) {
     }
 
     public function __invoke(
         SymfonyStyle $io,
-        #[Option(description: 'Seulement de nouveaux liens de connexion, sans rien recréer')]
+        #[Option(description: 'Seulement de nouveaux liens de connexion et de nouvelles cartes, sans rien recréer')]
         bool $links = false,
     ): int {
         if ($links) {
@@ -179,6 +184,7 @@ final readonly class DevSeedCommand
             array_keys($seed['classrooms']),
             $seed['classrooms'],
         ));
+        $io->text('Lou (CP) a un code en images, sans classe ni partie.');
         $io->text(\sprintf('Poste de classe « %s » (les deux classes) ; %s y est bloquée (5 codes faux).', self::POST, self::BLOCKED));
         $io->text('Maëlle (4e) a des notes : maths en hausse, anglais en baisse, une moyenne du bulletin en maths.');
         $this->printLinks($io);
@@ -205,7 +211,28 @@ final readonly class DevSeedCommand
                 $this->queryBus->ask(new ListClassroomsInput($teacher->id()))->classrooms,
             ));
         }
-        $io->note('Deux comptes en même temps : deux navigateurs, ou une fenêtre privée. Nouveaux liens et codes : --links.');
+        $this->printCards($io);
+        $io->note('Deux comptes en même temps : deux navigateurs, ou une fenêtre privée. Nouveaux liens, codes et cartes : --links.');
+    }
+
+    /**
+     * Une nouvelle carte de connexion pour chaque enfant de maman@ (l'ancienne est désactivée) : son code à taper dans le
+     * jeu, et le lien de son QR code.
+     */
+    private function printCards(SymfonyStyle $io): void
+    {
+        $parent = $this->adults->findByEmail(Email::fromString(self::PARENT));
+        if (!$parent instanceof Adult) {
+            return;
+        }
+        $context = $this->router->getContext();
+        $origin = $context->getScheme().'://'.$context->getHost();
+        $rows = [];
+        foreach ($this->children->findByGuardian($parent->id()) as $child) {
+            $card = $this->commandBus->dispatch(new CreateLoginCardInput($parent->id(), $child->id()));
+            $rows[] = [$child->pseudo()->value, substr($card->code, 0, 4).'-'.substr($card->code, 4), $origin.'/#carte='.$card->secret];
+        }
+        $io->table(['Carte de connexion de', 'Code à taper dans le jeu', 'Lien du QR code'], $rows);
     }
 
     /**
@@ -294,6 +321,11 @@ final readonly class DevSeedCommand
                 'parents' => self::PARENT.($isLeo ? ', '.self::SECOND_PARENT : ''),
                 'classroom' => $classroom.' ('.$displayName.')',
             ];
+        }
+        foreach (self::YOUNG as $pseudo => [$avatar, $pin]) {
+            $childId = $this->commandBus->dispatch(new CreateChildInput($parents[self::PARENT], Pseudo::fromString($pseudo), Level::Cp, Avatar::fromString($avatar)))->childId;
+            $this->commandBus->dispatch(new SetChildPinInput($parents[self::PARENT], $childId, $pin));
+            $children[] = ['pseudo' => $pseudo, 'level' => Level::Cp->value, 'pin' => $pin, 'parents' => self::PARENT, 'classroom' => '—'];
         }
         foreach (self::PUPILS as $pseudo => [$parent, $template, $classroom, $displayName, $joinedDaysAgo, $skill, $keepEvery, $pin, $avatar]) {
             $data = [

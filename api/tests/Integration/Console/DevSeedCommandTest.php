@@ -11,6 +11,7 @@ use App\Domain\Classroom\ClassroomChild;
 use App\Domain\Classroom\ClassroomRepository;
 use App\Domain\Device\DeviceClassroom;
 use App\Domain\Device\DeviceRepository;
+use App\Domain\Device\LoginCardRepository;
 use App\Domain\Family\Child;
 use App\Domain\Family\ChildRepository;
 use App\Domain\Shared\Email;
@@ -36,7 +37,8 @@ final class DevSeedCommandTest extends IntegrationTestCase
         self::assertNull($this->service(ChildRepository::class)->find($firstLeo->id()), 'le premier Léo est supprimé');
         $leo = $this->childNamed('Léo');
         $maelle = $this->childNamed('Maëlle');
-        self::assertCount(2, $this->service(ChildRepository::class)->findByGuardian($this->account(DevSeedCommand::PARENT)->id()));
+        self::assertCount(3, $this->service(ChildRepository::class)->findByGuardian($this->account(DevSeedCommand::PARENT)->id()));
+        self::assertSame('emoji2', $this->childNamed('Lou')->pinKind()->value);
         self::assertCount(2, $leo->guardians());
         self::assertCount(1, $maelle->guardians());
         self::assertTrue($leo->hasPin());
@@ -88,6 +90,11 @@ final class DevSeedCommandTest extends IntegrationTestCase
         self::assertStringContainsString('4826', $output);
         self::assertStringContainsString('nadia@example.org', $output);
         self::assertStringContainsString('Code de poste', $output);
+        // une carte par enfant de maman@, avec le lien de son QR code
+        foreach ([$leo, $maelle, $this->childNamed('Lou')] as $child) {
+            self::assertNotNull($this->service(LoginCardRepository::class)->findByChild($child->id()));
+        }
+        self::assertSame(3, substr_count($output, '/#carte='));
     }
 
     public function testLinksOnlyCreatesNothing(): void
@@ -103,6 +110,7 @@ final class DevSeedCommandTest extends IntegrationTestCase
         self::assertSame($leo->id()->value, $this->childNamed('Léo')->id()->value);
         self::assertStringContainsString('/api/auth/check?user='.DevSeedCommand::SECOND_PARENT, $tester->getDisplay());
         self::assertStringNotContainsString('Code pour les parents', $tester->getDisplay());
+        self::assertSame(3, substr_count($tester->getDisplay(), '/#carte='));
     }
 
     private function tester(): CommandTester
