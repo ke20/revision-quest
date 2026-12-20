@@ -7,7 +7,7 @@ import { openPack, resetCatalogFilters, showCatalog, showGroups } from "./screen
 import { showGhost } from "./screens/ghost.js";
 import { showGrades } from "./screens/grades.js";
 import { showHome } from "./screens/home.js";
-import { showLinkDialog, takeCardSecret } from "./screens/link.js";
+import { showLinkDialog, takeCardSecret, takePairingCode } from "./screens/link.js";
 import { showLesson, showMap } from "./screens/map.js";
 import { startWorld } from "./screens/play.js";
 import { showLeaderboard, showProfiles } from "./screens/profiles.js";
@@ -107,6 +107,14 @@ export function openCard(secret, available) {
   if (!secret) { toast("🪪 Ce QR code est abîmé : touche « Me connecter avec ma carte », puis tape le code écrit sous le QR code."); return; }
   showLinkDialog(function () { resetCatalogFilters(); showHome(); }, secret);
 }
+/** A parent's code given by the parents' space (#relier=…): the linking dialog, the code already typed.
+    @param {string} code "" for a damaged link @param {boolean} available */
+export function openPairing(code, available) {
+  if (!available) { toast("🪪 Le serveur ne répond pas : réessaie plus tard depuis l'espace parents."); return; }
+  if (Engine.session) { toast("Termine ton monde, puis relie l'appareil depuis l'espace parents."); return; }
+  if (!code) { toast("🪪 Ce lien est abîmé : crée un nouveau code dans l'espace parents."); return; }
+  showLinkDialog(function () { resetCatalogFilters(); showHome(); }, undefined, code);
+}
 window.addEventListener("popstate", function () {
   trapped = false;
   // a game link (#partie=…) opened in this tab is not a "back": import it (takeSharedCode cleans the address)
@@ -116,6 +124,8 @@ window.addEventListener("popstate", function () {
   if (course) { pushTrap(); importCourse(course); return; }
   var card = takeCardSecret(); // and for a login card (#carte=…)
   if (card !== null) { pushTrap(); openCard(card, Sync.available()); return; }
+  var pairing = takePairingCode(); // and for a parent's code (#relier=…)
+  if (pairing !== null) { pushTrap(); openPairing(pairing, Sync.available()); return; }
   if (openModals.length) { openModals[openModals.length - 1](); pushTrap(); return; }
   if (backAction) { var f = backAction; pushTrap(); f(); }
   // on the root screen the next "back" leaves the app, as expected

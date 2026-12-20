@@ -52,18 +52,32 @@ export function takeCardSecret() {
   return /^[A-Za-z0-9_-]{32,64}$/.test(m[1]) ? m[1] : "";
 }
 
+/* ---------- « Relier cet appareil-ci » from the parents' space: …/#relier=<one-time code> ---------- */
+
+export let PAIRING_PARAM = "relier";
+
+/** The one-time code of a parent opened from the parents' space, taken out of the address; "" for a damaged link,
+    null without one. @returns {string | null} */
+export function takePairingCode() {
+  var m = new RegExp("^#" + PAIRING_PARAM + "=(.*)$").exec(location.hash || "");
+  if (!m) return null;
+  try { history.replaceState(history.state, "", String(location.href).split("#")[0]); } catch (e) { /* ignore */ }
+  return Sync.typedCode(m[1]) || "";
+}
+
 /** This device can become a class post: not linked yet, or already a shared post (a family device: never). */
 export function canBeClassPost() {
   return Sync.available() && (!Sync.isPaired() || Sync.isShared());
 }
 
 /** « Me connecter avec ma carte »: the child's card and code, or a parent's code, one step at a time. after(profileId)
-    once linked. card: the secret of a scanned card (no card code to type, only the child's code).
+    once linked. card: the secret of a scanned card (no card code to type, only the child's code). pairingCode: a
+    parent's code given by the parents' space (« Relier cet appareil-ci »), already typed.
     Steps: who (which player of this device, when there is one) → how (card or parent's code; skipped for a scanned
     card) → card (its short code) → pin (the keypad of the kind of code the server gives for the card), or → code (a
     parent's code).
-    @param {(profileId: string) => void} after @param {string} [card] */
-export function showLinkDialog(after, card) {
+    @param {(profileId: string) => void} after @param {string} [card] @param {string} [pairingCode] */
+export function showLinkDialog(after, card, pairingCode) {
   var me = Engine.currentProfile();
   var players = unlinkedPlayers();
   var chosen = me && !Sync.isLinked(me.id) ? me.id : players.length ? players[0].id : "";
@@ -138,8 +152,9 @@ export function showLinkDialog(after, card) {
           pad = bindKeypad(holder, res.pinKind, function () { err.textContent = ""; }, null);
         });
       };
-      var afterWho = function () { if (scanned) toPin(); else show("how"); };
+      var afterWho = function () { if (scanned) toPin(); else show(pairingCode ? "code" : "how"); };
       if (card) input("link-card").value = card;
+      if (pairingCode) input("link-code").value = pairingCode.slice(0, 4) + "-" + pairingCode.slice(4);
       each(m, "[data-who]", /** @param {HTMLElement} b */ function (b) {
         b.onclick = function () { Sound.tap(); chosen = b.getAttribute("data-who") || ""; afterWho(); };
       });

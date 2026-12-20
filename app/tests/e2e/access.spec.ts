@@ -113,3 +113,13 @@ test("a parent's code, then the devices: renamed, removed", async ({ page }) => 
     "DELETE /devices/" + school.id,
   ]);
 });
+
+test("« Relier cet appareil-ci » opens the game with a one-time code already typed", async ({ page }) => {
+  const leo = { ...LEO, hasPin: true };
+  await mockApi(page, { children: [leo], progress: { [leo.id]: empty(leo) }, devices: { [leo.id]: [] } });
+  // le jeu, servi à la racine du même site
+  await page.route((url) => url.pathname === "/", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!DOCTYPE html><title>Jeu</title>" }));
+  await page.goto("/suivi/enfants/" + leo.id);
+  await page.locator("#appareils").getByRole("button", { name: "Relier cet appareil-ci" }).click();
+  await expect(page).toHaveURL(/\/#relier=K7MP4QXR$/);
+});

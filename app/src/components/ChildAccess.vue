@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Relier les appareils d'un enfant, en trois étapes (son code, sa carte, le jeu), un code parent à usage unique, les
-// appareils reliés.
+// Relier les appareils d'un enfant, en trois étapes (son code, sa carte, le jeu), cet appareil-ci directement (le jeu
+// s'ouvre avec un code à usage unique déjà tapé), un code parent à usage unique, les appareils reliés.
 import { computed, onMounted, onUnmounted, ref, shallowRef } from "vue";
 import { api, apiError, call, errorMessage, type Child, type Device, type PairingCode } from "../api/client";
 import { groups, minutesLeft as left } from "../codes";
@@ -12,6 +12,7 @@ const devices = ref<Device[] | null>(null);
 const error = ref("");
 const pairing = shallowRef<PairingCode | null>(null);
 const pairingError = ref("");
+const hereError = ref("");
 const now = ref(Date.now());
 /** L'appareil en cours de renommage, et son nouveau nom. */
 const renaming = ref<string | null>(null);
@@ -46,6 +47,16 @@ async function createPairing(): Promise<void> {
   if (fail(apiError(response, raw), pairingError) || !data) return;
   pairing.value = data;
   now.value = Date.now();
+}
+
+/** Cet appareil-ci : le jeu (même site) s'ouvre avec un code à usage unique, déjà tapé dans « Me connecter ». */
+async function linkHere(): Promise<void> {
+  if (busy.value) return;
+  busy.value = true;
+  hereError.value = "";
+  const { data, response, error: raw } = await call(api.POST("/children/{childId}/pairing-codes", { params: { path: { childId: props.child.id } } }));
+  if (fail(apiError(response, raw), hereError) || !data) { busy.value = false; return; }
+  window.location.assign("/#relier=" + data.code);
 }
 
 function startRename(d: Device): void {
@@ -113,6 +124,11 @@ async function remove(d: Device): Promise<void> {
           Ouvrir le jeu, toucher «&nbsp;🪪 Me connecter avec ma carte&nbsp;» (sur l'accueil, ou dans «&nbsp;Changer de joueur&nbsp;»), puis
           «&nbsp;J'ai ma carte&nbsp;» : il scanne le QR code ou tape le code court, puis son code secret.
         </p>
+        <p class="muted small">Vous êtes sur son appareil, dans le navigateur où il joue&nbsp;? Reliez-le d'ici, sans carte.</p>
+        <p class="row-actions">
+          <button type="button" class="btn small" :disabled="busy" @click="linkHere">Relier cet appareil-ci</button>
+        </p>
+        <p v-if="hereError" class="note warn" role="alert">{{ hereError }}</p>
       </li>
     </ol>
     <details class="access-pairing" :open="!!pairing">

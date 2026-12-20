@@ -244,3 +244,31 @@ test("a card link opened in the game's tab opens the card, without going back", 
   R.ok(!(await page.evaluate(() => location.hash)), "the secret leaves the address");
   R.done();
 });
+
+test("« Relier cet appareil-ci » (#relier=…): the parent's code is already typed, one tap links the player", async ({ page }) => {
+  const R = H.makeReporter();
+  R.watch(page, "[link here]");
+  const pairings = [];
+  await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
+    const req = route.request(), url = new URL(req.url()), key = req.method() + " " + url.pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (key === "GET /api/health") return json(200, { status: "ok" });
+    if (key === "POST /api/devices/pairings") {
+      pairings.push(JSON.parse(req.postData()));
+      return json(201, { deviceId: CHILD, shared: false, child: { id: CHILD, pseudo: "Léo", level: "cm2", avatar: "🐯", unlocked: true, hasPin: true, pinKind: "digits" }, save: null });
+    }
+    if (key === "GET /api/sync/" + CHILD) return route.fulfill({ status: 204 });
+    if (key === "PUT /api/sync/" + CHILD) return json(200, { version: 1, updatedAt: "2026-12-08T10:00:00Z" });
+    return json(404, { status: 404 });
+  });
+  await page.goto(BASE);
+  await page.evaluate(() => { Engine.createProfile("Léa", "🦊"); App.showHome(); });
+  await page.goto(BASE + "#relier=K7MP4QXR");
+  await tap(page, '.modal [data-who]:not([data-who=""])'); // « Qui es-tu ? » : Léa
+  await expect(page.locator("#link-code")).toHaveValue("K7MP-4QXR");
+  R.ok(!(await page.evaluate(() => location.hash)), "the code leaves the address");
+  await tap(page, ".modal [data-act=yes]");
+  await expect(page.locator(".sync-chip")).toHaveText("☁️ Sauvegardé sur le compte");
+  R.ok(pairings.length === 1 && pairings[0].pairingCode === "K7MP-4QXR", "the parent's code is sent " + JSON.stringify(pairings));
+  R.done();
+});

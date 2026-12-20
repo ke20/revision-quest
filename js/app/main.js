@@ -4,9 +4,9 @@ import { S } from "./state.js";
 import { openPack, showCatalog } from "./screens/catalog.js";
 import { Confetti } from "./ui/confetti.js";
 import { homeIdle, showHome } from "./screens/home.js";
-import { takeCardSecret } from "./screens/link.js";
+import { takeCardSecret, takePairingCode } from "./screens/link.js";
 import { showMap } from "./screens/map.js";
-import { goRoute, openCard, parseRoute, rerender } from "./nav.js";
+import { goRoute, openCard, openPairing, parseRoute, rerender } from "./nav.js";
 import { pauseGuard, showPause } from "./screens/play.js";
 import { showProfiles } from "./screens/profiles.js";
 import { importCourse, takeCourseCode } from "./screens/receive.js";
@@ -56,7 +56,7 @@ export function boot() {
     if (rerender) rerender();
   });
   document.addEventListener("pointerdown", function once() { Sound.unlock(); document.removeEventListener("pointerdown", once); });
-  var shared = takeSharedCode(), course = takeCourseCode(), card = takeCardSecret();
+  var shared = takeSharedCode(), course = takeCourseCode(), card = takeCardSecret(), pairing = takePairingCode();
   var start = parseRoute();
   var routed = !!start && !!Engine.currentProfile() && !pauseGuard();
   // « Mes notes » needs the children of this device, known once the server answers: opened after Sync.detect below
@@ -67,6 +67,7 @@ export function boot() {
   // served by a Révision Quest server: the linking button appears and the linked player syncs (js/core/sync.js)
   Sync.detect().then(function (available) {
     if (card !== null) openCard(card, available);
+    if (pairing !== null) openPairing(pairing, available);
     if (!available) return;
     if (notes && start) {
       var route = start;
@@ -83,6 +84,7 @@ export function boot() {
     var c = takeSharedCode(); if (c) importShared(c);
     var k = takeCourseCode(); if (k) importCourse(k);
     var secret = takeCardSecret(); if (secret !== null) openCard(secret, Sync.available());
+    var code = takePairingCode(); if (code !== null) openPairing(code, Sync.available());
   });
 }
 
