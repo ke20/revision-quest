@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { comparedText, hasGradeData, overallChart, monthLong, defaultEnds, readGrade, readReport, MAX_COEFFICIENT, MAX_LABEL, MAX_OUT_OF, type GradeFields, editableYear, gradeChart, gradeSubjectInfo, GRADE_SUBJECTS, hasGrades, markText, num, parseNumber, periodName, periodOf, schoolYearOf, trendInfo, yearLabel, type Grade, type Periods } from "../../src/grades";
+import { comparedText, hasGradeData, overallChart, monthLong, defaultEnds, readGrade, readReport, MAX_COEFFICIENT, MAX_LABEL, MAX_OUT_OF, type GradeFields, editableYear, gradeChart, gradeSubjectInfo, GRADE_SUBJECTS, hasGrades, isGameSubject, markText, num, parseNumber, periodName, periodOf, schoolYearOf, trendInfo, yearLabel, type Grade, type Periods } from "../../src/grades";
 
 test("the grade subjects are those of the catalogue: its subjects, then the report-card ones", () => {
-  const file = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../packs/levels-subjects.json"), "utf8")) as { subjects: { id: string }[]; gradeSubjects: { id: string }[] };
-  expect(GRADE_SUBJECTS).toEqual([...file.subjects, ...file.gradeSubjects].map((s) => s.id));
+  const file = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../packs/levels-subjects.json"), "utf8")) as { subjects: { id: string }[]; gradeSubjects: { id: string; covers?: string[] }[] };
+  const covered = file.gradeSubjects.flatMap((s) => s.covers ?? []);
+  expect(covered).toEqual(["histoire", "geographie", "emc"]);
+  expect(GRADE_SUBJECTS).toEqual([...file.subjects.filter((s) => !covered.includes(s.id)), ...file.gradeSubjects].map((s) => s.id));
 });
 
 test("grades start in 6e; the subjects follow the contract, labels come from the catalogue", () => {
@@ -18,6 +20,7 @@ test("grades start in 6e; the subjects follow the contract, labels come from the
   expect(gradeSubjectInfo(catalog, "eps").label).toBe("EPS");
   expect(gradeSubjectInfo(catalog, "maths").label).toBe("Maths");
   expect(gradeSubjectInfo(catalog, "latin").label).toBe("latin");
+  expect(["maths", "histoire-geographie-emc", "eps"].map((id) => isGameSubject(catalog, id))).toEqual([true, true, false]);
 });
 
 test("school years, default period ends, period of a day and period names", () => {

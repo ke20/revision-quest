@@ -16,8 +16,8 @@ export type MonthAverage = Schemas["MonthAverage"];
 
 /** Les matières du bulletin, dans l'ordre du contrat (un Record sur l'énumération oblige à le suivre). */
 const SUBJECT_SET: Record<GradeSubject, true> = {
-  anglais: true, espagnol: true, francais: true, maths: true, histoire: true, geographie: true, emc: true,
-  sciences: true, "physique-chimie": true, technologie: true, svt: true,
+  anglais: true, espagnol: true, francais: true, maths: true,
+  sciences: true, "physique-chimie": true, technologie: true, svt: true, "histoire-geographie-emc": true,
   eps: true, "arts-plastiques": true, "education-musicale": true, allemand: true, italien: true, latin: true, grec: true,
 };
 export const GRADE_SUBJECTS = Object.keys(SUBJECT_SET) as GradeSubject[];
@@ -45,9 +45,9 @@ export function gradeSubjectInfo(catalog: Catalog, id: string): CatalogSubject {
   return catalog.subjects?.find((s) => s.id === id) ?? catalog.gradeSubjects?.find((s) => s.id === id) ?? { id, label: id, ...DEFAULT_SUBJECT };
 }
 
-/** Vrai pour une matière qui a des chapitres dans le jeu. */
+/** Vrai pour une matière qui a des chapitres dans le jeu (l'histoire, la géographie et l'EMC, notées ensemble, aussi). */
 export function isGameSubject(catalog: Catalog, id: string): boolean {
-  return !!catalog.subjects?.some((s) => s.id === id);
+  return id === "histoire-geographie-emc" || !!catalog.subjects?.some((s) => s.id === id);
 }
 
 const ymd = (day: string): [number, number, number] => {

@@ -9,6 +9,7 @@ use App\Domain\Shared\StringValue;
 /**
  * Une matière du bulletin : une matière du catalogue du jeu (`subjects` de packs/levels-subjects.json), ou une matière
  * du bulletin sans chapitre dans le jeu (`gradeSubjects` du même fichier). Les cas suivent l'ordre du fichier.
+ * L'histoire, la géographie et l'EMC, séparées dans le catalogue, se notent ensemble (`covers` dans le fichier).
  */
 enum GradeSubject: string implements StringValue
 {
@@ -19,13 +20,11 @@ enum GradeSubject: string implements StringValue
     case Espagnol = 'espagnol';
     case Francais = 'francais';
     case Maths = 'maths';
-    case Histoire = 'histoire';
-    case Geographie = 'geographie';
-    case Emc = 'emc';
     case Sciences = 'sciences';
     case PhysiqueChimie = 'physique-chimie';
     case Technologie = 'technologie';
     case Svt = 'svt';
+    case HistoireGeographieEmc = 'histoire-geographie-emc';
     case Eps = 'eps';
     case ArtsPlastiques = 'arts-plastiques';
     case EducationMusicale = 'education-musicale';

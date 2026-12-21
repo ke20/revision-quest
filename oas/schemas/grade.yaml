@@ -4,18 +4,17 @@ GradeSubject:
   description: >-
     Une matière du bulletin : une matière du catalogue du jeu, ou une matière de la liste `gradeSubjects` de
     `packs/levels-subjects.json` (matières du bulletin sans chapitre dans le jeu).
+    L'histoire, la géographie et l'EMC se notent ensemble : `histoire-geographie-emc`.
   enum:
     - anglais
     - espagnol
     - francais
     - maths
-    - histoire
-    - geographie
-    - emc
     - sciences
     - physique-chimie
     - technologie
     - svt
+    - histoire-geographie-emc
     - eps
     - arts-plastiques
     - education-musicale

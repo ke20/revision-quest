@@ -9,8 +9,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Les matières des notes sont les mêmes dans le domaine, le contrat et le catalogue du jeu (ses matières, puis celles
- * du bulletin sans chapitre).
+ * Les matières des notes sont les mêmes dans le domaine, le contrat et le catalogue du jeu (ses matières, sauf
+ * celles que `covers` regroupe, puis celles du bulletin sans chapitre).
  */
 final class GradeSubjectsTest extends TestCase
 {
@@ -22,9 +22,10 @@ final class GradeSubjectsTest extends TestCase
         $contract = Yaml::parseFile($this->root().'/oas/schemas/grade.yaml');
         self::assertSame($subjects, $contract['GradeSubject']['enum']);
 
-        /** @var array{subjects: list<array{id: string}>, gradeSubjects: list<array{id: string}>} $catalogue */
+        /** @var array{subjects: list<array{id: string}>, gradeSubjects: list<array{id: string, covers?: list<string>}>} $catalogue */
         $catalogue = json_decode((string) file_get_contents($this->root().'/packs/levels-subjects.json'), true, flags: \JSON_THROW_ON_ERROR);
-        self::assertSame($subjects, [...array_column($catalogue['subjects'], 'id'), ...array_column($catalogue['gradeSubjects'], 'id')]);
+        $covered = array_merge(...array_column($catalogue['gradeSubjects'], 'covers'));
+        self::assertSame($subjects, [...array_values(array_diff(array_column($catalogue['subjects'], 'id'), $covered)), ...array_column($catalogue['gradeSubjects'], 'id')]);
     }
 
     /**

@@ -131,6 +131,13 @@
   ],
   "gradeSubjects": [
     {
+      "id": "histoire-geographie-emc",
+      "label": "Histoire-géographie-EMC",
+      "icon": "🗺️",
+      "color": "#B45309",
+      "covers": ["histoire", "geographie", "emc"]
+    },
+    {
       "id": "eps",
       "label": "EPS",
       "icon": "🏃",
