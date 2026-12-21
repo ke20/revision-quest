@@ -46,8 +46,13 @@ test("a parent signs in by e-mail, accepts the privacy policy, creates a child a
   await page.goto("/suivi/");
   await expect(page).toHaveURL(/\/suivi\/connexion$/);
   await page.getByLabel("Adresse e-mail").fill(email);
-  await page.getByRole("button", { name: "Recevoir un lien" }).click();
-  await expect(page.getByRole("status")).toContainText(email);
+  // l'envoi se refait si le réseau a changé (voir readJson) : le formulaire est alors toujours là ; 3 envois au plus,
+  // la limite du serveur par adresse
+  const submit = page.getByRole("button", { name: "Recevoir un lien" });
+  await expect(async () => {
+    if (await submit.isVisible()) await submit.click();
+    await expect(page.getByRole("status")).toContainText(email, { timeout: 5000 });
+  }).toPass({ timeout: 15_000 });
 
   const link = await loginLink(page, email);
   await page.goto(link);
