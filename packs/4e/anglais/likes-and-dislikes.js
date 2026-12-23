@@ -6,6 +6,7 @@
    Syntax in texts: **bold** and [[word|traduction]]. */
 window.registerPack({
   "path": "4e/anglais/likes-and-dislikes",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Likes and dislikes",

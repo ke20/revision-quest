@@ -44,6 +44,7 @@ Chaque pack est **un seul fichier** `packs/<niveau>/<matiere>/<cours>.js`, charg
 /* Pack « La Révolution française » — histoire CM2. Format : voir packs/README.md */
 window.registerPack({
   "path": "cm2/histoire/revolution-francaise",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "La Révolution française",
@@ -59,6 +60,7 @@ window.registerPack({
 ```
 
 - `path` = chemin du fichier sans `packs/` ni `.js`.
+- `format` = le format dans lequel le pack est écrit : `1`, la seule valeur acceptée.
 - `lang` = langue de l'interface des exercices (voir § 3).
 - `meta` = ce que montre le catalogue (voir § 5) : `title` (80 caractères max), `description` (240 max), `icon`
   (un emoji), `color` facultative (sinon la couleur de la matière). Texte simple, sans `**` ni `[[...]]`.

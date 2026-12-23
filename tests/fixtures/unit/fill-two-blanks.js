@@ -1,6 +1,7 @@
 /* Unit-test fixture for tools/validate-pack.js (fill-two-blanks). Not a real pack. */
 window.registerPack({
   "path": "4e/anglais/unit-valid",
+  "format": 1,
   "lang": "fr",
   "documents": [
     {

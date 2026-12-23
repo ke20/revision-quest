@@ -3,6 +3,7 @@
    Syntax in texts: **bold** and [[word|traduction]]. */
 window.registerPack({
   "path": "4e/anglais/giving-advice",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Dear Agony Aunt",

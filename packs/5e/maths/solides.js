@@ -2,6 +2,7 @@
    Format : voir packs/README.md. Source : cahier de 5e, les solides (pages 12 à 14). */
 window.registerPack({
   "path": "5e/maths/solides",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Les solides",

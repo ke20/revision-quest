@@ -10,6 +10,7 @@
    Format : voir packs/README.md */
 window.registerPack({
   "path": "4e/svt/tectonique-des-plaques",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Des plaques en mouvement",

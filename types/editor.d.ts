@@ -6,12 +6,14 @@ interface PackRulesApi {
   PATH_RE: RegExp;
   COLOR_RE: RegExp;
   TYPES: string[];
+  FORMAT: number;
   MAX_PACK_SIZE: number;
   parseStrict(text: string): Pack;
   formatStrict(pack: Pack, header?: string): string;
   isStr(v: unknown): boolean;
   plain(s: unknown): string;
   checkPath(p: unknown, err: PackReport): boolean;
+  checkFormat(format: unknown, err: PackReport): void;
   checkLang(lang: unknown, err: PackReport): void;
   validateMeta(meta: unknown, err: PackReport): boolean;
   validateContent(pack: unknown, err: PackReport, warn: PackReport, opts?: { requireIds?: boolean }): unknown;

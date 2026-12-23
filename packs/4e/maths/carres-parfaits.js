@@ -1,6 +1,7 @@
 /* Pack « Les carrés parfaits » — maths 4e. Écrit d'après le programme du cycle 4 (carrés parfaits, racine carrée d'un nombre positif, encadrement entre deux entiers, équations x² = a), puis complété d'après le cahier de 4e (la racine carrée : carrés parfaits de 1 à 225 par cœur, (√x)² = x, encadrer puis arrondir au dixième à la calculatrice). Format : voir packs/README.md */
 window.registerPack({
   "path": "4e/maths/carres-parfaits",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Les carrés parfaits",

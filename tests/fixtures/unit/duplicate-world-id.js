@@ -1,6 +1,7 @@
 /* Unit-test fixture for tools/validate-pack.js (duplicate-world-id). Not a real pack. */
 window.registerPack({
   "path": "4e/anglais/unit-valid",
+  "format": 1,
   "lang": "fr",
   "documents": [
     {

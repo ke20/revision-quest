@@ -6,6 +6,7 @@
    voix de l'appareil. */
 window.registerPack({
   "path": "cm2/francais/mots-invariables-listes-5-a-8",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Mots invariables · listes 5 à 8",

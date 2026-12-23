@@ -6,6 +6,7 @@
    Les exercices « Écoute et écris » (champ listen) sont lus par la voix de l'appareil. */
 window.registerPack({
   "path": "cm2/francais/mots-invariables-listes-1-a-4",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Mots invariables · listes 1 à 4",

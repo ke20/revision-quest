@@ -3,6 +3,7 @@
    Les figures sont des données (points + tracés) dessinées par js/exercises/figures.js. */
 window.registerPack({
   "path": "cm2/maths/droites-et-segments",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Droites et segments",

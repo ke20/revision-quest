@@ -4,6 +4,7 @@
    Conçu pour des séances courtes (6 exercices par monde, ~3 min), avec une astuce 🧠 par leçon. */
 window.registerPack({
   "path": "cm2/histoire/louis-ix-francois-ier-henri-iv",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Trois rois de France",

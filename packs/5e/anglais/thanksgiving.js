@@ -1,6 +1,7 @@
 /* Pack « Thanksgiving » — anglais 5e. Source : cahier de l'élève (novembre). Format : voir packs/README.md */
 window.registerPack({
   "path": "5e/anglais/thanksgiving",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Thanksgiving",

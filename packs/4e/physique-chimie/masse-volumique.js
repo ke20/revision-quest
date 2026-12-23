@@ -6,6 +6,7 @@
    générateur (options de QCM mélangées), boss réécrit à la main. */
 window.registerPack({
   "path": "4e/physique-chimie/masse-volumique",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "La masse volumique",

@@ -4,6 +4,8 @@
 import { emptyExercise, newExerciseId } from "./templates.js";
 import { slugify } from "./text.js";
 
+/** The format of a pack without the key `format`, whatever the current one (PackRules.FORMAT). */
+var FORMAT_WHEN_MISSING = 1;
 export var DEFAULT_COLOR = "#7C3AED";
 var WORLD_COLORS = ["#7C3AED", "#2563EB", "#059669", "#D97706", "#DC2626", "#DB2777", "#0891B2", "#4F46E5"];
 var WORLD_ICONS = ["🌱", "🧭", "🧩", "🚀", "🏔️", "🏆", "🌟", "🎯"];
@@ -32,14 +34,14 @@ export function newWorld(worlds) {
   };
 }
 
-/** @returns {EdPack} */
-export function emptyPack() {
-  return { path: "", lang: "fr", meta: { title: "", description: "", icon: "📘", color: DEFAULT_COLOR }, worlds: [newWorld([])] };
+/** @param {number | undefined} format the current one (PackRules.FORMAT) @returns {EdPack} */
+export function emptyPack(format) {
+  return { path: "", format: format, lang: "fr", meta: { title: "", description: "", icon: "📘", color: DEFAULT_COLOR }, worlds: [newWorld([])] };
 }
 
-/** @returns {EdDraft} */
-export function newDraft() {
-  return { v: 1, pack: emptyPack(), level: "", subject: "", slug: "", autoSlug: true, locked: false };
+/** @param {number | undefined} format see emptyPack @returns {EdDraft} */
+export function newDraft(format) {
+  return { v: 1, pack: emptyPack(format), level: "", subject: "", slug: "", autoSlug: true, locked: false };
 }
 
 /** Nothing worth keeping: no course title or description, and every world is still as created (default title,
@@ -86,6 +88,7 @@ export function normalizePack(raw) {
   if (!isObj(p.meta)) p.meta = {};
   ["title", "description", "icon"].forEach(function (k) { if (typeof p.meta[k] !== "string") p.meta[k] = ""; });
   if (typeof p.path !== "string") p.path = "";
+  if (p.format === undefined) p.format = FORMAT_WHEN_MISSING;
   if (typeof p.lang !== "string") p.lang = "fr";
   if (!Array.isArray(p.worlds)) p.worlds = [];
   p.worlds = p.worlds.map(/** @param {any} w */ function (w) {

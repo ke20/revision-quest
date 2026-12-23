@@ -1,6 +1,7 @@
 /* Unit-test fixture for tools/validate-pack.js (bad-path). Not a real pack. */
 window.registerPack({
   "path": "Anglais 4e",
+  "format": 1,
   "lang": "fr",
   "documents": [
     {

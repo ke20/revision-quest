@@ -15,6 +15,7 @@ function packErrors(text) {
   const err = (m) => errors.push(m);
   const pack = Rules.parseStrict(text);
   Rules.checkPath(pack.path, err);
+  Rules.checkFormat(pack.format, err);
   Rules.checkLang(pack.lang, err);
   Rules.validateMeta(pack.meta, err);
   Rules.validateContent(pack, err, () => {});

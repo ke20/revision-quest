@@ -14,6 +14,7 @@
   // id of an exercise: a UUID v4, given once and never changed (players' detailed mistakes point to it)
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
   const TYPES = ["mcq", "sort", "match", "order", "fill", "spot", "question"];
+  const FORMAT = 1; // format of a pack: its optional root key `format`; a pack without it is in format 1
   const BOSS_MIN = 10, BOSS_MAX = 20, BOSS_POOL = 40; // the boss (last world): 10 to 20 questions per run, from a pool of 40 at most
 
   /* ---------- helpers ---------- */
@@ -445,7 +446,7 @@
   const STRICT_RE = /^(?:\s*\/\*(?:[^*]|\*(?!\/))*\*\/)*\s*window\.registerPack\(([\s\S]*)\);\s*$/;
 
   /** Pack file text → pack object. Throws an Error with a French message when the file is not in the strict format.
-      The object is not checked yet (run checkPath, checkLang, validateMeta, validateContent).
+      The object is not checked yet (run checkPath, checkFormat, checkLang, validateMeta, validateContent).
       @param {string} text @returns {Pack} */
   function parseStrict(text) {
     if (typeof text !== "string") throw new Error("fichier illisible");
@@ -474,6 +475,13 @@
     if (PACK_PATH_RE.test(String(p))) return true;
     err(`path ${json(p)} invalide (attendu "<niveau>/<matiere>/<cours>" ou "<niveau>/<matiere>/<cours>/<groupe>", minuscules, chiffres, tirets)`);
     return false;
+  }
+
+  /** The format the pack is written in; missing: 1. @param {unknown} format @param {PackReport} err */
+  function checkFormat(format, err) {
+    if (format === undefined || format === FORMAT) return;
+    if (typeof format === "number" && Number.isInteger(format) && format > FORMAT) err(`format ${format} : ce cours est écrit pour une version plus récente du jeu, recharge la page`);
+    else err(`format doit être ${FORMAT}, ou absent (reçu : ${json(format)})`);
   }
 
   /** @param {unknown} lang @param {PackReport} err */
@@ -533,7 +541,7 @@
 
   /* ---------- pack content: documents, worlds, lessons, exercises ---------- */
 
-  /** Checks everything inside a pack except its identity (path, lang) and its catalogue entry.
+  /** Checks everything inside a pack except its identity (path, format, lang) and its catalogue entry.
       Returns { worlds, exercises, types } or null when there is no world to count.
       opts.requireIds: every exercise must have its id (packs of the repo; a private course may have none).
       @param {any} pack data not checked yet @param {PackReport} err @param {PackReport} warn
@@ -830,11 +838,11 @@
   };
 
   const api = {
-    ID_RE, WORLD_ID_RE, PATH_RE, PACK_PATH_RE, COLOR_RE, UUID_RE, TYPES,
+    ID_RE, WORLD_ID_RE, PATH_RE, PACK_PATH_RE, COLOR_RE, UUID_RE, TYPES, FORMAT,
     MAX_ROWS, MAX_COLS, MAX_CELL, MAX_PACK_SIZE, BOSS_MIN, BOSS_MAX, BOSS_POOL,
     parseStrict, formatStrict,
     isStr, plain, checkMarkup,
-    checkPath, checkLang, validateMeta, catalogEntry, bossOf, LICENSES,
+    checkPath, checkFormat, checkLang, validateMeta, catalogEntry, bossOf, LICENSES,
     validateContent, validateLesson, validateExercise, bossVocabulary,
     validateFigure, validateTable, inlineList, mapHeight, WORLD_VIEW,
     FRISE: { BAND: FRISE_BAND, PIN_GAP, MAX_PIN_ROWS, MAX_PERIODS, MAX_EVENTS, MAX_TICKS: MAX_FRISE_TICKS }, MAX_BLOCKS, MAX_PARTS

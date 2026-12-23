@@ -162,6 +162,8 @@ interface World {
 
 interface Pack {
   path: string;
+  /** Format the pack is written in (PackRules.FORMAT). Missing only in a course kept or sent outside the repo: 1. */
+  format?: number;
   lang: "fr" | "en" | "es";
   meta?: PackMeta;
   documents?: PackDocument[];

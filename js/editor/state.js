@@ -15,6 +15,9 @@ var ID_RE = /^d[a-z0-9]{4,30}$/;
 
 function newId() { return "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
+/** The format of a new draft (undefined when the pack rules are not loaded: main.js then stops the editor). */
+function format() { return window.PackRules && window.PackRules.FORMAT; }
+
 /** "content": a text was typed (forms stay as they are); "structure": the plan changed (everything is redrawn);
     "select": another node was chosen. @typedef {"content" | "structure" | "select"} EdChange */
 
@@ -22,7 +25,7 @@ export var store = {
   /** Id of the current draft. */
   id: newId(),
   /** @type {EdDraft} */
-  draft: newDraft(),
+  draft: newDraft(format()),
   /** @type {EdSel} */
   sel: { kind: "course" },
   /** Last checks of the whole pack (checks.js). @type {EdReport} */
@@ -213,7 +216,7 @@ export function deleteDraft(id) {
     var it = readDraft(ids[i]);
     if (it) { show(ids[i], it); markCurrent(); notify("structure"); return; }
   }
-  show(newId(), { draft: newDraft(), sel: { kind: "course" } });
+  show(newId(), { draft: newDraft(format()), sel: { kind: "course" } });
   notify("structure");
 }
 

@@ -44,7 +44,7 @@ test("every exercise type: the empty template is refused, the filled one passes 
     assert.ok(exerciseErrors(ex).length > 0, type + ": an empty exercise is not valid yet");
     FILL[type](ex, T);
     ex.explanation = "Parce que.";
-    const draft = D.newDraft();
+    const draft = D.newDraft(Rules.FORMAT);
     draft.pack.worlds[0].exercises.push(ex);
     const out = X.exportPack(draft).worlds[0].exercises[0];
     assert.deepStrictEqual(exerciseErrors(out), [], type + " filled");
@@ -73,7 +73,7 @@ test("splitWords: labels like the packs (punctuation alone, apostrophes and deci
 
 test("draft: plan operations (add, duplicate, delete, move) keep unique world ids", async () => {
   const D = await load("draft.js");
-  const d = D.newDraft();
+  const d = D.newDraft(Rules.FORMAT);
   const p = d.pack;
   assert.strictEqual(p.worlds.length, 1);
   assert.strictEqual(D.addWorld(p), 1);
@@ -106,7 +106,7 @@ test("draft: plan operations (add, duplicate, delete, move) keep unique world id
 
 test("draft: the id follows the title until it is changed or downloaded; restore and open are defensive", async () => {
   const D = await load("draft.js");
-  const d = D.newDraft();
+  const d = D.newDraft(Rules.FORMAT);
   assert.ok(D.isBlank(d));
   d.pack.worlds[0].lesson.points[0] = "Un point déjà écrit";
   assert.ok(!D.isBlank(d), "a written lesson is worth keeping");
@@ -145,7 +145,11 @@ test("export: optional empty fields removed, other keys kept in the usual order"
     meta: { title: "T", description: "D", icon: "📘", author: "" }, documents: [{ id: "d", text: "x" }], figures: 1
   });
   const out = X.exportPack(d);
-  assert.deepStrictEqual(Object.keys(out), ["path", "lang", "meta", "documents", "figures", "worlds"]);
+  assert.deepStrictEqual(Object.keys(out), ["path", "format", "lang", "meta", "documents", "figures", "worlds"]);
+  assert.strictEqual(out.format, 1, "added to an opened file without it");
+  assert.strictEqual(D.restoreDraft({ v: 1, pack: {} }).pack.format, 1, "a draft saved without it");
+  assert.strictEqual(D.draftFromPack({ format: 2 }).pack.format, 2, "never replaced");
+  assert.strictEqual(X.exportPack(D.newDraft(2)).format, 2, "a new course: the current format");
   assert.ok(!("author" in out.meta));
   const w = out.worlds[0];
   assert.ok(!("subtitle" in w));
@@ -158,7 +162,7 @@ test("export: optional empty fields removed, other keys kept in the usual order"
 test("report: every message of the rules goes to its plan node", async () => {
   const D = await load("draft.js");
   const X = await load("export.js");
-  const d = D.newDraft();
+  const d = D.newDraft(Rules.FORMAT);
   d.level = "cm2"; d.subject = "histoire";
   D.setTitle(d, "Mon cours");
   d.pack.meta.description = "Un cours.";
@@ -188,12 +192,16 @@ test("report: every message of the rules goes to its plan node", async () => {
 
   const noPath = X.buildReport(pack, Rules, { path: false, extra: [{ level: "err", msg: "Choisis un niveau", key: "course" }] });
   assert.strictEqual(noPath.byKey.course.err, 1);
+
+  const newer = X.buildReport(Object.assign({}, pack, { format: 2 }), Rules);
+  assert.strictEqual(newer.byKey.course.err, 1);
+  assert.match(newer.byKey.course.msgs[0].msg, /^format 2 /);
 });
 
 test("texts to read: add with a free id, count and delete (the exercises lose the link), export and plan node", async () => {
   const D = await load("draft.js");
   const X = await load("export.js");
-  const d = D.newDraft();
+  const d = D.newDraft(Rules.FORMAT);
   const pack = d.pack;
   assert.strictEqual(D.addDocument(pack), 0);
   assert.strictEqual(pack.documents[0].id, "texte-1");

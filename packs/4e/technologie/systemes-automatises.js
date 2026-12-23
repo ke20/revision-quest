@@ -11,6 +11,7 @@
    cycle fermé définis par la prise en compte de l'environnement (comptes rendus des capteurs). */
 window.registerPack({
   "path": "4e/technologie/systemes-automatises",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Les systèmes automatisés",

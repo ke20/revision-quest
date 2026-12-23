@@ -6,6 +6,7 @@
    corrigé : (−95) ÷ (−5) = 19. */
 window.registerPack({
   "path": "4e/maths/nombres-relatifs",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Les nombres relatifs",

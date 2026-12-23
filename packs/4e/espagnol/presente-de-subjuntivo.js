@@ -7,6 +7,7 @@
    perder, estar, dar. */
 window.registerPack({
   "path": "4e/espagnol/presente-de-subjuntivo",
+  "format": 1,
   "lang": "es",
   "meta": {
     "title": "El presente de subjuntivo",

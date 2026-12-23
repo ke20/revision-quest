@@ -4,6 +4,7 @@
    Syntax in texts: **bold** and [[word|traduction]]. */
 window.registerPack({
   "path": "4e/anglais/quantities",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Quantities",

@@ -4,6 +4,7 @@
    Sentences reworded. Syntax in texts: **bold** and [[word|traduction]]. */
 window.registerPack({
   "path": "4e/anglais/keep-fit-and-healthy",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Keep fit and healthy",

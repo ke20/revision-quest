@@ -3,6 +3,7 @@
    Généré par specs/maths-cm2/generateurs/gen_tables-de-multiplication.py. Format : voir packs/README.md */
 window.registerPack({
   "path": "cm2/maths/tables-de-multiplication",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Les tables de multiplication",

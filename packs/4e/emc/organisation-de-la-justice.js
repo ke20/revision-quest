@@ -7,6 +7,7 @@
    Généré par un script local. Format : voir packs/README.md */
 window.registerPack({
   "path": "4e/emc/organisation-de-la-justice",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "L'organisation de la justice en France",

@@ -4,6 +4,7 @@
    Format : voir packs/README.md */
 window.registerPack({
   "path": "cm2/maths/operations-multiples-diviseurs",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Opérations, multiples et diviseurs",

@@ -4,6 +4,7 @@
    4e/anglais/giving-advice. */
 window.registerPack({
   "path": "4e/anglais/teen-problems-vocabulary",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Agony Aunts · Vocabulary",

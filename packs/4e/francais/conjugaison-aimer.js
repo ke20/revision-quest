@@ -5,6 +5,7 @@
    règle est comprise. */
 window.registerPack({
   "path": "4e/francais/conjugaison-aimer",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Conjuguer aimer à tous les temps",

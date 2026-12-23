@@ -17,7 +17,7 @@
   const MAX_COURSE_CHARS = 300000;   // one course, as JSON (a big official chapter is about 100 000)
   const MAX_TOTAL_CHARS = 2000000;   // all the courses: localStorage holds about 5 million characters per site
   const MAX_TIME = 4102444800000;    // year 2100
-  const PACK_KEYS = ["path", "lang", "meta", "documents", "worlds"];
+  const PACK_KEYS = ["path", "format", "lang", "meta", "documents", "worlds"];
 
   /** @returns {PackRulesApi | null} */
   function rules() { return window.PackRules || null; }
@@ -67,6 +67,7 @@
     /** @param {string} m */
     const err = (m) => { errors.push(m); };
     const warn = () => { /* advice: shown by the editor, not needed here */ };
+    R.checkFormat(pack.format, err); // first: decode() and the editor show only the first error
     if (!R.PATH_RE.test(String(pack.path))) err(`path ${JSON.stringify(pack.path)} invalide (attendu "<niveau>/<matiere>/<cours>", minuscules, chiffres, tirets)`);
     else {
       const seg = String(pack.path).split("/");

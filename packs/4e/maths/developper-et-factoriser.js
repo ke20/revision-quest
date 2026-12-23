@@ -1,6 +1,7 @@
 /* Pack « Développer et factoriser » — maths 4e. Écrit d'après un cahier de cours de 4e (distributivité, développer, factoriser, facteur commun). L'égalité fausse du cahier « a × (x + y) = a × x × y » est corrigée : a × (x + y) = a × x + a × y. Format : voir packs/README.md */
 window.registerPack({
   "path": "4e/maths/developper-et-factoriser",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Développer et factoriser",

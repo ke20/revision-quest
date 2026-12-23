@@ -9,6 +9,7 @@
    mondes 6 et 7 plus fournis, et le boss y revient. */
 window.registerPack({
   "path": "4e/histoire/philosophes-des-lumieres",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Les philosophes des Lumières",

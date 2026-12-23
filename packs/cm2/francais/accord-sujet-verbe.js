@@ -4,6 +4,7 @@
    sujet de plusieurs noms au singulier, plusieurs verbes pour un même sujet). Phrases d'exercice reformulées. */
 window.registerPack({
   "path": "cm2/francais/accord-sujet-verbe",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "L'accord du verbe avec son sujet",

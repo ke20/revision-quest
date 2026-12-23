@@ -1,6 +1,7 @@
 /* Pack « Les pays anglophones » — anglais 5e. Source : cahier de l'élève (octobre) ; faits stables vérifiés. Format : voir packs/README.md */
 window.registerPack({
   "path": "5e/anglais/pays-anglophones",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Les pays anglophones",

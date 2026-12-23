@@ -14,6 +14,7 @@
    musique d'attribution discutée, chant national en 1795, hymne national en 1879). */
 window.registerPack({
   "path": "4e/histoire/revolution-et-empire",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "De la monarchie constitutionnelle à l'Empire (1789-1815)",

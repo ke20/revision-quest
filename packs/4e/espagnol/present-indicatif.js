@@ -3,6 +3,7 @@
    être et avoir, verbes des trois groupes). 1er / 2e / 3e groupe = verbes en -AR / -ER / -IR, comme au collège. */
 window.registerPack({
   "path": "4e/espagnol/present-indicatif",
+  "format": 1,
   "lang": "es",
   "meta": {
     "title": "El presente de indicativo",

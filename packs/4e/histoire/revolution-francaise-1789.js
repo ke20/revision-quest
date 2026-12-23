@@ -11,6 +11,7 @@
    « Les philosophes des Lumières » (monde 7). */
 window.registerPack({
   "path": "4e/histoire/revolution-francaise-1789",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "1789, l'année de la rupture",

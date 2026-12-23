@@ -11,6 +11,7 @@
    cours quand il arrivera. Portail coulissant : exemple générique, sans marque. */
 window.registerPack({
   "path": "4e/technologie/chaines-d-energie-et-d-information",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Chaîne d'énergie et chaîne d'information",

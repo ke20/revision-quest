@@ -6,6 +6,7 @@
    Rules, letters and sentences reworded. Syntax in texts: **bold** and [[word|traduction]]. */
 window.registerPack({
   "path": "4e/anglais/must-and-can",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Must, mustn't, can, can't",

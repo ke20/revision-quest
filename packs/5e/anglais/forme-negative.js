@@ -1,6 +1,7 @@
 /* Pack « La forme négative » — anglais 5e. Source : cahier de l'élève (septembre). Format : voir packs/README.md */
 window.registerPack({
   "path": "5e/anglais/forme-negative",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "La forme négative",

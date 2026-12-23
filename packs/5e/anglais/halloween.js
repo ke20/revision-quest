@@ -1,6 +1,7 @@
 /* Pack « Halloween » — anglais 5e. Source : cahier de l'élève (octobre). Format : voir packs/README.md */
 window.registerPack({
   "path": "5e/anglais/halloween",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Halloween",

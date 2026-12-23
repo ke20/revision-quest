@@ -52,7 +52,7 @@ function tidyWorld(w) {
   if (Array.isArray(w.exercises)) w.exercises.forEach(function (e) { if (e && typeof e === "object") tidyExercise(e); });
 }
 
-/** The pack written to the file: path from the draft, keys in the usual order (path, lang, meta, documents…, worlds),
+/** The pack written to the file: path from the draft, keys in the usual order (path, format, lang, meta, documents…, worlds),
     empty optional fields removed. The draft is not changed. @param {EdDraft} draft @returns {EdPack} */
 export function exportPack(draft) {
   syncPath(draft);
@@ -60,9 +60,9 @@ export function exportPack(draft) {
   var meta = src.meta;
   dropBlank(meta, ["color", "author", "license", "basedOn"]);
   /** @type {Record<string, any>} */
-  var out = { path: src.path, lang: src.lang, meta: meta };
+  var out = { path: src.path, format: src.format, lang: src.lang, meta: meta };
   Object.keys(src).forEach(function (k) {
-    if (k !== "path" && k !== "lang" && k !== "meta" && k !== "worlds" && k !== "__proto__") out[k] = /** @type {any} */ (src)[k];
+    if (k !== "path" && k !== "format" && k !== "lang" && k !== "meta" && k !== "worlds" && k !== "__proto__") out[k] = /** @type {any} */ (src)[k];
   });
   ["documents", "letters"].forEach(function (k) {
     if (!Array.isArray(out[k])) return;
@@ -105,6 +105,7 @@ export function buildReport(pack, rules, opts) {
   var err = function (msg) { list.push({ level: "err", msg: msg, key: locate(msg, pack) }); };
   /** @type {PackReport} */
   var warn = function (msg) { list.push({ level: "warn", msg: msg, key: locate(msg, pack) }); };
+  rules.checkFormat(pack.format, err);
   if (opts.path !== false) rules.checkPath(pack.path, err);
   rules.checkLang(pack.lang, err);
   rules.validateMeta(pack.meta, err);

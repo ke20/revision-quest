@@ -1,6 +1,7 @@
 /* Pack « Le théorème de Pythagore » — maths 4e. Source : cahier de 4e (partie 2 : calculer une longueur, valeur exacte, encadrement à l'unité, arrondi au dixième) ; partie 1 (vocabulaire, énoncé, réciproque, contraposée, rédaction) écrite d'après le programme de 4e. Format : voir packs/README.md */
 window.registerPack({
   "path": "4e/maths/theoreme-de-pythagore",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Le théorème de Pythagore",

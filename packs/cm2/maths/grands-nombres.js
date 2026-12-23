@@ -4,6 +4,7 @@
    Format : voir packs/README.md */
 window.registerPack({
   "path": "cm2/maths/grands-nombres",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Les grands nombres",

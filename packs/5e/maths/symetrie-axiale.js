@@ -2,6 +2,7 @@
    Format : voir packs/README.md. Source : cahier de 5e, la symétrie axiale (pages 5 à 7). */
 window.registerPack({
   "path": "5e/maths/symetrie-axiale",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "La symétrie axiale",

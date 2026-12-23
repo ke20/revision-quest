@@ -2,6 +2,7 @@
    Format : voir packs/README.md. Source : cahier de 5e, le périmètre (pages 3 et 4). */
 window.registerPack({
   "path": "5e/maths/perimetre-du-cercle",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Le périmètre du cercle",

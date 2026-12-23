@@ -1,6 +1,7 @@
 /* Pack « Be, have et there is » — anglais 5e. Source : cahier de l'élève (septembre). Format : voir packs/README.md */
 window.registerPack({
   "path": "5e/anglais/be-have-there-is",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Be, have et there is",

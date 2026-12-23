@@ -1,6 +1,7 @@
 /* TEST ONLY — tiny French pack (history-like) served by Playwright routing in tests/e2e. Never listed in packs/catalog.js. */
 window.registerPack({
   "path": "cm2/histoire/test-revolution",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Révolution (test)",

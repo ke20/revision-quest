@@ -36,6 +36,8 @@ test("a valid fixture pack passes (all 7 exercise types, a boss of 10 questions)
 const BROKEN = {
   "bad-path": /path "Anglais 4e" invalide|path .*invalide/,
   "bad-lang": /lang doit être "fr", "en" ou "es"/,
+  "missing-format": /format manquant : ajoute "format": 1, juste après "path"/,
+  "newer-format": /format 2 : ce cours est écrit pour une version plus récente du jeu/,
   "mcq-answer-out-of-range": /answer 5 hors limites/,
   "mcq-duplicate-options": /options en double/,
   "mcq-translation-in-options": /options : \[\[\.\.\.\]\] interdit/,
@@ -204,6 +206,15 @@ test("js/core/pack-rules.js: the same rules run in the browser (window.PackRules
   assert.strictEqual(NodeRules.checkPath("cm1/maths/les-fractions", (m) => errs.push(m)), true);
   assert.strictEqual(NodeRules.checkPath("CM1/maths", (m) => errs.push(m)), false);
   assert.match(errs.join(" | "), /path "CM1\/maths" invalide/);
+});
+
+test("format: missing or 1 accepted, a newer one asks to reload the page, anything else is refused", () => {
+  const Rules = require("../../js/core/pack-rules.js");
+  const check = (format) => { const errors = []; Rules.checkFormat(format, (m) => errors.push(m)); return errors; };
+  assert.deepStrictEqual(check(undefined), []);
+  assert.deepStrictEqual(check(1), []);
+  assert.match(check(2).join(" | "), /^format 2 : .*version plus récente du jeu, recharge la page$/);
+  for (const bad of [null, 0, -1, 1.5, 2.5, "1", true, [1]]) assert.match(check(bad).join(" | "), /^format doit être 1, ou absent/, String(bad));
 });
 
 test("boss: no hint; write and letterId no longer exist", () => {

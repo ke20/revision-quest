@@ -7,6 +7,7 @@
    déclarative (piège expliqué dans le monde 4 et le boss). */
 window.registerPack({
   "path": "cm2/francais/types-et-formes-de-phrases",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Types et formes de phrases",

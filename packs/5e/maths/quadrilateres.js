@@ -2,6 +2,7 @@
    Format : voir packs/README.md. Source : cahier de 5e, le parallélogramme (pages 8 à 11). */
 window.registerPack({
   "path": "5e/maths/quadrilateres",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Le parallélogramme et les quadrilatères",

@@ -11,6 +11,7 @@
    rectangles, test dans un losange à deux sorties oui / non, « Début »). Textes reformulés. */
 window.registerPack({
   "path": "4e/technologie/ecluse-systeme-automatise",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "L'écluse, un système automatisé",

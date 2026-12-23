@@ -7,6 +7,7 @@
    Les exercices « Écoute et écris » (champ listen) sont lus par la voix de l'appareil. */
 window.registerPack({
   "path": "cm2/francais/dictee-statue-de-la-liberte/g3",
+  "format": 1,
   "lang": "fr",
   "documents": [
     {

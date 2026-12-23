@@ -24,7 +24,7 @@ function adding(then) {
 }
 
 export function newCourse() {
-  adding(function () { addDraft(newDraft()); toast("📄 Nouveau cours (les autres restent dans « Mes brouillons »)"); });
+  adding(function () { addDraft(newDraft(rules().FORMAT)); toast("📄 Nouveau cours (les autres restent dans « Mes brouillons »)"); });
 }
 
 /** Pick an official chapter (a chapter by groups gives one choice per group), load it, keep a private copy:
@@ -75,7 +75,7 @@ function loadOfficial(id, done) {
     var title = (entry.title + " (ma version)").slice(0, 80);
     /** @type {any} */
     var pack = {
-      path: "", lang: data.lang,
+      path: "", format: rules().FORMAT, lang: data.lang,
       meta: { title: title, description: entry.description, icon: entry.icon, color: entry.color, basedOn: chapter.id },
       worlds: clone(data.worlds)
     };
@@ -112,6 +112,10 @@ export function readChosenFile(input) {
       toast("😕 Ce fichier n'est pas un cours au bon format : " + /** @type {Error} */ (e).message);
       return;
     }
+    /** @type {string[]} */
+    var refused = [];
+    rules().checkFormat(pack.format, function (m) { refused.push(m); });
+    if (refused.length) { toast("😕 Ce fichier ne peut pas être ouvert : " + refused[0]); return; }
     if (String(pack.path).split("/").length > 3) {
       toast("😕 Ce fichier est une partie d'un chapitre par groupes : l'éditeur ne sait pas encore les modifier.");
       return;

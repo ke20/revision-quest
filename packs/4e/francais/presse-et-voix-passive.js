@@ -6,6 +6,7 @@
    questionnaire sur les algorithmes et la bulle filtrante, fiche « La voix passive » et tableau « être vu ». */
 window.registerPack({
   "path": "4e/francais/presse-et-voix-passive",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Informer, s'informer : la presse et la voix passive",

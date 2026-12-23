@@ -1,6 +1,7 @@
 /* Pack « Décrire une chambre » — anglais 5e. Source : cahier de l'élève (novembre). Format : voir packs/README.md */
 window.registerPack({
   "path": "5e/anglais/ma-chambre",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Décrire une chambre",

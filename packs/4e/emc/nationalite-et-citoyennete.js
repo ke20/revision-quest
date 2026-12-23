@@ -6,6 +6,7 @@
    traité de Maastricht (7 février 1992). Généré par un script local. */
 window.registerPack({
   "path": "4e/emc/nationalite-et-citoyennete",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Nationalité et citoyenneté",

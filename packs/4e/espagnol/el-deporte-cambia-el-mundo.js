@@ -7,6 +7,7 @@
    4e/espagnol/presente-de-subjuntivo. */
 window.registerPack({
   "path": "4e/espagnol/el-deporte-cambia-el-mundo",
+  "format": 1,
   "lang": "es",
   "meta": {
     "title": "El deporte cambia el mundo",

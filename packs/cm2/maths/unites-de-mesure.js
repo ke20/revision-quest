@@ -3,6 +3,7 @@
    Généré par specs/maths-cm2/generateurs/gen_unites_de_mesure.py (conversions vérifiées par le code). */
 window.registerPack({
   "path": "cm2/maths/unites-de-mesure",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Les unités de mesure",

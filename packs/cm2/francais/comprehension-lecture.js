@@ -7,6 +7,7 @@
    Mondes 1 à 4 : le nombre de bonnes réponses est annoncé ; ensuite non (showCount: false). */
 window.registerPack({
   "path": "cm2/francais/comprehension-lecture",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Lire et comprendre",

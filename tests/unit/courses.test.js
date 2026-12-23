@@ -15,9 +15,10 @@ const j = (x) => JSON.parse(JSON.stringify(x)); // objects from the vm realm →
 /** A fake browser with the catalogue, Packs, PackRules and MyCourses. ls: a shared storage() (one browser). */
 const env = (ls) => load({ scripts: SCRIPTS, localStorage: ls || storage() });
 
-/** A valid private course, made from a real chapter. */
+/** A valid private course, made from a real chapter; without format, like the courses already kept in a browser. */
 function course(over) {
   const real = Rules.parseStrict(fs.readFileSync(path.join(ROOT, "packs/cm2/francais/mots-invariables.js"), "utf8"));
+  delete real.format;
   return Object.assign(real, { path: "cm2/francais/mon-cours", meta: { title: "Mon cours", description: "Fait à la maison.", icon: "✏️" } }, over);
 }
 
@@ -97,6 +98,8 @@ test("refused: invalid course, group path, unknown level or subject; the errors 
   refuse(course({ path: "zz/francais/x" }), /niveau "zz" inconnu/);
   refuse(course({ path: "cm2/chinois/x" }), /matière "chinois" inconnue/);
   refuse(course({ lang: "de" }), /lang/);
+  refuse(course({ format: 2 }), /version plus récente du jeu/);
+  refuse(course({ format: null }), /format doit être 1/);
   refuse(course({ meta: undefined }), /meta manquant/);
   refuse(course({ worlds: [] }), /worlds/);
   refuse(course({ worlds: [{ id: 1, title: "W", exercises: [{ type: "eval" }] }] }), /type/);
@@ -238,6 +241,20 @@ test("encode then decode: the same course, compressed (c.), read as JSON and che
   const bad = j(await w.MyCourses.encode(course({ path: "cm2/inconnue/x" })));
   assert.strictEqual(bad.ok, false);
   assert.match(bad.errors[0], /matière "inconnue"/);
+});
+
+test("format: kept when present by save, pack, encode and decode, never added; a newer one is refused", async () => {
+  const { window: w } = env();
+  const id = "cm2/francais/mon-cours";
+  w.MyCourses.save(course());
+  assert.ok(!("format" in j(w.MyCourses.pack(id))), "no key added");
+  w.MyCourses.save(course({ format: 1 }));
+  assert.strictEqual(w.MyCourses.pack(id).format, 1);
+  const { code } = j(await w.MyCourses.encode(course({ format: 1 })));
+  assert.strictEqual(j(await w.MyCourses.decode(code)).pack.format, 1);
+  // a course of a newer game: the format is the reason given, before any other error
+  const text = JSON.stringify({ path: "?", format: 2 });
+  assert.match(j(await w.MyCourses.decode("k." + url64(text) + "." + w.MyCourses.hash(text))).error, /version plus récente du jeu/);
 });
 
 test("decode: no room for one more course on this device", async () => {

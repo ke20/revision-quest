@@ -17,6 +17,7 @@
    Format : voir packs/README.md */
 window.registerPack({
   "path": "4e/svt/risques-geologiques",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Séismes, volcans et risques",

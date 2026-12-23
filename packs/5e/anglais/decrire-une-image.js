@@ -1,6 +1,7 @@
 /* Pack « Décrire une image » — anglais 5e. Source : cahier de l'élève (novembre) ; personnages inventés. Format : voir packs/README.md */
 window.registerPack({
   "path": "5e/anglais/decrire-une-image",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Décrire une image",

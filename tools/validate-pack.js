@@ -75,6 +75,8 @@ function validatePack(file, catalog, opts = {}) {
 
   // identity: the pack path is its id, and the file is packs/<path>.js
   if (Rules.checkPath(pack.path, err) && rel !== fileOf(pack.path)) err(`path "${pack.path}" : le fichier doit être ${fileOf(pack.path)} (et non ${rel})`);
+  if (pack.format === undefined) err(`format manquant : ajoute "format": ${Rules.FORMAT}, juste après "path"`);
+  Rules.checkFormat(pack.format, err);
   Rules.checkLang(pack.lang, err);
 
   // course information: required on a chapter, not used on a group (its chapter entry is written by hand)

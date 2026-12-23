@@ -5,6 +5,7 @@
    Syntax in texts: **bold** and [[word|traduction]]. */
 window.registerPack({
   "path": "4e/anglais/will-future",
+  "format": 1,
   "lang": "en",
   "meta": {
     "title": "Will: the future",

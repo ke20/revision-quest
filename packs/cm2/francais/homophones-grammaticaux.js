@@ -5,6 +5,7 @@
    Les phrases d'exemple sont reformulées ; chaque homophone vient avec son test de remplacement. */
 window.registerPack({
   "path": "cm2/francais/homophones-grammaticaux",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Les homophones grammaticaux",

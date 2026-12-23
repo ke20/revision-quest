@@ -4,6 +4,7 @@
    Conjugaison au présent : voir 4e/espagnol/present-indicatif. */
 window.registerPack({
   "path": "4e/espagnol/escuela-en-cuba",
+  "format": 1,
   "lang": "es",
   "meta": {
     "title": "La escuela en Cuba",

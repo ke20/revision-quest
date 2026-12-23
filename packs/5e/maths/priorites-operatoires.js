@@ -2,6 +2,7 @@
    Format : voir packs/README.md. Source : cahier de 5e, règles de priorité (pages 1 et 2). */
 window.registerPack({
   "path": "5e/maths/priorites-operatoires",
+  "format": 1,
   "lang": "fr",
   "meta": {
     "title": "Les priorités opératoires",
