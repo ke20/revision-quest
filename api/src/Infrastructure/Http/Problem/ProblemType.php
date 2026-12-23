@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Problem;
 
 use App\Domain\Classroom\Classroom;
 use App\Domain\Classroom\ClassroomChild;
+use App\Domain\Course\Course;
 use App\Domain\Device\DeviceChild;
 use App\Domain\Family\Child;
 use App\Domain\Grade\Grade;
@@ -36,6 +37,8 @@ enum ProblemType: string
     case GradesUnavailable = '/problems/grades-unavailable';
     case TooManyGrades = '/problems/too-many-grades';
     case RecentLoginRequired = '/problems/recent-login-required';
+    case TooManyCourses = '/problems/too-many-courses';
+    case CourseConflict = '/problems/course-conflict';
 
     public function status(): int
     {
@@ -44,7 +47,7 @@ enum ProblemType: string
             self::PrivacyNotAccepted, self::WrongPin, self::WrongRole, self::PupilBlocked, self::RecentLoginRequired => 403,
             self::LastGuardian, self::PinNotSet, self::SaveConflict, self::TooManyChildren, self::AlreadyGuardian, self::TooManyGuardians,
             self::TooManyClassrooms, self::ClassroomFull, self::ChildInTooManyClassrooms, self::AlreadyInClassroom, self::DisplayNameTaken,
-            self::RoleLocked, self::FamilyDevice, self::GradesUnavailable, self::TooManyGrades => 409,
+            self::RoleLocked, self::FamilyDevice, self::GradesUnavailable, self::TooManyGrades, self::TooManyCourses, self::CourseConflict => 409,
         };
     }
 
@@ -72,6 +75,8 @@ enum ProblemType: string
             self::GradesUnavailable => 'Les notes commencent en 6e.',
             self::TooManyGrades => 'Trop de notes dans cette année scolaire.',
             self::RecentLoginRequired => 'Connexion par lien e-mail demandée.',
+            self::TooManyCourses => 'Trop de chapitres.',
+            self::CourseConflict => 'Le chapitre a changé depuis sa lecture.',
         };
     }
 
@@ -99,6 +104,8 @@ enum ProblemType: string
             self::GradesUnavailable => 'Changez d\'abord le niveau de l\'enfant s\'il est passé au collège.',
             self::TooManyGrades => \sprintf('Une année scolaire a au plus %d notes : supprimez celles en double.', Grade::MAX_PER_YEAR),
             self::RecentLoginRequired => 'Par sécurité, supprimer le compte demande une connexion par lien e-mail : déconnectez-vous, puis reconnectez-vous avec un nouveau lien.',
+            self::TooManyCourses => \sprintf('Un adulte écrit au plus %d chapitres : supprimez ceux qui ne servent plus.', Course::MAX_PER_AUTHOR),
+            self::CourseConflict => 'Un autre parent l\'a modifié : reprenez depuis le chapitre actuel (current).',
         };
     }
 }

@@ -9,6 +9,9 @@ use App\Domain\Account\Adult;
 use App\Domain\Account\AdultRepository;
 use App\Domain\Classroom\ClassroomRepository;
 use App\Domain\Classroom\Event\ClassroomDeleted;
+use App\Domain\Course\CourseOrigin;
+use App\Domain\Course\CourseRepository;
+use App\Domain\Family\Child;
 use App\Domain\Family\ChildRepository;
 use App\Domain\Family\Event\ChildDeletionCancelled;
 
@@ -18,6 +21,8 @@ use App\Domain\Family\Event\ChildDeletionCancelled;
  * ses liens avec les appareils, sa carte et ses codes (clés étrangères en cascade). Sa demande de suppression en cours
  * sur un enfant gardé tombe : les autres parents en sont prévenus. Ses classes (enseignant) sont supprimées : les
  * parents de leurs élèves en sont prévenus. Les enfants sont verrouillés avant les classes, comme dans un rattachement.
+ * Ses chapitres d'enseignant sont supprimés ; ses chapitres de parent restent aux autres parents de leurs destinataires
+ * (sans auteur), sinon ils sont supprimés.
  */
 final readonly class AccountDeleter
 {
@@ -25,6 +30,7 @@ final readonly class AccountDeleter
         private AdultRepository $adults,
         private ChildRepository $children,
         private ClassroomRepository $classrooms,
+        private CourseRepository $courses,
         private EventBus $events,
     ) {
     }
@@ -36,7 +42,19 @@ final readonly class AccountDeleter
     {
         $deleted = [];
         $kept = [];
-        foreach ($this->children->lockByGuardian($adult->id()) as $child) {
+        $children = $this->children->lockByGuardian($adult->id());
+        foreach ($this->courses->findByAuthor($adult->id()) as $course) {
+            $shared = CourseOrigin::Family === $course->origin() && [] !== array_filter(
+                $course->children(),
+                static fn (Child $child): bool => [] !== $child->otherGuardians($adult->id()),
+            );
+            if ($shared) {
+                $course->forgetAuthor();
+            } else {
+                $this->courses->remove($course);
+            }
+        }
+        foreach ($children as $child) {
             if ($child->isOnlyGuardian($adult->id())) {
                 $this->children->remove($child);
                 $deleted[] = $child->id()->value;

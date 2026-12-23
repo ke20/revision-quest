@@ -28,6 +28,25 @@ règle utile aussi à un humain va dans ce guide ; ce fichier garde la démarche
 - Tableaux : affichés dans les exercices du monde où la méthode s'apprend, plus ensuite, et sur aucun exercice dont
   ils donnent la réponse. Espace insécable dans les nombres affichés (« 1 000 »).
 
+## Faire évoluer le format
+
+La clé `format`, juste après `path`, dit dans quel format un contenu est écrit. Le format courant est
+`PackRules.FORMAT`, égal au `maximum` de `format` dans `oas/schemas/course.yaml` (`tests/unit/contract.test.js`).
+
+- Elle est obligatoire dans `packs/` (`mise run validate`) et dans l'API ; l'éditeur l'écrit dans chaque brouillon.
+- Absente = 1, accepté seulement pour un contenu gardé hors du dépôt : « Mes cours », fichier ou lien `.cours`,
+  fichier `.js` ouvert dans l'éditeur, brouillon. `MyCourses` ne l'ajoute pas : l'empreinte du cours changerait, et un
+  cours proposé à tous passerait pour modifié.
+- Un champ renommé, retiré ou dont le sens change augmente `format`, avec une étape de mise à niveau de n vers n+1.
+  Les étapes s'enchaînent, et un seul lecteur suffit, celui du format courant. Chaque étape est écrite en JS et en
+  PHP, et vérifiée par les mêmes fixtures.
+- Un champ facultatif ajouté ne change pas `format`.
+- Nouveau format : deux déploiements. D'abord le jeu et le serveur le lisent, ensuite seulement quelque chose l'écrit.
+  Un onglet ancien ignore un cours qu'il refuse et le perd à sa prochaine écriture de « Mes cours ».
+- Champ facultatif : les mêmes deux déploiements là où une clé inconnue est retirée (racine, par `MyCourses`) ou
+  refusée (`meta`, figure, tableau par `PackRules` ; racine et `meta` par le contrat, 400). Dans un document, un monde,
+  une leçon ou un exercice, elle est conservée et sans effet : un seul suffit.
+
 ## Vérifier
 
 1. `mise run pack:ids` : donne un id aux nouveaux exercices et reprend ceux de la version git.

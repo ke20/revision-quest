@@ -12,6 +12,7 @@ use App\Application\Query\Sync\SaveOutput;
 use App\Infrastructure\Http\Children\ChildJson;
 use App\Infrastructure\Http\Children\ProgressJson;
 use App\Infrastructure\Http\Classrooms\ClassroomJson;
+use App\Infrastructure\Http\Courses\CourseJson;
 use App\Infrastructure\Http\Devices\DeviceJson;
 use App\Infrastructure\Http\Events\EventJson;
 use App\Infrastructure\Http\Grades\GradeJson;
@@ -58,6 +59,7 @@ final readonly class ExportMeAction
                     ...ClassroomJson::of($exported->classroom),
                     'posts' => array_map(ClassroomJson::post(...), $exported->posts),
                 ], $export->classrooms),
+                'courses' => array_map(CourseJson::course(...), $export->courses),
             ],
             headers: [
                 'Cache-Control' => 'no-store',

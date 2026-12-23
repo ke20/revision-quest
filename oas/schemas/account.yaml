@@ -68,7 +68,7 @@ Export:
     Toutes les données liées au compte (droit d'accès et de portabilité), en un seul document JSON. Les autres parents
     des enfants n'y figurent que par leur adresse masquée (`Guardian.emailHint`).
   type: object
-  required: [adult, children, classrooms, exportedAt]
+  required: [adult, children, classrooms, courses, exportedAt]
   properties:
     exportedAt:
       $ref: common.yaml#/DateTime
@@ -125,3 +125,8 @@ Export:
                 type: array
                 items:
                   $ref: classroom.yaml#/ClassroomPost
+    courses:
+      description: Les chapitres que l'adulte voit (écrits par lui ou donnés à ses enfants), avec leur contenu.
+      type: array
+      items:
+        $ref: course.yaml#/CourseDetail

@@ -14,6 +14,10 @@ use App\Domain\Classroom\Exception\ClassroomNotFoundException;
 use App\Domain\Classroom\Exception\DisplayNameTakenException;
 use App\Domain\Classroom\Exception\PupilBlockedException;
 use App\Domain\Classroom\Exception\TooManyClassroomsException;
+use App\Domain\Course\Exception\CourseNotFoundException;
+use App\Domain\Course\Exception\CourseReadOnlyException;
+use App\Domain\Course\Exception\InvalidCourseException;
+use App\Domain\Course\Exception\TooManyCoursesException;
 use App\Domain\Device\Exception\ChildNotLinkedException;
 use App\Domain\Device\Exception\DeviceActionRefusedException;
 use App\Domain\Device\Exception\DeviceNotFoundException;
@@ -137,6 +141,12 @@ final readonly class ProblemExceptionListener
             $exception instanceof GradeNotFoundException => Problem::response(404),
             // une note, une moyenne ou une période qui ne suit pas ses règles : refusée comme un champ invalide
             $exception instanceof InvalidGradeException => Problem::of(ProblemType::Validation, ['violations' => [['field' => $exception->field, 'message' => $exception->getMessage()]]]),
+            // chapitre inconnu, ou invisible pour cet adulte ou cet enfant : même réponse
+            $exception instanceof CourseNotFoundException => Problem::response(404),
+            $exception instanceof CourseReadOnlyException => Problem::response(403),
+            $exception instanceof TooManyCoursesException => Problem::of(ProblemType::TooManyCourses),
+            // un chapitre ou des destinataires qui ne suivent pas les règles : refusés comme un champ invalide
+            $exception instanceof InvalidCourseException => Problem::of(ProblemType::Validation, ['violations' => [['field' => $exception->field, 'message' => $exception->getMessage()]]]),
             default => null,
         };
     }

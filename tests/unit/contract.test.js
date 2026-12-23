@@ -41,3 +41,11 @@ test("the pictures of a child's code are those of the contract (oas PinEmoji)", 
   const game = load({ scripts: ["js/core/sync.js"] }).window.Sync.PIN_EMOJI; // the module reads Engine only when called
   assert.deepStrictEqual([...game], contract);
 });
+
+test("the format of a pack is the one of the contract (oas CourseContent)", () => {
+  const yaml = fs.readFileSync(path.join(ROOT, "oas", "schemas", "course.yaml"), "utf8");
+  const block = yaml.split(/\n(?=\S)/).find((b) => b.startsWith("CourseContent:"));
+  const format = block.split(/\n(?= {4}\S)/).find((b) => b.startsWith("    format:"));
+  const maximum = /^ {6}maximum: (\d+)$/m.exec(format);
+  assert.strictEqual(Number(maximum[1]), require("../../js/core/pack-rules.js").FORMAT);
+});

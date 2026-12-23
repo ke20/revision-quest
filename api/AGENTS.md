@@ -46,6 +46,9 @@ serveur est donc à jour avant le client qui utilise un changement (il refuse le
   message.
 - Un autre changement crée un nouveau message. Le handler de l'ancien reste jusqu'à ce que la file soit vide.
 
+**Contenu des chapitres** (`CourseContent`) : sa clé `format` dit dans quel format il est écrit. Quand l'augmenter, et
+en combien de déploiements : « Faire évoluer le format » dans `../packs/AGENTS.md`.
+
 **Migrations** :
 
 - Schéma seulement : tables, colonnes, index, contraintes. Jamais de données (ni `INSERT`, ni `UPDATE` de
@@ -70,7 +73,7 @@ serveur est donc à jour avant le client qui utilise un changement (il refuse le
 sont permises dans le domaine et l'application, plus les attributs et les collections de Doctrine dans le domaine.
 
 - **Un dossier par cas d'usage** : `Application/Command/<Contexte>/<CasDUsage>/{…Input, …Handler, …Output}.php`, de
-  même sous `Query/` (contextes : `Account`, `Classroom`, `Device`, `Family`, `Grade`, `Health`, `Maintenance`, `Progress`, `Sync`). L'Input déclare son
+  même sous `Query/` (contextes : `Account`, `Classroom`, `Course`, `Device`, `Family`, `Grade`, `Health`, `Maintenance`, `Progress`, `Sync`). L'Input déclare son
   Output en générique PHPStan (`@implements CommandInput<RecordLoginOutput>`). Le handler implémente `CommandHandler`
   ou `QueryHandler`.
 - **Outputs** : en types simples ; un Output de commande peut rendre l'id créé (`CreateChildOutput`), un secret montré

@@ -45,3 +45,9 @@ year:
   description: L'année scolaire (2026 = 2026-2027) ; absent = l'année scolaire en cours.
   schema:
     $ref: ../schemas/grade.yaml#/SchoolYear
+courseId:
+  name: courseId
+  in: path
+  required: true
+  schema:
+    $ref: ../schemas/common.yaml#/Uuid

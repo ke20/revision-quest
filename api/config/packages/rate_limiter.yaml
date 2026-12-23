@@ -7,7 +7,8 @@
 # (elles envoient des e-mails aux autres parents) : par parent et par enfant. Invitations (un e-mail à une adresse
 # choisie par l'adulte) : par adulte, et par adresse invitée (clé = empreinte de l'e-mail). Codes de classe (aperçu et
 # rattachement ensemble) : par adulte, contre la recherche de classes au hasard. Nouveau code d'un élève choisi par son
-# enseignant (un e-mail à chaque parent) : par enseignant et par élève. Clé IP : l'IPv4, ou le préfixe /64 d'une IPv6 (RateLimit::clientKey()).
+# enseignant (un e-mail à chaque parent) : par enseignant et par élève. Chapitres : écrits par adulte, reçus par enfant
+# et par appareil. Clé IP : l'IPv4, ou le préfixe /64 d'une IPv6 (RateLimit::clientKey()).
 framework:
     rate_limiter:
         login_link_ip:
@@ -48,6 +49,18 @@ framework:
             interval: '1 hour'
             cache_pool: rate_limiter.cache
         # synchro (lectures et écritures) : un enfant sur un appareil ; le jeu regroupe ses envois après chaque partie
+        # chapitres d'un adulte : créations et modifications (le contenu fait jusqu'à 300 000 caractères)
+        course_write_adult:
+            policy: sliding_window
+            limit: 60
+            interval: '1 hour'
+            cache_pool: rate_limiter.cache
+        # chapitres reçus : la liste à chaque synchro, puis le contenu de ceux qui ont changé
+        course_device_child:
+            policy: sliding_window
+            limit: 60
+            interval: '15 minutes'
+            cache_pool: rate_limiter.cache
         sync_device_child:
             policy: sliding_window
             limit: 30

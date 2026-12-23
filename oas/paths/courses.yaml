@@ -1,0 +1,246 @@
+courses:
+  get:
+    tags: [courses]
+    operationId: listCourses
+    summary: Les chapitres que l'adulte voit
+    description: |
+      Les chapitres qu'il a écrits, ceux qu'un autre parent donne à un de ses enfants, et, pour un parent, ceux qu'un
+      enseignant donne à son enfant ou à une de ses classes (en lecture seule). Du plus récemment modifié au plus
+      ancien. `childId` ne garde que les chapitres donnés à cet enfant ou à ses classes.
+    security:
+      - adultSession: []
+    parameters:
+      - name: childId
+        in: query
+        required: false
+        description: Un enfant du parent (404 sinon).
+        schema:
+          $ref: ../schemas/common.yaml#/Uuid
+    responses:
+      '200':
+        description: La liste.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/course.yaml#/Course
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+  post:
+    tags: [courses]
+    operationId: createCourse
+    summary: Ajouter un chapitre
+    description: |
+      Écrit dans l'éditeur ou importé (fichier, texte collé, lien). L'adulte en est l'auteur. Au plus 100 chapitres
+      écrits par adulte (409 `/problems/too-many-courses`). Limite de débit : 60 créations ou modifications par heure
+      et par adulte.
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/course.yaml#/CourseCreate
+    responses:
+      '201':
+        description: Le chapitre ajouté.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/course.yaml#/CourseDetail
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        description: >-
+          Politique de confidentialité à accepter (`/problems/privacy-not-accepted`), ou rôle du compte pas encore
+          choisi (`/problems/wrong-role`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '409':
+        description: Déjà 100 chapitres écrits par cet adulte (`/problems/too-many-courses`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests
+course:
+  parameters:
+    - $ref: parameters.yaml#/courseId
+  get:
+    tags: [courses]
+    operationId: getCourse
+    summary: Un chapitre et son contenu
+    security:
+      - adultSession: []
+    responses:
+      '200':
+        description: Le chapitre.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/course.yaml#/CourseDetail
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+  put:
+    tags: [courses]
+    operationId: updateCourse
+    summary: Modifier le contenu d'un chapitre
+    description: >-
+      Pour un adulte qui peut le modifier (`editable`, 403 sinon). Même limite de débit que `createCourse`.
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/course.yaml#/CourseUpdate
+    responses:
+      '200':
+        description: Le chapitre à jour.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/course.yaml#/CourseDetail
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        $ref: ../responses/problems.yaml#/Forbidden
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '409':
+        description: Le chapitre a changé depuis sa lecture (`/problems/course-conflict`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/course.yaml#/CourseConflict
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests
+  delete:
+    tags: [courses]
+    operationId: deleteCourse
+    summary: Supprimer un chapitre
+    description: >-
+      Pour tous ses destinataires. Pour un adulte qui peut le modifier (`editable`, 403 sinon). Les étoiles gagnées
+      restent dans la sauvegarde des enfants.
+    security:
+      - adultSession: []
+    responses:
+      '204':
+        description: Chapitre supprimé.
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        $ref: ../responses/problems.yaml#/Forbidden
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+recipients:
+  parameters:
+    - $ref: parameters.yaml#/courseId
+  put:
+    tags: [courses]
+    operationId: setCourseRecipients
+    summary: Choisir à qui le chapitre est donné
+    description: |
+      Remplace les destinataires que l'adulte voit (ses enfants pour un parent, ses classes et leurs élèves pour un
+      enseignant) ; les autres restent. Pour un adulte qui peut le modifier (`editable`, 403 sinon). Un parent qui
+      retire tous ses enfants ne voit plus le chapitre, sauf s'il en est l'auteur.
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/course.yaml#/CourseRecipients
+    responses:
+      '200':
+        description: Le chapitre et ses destinataires.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/course.yaml#/Course
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        $ref: ../responses/problems.yaml#/Forbidden
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+deviceCourses:
+  parameters:
+    - $ref: parameters.yaml#/childId
+  get:
+    tags: [courses]
+    operationId: listDeviceCourses
+    summary: Les chapitres donnés à l'enfant, pour le jeu
+    description: |
+      Seulement pour un enfant relié à cet appareil et déverrouillé (403 sinon). Limite de débit partagée avec
+      `getDeviceCourse` : 60 lectures / 15 min par enfant et par appareil. Sur un appareil familial ou un poste
+      partagé : les chapitres de sa famille et ceux des enseignants de ses classes. Sur un poste de classe : seulement
+      ceux de l'enseignant de la classe par laquelle l'élève y est relié.
+    security:
+      - deviceKey: []
+    responses:
+      '200':
+        description: La liste, sans contenu.
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../schemas/course.yaml#/DeviceCourse
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        $ref: ../responses/problems.yaml#/Forbidden
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests
+deviceCourse:
+  parameters:
+    - $ref: parameters.yaml#/childId
+    - $ref: parameters.yaml#/courseId
+  get:
+    tags: [courses]
+    operationId: getDeviceCourse
+    summary: Le contenu d'un chapitre donné à l'enfant, pour le jeu
+    description: Mêmes règles que `listDeviceCourses` ; 404 pour un chapitre absent de cette liste.
+    security:
+      - deviceKey: []
+    responses:
+      '200':
+        description: Le chapitre et son contenu.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/course.yaml#/DeviceCourseDetail
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        $ref: ../responses/problems.yaml#/Forbidden
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound
+      '429':
+        $ref: ../responses/problems.yaml#/TooManyRequests

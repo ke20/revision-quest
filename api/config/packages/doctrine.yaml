@@ -10,6 +10,8 @@ doctrine:
             class_post_code_id: App\Infrastructure\Doctrine\Type\ClassPostCodeIdType
             classroom_id: App\Infrastructure\Doctrine\Type\ClassroomIdType
             classroom_name: App\Infrastructure\Doctrine\Type\ClassroomNameType
+            course_content: App\Infrastructure\Doctrine\Type\CourseContentType
+            course_id: App\Infrastructure\Doctrine\Type\CourseIdType
             device_id: App\Infrastructure\Doctrine\Type\DeviceIdType
             device_label: App\Infrastructure\Doctrine\Type\DeviceLabelType
             display_name: App\Infrastructure\Doctrine\Type\DisplayNameType

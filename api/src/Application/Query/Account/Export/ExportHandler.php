@@ -13,10 +13,12 @@ use App\Application\Query\Family\ChildOutput;
 use App\Application\Query\Progress\EventOutput;
 use App\Application\Query\Progress\WorldRecordOutput;
 use App\Application\Query\Sync\SaveOutput;
+use App\Application\Service\CourseViewer;
 use App\Application\Service\GradeBookReader;
 use App\Domain\Account\AdultRepository;
 use App\Domain\Classroom\Classroom;
 use App\Domain\Classroom\ClassroomRepository;
+use App\Domain\Course\CourseRepository;
 use App\Domain\Device\DeviceRepository;
 use App\Domain\Family\Child;
 use App\Domain\Family\ChildId;
@@ -38,6 +40,8 @@ final readonly class ExportHandler implements QueryHandler
         private ChildEventRepository $events,
         private ClassroomRepository $classrooms,
         private GradeBookReader $gradeBooks,
+        private CourseRepository $courses,
+        private CourseViewer $courseViewer,
     ) {
     }
 
@@ -69,6 +73,7 @@ final readonly class ExportHandler implements QueryHandler
                 ),
                 $this->classrooms->findByTeacher($adult->id()),
             ),
+            courses: $this->courseViewer->view($adult->id(), $this->courses->findVisibleTo($adult->id()), withContent: true),
         );
     }
 

@@ -1,0 +1,274 @@
+# Les chapitres des adultes : écrits par un parent ou un enseignant, donnés à des enfants ou à une classe.
+CourseContent:
+  description: |
+    Le contenu d'un chapitre, au format d'un pack du jeu sans son chemin (`path`, fixé par le serveur) : format,
+    langue, informations du catalogue, documents, mondes. Le serveur vérifie la forme générale et les limites ; le
+    détail des exercices est vérifié par les règles des packs du jeu (`js/core/pack-rules.js`), dans l'espace adulte
+    avant l'envoi et dans le jeu à la réception. 300 000 caractères au plus en JSON (400 sur `content` au-delà).
+  type: object
+  additionalProperties: false
+  required: [format, lang, meta, worlds]
+  properties:
+    format:
+      description: >-
+        Le format dans lequel ce contenu est écrit. Sans rapport avec `version`, le compteur de modifications du
+        chapitre.
+      type: integer
+      minimum: 1
+      maximum: 1
+    lang:
+      description: Langue des consignes du chapitre.
+      type: string
+      enum: [fr, en, es]
+    meta:
+      $ref: '#/CourseMeta'
+    documents:
+      description: Textes à lire, cités par les exercices (`docId`).
+      type: array
+      maxItems: 100
+      items:
+        type: object
+        required: [id, text]
+        properties:
+          id:
+            type: [integer, string]
+          text:
+            type: string
+    worlds:
+      description: Les mondes, chacun avec sa leçon et ses exercices ; le dernier d'un chapitre de 2 mondes ou plus est le boss.
+      type: array
+      minItems: 1
+      maxItems: 100
+      items:
+        type: object
+        required: [id, title, exercises]
+        properties:
+          id:
+            type: [integer, string]
+            pattern: '^[a-z0-9-]{1,40}$'
+          title:
+            type: string
+            minLength: 1
+          exercises:
+            type: array
+            minItems: 1
+            items:
+              type: object
+              required: [type]
+              properties:
+                type:
+                  type: string
+                  enum: [mcq, sort, match, order, fill, spot, question]
+CourseMeta:
+  description: Ce que le catalogue du jeu montre du chapitre. Texte simple, sans balisage.
+  type: object
+  additionalProperties: false
+  required: [title, description, icon]
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 80
+    description:
+      type: string
+      minLength: 1
+      maxLength: 240
+    icon:
+      description: Un emoji.
+      type: string
+      minLength: 1
+      maxLength: 16
+    color:
+      type: string
+      pattern: '^#[0-9a-fA-F]{3,8}$'
+    license:
+      type: string
+      enum: [CC-BY-SA-4.0]
+    author:
+      description: Pseudonyme facultatif de l'auteur, montré dans le jeu.
+      type: string
+      minLength: 1
+      maxLength: 40
+    basedOn:
+      description: Chemin du chapitre officiel dont celui-ci est une copie.
+      type: string
+      pattern: '^[a-z0-9-]{1,30}/[a-z0-9-]{1,30}/[a-z0-9-]{1,60}$'
+CourseRecipients:
+  description: |
+    À qui le chapitre est donné. Un parent le donne à ses enfants ; un enseignant à ses classes, ou à des élèves de
+    ses classes. Vide : le chapitre n'est donné à personne.
+  type: object
+  additionalProperties: false
+  required: [childIds, classroomIds]
+  properties:
+    childIds:
+      type: array
+      maxItems: 40
+      uniqueItems: true
+      items:
+        $ref: common.yaml#/Uuid
+    classroomIds:
+      description: Toujours vide pour un parent (400 sinon).
+      type: array
+      maxItems: 30
+      uniqueItems: true
+      items:
+        $ref: common.yaml#/Uuid
+CourseCreate:
+  description: |
+    Un nouveau chapitre. Niveau et matière sont fixés à la création : ils font le chemin du chapitre dans le jeu, qui
+    garde les étoiles et sert aux filtres par matière du suivi. Pour un enseignant, la matière est une de celles de
+    chaque classe destinataire (400 sinon).
+  type: object
+  additionalProperties: false
+  required: [level, subject, content, recipients]
+  properties:
+    level:
+      $ref: common.yaml#/Level
+    subject:
+      $ref: common.yaml#/Subject
+    content:
+      $ref: '#/CourseContent'
+    recipients:
+      $ref: '#/CourseRecipients'
+CourseUpdate:
+  description: |
+    Le nouveau contenu. `baseVersion` = la version lue avant de modifier. Si le chapitre a changé entre-temps (un
+    autre parent l'a modifié), réponse 409 avec le chapitre actuel.
+  type: object
+  additionalProperties: false
+  required: [baseVersion, content]
+  properties:
+    baseVersion:
+      type: integer
+      minimum: 1
+    content:
+      $ref: '#/CourseContent'
+CourseRecipientChild:
+  type: object
+  required: [childId, name]
+  properties:
+    childId:
+      $ref: common.yaml#/Uuid
+    name:
+      description: Son pseudo pour un parent ; pour un enseignant, le nom qu'il voit dans sa classe.
+      type: string
+      minLength: 1
+      maxLength: 30
+CourseRecipientClassroom:
+  type: object
+  required: [classroomId, name]
+  properties:
+    classroomId:
+      $ref: common.yaml#/Uuid
+    name:
+      $ref: classroom.yaml#/ClassroomName
+Course:
+  description: |
+    Un chapitre vu par un adulte. Parmi ses destinataires, seulement ceux que cet adulte voit : ses enfants pour un
+    parent, ses classes et leurs élèves pour un enseignant.
+  type: object
+  required: [id, path, level, subject, title, icon, version, createdAt, updatedAt, authorHint, editable, children, classrooms]
+  properties:
+    id:
+      $ref: common.yaml#/Uuid
+    path:
+      description: Le chemin du chapitre dans le jeu, `<niveau>/<matiere>/perso-<id>`.
+      allOf:
+        - $ref: common.yaml#/PackPath
+    level:
+      $ref: common.yaml#/Level
+    subject:
+      $ref: common.yaml#/Subject
+    title:
+      type: string
+      maxLength: 80
+    icon:
+      type: string
+      maxLength: 16
+    version:
+      type: integer
+      minimum: 1
+    createdAt:
+      $ref: common.yaml#/DateTime
+    updatedAt:
+      $ref: common.yaml#/DateTime
+    authorHint:
+      description: >-
+        L'adresse de l'auteur, masquée (première lettre, puis le domaine) ; `null` si son compte est supprimé.
+      oneOf:
+        - type: string
+          maxLength: 257
+          examples: [p•••@example.org]
+        - type: 'null'
+    editable:
+      description: >-
+        L'adulte peut le modifier, choisir ses destinataires et le supprimer : son auteur, ou un parent d'un enfant à
+        qui un parent l'a donné. Faux pour un parent qui voit le chapitre qu'un enseignant donne à son enfant.
+      type: boolean
+    children:
+      type: array
+      maxItems: 40
+      items:
+        $ref: '#/CourseRecipientChild'
+    classrooms:
+      type: array
+      maxItems: 30
+      items:
+        $ref: '#/CourseRecipientClassroom'
+CourseDetail:
+  description: Un chapitre et son contenu.
+  allOf:
+    - $ref: '#/Course'
+    - type: object
+      required: [content]
+      properties:
+        content:
+          $ref: '#/CourseContent'
+CourseConflict:
+  description: Le chapitre a changé depuis sa lecture (409) ; voici le chapitre actuel.
+  allOf:
+    - $ref: problem.yaml#/Problem
+    - type: object
+      required: [current]
+      properties:
+        current:
+          $ref: '#/CourseDetail'
+DeviceCourse:
+  description: Un chapitre donné à l'enfant, vu dans le jeu. Rien sur les adultes.
+  type: object
+  required: [id, path, version, updatedAt, from]
+  properties:
+    id:
+      $ref: common.yaml#/Uuid
+    path:
+      $ref: common.yaml#/PackPath
+    version:
+      description: Le jeu relit le contenu quand elle change.
+      type: integer
+      minimum: 1
+    updatedAt:
+      $ref: common.yaml#/DateTime
+    from:
+      description: >-
+        Qui l'a donné : sa famille (`classroomName` à `null`), ou l'enseignant d'une de ses classes (le nom de la
+        classe).
+      type: object
+      required: [kind, classroomName]
+      properties:
+        kind:
+          type: string
+          enum: [family, classroom]
+        classroomName:
+          oneOf:
+            - $ref: classroom.yaml#/ClassroomName
+            - type: 'null'
+DeviceCourseDetail:
+  description: Le contenu d'un chapitre donné à l'enfant, prêt pour le jeu (un pack avec son chemin).
+  allOf:
+    - $ref: '#/DeviceCourse'
+    - type: object
+      required: [content]
+      properties:
+        content:
+          $ref: '#/CourseContent'

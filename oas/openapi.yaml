@@ -44,6 +44,10 @@ tags:
       Les notes d'un enfant, saisies par ses parents à partir de la 6e (facultatif) : notes des devoirs, moyennes du
       bulletin, périodes de l'année ; l'enfant les voit dans le jeu sur un appareil familial. Un enfant dont le
       niveau passe avant la 6e garde ses notes : ses parents les lisent et les suppriment.
+  - name: courses
+    description: >-
+      Les chapitres écrits par un parent ou un enseignant, donnés à des enfants ou à une classe ; le jeu les reçoit
+      sur les appareils de l'enfant. Pas de partage hors de la famille ou de la classe.
   - name: sync
     description: Sauvegarde versionnée d'un profil ; la fusion se fait dans le jeu.
   - name: events
@@ -150,6 +154,16 @@ paths:
     $ref: paths/grades.yaml#/deviceGradeBook
   /devices/{deviceId}:
     $ref: paths/devices.yaml#/device
+  /courses:
+    $ref: paths/courses.yaml#/courses
+  /courses/{courseId}:
+    $ref: paths/courses.yaml#/course
+  /courses/{courseId}/recipients:
+    $ref: paths/courses.yaml#/recipients
+  /devices/me/children/{childId}/courses:
+    $ref: paths/courses.yaml#/deviceCourses
+  /devices/me/children/{childId}/courses/{courseId}:
+    $ref: paths/courses.yaml#/deviceCourse
   /sync/{childId}:
     $ref: paths/sync.yaml#/sync
   /children/{childId}/events:
