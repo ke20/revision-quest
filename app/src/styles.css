@@ -418,3 +418,23 @@ label.check input { width: 1.2rem; height: 1.2rem; }
 .access-steps h3 { margin: .15rem 0 .2rem; }
 .access-pairing { margin: .4rem 0 1rem; }
 .access-pairing summary { cursor: pointer; font-weight: 600; }
+
+/* chapitres des adultes : consigne pour l'IA, chapitre collé ou déposé, destinataires */
+textarea { width: 100%; padding: .6rem .8rem; border: 1px solid #CFC3E0; border-radius: 10px; font: .85rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff; color: var(--ink); resize: vertical; }
+textarea:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.prompt-text { background: var(--bg); }
+.chapter-input { border-radius: 12px; }
+.chapter-input.dragging { outline: 2px dashed var(--purple); outline-offset: 4px; }
+label.file-pick { display: inline-block; margin: 0; font-weight: 600; cursor: pointer; }
+.file-input:focus-visible + label.file-pick { outline: 3px solid var(--purple); outline-offset: 2px; }
+.error-list { margin: .3rem 0 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.tips { margin: 0 0 1rem; }
+.tips summary { cursor: pointer; font-weight: 600; }
+.chapter-found { display: flex; align-items: center; gap: .8rem; }
+.recipients { border: 0; padding: 0; margin: 1rem 0 0; }
+.recipients legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
+.recipient-pupils { padding-left: 1.8rem; }
+.course-worlds { padding-left: 1.4rem; }
+.course-worlds li { margin: .3rem 0; }
+.course-worlds .tag { margin-left: .4rem; }
+.courses .child-main .tag { align-self: flex-start; margin-top: .2rem; }

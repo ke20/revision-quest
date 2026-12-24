@@ -31,6 +31,11 @@ qa:app`, `app:watch`, `app:e2e`, `app:e2e:api`).
 - Le QR code de la carte de connexion se dessine avec la bibliothèque du jeu (`/js/vendor/qrcodegen.js`, chargée
   comme script par `src/qr.ts`). Le secret de la carte n'est rendu qu'à sa création : il reste en mémoire, jamais
   stocké. Impression : `@media print` dans `src/styles.css` (`.no-print`).
+- Chapitres des adultes (`/chapitres`) : vérifiés par les règles des packs du jeu (`/js/core/pack-rules.js`, chargé
+  comme script par `src/pack-rules.ts`) ; un fichier `.js` au format strict se lit par `parseStrict`, jamais exécuté.
+  Lecture, mise en forme et téléchargement : `src/chapter-import.ts`. Les consignes pour une IA (`src/llm-prompts.ts`)
+  ont un exemple complet vérifié par Vitest contre ces règles : une règle des packs qui change se reporte dans la
+  consigne.
 - Charte du jeu (Fredoka, violet), plus sobre : pas de décor ni d'animation. Rien ne déborde sur un téléphone.
 - Textes en français, vouvoiement pour l'adulte.
 

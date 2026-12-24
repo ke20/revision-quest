@@ -66,6 +66,8 @@ export interface ApiState {
   postCodesExhausted: boolean;
   /** Par enfant, ses notes d'une année scolaire (le carnet est calculé comme le serveur). */
   grades: Record<string, GradeYear>;
+  /** Les chapitres que l'adulte voit, avec leur contenu (le plus récent d'abord pour la liste). */
+  courses: S["CourseDetail"][];
   requests: { method: string; path: string; query: string; body: unknown }[];
 }
 
@@ -178,7 +180,7 @@ const summary = (c: S["ClassroomDetail"]): S["Classroom"] => ({ id: c.id, name: 
 
 /** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
 export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
-  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], classrooms: [], joinable: [], classProgress: {}, pupils: {}, posts: {}, postCodesExhausted: false, grades: {}, requests: [], ...init };
+  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], classrooms: [], joinable: [], classProgress: {}, pupils: {}, posts: {}, postCodesExhausted: false, grades: {}, courses: [], requests: [], ...init };
   let codes = 0;
   const nextCode = (): string => JOIN_CODES[codes++ % JOIN_CODES.length] as string;
   /** Change un enfant dans la liste et dans son suivi. */
@@ -186,6 +188,21 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
     state.children = state.children.map((c) => (c.id === id ? { ...c, ...change } : c));
     const p = state.progress[id];
     if (p) state.progress[id] = { ...p, child: { ...p.child, ...change } };
+  };
+  /** Les destinataires d'un chapitre, nommés comme le serveur : pseudo pour un parent, nom dans la classe pour un
+      enseignant. */
+  const recipientsOf = (r: S["CourseRecipients"]): Pick<S["Course"], "children" | "classrooms"> => ({
+    children: r.childIds.map((childId) => ({
+      childId,
+      name: state.children.find((c) => c.id === childId)?.pseudo ?? state.classrooms.flatMap((c) => c.children).find((m) => m.childId === childId)?.displayName ?? "?",
+    })),
+    classrooms: r.classroomIds.map((classroomId) => ({ classroomId, name: state.classrooms.find((c) => c.id === classroomId)?.name ?? "?" })),
+  });
+  /** Un chapitre sans son contenu (Course). */
+  const courseOf = (c: S["CourseDetail"]): S["Course"] => {
+    const { content: _content, ...rest } = c;
+    void _content;
+    return rest;
   };
   /** Les notes : /children/{id}/grades[/{id}], /grade-years/{année}, /report-averages/{année}/{période}/{matière}. */
   const grades = (route: Route, method: string, childId: string, gradeId: string, kind: string, rest: string, body: Record<string, unknown> | undefined) => {
@@ -504,6 +521,50 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
           }
         }
         return json(route, 404, problem(404));
+      }
+      case "GET /courses": return json(route, 200, [...state.courses].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1)).map(courseOf));
+      case "POST /courses": {
+        if (state.courses.filter((c) => c.editable).length >= 100) return json(route, 409, problem(409, "/problems/too-many-courses"));
+        const b = body as S["CourseCreate"];
+        const wrong = b.recipients.classroomIds.some((id) => { const c = state.classrooms.find((x) => x.id === id); return !c || (c.subjects !== null && !c.subjects.includes(b.subject)); });
+        if (wrong) return json(route, 400, problem(400, "/problems/validation", { violations: [{ field: "recipients.classroomIds", message: "Chaque classe doit avoir la matière du chapitre." }] }));
+        const courseId = crypto.randomUUID();
+        const now = new Date().toISOString();
+        const created: S["CourseDetail"] = { id: courseId, path: `${b.level}/${b.subject}/perso-${courseId}`, level: b.level, subject: b.subject, title: b.content.meta.title, icon: b.content.meta.icon, version: 1, createdAt: now, updatedAt: now, authorHint: hint(state.adult.email), editable: true, ...recipientsOf(b.recipients), content: b.content };
+        state.courses.push(created);
+        return json(route, 201, created);
+      }
+      case "GET /courses/{id}": {
+        const c = state.courses.find((x) => x.id === id);
+        return c ? json(route, 200, c) : json(route, 404, problem(404));
+      }
+      case "PUT /courses/{id}": {
+        const c = state.courses.find((x) => x.id === id);
+        if (!c) return json(route, 404, problem(404));
+        if (!c.editable) return json(route, 403, problem(403));
+        const b = body as S["CourseUpdate"];
+        if (b.baseVersion !== c.version) {
+          const conflict: S["CourseConflict"] = { ...problem(409, "/problems/course-conflict"), current: c };
+          return json(route, 409, conflict);
+        }
+        const updated: S["CourseDetail"] = { ...c, content: b.content, title: b.content.meta.title, icon: b.content.meta.icon, version: c.version + 1, updatedAt: new Date().toISOString() };
+        state.courses = state.courses.map((x) => (x.id === id ? updated : x));
+        return json(route, 200, updated);
+      }
+      case "DELETE /courses/{id}": {
+        const c = state.courses.find((x) => x.id === id);
+        if (!c) return json(route, 404, problem(404));
+        if (!c.editable) return json(route, 403, problem(403));
+        state.courses = state.courses.filter((x) => x.id !== id);
+        return json(route, 204);
+      }
+      case "PUT /courses/{id}/recipients": {
+        const c = state.courses.find((x) => x.id === id);
+        if (!c) return json(route, 404, problem(404));
+        if (!c.editable) return json(route, 403, problem(403));
+        const updated: S["CourseDetail"] = { ...c, ...recipientsOf(body as S["CourseRecipients"]) };
+        state.courses = state.courses.map((x) => (x.id === id ? updated : x));
+        return json(route, 200, courseOf(updated));
       }
       case "DELETE /devices/{id}":
         for (const childId of Object.keys(state.devices)) state.devices[childId] = (state.devices[childId] ?? []).filter((x) => x.id !== id);

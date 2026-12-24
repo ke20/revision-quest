@@ -1,6 +1,6 @@
 // Les pages de l'espace adulte, sous /suivi. Sans session : la connexion ; politique de confidentialité pas encore
 // acceptée : elle d'abord (le serveur refuse sinon toute action) ; puis le choix du rôle. Les pages des enfants sont au
-// parent, celles des classes à l'enseignant : un autre compte retourne à son accueil.
+// parent, celles des classes à l'enseignant, celles des chapitres aux deux : un autre compte retourne à son accueil.
 import { createRouter, createWebHistory } from "vue-router";
 import { homeRoute, pageAllowed, type Role } from "./roles";
 import { useSession } from "./stores/session";
@@ -11,6 +11,9 @@ import ChildFormView from "./views/ChildFormView.vue";
 import ChildrenView from "./views/ChildrenView.vue";
 import ClassroomsView from "./views/ClassroomsView.vue";
 import ClassroomView from "./views/ClassroomView.vue";
+import CourseImportView from "./views/CourseImportView.vue";
+import CoursesView from "./views/CoursesView.vue";
+import CourseView from "./views/CourseView.vue";
 import ChildView from "./views/ChildView.vue";
 import GradesView from "./views/GradesView.vue";
 import LoginView from "./views/LoginView.vue";
@@ -51,6 +54,9 @@ export const router = createRouter({
     { path: "/classes/:id/eleves/:childId/code", name: "pupil-pin", component: PupilPinView, props: true, meta: { title: "Code de l'élève", role: "teacher" } },
     { path: "/classes/:id/eleves/:childId/a-travailler", name: "pupil-work", component: ChildReportView, props: (r) => ({ id: r.params.childId, classroomId: r.params.id, view: "travailler" }), meta: { title: "À travailler", role: "teacher" } },
     { path: "/classes/:id/eleves/:childId/reussites", name: "pupil-wins", component: ChildReportView, props: (r) => ({ id: r.params.childId, classroomId: r.params.id, view: "reussites" }), meta: { title: "Réussites", role: "teacher" } },
+    { path: "/chapitres", name: "courses", component: CoursesView, meta: { title: "Mes chapitres" } },
+    { path: "/chapitres/importer", name: "course-import", component: CourseImportView, meta: { title: "Importer un chapitre" } },
+    { path: "/chapitres/:id", name: "course", component: CourseView, props: true, meta: { title: "Chapitre" } },
     { path: "/compte", name: "account", component: AccountView, meta: { title: "Mon compte" } },
     { path: "/:rest(.*)*", redirect: "/" },
   ],

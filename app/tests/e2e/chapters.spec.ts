@@ -1,0 +1,223 @@
+// Les chapitres des adultes : liste, import d'un texte collé (réponse d'une IA), destinataires, téléchargement, mise à
+// jour (conflit avec un autre parent compris), suppression ; classes filtrées par matière pour un enseignant ; chapitre
+// donné par un enseignant, en lecture seule pour le parent.
+import { readFile } from "node:fs/promises";
+import type { components } from "../../src/api/schema";
+import { CREATE_EXAMPLE } from "../../src/llm-prompts";
+import { child, LEO, mockApi, TEACHER } from "./api";
+import { expect, test } from "./fixtures";
+
+type S = components["schemas"];
+
+const noOverflow = () => document.documentElement.scrollWidth <= innerWidth;
+const ZOE = child("7c1d2e3f-4a5b-4c6d-9e8f-0a1b2c3d4e5f", "Zoé", "cm1", "🐼");
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+/** Un chapitre de l'espace, avec le contenu de l'exemple de la consigne (exercices avec leur id). */
+function course(id: string, init: Partial<S["CourseDetail"]> = {}): S["CourseDetail"] {
+  const content = JSON.parse(JSON.stringify(CREATE_EXAMPLE)) as S["CourseContent"];
+  let n = 0;
+  for (const w of content.worlds) for (const e of w.exercises) (e as { id?: string }).id = `${id.slice(0, 8)}-0000-4000-8000-${String(++n).padStart(12, "0")}`;
+  return {
+    id, path: "cm1/sciences/perso-" + id, level: "cm1", subject: "sciences", title: content.meta.title, icon: content.meta.icon, version: 1,
+    createdAt: "2026-12-20T09:00:00Z", updatedAt: "2026-12-21T09:00:00Z", authorHint: "p•••@example.org", editable: true,
+    children: [{ childId: LEO.id, name: "Léo" }], classrooms: [], content, ...init,
+  };
+}
+const COURSE_ID = "3f2e1d0c-9b8a-4f7e-8d6c-5b4a39281706";
+
+test("a parent imports a chapter pasted from an AI: format and ids added, level and subject from its path", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const api = await mockApi(page, { children: [LEO, ZOE] });
+  await page.goto("/suivi/");
+  await page.getByRole("link", { name: "Mes chapitres" }).click();
+  await expect(page.getByRole("heading", { name: "Mes chapitres" })).toBeVisible();
+  await expect(page.getByText("Pas encore de chapitre.")).toBeVisible();
+  await page.getByRole("link", { name: "Importer un chapitre", exact: true }).click();
+
+  await expect(page.getByLabel("Consigne pour l'IA")).toHaveValue(/Voici mon cours :\n$/);
+  await page.getByRole("button", { name: "Copier" }).click();
+  await expect(page.getByText("Consigne copiée.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('"format": 1');
+
+  // la réponse d'une IA : du texte autour d'un bloc de code, sans format ni id d'exercice
+  const { format: _format, ...rest } = CREATE_EXAMPLE;
+  void _format;
+  const answer = "Voici le chapitre :\n```json\n" + JSON.stringify({ path: "cm1/sciences/etats-de-l-eau", ...rest }, null, 2) + "\n```";
+  await page.getByLabel("Texte du chapitre").fill(answer);
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await expect(page.getByText("2 mondes · 17 exercices · 17 identifiants d'exercice ajoutés")).toBeVisible();
+  await expect(page.getByLabel("Niveau")).toHaveValue("cm1");
+  await expect(page.getByLabel("Matière")).toHaveValue("sciences");
+  await page.getByLabel("Léo").check();
+  expect(await page.evaluate(noOverflow)).toBe(true);
+  await page.getByRole("button", { name: "Ajouter le chapitre" }).click();
+
+  await expect(page).toHaveURL(/\/suivi\/chapitres\/[0-9a-f-]{36}\?fait=importe$/);
+  await expect(page.getByRole("status")).toHaveText("Chapitre importé.");
+  await expect(page.getByRole("heading", { name: "Les états de l'eau" })).toBeVisible();
+  await expect(page.getByText("Pour : Léo")).toBeVisible();
+  await expect(page.locator(".course-worlds li")).toHaveText([/Les trois états · 7 exercices/, /Contrôle final · 10 exercices\s*Contrôle final/]);
+  const sent = api.requests.find((r) => r.method === "POST" && r.path === "/courses")?.body as S["CourseCreate"];
+  expect(Object.keys(sent.content)).toEqual(["format", "lang", "meta", "worlds"]);
+  expect(sent.content.format).toBe(1);
+  expect(sent).toMatchObject({ level: "cm1", subject: "sciences", recipients: { childIds: [LEO.id], classroomIds: [] } });
+  expect(sent.content.worlds.flatMap((w) => w.exercises).every((e) => UUID.test(String((e as { id?: string }).id)))).toBe(true);
+
+  await page.getByRole("link", { name: "← Mes chapitres" }).click();
+  await expect(page.locator(".courses li")).toHaveCount(1);
+  await expect(page.locator(".courses li")).toContainText("CM1 · Sciences · pour Léo");
+  expect(await page.evaluate(noOverflow)).toBe(true);
+});
+
+test("errors are listed and block the import; tips do not; game links are refused", async ({ page }) => {
+  await mockApi(page, { children: [LEO] });
+  await page.goto("/suivi/chapitres/importer");
+  const broken = JSON.parse(JSON.stringify(CREATE_EXAMPLE)) as typeof CREATE_EXAMPLE;
+  broken.worlds[1]?.exercises.splice(3);
+  broken.meta.title = "**Les états**";
+  await page.getByLabel("Texte du chapitre").fill(JSON.stringify(broken));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  const errors = page.getByRole("alert");
+  await expect(errors).toContainText("2 erreurs empêchent l'import :");
+  await expect(errors).toContainText("meta.title : texte simple seulement (pas de ** ni de [[...]])");
+  await expect(errors).toContainText("monde 2 (boss) : 3 exercices, il en faut 10 à 20");
+  await expect(page.getByRole("button", { name: "Ajouter le chapitre" })).toHaveCount(0);
+
+  await page.getByLabel("Texte du chapitre").fill("https://revision-quest.fr/#cours=c.AbC.1a2b");
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await expect(page.getByRole("alert")).toContainText("Les liens « #cours= » et les fichiers .cours du jeu ne s'importent pas encore ici.");
+
+  // un fichier .js au format strict, avec un conseil (un monde sans couleur)
+  const tip = JSON.parse(JSON.stringify(CREATE_EXAMPLE)) as { worlds: { color?: string }[] };
+  delete tip.worlds[0]?.color;
+  await page.locator("#import-file").setInputFiles({ name: "eau.js", mimeType: "text/javascript", buffer: Buffer.from("/* cours */\nwindow.registerPack(" + JSON.stringify(tip) + ");\n") });
+  await expect(page.getByText("Un conseil (n'empêchent pas l'import)")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ajouter le chapitre" })).toBeDisabled();
+  await page.getByLabel("Niveau").selectOption("cm1");
+  await page.getByLabel("Matière").selectOption("sciences");
+  await expect(page.getByRole("button", { name: "Ajouter le chapitre" })).toBeEnabled();
+
+  await page.locator("#import-file").setInputFiles({ name: "eau.cours", mimeType: "application/octet-stream", buffer: Buffer.from("c.AbC.1a2b") });
+  await expect(page.getByRole("alert")).toContainText("ne s'importent pas encore ici");
+});
+
+test("at 100 chapters, the server refuses one more and the page says so", async ({ page }) => {
+  const courses = Array.from({ length: 100 }, (_, i) => course(crypto.randomUUID(), { title: "Chapitre " + (i + 1) }));
+  await mockApi(page, { children: [LEO], courses });
+  await page.goto("/suivi/chapitres/importer");
+  await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ path: "cm1/sciences/eau", ...CREATE_EXAMPLE }));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await page.getByRole("button", { name: "Ajouter le chapitre" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Vous avez déjà écrit 100 chapitres : c'est le maximum par compte. Supprimez-en un pour en ajouter un autre.");
+});
+
+test("a parent downloads a chapter, updates it from the file (conflict with another parent included), chooses its recipients and deletes it", async ({ page }) => {
+  const api = await mockApi(page, { children: [LEO, ZOE], courses: [course(COURSE_ID)] });
+  await page.goto("/suivi/chapitres/" + COURSE_ID);
+  await expect(page.getByRole("heading", { name: "Les états de l'eau" })).toBeVisible();
+  await expect(page.getByText("Modifié le 21 décembre 2026 (version 1)")).toBeVisible();
+
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Télécharger" }).click()]);
+  expect(file.suggestedFilename()).toBe("les-etats-de-l-eau.json");
+  const text = await readFile(await file.path(), "utf8");
+  const data = JSON.parse(text) as { path: string; meta: { title: string } };
+  expect(Object.keys(data)).toEqual(["path", "format", "lang", "meta", "worlds"]);
+  expect(data.path).toBe("cm1/sciences/perso-" + COURSE_ID);
+
+  // un autre chapitre : refusé
+  await page.getByLabel("Texte du chapitre").fill(text.replace(COURSE_ID, "autre"));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await expect(page.getByRole("alert")).toContainText("Ce texte est un autre chapitre");
+  await expect(page.getByRole("button", { name: "Mettre à jour le chapitre" })).toHaveCount(0);
+
+  // le fichier modifié par l'IA, pendant qu'un autre parent enregistre sa version
+  await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ ...data, meta: { ...data.meta, title: "L'eau et ses états" } }));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  api.courses = api.courses.map((c) => ({ ...c, version: 2, updatedAt: "2026-12-22T09:00:00Z", title: "Version de l'autre parent" }));
+  await page.getByRole("button", { name: "Mettre à jour le chapitre" }).click();
+  await expect(page.getByRole("alert")).toContainText("Un autre adulte a modifié ce chapitre entre-temps : la page montre maintenant sa version 2, du 22 décembre 2026.");
+  await expect(page.getByRole("heading", { name: "Version de l'autre parent" })).toBeVisible();
+  await page.getByRole("button", { name: "Mettre à jour le chapitre" }).click();
+  await expect(page.getByRole("status")).toHaveText("Chapitre mis à jour (version 3).");
+  await expect(page.getByRole("heading", { name: "L'eau et ses états" })).toBeVisible();
+  expect(api.requests.filter((r) => r.method === "PUT" && r.path === "/courses/" + COURSE_ID).map((r) => (r.body as S["CourseUpdate"]).baseVersion)).toEqual([1, 2]);
+
+  await expect(page.getByLabel("Léo")).toBeChecked();
+  await page.getByLabel("Zoé").check();
+  await page.getByRole("button", { name: "Enregistrer les destinataires" }).click();
+  await expect(page.getByText("Destinataires enregistrés.")).toBeVisible();
+  await expect(page.getByText("Pour : Léo et Zoé")).toBeVisible();
+  expect(api.requests.find((r) => r.path === `/courses/${COURSE_ID}/recipients`)?.body).toEqual({ childIds: [LEO.id, ZOE.id], classroomIds: [] });
+  expect(await page.evaluate(noOverflow)).toBe(true);
+
+  await page.getByRole("button", { name: "Supprimer le chapitre" }).click();
+  await expect(page.locator(".confirm")).toContainText("Supprimer « L'eau et ses états » ? C'est définitif.");
+  await page.getByRole("button", { name: "Supprimer le chapitre" }).click();
+  await expect(page).toHaveURL(/\/suivi\/chapitres\?fait=supprime$/);
+  await expect(page.getByRole("status")).toHaveText("Chapitre supprimé.");
+  await expect(page.getByText("Pas encore de chapitre.")).toBeVisible();
+});
+
+test("importing the file of a chapter already in the space offers to update it", async ({ page }) => {
+  const api = await mockApi(page, { children: [LEO], courses: [course(COURSE_ID)] });
+  await page.goto("/suivi/chapitres/importer");
+  await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ path: "cm1/sciences/perso-" + COURSE_ID, ...CREATE_EXAMPLE }));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await expect(page.getByText("Ce chapitre est déjà dans votre espace : « Les états de l'eau » (version 1")).toBeVisible();
+  await page.getByRole("button", { name: "Mettre à jour ce chapitre" }).click();
+  await expect(page).toHaveURL(new RegExp("/suivi/chapitres/" + COURSE_ID + "\\?fait=maj$"));
+  await expect(page.getByRole("status")).toHaveText("Chapitre mis à jour.");
+  await expect(page.getByText("(version 2)")).toBeVisible();
+  expect(api.requests.some((r) => r.method === "POST" && r.path === "/courses")).toBe(false);
+});
+
+test("a chapter given by a teacher is read-only for the parent", async ({ page }) => {
+  const given = course(COURSE_ID, { editable: false, authorHint: "e•••@example.org", children: [{ childId: LEO.id, name: "Léo" }] });
+  await mockApi(page, { children: [LEO], courses: [given] });
+  await page.goto("/suivi/chapitres");
+  await expect(page.locator(".courses li")).toContainText("Donné par l'enseignant");
+  await page.locator(".courses li a").click();
+  await expect(page.getByRole("heading", { name: "Les états de l'eau" })).toBeVisible();
+  await expect(page.getByText("vous pouvez le lire et le télécharger, pas le modifier")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Télécharger" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mettre à jour" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Destinataires" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Supprimer le chapitre" })).toHaveCount(0);
+});
+
+test("a teacher only sees the classes that have the subject of the chapter, and their pupils", async ({ page }) => {
+  const member = (childId: string, displayName: string): S["ClassroomMember"] => ({ childId, displayName, level: "cm1", joinedAt: "2026-12-14T10:00:00Z", hasPin: true, pinKind: "digits", blocked: false });
+  const classroom = (id: string, name: string, subjects: S["Subject"][] | null, children: S["ClassroomMember"][] = []): S["ClassroomDetail"] => ({ id, name, subjects, joinCode: "K7P2QX", createdAt: "2026-12-14T10:00:00Z", childCount: children.length, children });
+  const CM1 = classroom("1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", "CM1 A", null, [member(LEO.id, "Léo M."), member(ZOE.id, "Zoé")]);
+  const SCIENCES = classroom("2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e", "5e B — sciences", ["sciences", "svt"], [member("4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f80", "Inès")]);
+  const ENGLISH = classroom("3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f", "4e C — anglais", ["anglais"]);
+  const api = await mockApi(page, { adult: TEACHER, classrooms: [CM1, SCIENCES, ENGLISH] });
+  await page.goto("/suivi/classes");
+  await page.getByRole("link", { name: "Mes chapitres" }).click();
+  await page.getByRole("link", { name: "＋ Importer un chapitre" }).click();
+  await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ path: "cm1/sciences/eau", ...CREATE_EXAMPLE }));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+
+  await expect(page.getByLabel("Toute la classe CM1 A")).toBeVisible();
+  await expect(page.getByLabel("Toute la classe 5e B — sciences")).toBeVisible();
+  await expect(page.getByLabel("Toute la classe 4e C — anglais")).toHaveCount(0);
+  await page.getByLabel("Zoé").check();
+  await page.getByLabel("Inès").check();
+
+  // en anglais, la classe de sciences n'est plus proposée : son élève n'est plus cochée ; Zoé (CM1 A, toutes les
+  // matières) le reste
+  await page.getByLabel("Matière").selectOption("anglais");
+  await expect(page.getByLabel("Toute la classe 4e C — anglais")).toBeVisible();
+  await expect(page.getByLabel("Toute la classe 5e B — sciences")).toHaveCount(0);
+  await page.getByLabel("Matière").selectOption("sciences");
+  await expect(page.getByLabel("Inès")).not.toBeChecked();
+  await expect(page.getByLabel("Zoé")).toBeChecked();
+  await page.getByLabel("Toute la classe 5e B — sciences").check();
+  expect(await page.evaluate(noOverflow)).toBe(true);
+  await page.getByRole("button", { name: "Ajouter le chapitre" }).click();
+
+  await expect(page.getByRole("status")).toHaveText("Chapitre importé.");
+  await expect(page.getByText("Pour : 5e B — sciences et Zoé")).toBeVisible();
+  expect((api.requests.find((r) => r.method === "POST" && r.path === "/courses")?.body as S["CourseCreate"]).recipients).toEqual({ childIds: [ZOE.id], classroomIds: [SCIENCES.id] });
+});

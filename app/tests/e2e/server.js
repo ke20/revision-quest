@@ -1,6 +1,7 @@
 // Serveur des tests de bout en bout avec l'API simulée : l'espace adulte construit (dist/) sous /suivi, comme Caddy, et
-// les chapitres, les polices et le QR code du jeu (../packs, ../fonts, ../js/vendor/qrcodegen.js). L'API (/api)
-// n'existe pas ici : chaque test la simule (page.route) avec des réponses typées par le contrat.
+// les chapitres, les polices, le QR code et les règles des packs du jeu (../packs, ../fonts, ../js/vendor/qrcodegen.js,
+// ../js/core/pack-rules.js). L'API (/api) n'existe pas ici : chaque test la simule (page.route) avec des réponses typées
+// par le contrat.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -24,7 +25,7 @@ createServer((req, res) => {
   let found = null;
   if (path === "/suivi") { res.writeHead(308, { Location: "/suivi/" }).end(); return; }
   if (path.startsWith("/suivi/")) found = file(dist, path.slice("/suivi".length)) || join(dist, "index.html");
-  else if (path.startsWith("/packs/") || path.startsWith("/fonts/") || path === "/js/vendor/qrcodegen.js") found = file(root, path);
+  else if (path.startsWith("/packs/") || path.startsWith("/fonts/") || path === "/js/vendor/qrcodegen.js" || path === "/js/core/pack-rules.js") found = file(root, path);
   if (!found) { res.writeHead(404).end(); return; }
   res.writeHead(200, { "Content-Type": types[extname(found)] || "application/octet-stream", "Cache-Control": "no-store" });
   res.end(readFileSync(found));

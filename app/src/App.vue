@@ -29,6 +29,7 @@ async function logout(): Promise<void> {
       <span class="email">{{ session.adult.email }}</span>
       <RouterLink v-if="session.adult.role === 'parent'" :to="{ name: 'children' }">Mes enfants</RouterLink>
       <RouterLink v-else-if="session.adult.role === 'teacher'" :to="{ name: 'classrooms' }">Mes classes</RouterLink>
+      <RouterLink v-if="session.adult.role !== null" :to="{ name: 'courses' }">Mes chapitres</RouterLink>
       <RouterLink :to="{ name: 'account' }">Mon compte</RouterLink>
       <button type="button" class="link" @click="logout">Se déconnecter</button>
       <span v-if="logoutError" class="field-error" role="alert">{{ logoutError }}</span>
