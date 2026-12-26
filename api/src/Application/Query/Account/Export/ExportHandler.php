@@ -73,7 +73,8 @@ final readonly class ExportHandler implements QueryHandler
                 ),
                 $this->classrooms->findByTeacher($adult->id()),
             ),
-            courses: $this->courseViewer->view($adult->id(), $this->courses->findVisibleTo($adult->id()), withContent: true),
+            // seulement les chapitres que l'adulte a écrits : ceux des autres sont leurs données
+            courses: $this->courseViewer->view($adult->id(), $this->courses->findByAuthor($adult->id()), withContent: true),
         );
     }
 

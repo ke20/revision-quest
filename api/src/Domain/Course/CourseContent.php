@@ -20,12 +20,18 @@ final readonly class CourseContent implements \Stringable
     }
 
     /**
-     * @throws \InvalidArgumentException pas un objet JSON avec `meta.title` et `meta.icon`, ou plus de MAX_CHARS
+     * @throws \InvalidArgumentException pas un objet JSON avec `meta.title` et `meta.icon`, plus de MAX_CHARS, ou un
+     *                                   caractère nul (`\u0000`, refusé par le type jsonb de PostgreSQL)
      */
     public static function fromJson(string $json): self
     {
         if (mb_strlen($json) > self::MAX_CHARS) {
             throw new \InvalidArgumentException(\sprintf('Le chapitre fait au plus %d caractères.', self::MAX_CHARS));
+        }
+        // \u0000 précédé d'un nombre pair de barres obliques inverses : l'échappement d'un caractère nul, pas le texte
+        // « \u0000 » écrit dans une chaîne
+        if (str_contains($json, "\0") || 1 === preg_match('/(?<!\\\\)(?:\\\\\\\\)*\\\\u0000/i', $json)) {
+            throw new \InvalidArgumentException('Le chapitre ne doit pas contenir de caractère nul (\\u0000).');
         }
         $content = new self($json);
         $content->meta();

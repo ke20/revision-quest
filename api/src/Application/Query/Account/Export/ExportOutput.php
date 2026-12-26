@@ -13,7 +13,7 @@ final readonly class ExportOutput implements Output
     /**
      * @param list<ExportedChildOutput> $children enfants suivis
      * @param list<ExportedClassroomOutput> $classrooms classes de l'adulte (enseignant), avec leurs postes, sans leurs élèves
-     * @param list<CourseOutput> $courses chapitres que l'adulte voit, avec leur contenu
+     * @param list<CourseOutput> $courses chapitres que l'adulte a écrits, avec leur contenu
      */
     public function __construct(
         public \DateTimeImmutable $exportedAt,

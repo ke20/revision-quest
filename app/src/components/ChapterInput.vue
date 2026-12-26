@@ -37,7 +37,7 @@ async function read(file: File | undefined): Promise<void> {
   if (!file) return;
   fileName.value = file.name;
   const refuse = (message: string): void => {
-    result.value = { content: null, path: null, errors: [message], warnings: [], level: null, subject: null, addedIds: 0, addedFormat: false, worlds: 0, exercises: 0 };
+    result.value = { content: null, path: null, version: null, errors: [message], warnings: [], level: null, subject: null, addedIds: 0, addedFormat: false, worlds: 0, exercises: 0 };
     emit("analyzed", result.value);
   };
   if (/\.cours$/i.test(file.name)) return refuse(GAME_CODE_REFUSED);

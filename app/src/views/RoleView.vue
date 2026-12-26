@@ -24,7 +24,7 @@ async function choose(role: Role): Promise<void> {
   if (!e) { await router.push({ name: homeRoute(role) }); return; }
   if (sessionExpired(e)) return;
   error.value = e.type === "/problems/role-locked"
-    ? "Votre compte suit déjà un enfant ou a déjà une classe : son rôle ne change plus. Pour l'autre rôle, ouvrez un second compte avec une autre adresse."
+    ? "Votre compte suit déjà un enfant, a déjà une classe ou a écrit un chapitre : son rôle ne change plus. Pour l'autre rôle, ouvrez un second compte avec une autre adresse."
     : errorMessage(e);
 }
 </script>

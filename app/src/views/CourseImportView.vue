@@ -28,6 +28,8 @@ const asNew = ref(false);
 const busy = ref(false);
 const fieldErrors = ref<Record<string, string>>({});
 const sendError = ref("");
+/** La version actuelle reçue avec un conflit : la base d'un second envoi, qui remplace en connaissance de cause. */
+const conflictVersion = ref<number | null>(null);
 
 /** Le chapitre de l'espace qui a le même chemin. */
 const known = computed(() => knownCourse(analysis.value?.path ?? null, courses.value));
@@ -47,6 +49,7 @@ onMounted(async () => {
 function analyzed(result: ChapterAnalysis | null): void {
   analysis.value = result;
   asNew.value = false;
+  conflictVersion.value = null;
   fieldErrors.value = {};
   sendError.value = "";
   if (result?.level) level.value = result.level;
@@ -80,13 +83,16 @@ async function update(): Promise<void> {
   busy.value = true;
   fieldErrors.value = {};
   sendError.value = "";
-  const { data, response, error: raw } = await call(api.PUT("/courses/{courseId}", { params: { path: { courseId: course.id } }, body: { baseVersion: course.version, content } }));
+  // la version du fichier téléchargé, s'il la porte (celle donnée à l'IA), sinon celle de la liste lue à l'ouverture
+  const baseVersion = conflictVersion.value ?? analysis.value?.version ?? course.version;
+  const { data, response, error: raw } = await call(api.PUT("/courses/{courseId}", { params: { path: { courseId: course.id } }, body: { baseVersion, content } }));
   busy.value = false;
   const e = apiError(response, raw);
   if (e?.type === "/problems/course-conflict") {
     const current = (raw as Schemas["CourseConflict"]).current;
     // la version actuelle devient la base : un second clic remplace le chapitre en connaissance de cause
     courses.value = courses.value.map((c) => (c.id === current.id ? current : c));
+    conflictVersion.value = current.version;
     sendError.value = `Un autre adulte a modifié ce chapitre entre-temps (version ${current.version}, le ${longDate(current.updatedAt)}). Ouvrez-le pour voir ses changements, ou cliquez de nouveau sur « Mettre à jour ce chapitre » pour le remplacer par le vôtre.`;
     return;
   }

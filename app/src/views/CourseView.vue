@@ -30,6 +30,8 @@ const confirming = ref(false);
 const analysis = shallowRef<ChapterAnalysis | null>(null);
 const updateError = ref("");
 const updateKey = ref(0);
+/** La version actuelle reçue avec un conflit : la base d'un second envoi, qui remplace en connaissance de cause. */
+const conflictVersion = ref<number | null>(null);
 
 const recipients = ref<Schemas["CourseRecipients"]>({ childIds: [], classroomIds: [] });
 const recipientsMessage = ref("");
@@ -54,6 +56,7 @@ function show(c: CourseDetail): void {
 
 watch(analysis, (a) => {
   updateError.value = "";
+  conflictVersion.value = null;
   if (!a?.content || !course.value) return;
   if (a.path === null) updateError.value = `Ce chapitre n'a pas de « path » : pour le mettre à jour, il faut celui de ce chapitre (${course.value.path}). Repartez du fichier téléchargé ci-dessus.`;
   else if (a.path !== course.value.path) updateError.value = `Ce texte est un autre chapitre (path « ${a.path} »), pas celui-ci (« ${course.value.path} »). Pour l'ajouter à part, importez-le depuis « Mes chapitres ».`;
@@ -87,12 +90,15 @@ async function update(): Promise<void> {
   busy.value = true;
   updateError.value = "";
   done.value = "";
-  const { data, response, error: raw } = await call(api.PUT("/courses/{courseId}", { params: { path: { courseId: c.id } }, body: { baseVersion: c.version, content } }));
+  // la version du fichier téléchargé, s'il la porte : un changement fait depuis par un autre adulte donne un conflit
+  const baseVersion = conflictVersion.value ?? analysis.value?.version ?? c.version;
+  const { data, response, error: raw } = await call(api.PUT("/courses/{courseId}", { params: { path: { courseId: c.id } }, body: { baseVersion, content } }));
   busy.value = false;
   const e = apiError(response, raw);
   if (e?.type === "/problems/course-conflict") {
     const current = (raw as Schemas["CourseConflict"]).current;
     show(current);
+    conflictVersion.value = current.version;
     updateError.value = `Un autre adulte a modifié ce chapitre entre-temps : la page montre maintenant sa version ${current.version}, du ${longDate(current.updatedAt)}. Vérifiez-la ; « Mettre à jour le chapitre » la remplacera par le vôtre.`;
     return;
   }
@@ -122,8 +128,15 @@ async function saveRecipients(): Promise<void> {
     recipientsError.value = fields.length ? fields.join(" ") : failed(e);
     return;
   }
+  // 204 : enregistré, mais plus aucun de ses enfants ne le reçoit et il n'en est pas l'auteur
+  if (response?.status === 204) {
+    await router.push({ name: "courses", query: { fait: "retire" } });
+    return;
+  }
   if (!data) return;
-  show({ ...data, content: c.content });
+  // seulement les destinataires : la version et le contenu affichés restent ceux lus, base d'une mise à jour (un
+  // changement fait entre-temps par un autre adulte donne un conflit)
+  show({ ...c, children: data.children, classrooms: data.classrooms });
   recipientsMessage.value = "Destinataires enregistrés.";
 }
 

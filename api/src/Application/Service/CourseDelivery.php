@@ -78,13 +78,11 @@ final readonly class CourseDelivery
                 }
             }
         }
-        if (!$course->isGivenToChild($childId)) {
+        if (!$course->reachesChild($childId, $memberships)) {
             return false;
         }
         $teacherClassroom = $course->teacherClassroomOf($memberships);
-        if (!$teacherClassroom instanceof Classroom) {
-            return false;
-        }
+        \assert($teacherClassroom instanceof Classroom);
         if ($post instanceof Classroom) {
             return $post->id()->equals($teacherClassroom->id()) || $post->isTaughtBy($teacherClassroom->teacher()->id()) ? $post : false;
         }

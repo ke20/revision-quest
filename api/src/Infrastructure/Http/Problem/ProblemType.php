@@ -98,7 +98,7 @@ enum ProblemType: string
             self::AlreadyInClassroom => null,
             self::DisplayNameTaken => 'Choisissez un autre nom, par exemple avec l\'initiale du nom de famille (Léo B.).',
             self::WrongRole => 'Un compte parent suit ses enfants, un compte enseignant ses classes (rôle choisi à la première connexion) : pour l\'autre rôle, ouvrez un second compte avec une autre adresse.',
-            self::RoleLocked => 'Ce compte suit déjà un enfant ou a déjà une classe : ouvrez un autre compte, avec une autre adresse, pour l\'autre rôle.',
+            self::RoleLocked => 'Ce compte suit déjà un enfant, a déjà une classe ou a écrit un chapitre : ouvrez un autre compte, avec une autre adresse, pour l\'autre rôle.',
             self::PupilBlocked => \sprintf('Après %d codes faux de suite, l\'élève est bloqué sur les postes de la classe : son enseignant ou un parent choisit un nouveau code avec lui.', ClassroomChild::MAX_PIN_ATTEMPTS),
             self::FamilyDevice => 'Un appareil familial ne devient pas poste de classe : préparez un ordinateur de l\'école.',
             self::GradesUnavailable => 'Changez d\'abord le niveau de l\'enfant s\'il est passé au collège.',

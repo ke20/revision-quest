@@ -18,7 +18,8 @@ export function pageAllowed(pageRole: Role | undefined, role: Role | null): bool
   return pageRole === undefined || pageRole === role;
 }
 
-/** Le rôle se change tant que le compte ne suit aucun enfant et n'a aucune classe (sinon 409 role-locked). */
+/** Le rôle se change tant que le compte ne suit aucun enfant et n'a aucune classe ; un chapitre écrit le fixe aussi, ce que
+    seul le serveur vérifie (409 role-locked, expliqué sur la page du choix). */
 export function roleChangeable(children: number, classrooms: number): boolean {
   return children === 0 && classrooms === 0;
 }

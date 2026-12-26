@@ -153,6 +153,19 @@ class Course
     }
 
     /**
+     * Retire cet enfant des destinataires (son parent auteur ne le suit plus) ; les autres destinataires restent.
+     */
+    public function withdrawChild(ChildId $childId): void
+    {
+        foreach ($this->children as $recipient) {
+            if ($recipient->child()->id()->equals($childId)) {
+                $this->children->removeElement($recipient);
+                $this->stampUpdate();
+            }
+        }
+    }
+
+    /**
      * Le compte de l'auteur est supprimé : le chapitre reste aux parents de ses destinataires.
      */
     public function forgetAuthor(): void
@@ -193,6 +206,22 @@ class Course
         }
 
         return null;
+    }
+
+    /**
+     * Le chapitre est donné à l'enfant lui-même et lui parvient : d'une famille, ou d'un enseignant tant que l'élève est
+     * dans une de ses classes (teacherClassroomOf()). Même règle dans la recherche des chapitres visibles d'un parent
+     * (DoctrineCourseRepository::visibleTo()).
+     *
+     * @param list<ClassroomChild> $memberships les rattachements de l'enfant
+     */
+    public function reachesChild(ChildId $childId, array $memberships): bool
+    {
+        if (!$this->isGivenToChild($childId)) {
+            return false;
+        }
+
+        return CourseOrigin::Family === $this->origin || $this->teacherClassroomOf($memberships) instanceof Classroom;
     }
 
     public function isGivenToChild(ChildId $childId): bool

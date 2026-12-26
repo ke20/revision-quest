@@ -38,6 +38,11 @@ interface CourseRepository
      */
     public function findByAuthor(AdultId $adultId): array;
 
+    /**
+     * @return list<Course> les chapitres d'une famille écrits par cet adulte et donnés à cet enfant
+     */
+    public function findFamilyCoursesGivenBy(AdultId $authorId, ChildId $childId): array;
+
     public function countByAuthor(AdultId $adultId): int;
 
     public function add(Course $course): void;

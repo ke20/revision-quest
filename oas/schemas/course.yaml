@@ -4,7 +4,8 @@ CourseContent:
     Le contenu d'un chapitre, au format d'un pack du jeu sans son chemin (`path`, fixé par le serveur) : format,
     langue, informations du catalogue, documents, mondes. Le serveur vérifie la forme générale et les limites ; le
     détail des exercices est vérifié par les règles des packs du jeu (`js/core/pack-rules.js`), dans l'espace adulte
-    avant l'envoi et dans le jeu à la réception. 300 000 caractères au plus en JSON (400 sur `content` au-delà).
+    avant l'envoi et dans le jeu à la réception. 300 000 caractères au plus en JSON (400 sur `content` au-delà), sans
+    caractère nul (`\u0000`, 400 sur `content`).
   type: object
   additionalProperties: false
   required: [format, lang, meta, worlds]
@@ -165,8 +166,9 @@ CourseRecipientClassroom:
       $ref: classroom.yaml#/ClassroomName
 Course:
   description: |
-    Un chapitre vu par un adulte. Parmi ses destinataires, seulement ceux que cet adulte voit : ses enfants pour un
-    parent, ses classes et leurs élèves pour un enseignant.
+    Un chapitre vu par un adulte. Parmi ses destinataires, seulement ceux que cet adulte voit : ses enfants et les
+    classes de ses enfants pour un parent ; pour un enseignant, ses classes et, parmi leurs élèves, ceux d'une classe
+    qui a la matière du chapitre.
   type: object
   required: [id, path, level, subject, title, icon, version, createdAt, updatedAt, authorHint, editable, children, classrooms]
   properties:

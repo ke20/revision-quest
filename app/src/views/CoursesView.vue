@@ -15,7 +15,11 @@ const route = useRoute();
 const teacher = computed(() => useSession().adult?.role === "teacher");
 const courses = ref<Course[] | null>(null);
 const error = ref("");
-const done = computed(() => (route.query.fait === "supprime" ? "Chapitre supprimé." : ""));
+const DONE: Record<string, string> = {
+  supprime: "Chapitre supprimé.",
+  retire: "Destinataires enregistrés : ce chapitre ne vous est plus donné.",
+};
+const done = computed(() => (typeof route.query.fait === "string" ? DONE[route.query.fait] ?? "" : ""));
 
 onMounted(async () => {
   const { data, response, error: raw } = await call(api.GET("/courses"));

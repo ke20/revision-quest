@@ -83,7 +83,7 @@ function toggle(kind: "childIds" | "classroomIds", id: string, on: boolean): voi
         <label v-for="c in children.list" :key="c.id" class="check">
           <input type="checkbox" :checked="model.childIds.includes(c.id)" @change="toggle('childIds', c.id, ($event.target as HTMLInputElement).checked)"> {{ c.avatar }} {{ c.pseudo }}
         </label>
-        <p :id="id + '-help'" class="muted small">Le chapitre apparaît dans le jeu de chaque enfant coché, sur ses appareils.</p>
+        <p :id="id + '-help'" class="muted small">Le chapitre arrivera bientôt dans le jeu de chaque enfant coché, sur ses appareils.</p>
       </template>
     </template>
     <template v-else>

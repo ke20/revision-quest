@@ -48,7 +48,6 @@ framework:
             limit: 20
             interval: '1 hour'
             cache_pool: rate_limiter.cache
-        # synchro (lectures et écritures) : un enfant sur un appareil ; le jeu regroupe ses envois après chaque partie
         # chapitres d'un adulte : créations et modifications (le contenu fait jusqu'à 300 000 caractères)
         course_write_adult:
             policy: sliding_window
@@ -61,6 +60,7 @@ framework:
             limit: 60
             interval: '15 minutes'
             cache_pool: rate_limiter.cache
+        # synchro (lectures et écritures) : un enfant sur un appareil ; le jeu regroupe ses envois après chaque partie
         sync_device_child:
             policy: sliding_window
             limit: 30

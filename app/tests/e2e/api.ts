@@ -274,7 +274,9 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
       case "GET /me": return json(route, 200, state.adult);
       case "PATCH /me": state.adult = { ...state.adult, privacyAcceptedAt: "2026-12-09T08:00:00Z" }; return json(route, 200, state.adult);
       case "PUT /me/role": {
-        if (state.adult.role !== body.role && (state.children.length > 0 || state.classrooms.length > 0)) return json(route, 409, problem(409, "/problems/role-locked"));
+        const mine = hint(state.adult.email);
+        const wrote = state.courses.some((c) => c.authorHint === mine);
+        if (state.adult.role !== body.role && (state.children.length > 0 || state.classrooms.length > 0 || wrote)) return json(route, 409, problem(409, "/problems/role-locked"));
         state.adult = { ...state.adult, role: body.role };
         return json(route, 200, state.adult);
       }
@@ -563,6 +565,13 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
         if (!c) return json(route, 404, problem(404));
         if (!c.editable) return json(route, 403, problem(403));
         const updated: S["CourseDetail"] = { ...c, ...recipientsOf(body as S["CourseRecipients"]) };
+        // un parent qui n'en est pas l'auteur et n'y laisse aucun de ses enfants ne le voit plus : 204
+        const mine = new Set(state.children.map((x) => x.id));
+        const author = c.authorHint === hint(state.adult.email);
+        if (state.adult.role === "parent" && !author && !updated.children.some((x) => mine.has(x.childId))) {
+          state.courses = state.courses.filter((x) => x.id !== id);
+          return json(route, 204);
+        }
         state.courses = state.courses.map((x) => (x.id === id ? updated : x));
         return json(route, 200, courseOf(updated));
       }

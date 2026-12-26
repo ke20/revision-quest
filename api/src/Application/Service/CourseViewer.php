@@ -8,18 +8,21 @@ use App\Application\Query\Course\CourseOutput;
 use App\Application\Query\Course\CourseRecipientOutput;
 use App\Domain\Account\AdultId;
 use App\Domain\Classroom\Classroom;
-use App\Domain\Classroom\ClassroomChild;
 use App\Domain\Classroom\ClassroomRepository;
 use App\Domain\Course\Course;
 use App\Domain\Family\Child;
+use App\Domain\Family\ChildId;
+use App\Domain\Family\ChildRepository;
 
 /**
- * Les chapitres vus par un adulte : parmi leurs destinataires, seulement ceux qu'il voit (ses enfants pour un parent,
- * ses classes et leurs élèves pour un enseignant, les classes de ses enfants pour un parent).
+ * Les chapitres vus par un adulte : parmi leurs destinataires, seulement ceux qu'il voit. Un parent : ses enfants et les
+ * classes de ses enfants. Un enseignant : ses classes, et les élèves d'une de ses classes qui a la matière du chapitre
+ * (ceux à qui il peut le donner, CourseRecipients).
  */
 final readonly class CourseViewer
 {
     public function __construct(
+        private ChildRepository $children,
         private ClassroomRepository $classrooms,
     ) {
     }
@@ -32,6 +35,13 @@ final readonly class CourseViewer
     public function view(AdultId $adultId, array $courses, bool $withContent = false): array
     {
         $taught = $this->classrooms->findByTeacher($adultId);
+        $childrenClassrooms = [];
+        $children = $this->children->findByGuardian($adultId);
+        if ([] !== $children) {
+            foreach ($this->classrooms->findMemberships(...array_map(static fn (Child $child): ChildId => $child->id(), $children)) as $membership) {
+                $childrenClassrooms[$membership->classroom()->id()->value] = true;
+            }
+        }
 
         return array_map(fn (Course $course): CourseOutput => new CourseOutput(
             $course->id()->value,
@@ -46,7 +56,7 @@ final readonly class CourseViewer
             $course->author()?->email()->hint(),
             $course->isEditableBy($adultId),
             $this->children($course, $adultId, $taught),
-            $this->classroomsOf($course, $adultId),
+            $this->classroomsOf($course, $adultId, $childrenClassrooms),
             $withContent ? $course->content()->json : null,
         ), $courses);
     }
@@ -60,7 +70,7 @@ final readonly class CourseViewer
     {
         $recipients = [];
         foreach ($course->children() as $child) {
-            $name = $child->isGuardian($adultId) ? $child->pseudo()->value : $this->nameInClassrooms($child, $taught);
+            $name = $child->isGuardian($adultId) ? $child->pseudo()->value : $this->nameInClassrooms($child, $taught, $course);
             if (null !== $name) {
                 $recipients[] = new CourseRecipientOutput($child->id()->value, $name);
             }
@@ -70,17 +80,15 @@ final readonly class CourseViewer
     }
 
     /**
+     * @param array<string, true> $childrenClassrooms les classes des enfants de l'adulte, par id
+     *
      * @return list<CourseRecipientOutput>
      */
-    private function classroomsOf(Course $course, AdultId $adultId): array
+    private function classroomsOf(Course $course, AdultId $adultId, array $childrenClassrooms): array
     {
         $recipients = [];
         foreach ($course->classrooms() as $classroom) {
-            $visible = $classroom->isTaughtBy($adultId) || [] !== array_filter(
-                $classroom->children(),
-                static fn (ClassroomChild $member): bool => $member->child()->isGuardian($adultId),
-            );
-            if ($visible) {
+            if ($classroom->isTaughtBy($adultId) || isset($childrenClassrooms[$classroom->id()->value])) {
                 $recipients[] = new CourseRecipientOutput($classroom->id()->value, $classroom->name()->value);
             }
         }
@@ -89,13 +97,15 @@ final readonly class CourseViewer
     }
 
     /**
+     * Le nom de l'élève dans une classe de l'enseignant qui a la matière du chapitre ; null s'il n'est dans aucune.
+     *
      * @param list<Classroom> $taught
      */
-    private function nameInClassrooms(Child $child, array $taught): ?string
+    private function nameInClassrooms(Child $child, array $taught, Course $course): ?string
     {
         foreach ($taught as $classroom) {
             $member = $classroom->member($child->id());
-            if (null !== $member) {
+            if (null !== $member && $classroom->covers($course->path())) {
                 return $member->displayName()->value;
             }
         }

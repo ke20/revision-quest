@@ -30,8 +30,8 @@ test("the creation prompt shows each of the 7 types, the format and ends with th
   expect(CREATE_PROMPT.trimEnd().endsWith("Voici mon cours :")).toBe(true);
 });
 
-test("the update prompt keeps path, format and every id", () => {
-  expect(UPDATE_PROMPT).toContain('Garde "path" et "format" tels quels.');
+test("the update prompt keeps path, version, format and every id", () => {
+  expect(UPDATE_PROMPT).toContain('Garde "path", "version" et "format" tels quels.');
   expect(UPDATE_PROMPT).toContain("N'invente jamais d'id");
   expect(UPDATE_PROMPT).toContain('Un nouvel exercice n\'a pas d\'"id"');
 });

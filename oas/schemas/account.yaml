@@ -10,7 +10,8 @@ Adult:
     role:
       description: >-
         Le rôle du compte, choisi à la première connexion (`PUT /me/role`) ; null tant qu'il n'est pas choisi. Un parent
-        suit ses enfants, un enseignant ses classes : jamais les deux avec le même compte.
+        suit ses enfants, un enseignant ses classes : jamais les deux avec le même compte. Fixé dès que le compte suit
+        un enfant, a une classe ou a écrit un chapitre.
       oneOf:
         - $ref: '#/Role'
         - type: 'null'
@@ -126,7 +127,9 @@ Export:
                 items:
                   $ref: classroom.yaml#/ClassroomPost
     courses:
-      description: Les chapitres que l'adulte voit (écrits par lui ou donnés à ses enfants), avec leur contenu.
+      description: >-
+        Les chapitres que l'adulte a écrits, avec leur contenu et leurs destinataires. Ceux qu'un autre adulte a écrits
+        n'y sont pas.
       type: array
       items:
         $ref: course.yaml#/CourseDetail

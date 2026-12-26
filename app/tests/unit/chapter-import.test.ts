@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { analyze, download, GAME_CODE_REFUSED, knownCourse, normalize, slug, stripFence, worldsSummary, type CourseContent } from "../../src/chapter-import";
+import { analyze, CONTENT_KEYS, download, GAME_CODE_REFUSED, knownCourse, normalize, slug, stripFence, worldsSummary, type CourseContent } from "../../src/chapter-import";
 import { CREATE_EXAMPLE } from "../../src/llm-prompts";
 import type { PackRulesLib } from "../../src/pack-rules";
 
@@ -136,19 +138,38 @@ test("a chapter already in the list is recognised by its path", () => {
   expect(knownCourse(null, list)).toBeNull();
 });
 
-test("the downloaded file: indented JSON with its path, named after the title", () => {
+test("the downloaded file: indented JSON with its path and version, named after the title", () => {
   const content = CREATE_EXAMPLE as unknown as CourseContent;
-  const file = download({ path: "cm1/sciences/perso-1", content });
+  const file = download({ path: "cm1/sciences/perso-1", version: 3, content });
   expect(file.name).toBe("les-etats-de-l-eau.json");
-  expect(Object.keys(JSON.parse(file.text))).toEqual(["path", "format", "lang", "meta", "worlds"]);
-  expect(file.text).toContain('\n  "path": "cm1/sciences/perso-1",\n  "format": 1,');
-  // relu tel quel : même chemin, mêmes id, rien d'ajouté
+  expect(Object.keys(JSON.parse(file.text))).toEqual(["path", "version", "format", "lang", "meta", "worlds"]);
+  expect(file.text).toContain('\n  "path": "cm1/sciences/perso-1",\n  "version": 3,\n  "format": 1,');
+  // relu tel quel : même chemin, même version (base de la mise à jour, hors du contenu), mêmes id, rien d'ajouté
   const again = analyze(file.text, rules);
   expect(again.path).toBe("cm1/sciences/perso-1");
+  expect(again.version).toBe(3);
+  expect(again.warnings).toEqual([]);
+  expect(again.content && Object.keys(again.content)).toEqual(["format", "lang", "meta", "worlds"]);
   expect(again.addedFormat).toBe(false);
   expect(slug("  Œuvres — 5e !  ")).toBe("uvres-5e");
   expect(slug("???")).toBe("chapitre");
   expect(worldsSummary(content).map((w) => [w.title, w.exercises, w.boss])).toEqual([["Les trois états", 7, false], ["Contrôle final", 10, true]]);
+});
+
+test("a version that is not a positive integer is ignored, with a warning", () => {
+  const text = JSON.stringify({ path: "cm1/sciences/perso-1", version: "3", ...CREATE_EXAMPLE });
+  const read = analyze(text, rules);
+  expect(read.version).toBeNull();
+  expect(read.warnings).toContain("clé « version » ignorée : ce n'est pas un nombre entier positif (gardez celle du fichier téléchargé)");
+  expect(read.content && "version" in read.content).toBe(false);
+  expect(analyze(JSON.stringify(CREATE_EXAMPLE), rules).version).toBeNull();
+});
+
+test("the content keys are the properties of CourseContent in the contract (oas), in its order", () => {
+  const yaml = readFileSync(resolve(import.meta.dirname, "../../../oas/schemas/course.yaml"), "utf8");
+  const block = yaml.split(/\n(?=\S)/).find((b) => b.startsWith("CourseContent:")) ?? "";
+  const properties = block.split("\n  properties:\n")[1] ?? "";
+  expect([...CONTENT_KEYS]).toEqual([...properties.matchAll(/^ {4}([A-Za-z]+):/gm)].map((m) => m[1]));
 });
 
 test("recipients and classes of a subject", async () => {

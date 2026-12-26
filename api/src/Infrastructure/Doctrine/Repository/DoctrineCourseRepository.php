@@ -11,6 +11,7 @@ use App\Domain\Course\Course;
 use App\Domain\Course\CourseChild;
 use App\Domain\Course\CourseClassroom;
 use App\Domain\Course\CourseId;
+use App\Domain\Course\CourseOrigin;
 use App\Domain\Course\CourseRepository;
 use App\Domain\Course\Exception\CourseNotFoundException;
 use App\Domain\Family\ChildId;
@@ -24,28 +25,23 @@ final readonly class DoctrineCourseRepository extends DoctrineRepository impleme
 {
     public function getVisibleTo(CourseId $id, AdultId $adultId): Course
     {
-        $course = $this->visibleTo($adultId)
+        $courses = $this->withRecipients($this->visibleTo($adultId)
             ->andWhere('course.id = :id')
-            ->setParameter('id', $id->value)
-            ->getQuery()
-            ->getOneOrNullResult();
+            ->setParameter('id', $id->value));
 
-        return $course instanceof Course ? $course : throw CourseNotFoundException::withId($id);
+        return $courses[0] ?? throw CourseNotFoundException::withId($id);
     }
 
     public function findVisibleTo(AdultId $adultId): array
     {
-        /** @var list<Course> */
-        return $this->visibleTo($adultId)
+        return $this->withRecipients($this->visibleTo($adultId)
             ->orderBy('course.updatedAt', 'DESC')
-            ->addOrderBy('course.id', 'ASC')
-            ->getQuery()
-            ->getResult();
+            ->addOrderBy('course.id', 'ASC'));
     }
 
     public function findGivenTo(ChildId $childId, ClassroomId ...$classroomIds): array
     {
-        $qb = $this->withRecipients();
+        $qb = $this->withAuthor();
         $toChild = $this->entityManager->createQueryBuilder()
             ->select('1')
             ->from(CourseChild::class, 'gc')
@@ -62,25 +58,39 @@ final readonly class DoctrineCourseRepository extends DoctrineRepository impleme
             $qb->setParameter('classrooms', array_map(static fn (ClassroomId $id): string => $id->value, $classroomIds));
         }
 
-        /** @var list<Course> */
-        return $qb->where($condition)
+        return $this->withRecipients($qb->where($condition)
             ->setParameter('child', $childId->value)
             ->orderBy('course.updatedAt', 'DESC')
-            ->addOrderBy('course.id', 'ASC')
-            ->getQuery()
-            ->getResult();
+            ->addOrderBy('course.id', 'ASC'));
     }
 
     public function findByAuthor(AdultId $adultId): array
     {
-        /** @var list<Course> */
-        return $this->withRecipients()
+        return $this->withRecipients($this->withAuthor()
             ->where('course.author = :adult')
             ->setParameter('adult', $adultId->value)
             ->orderBy('course.createdAt', 'ASC')
-            ->addOrderBy('course.id', 'ASC')
-            ->getQuery()
-            ->getResult();
+            ->addOrderBy('course.id', 'ASC'));
+    }
+
+    public function findFamilyCoursesGivenBy(AdultId $authorId, ChildId $childId): array
+    {
+        $toChild = $this->entityManager->createQueryBuilder()
+            ->select('1')
+            ->from(CourseChild::class, 'fc')
+            ->where('fc.course = course')
+            ->andWhere('fc.child = :child');
+        $qb = $this->withAuthor();
+
+        return $this->withRecipients($qb
+            ->where('course.author = :adult')
+            ->andWhere('course.origin = :family')
+            ->andWhere($qb->expr()->exists($toChild->getDQL()))
+            ->setParameter('adult', $authorId->value)
+            ->setParameter('family', CourseOrigin::Family)
+            ->setParameter('child', $childId->value)
+            ->orderBy('course.createdAt', 'ASC')
+            ->addOrderBy('course.id', 'ASC'));
     }
 
     public function countByAuthor(AdultId $adultId): int
@@ -109,32 +119,78 @@ final readonly class DoctrineCourseRepository extends DoctrineRepository impleme
     }
 
     /**
-     * Les chapitres avec leur auteur et leurs destinataires (une requête, pas une par destinataire).
+     * Les chapitres avec leur auteur : une ligne par chapitre (le contenu, jusqu'à CourseContent::MAX_CHARS, n'est lu
+     * qu'une fois).
      */
-    private function withRecipients(): QueryBuilder
+    private function withAuthor(): QueryBuilder
     {
         return $this->createQueryBuilder('course')
-            ->addSelect('author', 'rc', 'child', 'rk', 'classroom')
-            ->leftJoin('course.author', 'author')
+            ->addSelect('author')
+            ->leftJoin('course.author', 'author');
+    }
+
+    /**
+     * Lit les chapitres, puis leurs destinataires en deux requêtes groupées (enfants et leurs parents, classes), qui
+     * remplissent les collections des chapitres déjà lus sans relire leurs colonnes : ni produit cartésien entre
+     * enfants et classes, ni requête par chapitre.
+     *
+     * @return list<Course>
+     */
+    private function withRecipients(QueryBuilder $courses): array
+    {
+        /** @var list<Course> $found */
+        $found = $courses->getQuery()->getResult();
+        if ([] === $found) {
+            return [];
+        }
+        $ids = array_map(static fn (Course $course): string => $course->id()->value, $found);
+        $this->entityManager->createQueryBuilder()
+            ->select('PARTIAL course.{id}', 'rc', 'child', 'guardian')
+            ->from(Course::class, 'course')
             ->leftJoin('course.children', 'rc')
             ->leftJoin('rc.child', 'child')
+            ->leftJoin('child.guardians', 'guardian')
+            ->where('course.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+        $this->entityManager->createQueryBuilder()
+            ->select('PARTIAL course.{id}', 'rk', 'classroom')
+            ->from(Course::class, 'course')
             ->leftJoin('course.classrooms', 'rk')
-            ->leftJoin('rk.classroom', 'classroom');
+            ->leftJoin('rk.classroom', 'classroom')
+            ->where('course.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+
+        return $found;
     }
 
     /**
      * Les chapitres qu'un adulte voit : son auteur, un parent d'un enfant destinataire, un parent d'un élève d'une
-     * classe destinataire.
+     * classe destinataire. Un chapitre d'enseignant donné à l'élève lui-même n'est vu par son parent que tant que
+     * l'élève est dans une classe de l'auteur, comme Course::reachesChild() pour le jeu.
      */
     private function visibleTo(AdultId $adultId): QueryBuilder
     {
-        $qb = $this->withRecipients();
+        $qb = $this->withAuthor();
+        $inAuthorClassroom = $this->entityManager->createQueryBuilder()
+            ->select('1')
+            ->from(ClassroomChild::class, 'vt')
+            ->join('vt.classroom', 'vtc')
+            ->where('vt.child = vc.child')
+            ->andWhere('vtc.teacher = course.author');
         $guardedChild = $this->entityManager->createQueryBuilder()
             ->select('1')
             ->from(CourseChild::class, 'vc')
             ->join(Guardian::class, 'vg', 'WITH', 'vg.child = vc.child')
             ->where('vc.course = course')
             ->andWhere('vg.adult = :adult');
+        $guardedChild->andWhere($guardedChild->expr()->orX(
+            'course.origin = :family',
+            $guardedChild->expr()->exists($inAuthorClassroom->getDQL()),
+        ));
         $guardedPupil = $this->entityManager->createQueryBuilder()
             ->select('1')
             ->from(CourseClassroom::class, 'vk')
@@ -149,6 +205,7 @@ final readonly class DoctrineCourseRepository extends DoctrineRepository impleme
                 $qb->expr()->exists($guardedChild->getDQL()),
                 $qb->expr()->exists($guardedPupil->getDQL()),
             ))
-            ->setParameter('adult', $adultId->value);
+            ->setParameter('adult', $adultId->value)
+            ->setParameter('family', CourseOrigin::Family);
     }
 }

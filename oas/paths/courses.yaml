@@ -163,7 +163,7 @@ recipients:
     description: |
       Remplace les destinataires que l'adulte voit (ses enfants pour un parent, ses classes et leurs élèves pour un
       enseignant) ; les autres restent. Pour un adulte qui peut le modifier (`editable`, 403 sinon). Un parent qui
-      retire tous ses enfants ne voit plus le chapitre, sauf s'il en est l'auteur.
+      retire tous ses enfants ne voit plus le chapitre, sauf s'il en est l'auteur : réponse 204, sans corps.
     security:
       - adultSession: []
     requestBody:
@@ -179,6 +179,8 @@ recipients:
           application/json:
             schema:
               $ref: ../schemas/course.yaml#/Course
+      '204':
+        description: Destinataires enregistrés ; le chapitre n'est plus visible pour l'adulte (plus aucun de ses enfants).
       '400':
         $ref: ../responses/problems.yaml#/BadRequest
       '401':

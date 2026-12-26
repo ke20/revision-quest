@@ -115,12 +115,14 @@ final class CoursesTest extends ApiTestCase
         $noFormat = self::content();
         unset($noFormat['format']);
         $newerFormat = ['format' => 2, ...$noFormat];
+        $nul = self::content("Les fractions\0");
         $tooBig = self::content();
         $tooBig['documents'] = [['id' => 1, 'text' => str_repeat('a', CourseContent::MAX_CHARS)]];
         foreach ([
             [['level' => 'cm2', 'subject' => 'maths', 'content' => $noWorld, 'recipients' => ['childIds' => [], 'classroomIds' => []]], 'content.worlds'],
             [['level' => 'cm2', 'subject' => 'maths', 'content' => $unknownKey, 'recipients' => ['childIds' => [], 'classroomIds' => []]], 'content'],
             [['level' => 'cm2', 'subject' => 'maths', 'content' => $tooBig, 'recipients' => ['childIds' => [], 'classroomIds' => []]], 'content'],
+            [['level' => 'cm2', 'subject' => 'maths', 'content' => $nul, 'recipients' => ['childIds' => [], 'classroomIds' => []]], 'content'],
             [['level' => 'cm2', 'subject' => 'maths', 'content' => $noFormat, 'recipients' => ['childIds' => [], 'classroomIds' => []]], 'content'],
             [['level' => 'cm2', 'subject' => 'maths', 'content' => $newerFormat, 'recipients' => ['childIds' => [], 'classroomIds' => []]], 'content.format'],
             [['level' => 'cm2', 'subject' => 'cuisine', 'content' => self::content(), 'recipients' => ['childIds' => [], 'classroomIds' => []]], 'subject'],
@@ -140,6 +142,9 @@ final class CoursesTest extends ApiTestCase
         self::assertIsString($id);
         $this->call('PUT', '/api/courses/'.$id, ['baseVersion' => 1, 'content' => $noWorld]);
         self::assertResponseStatusCodeSame(400);
+        $this->call('PUT', '/api/courses/'.$id, ['baseVersion' => 1, 'content' => $nul]);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame([['field' => 'content', 'message' => 'Le chapitre ne doit pas contenir de caractère nul (\\u0000).']], $this->json()['violations']);
         $this->call('PUT', '/api/courses/'.$id, 'x', 'text/plain');
         self::assertResponseStatusCodeSame(415);
         $this->call('PUT', '/api/courses/'.$id.'/recipients', ['childIds' => ['abc'], 'classroomIds' => []]);
@@ -180,6 +185,9 @@ final class CoursesTest extends ApiTestCase
         self::assertSame([[$id, true, 'p•••@example.org']], array_map(static fn (array $course): array => [$course['id'], $course['editable'], $course['authorHint']], $this->json()));
         $this->call('PUT', '/api/courses/'.$id, ['baseVersion' => 1, 'content' => self::content('Par mamie')]);
         self::assertResponseIsSuccessful();
+        // l'export de mamie n'a que les chapitres qu'elle a écrits
+        $this->call('GET', '/api/me/export');
+        self::assertSame([], $this->json()['courses']);
         // l'enfant d'une autre famille de mamie reste à l'écart, ceux de l'auteur restent
         $nina = $this->createChild('Nina', 'cm2');
         $this->call('PUT', '/api/courses/'.$id.'/recipients', ['childIds' => [$leo, $nina], 'classroomIds' => []]);
@@ -291,6 +299,171 @@ final class CoursesTest extends ApiTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testACoParentWhoRemovesTheirChildrenNoLongerSeesTheChapter(): void
+    {
+        $this->signUp('parent@example.org');
+        $leo = $this->createChild('Léo', 'cm2');
+        $this->call('POST', '/api/courses', $this->createBody([$leo]));
+        $id = $this->json()['id'];
+        self::assertIsString($id);
+        $this->call('POST', '/api/children/'.$leo.'/invitations', ['email' => 'mamie@example.org']);
+        $invitation = $this->json()['id'];
+        self::assertIsString($invitation);
+
+        $this->client->getCookieJar()->clear();
+        $this->signUp('mamie@example.org');
+        $this->call('POST', '/api/invitations/'.$invitation.'/accept');
+        // enregistré, mais le chapitre n'est plus visible pour mamie : 204
+        $this->call('PUT', '/api/courses/'.$id.'/recipients', ['childIds' => [], 'classroomIds' => []]);
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame('', $this->client->getResponse()->getContent());
+        $this->call('GET', '/api/courses/'.$id);
+        self::assertResponseStatusCodeSame(404);
+
+        $this->logIn('parent@example.org');
+        $this->call('GET', '/api/courses/'.$id);
+        self::assertSame([], $this->json()['children']);
+    }
+
+    public function testAParentWhoLeavesAChildNoLongerGivesItTheirChapters(): void
+    {
+        $this->signUp('parent@example.org');
+        $leo = $this->createChild('Léo', 'cm2');
+        $this->call('POST', '/api/courses', $this->createBody([$leo]));
+        $id = $this->json()['id'];
+        self::assertIsString($id);
+        $this->call('POST', '/api/children/'.$leo.'/invitations', ['email' => 'mamie@example.org']);
+        $invitation = $this->json()['id'];
+        self::assertIsString($invitation);
+
+        $this->client->getCookieJar()->clear();
+        $this->signUp('mamie@example.org');
+        $this->call('POST', '/api/invitations/'.$invitation.'/accept');
+        $this->pairFamilyDevice($leo);
+        $courses = '/api/devices/me/children/'.$leo.'/courses';
+        $this->call('GET', $courses);
+        self::assertSame([$id], array_column($this->json(), 'id'));
+
+        $this->logIn('parent@example.org');
+        $this->call('DELETE', '/api/children/'.$leo.'/guardians/me');
+        self::assertResponseStatusCodeSame(204);
+        $this->call('GET', $courses);
+        self::assertSame([], $this->json());
+        // l'ancien parent garde son chapitre, mais ne le donne plus à Léo
+        $this->call('GET', '/api/courses');
+        self::assertSame([[$id, []]], array_map(static fn (array $course): array => [$course['id'], $course['children']], $this->json()));
+        $this->call('PUT', '/api/courses/'.$id, ['baseVersion' => 1, 'content' => self::content('Après le départ')]);
+        self::assertResponseIsSuccessful();
+        $this->call('PUT', '/api/courses/'.$id.'/recipients', ['childIds' => [$leo], 'classroomIds' => []]);
+        self::assertResponseStatusCodeSame(400);
+        $this->call('GET', $courses);
+        self::assertSame([], $this->json());
+    }
+
+    public function testTheRoleIsFixedOnceAChapterIsWritten(): void
+    {
+        $this->signUp('parent@example.org');
+        $this->call('POST', '/api/courses', $this->createBody([]));
+        self::assertResponseStatusCodeSame(201);
+
+        $this->call('PUT', '/api/me/role', ['role' => 'teacher']);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame('/problems/role-locked', $this->json()['type']);
+    }
+
+    public function testAParentNoLongerSeesATeacherChapterOnceTheChildLeftTheClass(): void
+    {
+        [$classroom, $leo] = $this->classroomWithLeo('maths');
+        $this->call('POST', '/api/courses', $this->createBody([$leo]));
+        $id = $this->json()['id'];
+        self::assertIsString($id);
+
+        $this->logIn('parent@example.org');
+        $this->call('GET', '/api/courses');
+        self::assertSame([$id], array_column($this->json(), 'id'));
+        $this->call('DELETE', '/api/children/'.$leo.'/classrooms/'.$classroom);
+        self::assertResponseStatusCodeSame(204);
+        $this->call('GET', '/api/courses');
+        self::assertSame([], $this->json());
+        $this->call('GET', '/api/courses?childId='.$leo);
+        self::assertSame([], $this->json());
+        $this->call('GET', '/api/courses/'.$id);
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testATeacherChapterGivenToAPupilAlone(): void
+    {
+        [$first, $leo] = $this->classroomWithLeo('maths');
+        $this->call('POST', '/api/classrooms', ['name' => 'CM2 C', 'subjects' => ['maths']]);
+        $second = $this->json()['id'];
+        self::assertIsString($second);
+        $secondCode = $this->json()['joinCode'];
+        self::assertIsString($secondCode);
+        $this->call('POST', '/api/courses', $this->createBody([$leo]));
+        $id = $this->json()['id'];
+        self::assertIsString($id);
+
+        $this->logIn('parent@example.org');
+        $this->call('POST', '/api/children/'.$leo.'/classrooms', ['joinCode' => $secondCode, 'displayName' => 'Léo B.']);
+        self::assertResponseStatusCodeSame(201);
+        $this->pairFamilyDevice($leo);
+        $family = $this->client->getCookieJar()->get('rq_device', '/api');
+        self::assertNotNull($family);
+        $courses = '/api/devices/me/children/'.$leo.'/courses';
+        $this->call('GET', $courses);
+        // donné par l'enseignant : le nom d'une de ses classes où est l'élève
+        self::assertSame([[$id, 'classroom']], array_map(static fn (array $course): array => [$course['id'], $course['from']['kind']], $this->json()));
+        self::assertContains($this->json()[0]['from']['classroomName'], ['CM2 B', 'CM2 C']);
+
+        // le poste d'une autre classe du même enseignant
+        $this->client->getCookieJar()->expire('rq_device', '/api');
+        $this->logIn('maitresse@example.org');
+        $this->call('POST', '/api/classrooms/'.$second.'/post-codes');
+        $this->call('POST', '/api/devices/class-posts', ['postCode' => $this->json()['code']]);
+        self::assertResponseStatusCodeSame(201);
+        $this->call('POST', '/api/devices/me/classrooms/'.$second.'/children/'.$leo.'/unlock', ['pin' => '2580']);
+        self::assertResponseIsSuccessful();
+        $this->call('GET', $courses);
+        self::assertSame([[$id, 'classroom', 'CM2 C']], array_map(static fn (array $course): array => [$course['id'], $course['from']['kind'], $course['from']['classroomName']], $this->json()));
+
+        // l'élève n'est plus dans aucune classe de l'enseignant : l'appareil familial ne le reçoit plus
+        foreach ([$first, $second] as $classroom) {
+            $this->call('DELETE', '/api/classrooms/'.$classroom.'/children/'.$leo);
+            self::assertResponseStatusCodeSame(204);
+        }
+        $this->client->getCookieJar()->set($family);
+        $this->call('GET', $courses);
+        self::assertSame([], $this->json());
+    }
+
+    public function testATeacherNamesOnlyThePupilsOfAClassWithTheSubject(): void
+    {
+        [$maths, $leo] = $this->classroomWithLeo('maths');
+        $this->call('POST', '/api/classrooms', ['name' => 'CM2 F', 'subjects' => ['francais']]);
+        $frenchCode = $this->json()['joinCode'];
+        self::assertIsString($frenchCode);
+        $this->call('POST', '/api/courses', $this->createBody([$leo]));
+        $id = $this->json()['id'];
+        self::assertIsString($id);
+        self::assertSame([['childId' => $leo, 'name' => 'Léo B.']], $this->json()['children']);
+
+        $this->logIn('parent@example.org');
+        $this->call('POST', '/api/children/'.$leo.'/classrooms', ['joinCode' => $frenchCode, 'displayName' => 'Léo B.']);
+        self::assertResponseStatusCodeSame(201);
+
+        // Léo quitte la classe de maths, reste dans celle de français : l'enseignant ne le nomme plus, et enregistre
+        // les destinataires qu'il voit
+        $this->logIn('maitresse@example.org');
+        $this->call('DELETE', '/api/classrooms/'.$maths.'/children/'.$leo);
+        self::assertResponseStatusCodeSame(204);
+        $this->call('GET', '/api/courses/'.$id);
+        self::assertSame([], $this->json()['children']);
+        $this->call('PUT', '/api/courses/'.$id.'/recipients', ['childIds' => [], 'classroomIds' => []]);
+        self::assertResponseIsSuccessful();
+        $this->call('PUT', '/api/courses/'.$id.'/recipients', ['childIds' => [$leo], 'classroomIds' => []]);
+        self::assertResponseStatusCodeSame(400);
+    }
+
     public function testLimits(): void
     {
         $this->signUp('parent@example.org');
@@ -395,6 +568,17 @@ final class CoursesTest extends ApiTestCase
         $this->logIn('maitresse@example.org');
 
         return [$classroom, $leo];
+    }
+
+    /**
+     * Relie un appareil familial à l'enfant, par un code de liaison du parent connecté.
+     */
+    private function pairFamilyDevice(string $childId): void
+    {
+        $this->call('POST', '/api/children/'.$childId.'/pairing-codes');
+        self::assertResponseStatusCodeSame(201);
+        $this->call('POST', '/api/devices/pairings', ['pairingCode' => $this->json()['code'], 'shared' => false]);
+        self::assertResponseStatusCodeSame(201);
     }
 
     private function createdId(EntityManagerInterface $entityManager): string

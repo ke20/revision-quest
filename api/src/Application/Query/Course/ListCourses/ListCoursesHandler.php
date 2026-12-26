@@ -30,13 +30,14 @@ final readonly class ListCoursesHandler implements QueryHandler
         $courses = $this->courses->findVisibleTo($input->adultId);
         if ($input->childId instanceof ChildId) {
             $child = $this->children->getForGuardian($input->childId, $input->adultId);
+            $memberships = $this->classrooms->findMemberships($child->id());
             $classroomIds = array_map(
                 static fn (ClassroomChild $membership): string => $membership->classroom()->id()->value,
-                $this->classrooms->findMemberships($child->id()),
+                $memberships,
             );
             $courses = array_values(array_filter(
                 $courses,
-                static fn (Course $course): bool => $course->isGivenToChild($child->id()) || [] !== array_filter(
+                static fn (Course $course): bool => $course->reachesChild($child->id(), $memberships) || [] !== array_filter(
                     $course->classrooms(),
                     static fn (Classroom $classroom): bool => \in_array($classroom->id()->value, $classroomIds, true),
                 ),

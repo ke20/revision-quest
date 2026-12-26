@@ -7,7 +7,7 @@ namespace App\Domain\Account\Exception;
 use App\Domain\Account\AdultId;
 
 /**
- * Le compte suit déjà un enfant ou a déjà une classe : son rôle est fixé.
+ * Le compte suit déjà un enfant, a déjà une classe ou a écrit un chapitre : son rôle est fixé.
  */
 final class RoleLockedException extends \DomainException
 {

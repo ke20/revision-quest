@@ -123,7 +123,7 @@ export const UPDATE_PROMPT = `Tu modifies un chapitre de révision de Révision 
 
 ## Ta réponse
 - Réponds seulement par le JSON complet du chapitre modifié, dans le même format que le fichier joint : aucune phrase avant ou après, aucun commentaire.
-- Garde "path" et "format" tels quels.
+- Garde "path", "version" et "format" tels quels.
 - Garde l'"id" de chaque monde, de chaque exercice et de chaque document qui existe déjà, même si tu changes son contenu : les étoiles et les erreurs des élèves y sont attachées.
 - N'invente jamais d'id pour un élément qui existe, ne change jamais un id, ne le recopie jamais sur un autre élément.
 - Un nouvel exercice n'a pas d'"id" : il est ajouté à l'import. Un nouveau monde ou un nouveau document prend un "id" qui n'existe pas encore dans le chapitre.

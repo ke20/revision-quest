@@ -121,9 +121,9 @@ test("a parent downloads a chapter, updates it from the file (conflict with anot
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Télécharger" }).click()]);
   expect(file.suggestedFilename()).toBe("les-etats-de-l-eau.json");
   const text = await readFile(await file.path(), "utf8");
-  const data = JSON.parse(text) as { path: string; meta: { title: string } };
-  expect(Object.keys(data)).toEqual(["path", "format", "lang", "meta", "worlds"]);
-  expect(data.path).toBe("cm1/sciences/perso-" + COURSE_ID);
+  const data = JSON.parse(text) as { path: string; version: number; meta: { title: string } };
+  expect(Object.keys(data)).toEqual(["path", "version", "format", "lang", "meta", "worlds"]);
+  expect([data.path, data.version]).toEqual(["cm1/sciences/perso-" + COURSE_ID, 1]);
 
   // un autre chapitre : refusé
   await page.getByLabel("Texte du chapitre").fill(text.replace(COURSE_ID, "autre"));
@@ -141,7 +141,10 @@ test("a parent downloads a chapter, updates it from the file (conflict with anot
   await page.getByRole("button", { name: "Mettre à jour le chapitre" }).click();
   await expect(page.getByRole("status")).toHaveText("Chapitre mis à jour (version 3).");
   await expect(page.getByRole("heading", { name: "L'eau et ses états" })).toBeVisible();
-  expect(api.requests.filter((r) => r.method === "PUT" && r.path === "/courses/" + COURSE_ID).map((r) => (r.body as S["CourseUpdate"]).baseVersion)).toEqual([1, 2]);
+  // la version du fichier téléchargé, puis celle reçue avec le conflit ; jamais dans le contenu envoyé
+  const updates = api.requests.filter((r) => r.method === "PUT" && r.path === "/courses/" + COURSE_ID).map((r) => r.body as S["CourseUpdate"]);
+  expect(updates.map((u) => u.baseVersion)).toEqual([1, 2]);
+  expect(updates.every((u) => !("version" in u.content))).toBe(true);
 
   await expect(page.getByLabel("Léo")).toBeChecked();
   await page.getByLabel("Zoé").check();
@@ -157,6 +160,54 @@ test("a parent downloads a chapter, updates it from the file (conflict with anot
   await expect(page).toHaveURL(/\/suivi\/chapitres\?fait=supprime$/);
   await expect(page.getByRole("status")).toHaveText("Chapitre supprimé.");
   await expect(page.getByText("Pas encore de chapitre.")).toBeVisible();
+});
+
+test("saving the recipients keeps the version and content read: another parent's change since gives a conflict", async ({ page }) => {
+  const api = await mockApi(page, { children: [LEO, ZOE], courses: [course(COURSE_ID)] });
+  await page.goto("/suivi/chapitres/" + COURSE_ID);
+  await expect(page.getByText("Modifié le 21 décembre 2026 (version 1)")).toBeVisible();
+  api.courses = api.courses.map((c) => ({ ...c, version: 2, updatedAt: "2026-12-22T09:00:00Z", title: "Version de l'autre parent" }));
+
+  await page.getByLabel("Zoé").check();
+  await page.getByRole("button", { name: "Enregistrer les destinataires" }).click();
+  await expect(page.getByText("Destinataires enregistrés.")).toBeVisible();
+  await expect(page.getByText("Pour : Léo et Zoé")).toBeVisible();
+  await expect(page.getByText("Modifié le 21 décembre 2026 (version 1)")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Les états de l'eau" })).toBeVisible();
+
+  // un texte sans version : la base est la version lue à l'ouverture, pas celle de la réponse des destinataires
+  await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ path: "cm1/sciences/perso-" + COURSE_ID, ...CREATE_EXAMPLE }));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await page.getByRole("button", { name: "Mettre à jour le chapitre" }).click();
+  await expect(page.getByRole("alert")).toContainText("Un autre adulte a modifié ce chapitre entre-temps : la page montre maintenant sa version 2");
+  expect(api.requests.filter((r) => r.method === "PUT" && r.path === "/courses/" + COURSE_ID).map((r) => (r.body as S["CourseUpdate"]).baseVersion)).toEqual([1]);
+});
+
+test("a co-parent who unticks their children goes back to the list: the chapter is no longer given to them", async ({ page }) => {
+  const api = await mockApi(page, { children: [LEO], courses: [course(COURSE_ID, { authorHint: "m•••@example.org" })] });
+  await page.goto("/suivi/chapitres/" + COURSE_ID);
+  await page.getByLabel("Léo").uncheck();
+  await page.getByRole("button", { name: "Enregistrer les destinataires" }).click();
+  await expect(page).toHaveURL(/\/suivi\/chapitres\?fait=retire$/);
+  await expect(page.getByRole("status")).toHaveText("Destinataires enregistrés : ce chapitre ne vous est plus donné.");
+  await expect(page.getByText("Pas encore de chapitre.")).toBeVisible();
+  expect(api.requests.find((r) => r.path === `/courses/${COURSE_ID}/recipients`)?.body).toEqual({ childIds: [], classroomIds: [] });
+});
+
+test("importing a downloaded file updates from its version: another parent's change since gives a conflict", async ({ page }) => {
+  // le chapitre est à la version 2 ; le fichier téléchargé avant, donné à l'IA, porte la version 1
+  const api = await mockApi(page, { children: [LEO], courses: [course(COURSE_ID, { version: 2 })] });
+  await page.goto("/suivi/chapitres/importer");
+  await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ path: "cm1/sciences/perso-" + COURSE_ID, version: 1, ...CREATE_EXAMPLE }));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await expect(page.getByText("clé « version » inconnue")).toHaveCount(0);
+  await page.getByRole("button", { name: "Mettre à jour ce chapitre" }).click();
+  await expect(page.getByRole("alert")).toContainText("Un autre adulte a modifié ce chapitre entre-temps (version 2");
+  await page.getByRole("button", { name: "Mettre à jour ce chapitre" }).click();
+  await expect(page).toHaveURL(new RegExp("/suivi/chapitres/" + COURSE_ID + "\\?fait=maj$"));
+  const updates = api.requests.filter((r) => r.method === "PUT" && r.path === "/courses/" + COURSE_ID).map((r) => r.body as S["CourseUpdate"]);
+  expect(updates.map((u) => u.baseVersion)).toEqual([1, 2]);
+  expect(Object.keys(updates[0]?.content ?? {})).toEqual(["format", "lang", "meta", "worlds"]);
 });
 
 test("importing the file of a chapter already in the space offers to update it", async ({ page }) => {

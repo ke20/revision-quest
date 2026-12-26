@@ -43,8 +43,9 @@ La clé `format`, juste après `path`, dit dans quel format un contenu est écri
 - Un champ facultatif ajouté ne change pas `format`.
 - Nouveau format : deux déploiements. D'abord le jeu et le serveur le lisent, ensuite seulement quelque chose l'écrit.
   Un onglet ancien ignore un cours qu'il refuse et le perd à sa prochaine écriture de « Mes cours ».
-- Champ facultatif : les mêmes deux déploiements là où une clé inconnue est retirée (racine, par `MyCourses`) ou
-  refusée (`meta`, figure, tableau par `PackRules` ; racine et `meta` par le contrat, 400). Dans un document, un monde,
+- Champ facultatif : les mêmes deux déploiements là où une clé inconnue est retirée (racine, par `MyCourses`, et par
+  `/suivi` à l'import et au téléchargement : `CONTENT_KEYS` de `app/src/chapter-import.ts`, comparé au contrat par
+  Vitest) ou refusée (`meta`, figure, tableau par `PackRules` ; racine et `meta` par le contrat, 400). Dans un document, un monde,
   une leçon ou un exercice, elle est conservée et sans effet : un seul suffit.
 
 ## Vérifier

@@ -13,14 +13,18 @@ export type CourseContent = Schemas["CourseContent"];
 export const MAX_TEXT_CHARS = 1000000;
 /** Le contenu envoyé au plus, en caractères de son JSON (CourseContent::MAX_CHARS de l'API). */
 export const MAX_CONTENT_CHARS = 300000;
-/** Les clés d'un contenu, dans l'ordre où il est envoyé et téléchargé. */
+/** Les clés d'un contenu, dans l'ordre où il est envoyé et téléchargé (les propriétés de CourseContent du contrat). */
 export const CONTENT_KEYS = ["format", "lang", "meta", "documents", "worlds"] as const;
+/** Les clés de la racine d'un fichier téléchargé qui ne sont pas du contenu : lues, jamais envoyées dans `content`. */
+export const FILE_KEYS = ["path", "version"] as const;
 
 /** Un chapitre lu et vérifié. `content` est null quand une erreur bloque l'envoi. */
 export interface ChapterAnalysis {
   content: CourseContent | null;
   /** Le `path` du texte lu (gardé pour l'analyse, jamais envoyé), ou null. */
   path: string | null;
+  /** La `version` du chapitre écrite dans le fichier téléchargé (la base de sa mise à jour), ou null. */
+  version: number | null;
   errors: string[];
   warnings: string[];
   /** Niveau et matière lus dans `path`, s'ils sont dans les énumérations du contrat. */
@@ -34,7 +38,7 @@ export interface ChapterAnalysis {
   exercises: number;
 }
 
-const fail = (error: string): ChapterAnalysis => ({ content: null, path: null, errors: [error], warnings: [], level: null, subject: null, addedIds: 0, addedFormat: false, worlds: 0, exercises: 0 });
+const fail = (error: string): ChapterAnalysis => ({ content: null, path: null, version: null, errors: [error], warnings: [], level: null, subject: null, addedIds: 0, addedFormat: false, worlds: 0, exercises: 0 });
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
@@ -84,7 +88,8 @@ export function readText(text: string, rules: PackRulesLib): { pack: Record<stri
 
 /** Le contenu à envoyer : `format` (1 s'il manque), `documents` (ou `letters`, son ancien nom), un id à chaque exercice
     qui n'en a pas ou dont l'id n'est pas un UUID v4 (jamais enregistré : aucune progression n'y est attachée), `path`
-    retiré, clés dans l'ordre de CONTENT_KEYS. Les autres clés de la racine sont retirées (le contrat les refuse). */
+    et `version` retirés (FILE_KEYS), clés dans l'ordre de CONTENT_KEYS. Les autres clés de la racine sont retirées (le
+    contrat les refuse). */
 export function normalize(pack: Record<string, unknown>, uuidRe: RegExp, uuid: () => string = () => crypto.randomUUID()): { content: Record<string, unknown>; addedIds: number; replacedIds: number; addedFormat: boolean; dropped: string[] } {
   let addedIds = 0, replacedIds = 0;
   const worlds = Array.isArray(pack.worlds)
@@ -110,7 +115,7 @@ export function normalize(pack: Record<string, unknown>, uuidRe: RegExp, uuid: (
   if (pack.documents !== undefined) content.documents = pack.documents;
   else if (renamed) content.documents = pack.letters;
   content.worlds = worlds;
-  const dropped = Object.keys(pack).filter((k) => k !== "path" && !(CONTENT_KEYS as readonly string[]).includes(k) && !(renamed && k === "letters"));
+  const dropped = Object.keys(pack).filter((k) => !(FILE_KEYS as readonly string[]).includes(k) && !(CONTENT_KEYS as readonly string[]).includes(k) && !(renamed && k === "letters"));
   return { content, addedIds, replacedIds, addedFormat, dropped };
 }
 
@@ -128,9 +133,11 @@ export function analyze(text: string, rules: PackRulesLib, uuid?: () => string):
   if ("error" in read) return fail(read.error);
   const pack = read.pack;
   const path = typeof pack.path === "string" ? pack.path : null;
+  const version = Number.isInteger(pack.version) && (pack.version as number) >= 1 ? (pack.version as number) : null;
   const { content, addedIds, replacedIds, addedFormat, dropped } = normalize(pack, rules.UUID_RE, uuid);
   const errors: string[] = [];
   const warnings: string[] = dropped.map((k) => `clé « ${k} » inconnue, retirée (seulement ${CONTENT_KEYS.join(", ")})`);
+  if (pack.version !== undefined && version === null) warnings.push("clé « version » ignorée : ce n'est pas un nombre entier positif (gardez celle du fichier téléchargé)");
   if (replacedIds) warnings.push(replacedIds > 1 ? `${replacedIds} ids d'exercice remplacés (un id d'exercice est un UUID v4, ajouté à l'import)` : "1 id d'exercice remplacé (un id d'exercice est un UUID v4, ajouté à l'import)");
   const err = (m: string) => { errors.push(m); };
   const warn = (m: string) => { warnings.push(m); };
@@ -146,6 +153,7 @@ export function analyze(text: string, rules: PackRulesLib, uuid?: () => string):
   return {
     content: errors.length ? null : (content as unknown as CourseContent),
     path,
+    version,
     errors,
     warnings,
     ...levelAndSubject(path, rules),
@@ -167,11 +175,12 @@ export function slug(title: string): string {
   return s || "chapitre";
 }
 
-/** Le fichier à télécharger : le chapitre en JSON indenté, avec son chemin (`path`, `format`, `lang`, `meta`,
-    `documents`, `worlds`), lisible par une IA qui le modifie. */
-export function download(course: Pick<Schemas["CourseDetail"], "path" | "content">): { name: string; text: string } {
+/** Le fichier à télécharger : le chapitre en JSON indenté, avec son chemin et sa version (`path`, `version`, `format`,
+    `lang`, `meta`, `documents`, `worlds`), lisible par une IA qui le modifie. Réimporté, `version` sert de base à la
+    mise à jour : les changements faits par un autre adulte depuis le téléchargement donnent un conflit. */
+export function download(course: Pick<Schemas["CourseDetail"], "path" | "version" | "content">): { name: string; text: string } {
   const c = course.content;
-  const data: Record<string, unknown> = { path: course.path, format: c.format, lang: c.lang, meta: c.meta };
+  const data: Record<string, unknown> = { path: course.path, version: course.version, format: c.format, lang: c.lang, meta: c.meta };
   if (c.documents !== undefined) data.documents = c.documents;
   data.worlds = c.worlds;
   return { name: slug(c.meta.title) + ".json", text: JSON.stringify(data, null, 2) + "\n" };

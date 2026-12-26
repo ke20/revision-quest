@@ -35,7 +35,7 @@ export const useSession = defineStore("session", () => {
     return apiError(response, error);
   }
 
-  /** Choisit le rôle du compte (ou le change, tant qu'il n'a ni enfant ni classe : 409 role-locked sinon). */
+  /** Choisit le rôle du compte (ou le change, tant qu'il n'a ni enfant, ni classe, ni chapitre écrit : 409 role-locked sinon). */
   async function chooseRole(role: Role): Promise<ApiError | null> {
     const { data, response, error } = await call(api.PUT("/me/role", { body: { role } }));
     if (response?.ok && data) adult.value = data;

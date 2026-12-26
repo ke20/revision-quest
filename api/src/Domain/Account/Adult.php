@@ -150,8 +150,8 @@ class Adult
     }
 
     /**
-     * Le rôle du compte, après la politique de confidentialité. Il se change tant que le compte ne suit aucun enfant et
-     * n'a aucune classe ($inUse) ; ensuite il est fixé.
+     * Le rôle du compte, après la politique de confidentialité. Il se change tant que le compte ne suit aucun enfant,
+     * n'a aucune classe et n'a écrit aucun chapitre ($inUse) ; ensuite il est fixé.
      *
      * @throws PrivacyNotAcceptedException
      * @throws RoleLockedException

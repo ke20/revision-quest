@@ -103,8 +103,8 @@ role:
     summary: Choisir le rôle du compte (parent ou enseignant)
     description: |
       À la première connexion, après la politique de confidentialité. Le rôle se change tant que le compte ne suit aucun
-      enfant et n'a aucune classe ; ensuite il est fixé (un enseignant qui est aussi parent ouvre un second compte avec
-      une autre adresse).
+      enfant, n'a aucune classe et n'a écrit aucun chapitre ; ensuite il est fixé (un enseignant qui est aussi parent
+      ouvre un second compte avec une autre adresse).
     security:
       - adultSession: []
     requestBody:
@@ -131,7 +131,9 @@ role:
             schema:
               $ref: ../schemas/problem.yaml#/Problem
       '409':
-        description: Le compte suit déjà un enfant ou a déjà une classe, son rôle est fixé (type `/problems/role-locked`).
+        description: >-
+          Le compte suit déjà un enfant, a déjà une classe ou a écrit un chapitre : son rôle est fixé (type
+          `/problems/role-locked`).
         content:
           application/problem+json:
             schema:
