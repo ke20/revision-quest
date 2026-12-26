@@ -134,6 +134,8 @@ test("a parent downloads a chapter, updates it from the file (conflict with anot
   // le fichier modifié par l'IA, pendant qu'un autre parent enregistre sa version
   await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ ...data, meta: { ...data.meta, title: "L'eau et ses états" } }));
   await page.getByRole("button", { name: "Vérifier" }).click();
+  await expect(page.getByRole("button", { name: "Mettre à jour le chapitre" })).toBeVisible();
+  await expect(page.getByText("Ce texte n'a pas de « version »")).toHaveCount(0);
   api.courses = api.courses.map((c) => ({ ...c, version: 2, updatedAt: "2026-12-22T09:00:00Z", title: "Version de l'autre parent" }));
   await page.getByRole("button", { name: "Mettre à jour le chapitre" }).click();
   await expect(page.getByRole("alert")).toContainText("Un autre adulte a modifié ce chapitre entre-temps : la page montre maintenant sa version 2, du 22 décembre 2026.");
@@ -164,6 +166,7 @@ test("a parent downloads a chapter, updates it from the file (conflict with anot
 
 test("saving the recipients keeps the version and content read: another parent's change since gives a conflict", async ({ page }) => {
   const api = await mockApi(page, { children: [LEO, ZOE], courses: [course(COURSE_ID)] });
+  const NO_VERSION = page.getByText("Ce texte n'a pas de « version »");
   await page.goto("/suivi/chapitres/" + COURSE_ID);
   await expect(page.getByText("Modifié le 21 décembre 2026 (version 1)")).toBeVisible();
   api.courses = api.courses.map((c) => ({ ...c, version: 2, updatedAt: "2026-12-22T09:00:00Z", title: "Version de l'autre parent" }));
@@ -178,8 +181,10 @@ test("saving the recipients keeps the version and content read: another parent's
   // un texte sans version : la base est la version lue à l'ouverture, pas celle de la réponse des destinataires
   await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ path: "cm1/sciences/perso-" + COURSE_ID, ...CREATE_EXAMPLE }));
   await page.getByRole("button", { name: "Vérifier" }).click();
+  await expect(NO_VERSION).toHaveText("Ce texte n'a pas de « version » : si un autre adulte a modifié le chapitre depuis votre téléchargement, ses changements seront remplacés. Repartez du fichier téléchargé pour l'éviter.");
   await page.getByRole("button", { name: "Mettre à jour le chapitre" }).click();
   await expect(page.getByRole("alert")).toContainText("Un autre adulte a modifié ce chapitre entre-temps : la page montre maintenant sa version 2");
+  await expect(NO_VERSION).toHaveCount(0);
   expect(api.requests.filter((r) => r.method === "PUT" && r.path === "/courses/" + COURSE_ID).map((r) => (r.body as S["CourseUpdate"]).baseVersion)).toEqual([1]);
 });
 
@@ -201,6 +206,8 @@ test("importing a downloaded file updates from its version: another parent's cha
   await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ path: "cm1/sciences/perso-" + COURSE_ID, version: 1, ...CREATE_EXAMPLE }));
   await page.getByRole("button", { name: "Vérifier" }).click();
   await expect(page.getByText("clé « version » inconnue")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Mettre à jour ce chapitre" })).toBeVisible();
+  await expect(page.getByText("Ce texte n'a pas de « version »")).toHaveCount(0);
   await page.getByRole("button", { name: "Mettre à jour ce chapitre" }).click();
   await expect(page.getByRole("alert")).toContainText("Un autre adulte a modifié ce chapitre entre-temps (version 2");
   await page.getByRole("button", { name: "Mettre à jour ce chapitre" }).click();
@@ -216,6 +223,12 @@ test("importing the file of a chapter already in the space offers to update it",
   await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ path: "cm1/sciences/perso-" + COURSE_ID, ...CREATE_EXAMPLE }));
   await page.getByRole("button", { name: "Vérifier" }).click();
   await expect(page.getByText("Ce chapitre est déjà dans votre espace : « Les états de l'eau » (version 1")).toBeVisible();
+  await expect(page.getByText("Ce texte n'a pas de « version » : si un autre adulte a modifié le chapitre depuis votre téléchargement")).toBeVisible();
+  // un nouveau chapitre : pas d'avertissement
+  await page.getByRole("button", { name: "Créer plutôt un nouveau chapitre" }).click();
+  await expect(page.getByText("Ce texte n'a pas de « version »")).toHaveCount(0);
+  await page.getByLabel("Texte du chapitre").fill(JSON.stringify({ path: "cm1/sciences/perso-" + COURSE_ID, ...CREATE_EXAMPLE }) + " ");
+  await page.getByRole("button", { name: "Vérifier" }).click();
   await page.getByRole("button", { name: "Mettre à jour ce chapitre" }).click();
   await expect(page).toHaveURL(new RegExp("/suivi/chapitres/" + COURSE_ID + "\\?fait=maj$"));
   await expect(page.getByRole("status")).toHaveText("Chapitre mis à jour.");

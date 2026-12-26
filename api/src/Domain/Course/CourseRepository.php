@@ -12,8 +12,8 @@ use App\Domain\Family\ChildId;
 interface CourseRepository
 {
     /**
-     * Le chapitre, seulement si cet adulte le voit : son auteur, un parent d'un enfant destinataire, ou un parent d'un
-     * élève d'une classe destinataire.
+     * Le chapitre, seulement si cet adulte le voit : son auteur, un parent d'un enfant destinataire à qui il parvient
+     * (Course::reachesChild()), ou un parent d'un élève d'une classe destinataire.
      *
      * @throws CourseNotFoundException inconnu ou invisible
      */

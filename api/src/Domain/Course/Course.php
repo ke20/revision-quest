@@ -189,18 +189,28 @@ class Course
     }
 
     /**
-     * Une classe de l'enseignant auteur où l'enfant est rattaché ; null pour un chapitre d'une famille, ou un élève qui
-     * a quitté les classes de l'auteur (le chapitre ne lui est plus donné).
+     * Un chapitre d'enseignant donné à l'élève lui-même lui parvient par cette classe : une classe de l'auteur qui a la
+     * matière du chapitre (Classroom::covers()), où l'élève est rattaché. C'est aussi la condition pour que son parent
+     * le voie et que l'enseignant le nomme parmi les destinataires ou le lui donne. Faux pour un chapitre d'une famille.
+     */
+    public function reachesPupilsOf(Classroom $classroom): bool
+    {
+        return CourseOrigin::Classroom === $this->origin
+            && $this->author instanceof Adult
+            && $classroom->isTaughtBy($this->author->id())
+            && $classroom->covers($this->path());
+    }
+
+    /**
+     * La classe par laquelle le chapitre, donné à l'élève lui-même, lui parvient (reachesPupilsOf()) ; null pour un
+     * chapitre d'une famille, ou un élève qui n'est plus dans une classe de l'auteur qui a la matière.
      *
      * @param list<ClassroomChild> $memberships les rattachements de l'enfant
      */
     public function teacherClassroomOf(array $memberships): ?Classroom
     {
-        if (CourseOrigin::Classroom !== $this->origin || !$this->author instanceof Adult) {
-            return null;
-        }
         foreach ($memberships as $membership) {
-            if ($membership->classroom()->isTaughtBy($this->author->id())) {
+            if ($this->reachesPupilsOf($membership->classroom())) {
                 return $membership->classroom();
             }
         }
@@ -209,9 +219,26 @@ class Course
     }
 
     /**
+     * Une classe destinataire parmi celles-ci, null s'il n'y en a pas.
+     *
+     * @param list<Classroom> $classrooms
+     */
+    public function givenClassroomAmong(array $classrooms): ?Classroom
+    {
+        foreach ($this->classrooms() as $recipient) {
+            foreach ($classrooms as $classroom) {
+                if ($classroom->id()->equals($recipient->id())) {
+                    return $classroom;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Le chapitre est donné à l'enfant lui-même et lui parvient : d'une famille, ou d'un enseignant tant que l'élève est
-     * dans une de ses classes (teacherClassroomOf()). Même règle dans la recherche des chapitres visibles d'un parent
-     * (DoctrineCourseRepository::visibleTo()).
+     * dans une de ses classes qui a la matière (teacherClassroomOf()).
      *
      * @param list<ClassroomChild> $memberships les rattachements de l'enfant
      */
@@ -222,6 +249,19 @@ class Course
         }
 
         return CourseOrigin::Family === $this->origin || $this->teacherClassroomOf($memberships) instanceof Classroom;
+    }
+
+    /**
+     * L'enfant reçoit le chapitre : donné à lui-même (reachesChild()) ou à une de ses classes.
+     *
+     * @param list<ClassroomChild> $memberships les rattachements de l'enfant
+     */
+    public function isReceivedBy(ChildId $childId, array $memberships): bool
+    {
+        return $this->reachesChild($childId, $memberships) || $this->givenClassroomAmong(array_map(
+            static fn (ClassroomChild $membership): Classroom => $membership->classroom(),
+            $memberships,
+        )) instanceof Classroom;
     }
 
     public function isGivenToChild(ChildId $childId): bool

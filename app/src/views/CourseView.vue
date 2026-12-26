@@ -5,7 +5,7 @@ import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api, apiError, call, errorMessage, type ApiError, type CourseDetail, type Schemas } from "../api/client";
 import { packMarkup } from "../catalog";
-import { download, worldsSummary, type ChapterAnalysis } from "../chapter-import";
+import { download, NO_VERSION_WARNING, worldsSummary, type ChapterAnalysis } from "../chapter-import";
 import { SUBJECT_LABELS } from "../classrooms";
 import ChapterInput from "../components/ChapterInput.vue";
 import CourseRecipients from "../components/CourseRecipients.vue";
@@ -211,6 +211,7 @@ async function remove(): Promise<void> {
       </details>
       <ChapterInput id="update" :key="updateKey" @analyzed="analysis = $event" />
       <p v-if="updateError" class="note warn" role="alert">{{ updateError }}</p>
+      <p v-if="samePath && analysis?.version === null && conflictVersion === null" class="note warn">{{ NO_VERSION_WARNING }}</p>
       <button v-if="samePath" type="button" class="btn" :disabled="busy" @click="update">Mettre à jour le chapitre</button>
     </section>
 

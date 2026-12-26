@@ -147,6 +147,22 @@ final class CoursesTest extends ApiTestCase
         self::assertSame([['field' => 'content', 'message' => 'Le chapitre ne doit pas contenir de caractère nul (\\u0000).']], $this->json()['violations']);
         $this->call('PUT', '/api/courses/'.$id, 'x', 'text/plain');
         self::assertResponseStatusCodeSame(415);
+
+        // un nom de clé qui commence par \u0000 ne se décode pas en objet PHP : 400, comme dans une valeur
+        $nulKey = self::content();
+        $nulKey['worlds'][0]['exercises'][0]["\0x"] = 1;
+        $this->call('POST', '/api/courses', ['level' => 'cm2', 'subject' => 'maths', 'content' => $nulKey, 'recipients' => ['childIds' => [], 'classroomIds' => []]]);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame([['field' => 'content', 'message' => CourseContent::NUL_MESSAGE]], $this->json()['violations']);
+        $this->call('PUT', '/api/courses/'.$id, ['baseVersion' => 1, 'content' => $nulKey]);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame([['field' => 'content', 'message' => CourseContent::NUL_MESSAGE]], $this->json()['violations']);
+        $this->call('POST', '/api/courses', ['level' => 'cm2', 'subject' => 'maths', 'content' => self::content(), 'recipients' => ['childIds' => [], 'classroomIds' => [], "\0x" => 1]]);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame('(corps)', $this->json()['violations'][0]['field']);
+        $this->call('PUT', '/api/courses/'.$id.'/recipients', ['childIds' => [["\0x" => 1]], 'classroomIds' => []]);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame('(corps)', $this->json()['violations'][0]['field']);
         $this->call('PUT', '/api/courses/'.$id.'/recipients', ['childIds' => ['abc'], 'classroomIds' => []]);
         self::assertResponseStatusCodeSame(400);
         $this->call('PUT', '/api/courses/'.$id.'/recipients', 'x', 'text/plain');
@@ -399,13 +415,18 @@ final class CoursesTest extends ApiTestCase
         self::assertIsString($second);
         $secondCode = $this->json()['joinCode'];
         self::assertIsString($secondCode);
+        $this->call('POST', '/api/classrooms', ['name' => 'CM2 F', 'subjects' => ['francais']]);
+        $frenchCode = $this->json()['joinCode'];
+        self::assertIsString($frenchCode);
         $this->call('POST', '/api/courses', $this->createBody([$leo]));
         $id = $this->json()['id'];
         self::assertIsString($id);
 
         $this->logIn('parent@example.org');
-        $this->call('POST', '/api/children/'.$leo.'/classrooms', ['joinCode' => $secondCode, 'displayName' => 'Léo B.']);
-        self::assertResponseStatusCodeSame(201);
+        foreach ([$secondCode, $frenchCode] as $code) {
+            $this->call('POST', '/api/children/'.$leo.'/classrooms', ['joinCode' => $code, 'displayName' => 'Léo B.']);
+            self::assertResponseStatusCodeSame(201);
+        }
         $this->pairFamilyDevice($leo);
         $family = $this->client->getCookieJar()->get('rq_device', '/api');
         self::assertNotNull($family);
@@ -426,13 +447,19 @@ final class CoursesTest extends ApiTestCase
         $this->call('GET', $courses);
         self::assertSame([[$id, 'classroom', 'CM2 C']], array_map(static fn (array $course): array => [$course['id'], $course['from']['kind'], $course['from']['classroomName']], $this->json()));
 
-        // l'élève n'est plus dans aucune classe de l'enseignant : l'appareil familial ne le reçoit plus
+        // l'élève reste seulement dans une classe de l'enseignant sans la matière : l'appareil familial ne le reçoit
+        // plus, son parent ne le voit plus
         foreach ([$first, $second] as $classroom) {
             $this->call('DELETE', '/api/classrooms/'.$classroom.'/children/'.$leo);
             self::assertResponseStatusCodeSame(204);
         }
         $this->client->getCookieJar()->set($family);
         $this->call('GET', $courses);
+        self::assertSame([], $this->json());
+        $this->call('GET', $courses.'/'.$id);
+        self::assertResponseStatusCodeSame(404);
+        $this->logIn('parent@example.org');
+        $this->call('GET', '/api/courses');
         self::assertSame([], $this->json());
     }
 
@@ -450,6 +477,14 @@ final class CoursesTest extends ApiTestCase
         $this->logIn('parent@example.org');
         $this->call('POST', '/api/children/'.$leo.'/classrooms', ['joinCode' => $frenchCode, 'displayName' => 'Léo B.']);
         self::assertResponseStatusCodeSame(201);
+        $this->pairFamilyDevice($leo);
+        $family = $this->client->getCookieJar()->get('rq_device', '/api');
+        self::assertNotNull($family);
+        $courses = '/api/devices/me/children/'.$leo.'/courses';
+        $this->call('GET', $courses);
+        self::assertSame([$id], array_column($this->json(), 'id'));
+        $this->call('GET', '/api/courses?childId='.$leo);
+        self::assertSame([$id], array_column($this->json(), 'id'));
 
         // Léo quitte la classe de maths, reste dans celle de français : l'enseignant ne le nomme plus, et enregistre
         // les destinataires qu'il voit
@@ -458,6 +493,26 @@ final class CoursesTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
         $this->call('GET', '/api/courses/'.$id);
         self::assertSame([], $this->json()['children']);
+        $this->call('GET', '/api/courses');
+        self::assertSame([[]], array_column($this->json(), 'children'));
+
+        // le chapitre ne parvient plus à Léo, et son parent ne le voit plus
+        // la session de l'enseignante, reprise ensuite (les liens de connexion par adresse sont limités)
+        $teacher = $this->client->getCookieJar()->get('MOCKSESSID');
+        self::assertNotNull($teacher);
+        $this->client->getCookieJar()->set($family);
+        $this->call('GET', $courses);
+        self::assertSame([], $this->json());
+        $this->client->getCookieJar()->expire('MOCKSESSID');
+        $this->logIn('parent@example.org');
+        foreach (['/api/courses', '/api/courses?childId='.$leo] as $path) {
+            $this->call('GET', $path);
+            self::assertSame([], $this->json(), $path);
+        }
+        $this->call('GET', '/api/courses/'.$id);
+        self::assertResponseStatusCodeSame(404);
+
+        $this->client->getCookieJar()->set($teacher);
         $this->call('PUT', '/api/courses/'.$id.'/recipients', ['childIds' => [], 'classroomIds' => []]);
         self::assertResponseIsSuccessful();
         $this->call('PUT', '/api/courses/'.$id.'/recipients', ['childIds' => [$leo], 'classroomIds' => []]);
@@ -495,6 +550,12 @@ final class CoursesTest extends ApiTestCase
         }
         $this->call('GET', '/api/devices/me/children/'.$leo.'/courses');
         self::assertResponseStatusCodeSame(429);
+        // le contenu a sa propre limite : la liste à sa limite ne bloque pas le premier chargement
+        $this->call('GET', '/api/devices/me/children/'.$leo.'/courses/'.$id);
+        self::assertResponseStatusCodeSame(404);
+        for ($i = 1; $i < 300; ++$i) {
+            $this->request('GET', '/api/devices/me/children/'.$leo.'/courses/'.$id);
+        }
         $this->call('GET', '/api/devices/me/children/'.$leo.'/courses/'.$id);
         self::assertResponseStatusCodeSame(429);
     }

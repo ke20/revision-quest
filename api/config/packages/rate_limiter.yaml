@@ -54,10 +54,17 @@ framework:
             limit: 60
             interval: '1 hour'
             cache_pool: rate_limiter.cache
-        # chapitres reçus : la liste à chaque synchro, puis le contenu de ceux qui ont changé
+        # chapitres reçus : la liste, lue à chaque synchro
         course_device_child:
             policy: sliding_window
             limit: 60
+            interval: '15 minutes'
+            cache_pool: rate_limiter.cache
+        # contenu d'un chapitre reçu, lu pour chaque chapitre nouveau ou changé : le premier chargement d'un appareil
+        # lit tous ceux de l'enfant (jusqu'à 100 par enseignant de ses classes, plus ceux de sa famille)
+        course_content_device_child:
+            policy: sliding_window
+            limit: 300
             interval: '15 minutes'
             cache_pool: rate_limiter.cache
         # synchro (lectures et écritures) : un enfant sur un appareil ; le jeu regroupe ses envois après chaque partie

@@ -96,8 +96,12 @@ CourseMeta:
       pattern: '^[a-z0-9-]{1,30}/[a-z0-9-]{1,30}/[a-z0-9-]{1,60}$'
 CourseRecipients:
   description: |
-    À qui le chapitre est donné. Un parent le donne à ses enfants ; un enseignant à ses classes, ou à des élèves de
-    ses classes. Vide : le chapitre n'est donné à personne.
+    À qui le chapitre est donné. Un parent le donne à ses enfants (400 sur `childIds` pour un autre enfant). Un
+    enseignant le donne à ses classes, chacune avec la matière du chapitre (400 sur `classroomIds` sinon), ou à des
+    élèves choisis seuls, chacun dans une de ses classes qui a la matière du chapitre (400 sur `childIds` sinon) :
+    le chapitre parvient à l'élève, son parent le voit et l'enseignant le nomme tant que l'élève reste dans une telle
+    classe. Dans `createCourse`, ces champs sont `recipients.childIds` et `recipients.classroomIds`. Vide : le
+    chapitre n'est donné à personne.
   type: object
   additionalProperties: false
   required: [childIds, classroomIds]

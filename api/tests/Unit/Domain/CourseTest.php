@@ -96,6 +96,37 @@ final class CourseTest extends TestCase
         self::assertFalse($course->reachesChild($nina->id(), []));
     }
 
+    public function testATeacherChapterReachesAPupilThroughAClassOfTheAuthorWithItsSubject(): void
+    {
+        $parent = self::adult('parent@example.org');
+        $leo = Child::create($parent, Pseudo::fromString('Léo'), Level::Cm2, Avatar::fromString('🦊'));
+        $teacher = self::adult('prof@example.org', Role::Teacher);
+        $other = self::adult('autre-prof@example.org', Role::Teacher);
+        $maths = Classroom::create($teacher, ClassroomName::fromString('CM2 maths'), [Subject::Maths], JoinCode::fromString('ABCDEF'));
+        $french = Classroom::create($teacher, ClassroomName::fromString('CM2 français'), [Subject::Francais], JoinCode::fromString('BCDEFG'));
+        $elsewhere = Classroom::create($other, ClassroomName::fromString('CM2 ailleurs'), null, JoinCode::fromString('CDEFGH'));
+        $inMaths = $maths->addChild($leo, DisplayName::fromString('Léo B.'));
+        $inFrench = $french->addChild($leo, DisplayName::fromString('Léo B.'));
+        $inElsewhere = $elsewhere->addChild($leo, DisplayName::fromString('Léo B.'));
+        $course = Course::write(CourseOrigin::Classroom, $teacher, Level::Cm2, Subject::Maths, CourseContent::fromJson(self::json('A')));
+        $course->giveToChildren([$leo], static fn (): bool => true);
+
+        self::assertSame([true, false, false], [$course->reachesPupilsOf($maths), $course->reachesPupilsOf($french), $course->reachesPupilsOf($elsewhere)]);
+        self::assertSame($maths, $course->teacherClassroomOf([$inFrench, $inMaths]));
+        // resté seulement dans une classe de l'auteur sans la matière, ou chez un autre enseignant : plus reçu
+        self::assertNull($course->teacherClassroomOf([$inFrench, $inElsewhere]));
+        self::assertFalse($course->reachesChild($leo->id(), [$inFrench, $inElsewhere]));
+        self::assertFalse($course->isReceivedBy($leo->id(), [$inFrench]));
+
+        $course->giveToChildren([], static fn (): bool => true);
+        $course->giveToClassrooms([$maths]);
+        self::assertSame($maths, $course->givenClassroomAmong([$french, $maths]));
+        self::assertTrue($course->isReceivedBy($leo->id(), [$inMaths]));
+        self::assertFalse($course->isReceivedBy($leo->id(), [$inFrench]));
+        $family = Course::write(CourseOrigin::Family, $parent, Level::Cm2, Subject::Maths, CourseContent::fromJson(self::json('A')));
+        self::assertFalse($family->reachesPupilsOf($maths));
+    }
+
     public function testAChildIsWithdrawnFromTheRecipients(): void
     {
         $author = self::adult('parent@example.org');

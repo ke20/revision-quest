@@ -29,7 +29,13 @@ final readonly class CourseRequest
      */
     public static function read(Request $request, ContractSchema $contract, string $schema): self|JsonResponse
     {
-        $body = json_decode($request->getContent(), false, flags: \JSON_THROW_ON_ERROR);
+        try {
+            $body = json_decode($request->getContent(), false, flags: \JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            // JsonPayload a déjà lu le corps en tableaux : seul un nom de clé qui commence par \u0000 (propriété
+            // d'objet invalide en PHP) échoue ici
+            return Problem::of(ProblemType::Validation, ['violations' => [self::nulKey($request)]]);
+        }
         $violations = $contract->violations($body, 'course.yaml#/'.$schema);
         if ([] !== $violations) {
             return Problem::of(ProblemType::Validation, ['violations' => $violations]);
@@ -37,6 +43,25 @@ final readonly class CourseRequest
         \assert($body instanceof \stdClass);
 
         return new self($body);
+    }
+
+    /**
+     * La violation d'un nom de clé avec un caractère nul : sur `content` s'il est dans le contenu, sinon sur le corps.
+     *
+     * @return array{field: string, message: string}
+     */
+    private static function nulKey(Request $request): array
+    {
+        $data = json_decode($request->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        if (\is_array($data) && \array_key_exists('content', $data)) {
+            try {
+                json_decode(json_encode($data['content'], \JSON_THROW_ON_ERROR), false, flags: \JSON_THROW_ON_ERROR);
+            } catch (\JsonException) {
+                return ['field' => 'content', 'message' => CourseContent::NUL_MESSAGE];
+            }
+        }
+
+        return ['field' => '(corps)', 'message' => 'La requête ne doit pas contenir de caractère nul (\\u0000).'];
     }
 
     public function content(): CourseContent|JsonResponse

@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Domain\Course;
 
 /**
- * Le contenu d'un chapitre (langue, informations du catalogue, documents, mondes), en texte JSON gardé tel quel : le
- * serveur ne le décode pas en tableau PHP (un objet vide redeviendrait une liste). Sa forme est vérifiée avant, contre
- * le schéma CourseContent du contrat ; le détail des exercices est vérifié par le jeu.
+ * Le contenu d'un chapitre (langue, informations du catalogue, documents, mondes), en texte JSON : le serveur ne le
+ * décode pas en tableau PHP (un objet vide redeviendrait une liste). La colonne est en jsonb : PostgreSQL garde les
+ * valeurs mais pas le texte reçu (ordre des clés et espaces normalisés). Sa forme est vérifiée avant, contre le schéma
+ * CourseContent du contrat ; le détail des exercices est vérifié par le jeu.
  */
 final readonly class CourseContent implements \Stringable
 {
     /** Taille maximale, en caractères du JSON, comme pour un cours de l'appareil (js/core/courses.js). */
     public const int MAX_CHARS = 300000;
+
+    /** Refusé par le type jsonb de PostgreSQL, dans une valeur comme dans un nom de clé. */
+    public const string NUL_MESSAGE = 'Le chapitre ne doit pas contenir de caractère nul (\\u0000).';
 
     private function __construct(
         public string $json,
@@ -31,7 +35,7 @@ final readonly class CourseContent implements \Stringable
         // \u0000 précédé d'un nombre pair de barres obliques inverses : l'échappement d'un caractère nul, pas le texte
         // « \u0000 » écrit dans une chaîne
         if (str_contains($json, "\0") || 1 === preg_match('/(?<!\\\\)(?:\\\\\\\\)*\\\\u0000/i', $json)) {
-            throw new \InvalidArgumentException('Le chapitre ne doit pas contenir de caractère nul (\\u0000).');
+            throw new \InvalidArgumentException(self::NUL_MESSAGE);
         }
         $content = new self($json);
         $content->meta();

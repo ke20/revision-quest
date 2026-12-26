@@ -27,7 +27,7 @@ final readonly class GetDeviceCourseAction
 {
     public function __construct(
         private QueryBus $queryBus,
-        #[Target('course_device_child')]
+        #[Target('course_content_device_child')]
         private RateLimiterFactoryInterface $limiter,
     ) {
     }

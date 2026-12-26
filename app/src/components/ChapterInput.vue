@@ -2,7 +2,7 @@
 // Un chapitre collé (réponse d'une IA, JSON, fichier .js au format strict) ou choisi dans un fichier .json ou .js, choisi
 // ou déposé : lu et vérifié par les règles des packs du jeu. Les erreurs bloquent ; les conseils s'affichent seulement.
 import { onMounted, ref, shallowRef } from "vue";
-import { analyze, GAME_CODE_REFUSED, MAX_TEXT_CHARS, type ChapterAnalysis } from "../chapter-import";
+import { analyze, failedAnalysis, GAME_CODE_REFUSED, MAX_TEXT_CHARS, type ChapterAnalysis } from "../chapter-import";
 import { loadPackRules, type PackRulesLib } from "../pack-rules";
 
 defineProps<{ id: string }>();
@@ -37,7 +37,7 @@ async function read(file: File | undefined): Promise<void> {
   if (!file) return;
   fileName.value = file.name;
   const refuse = (message: string): void => {
-    result.value = { content: null, path: null, version: null, errors: [message], warnings: [], level: null, subject: null, addedIds: 0, addedFormat: false, worlds: 0, exercises: 0 };
+    result.value = failedAnalysis(message);
     emit("analyzed", result.value);
   };
   if (/\.cours$/i.test(file.name)) return refuse(GAME_CODE_REFUSED);

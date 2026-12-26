@@ -38,7 +38,11 @@ export interface ChapterAnalysis {
   exercises: number;
 }
 
-const fail = (error: string): ChapterAnalysis => ({ content: null, path: null, version: null, errors: [error], warnings: [], level: null, subject: null, addedIds: 0, addedFormat: false, worlds: 0, exercises: 0 });
+/** Les clés facultatives de `meta` (CourseMeta du contrat) : à null, elles sont retirées. */
+export const OPTIONAL_META_KEYS = ["color", "license", "author", "basedOn"] as const;
+
+/** L'analyse d'un texte qui n'a pas pu être lu : cette seule erreur, rien à envoyer. */
+export const failedAnalysis = (error: string): ChapterAnalysis => ({ content: null, path: null, version: null, errors: [error], warnings: [], level: null, subject: null, addedIds: 0, addedFormat: false, worlds: 0, exercises: 0 });
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
@@ -89,8 +93,9 @@ export function readText(text: string, rules: PackRulesLib): { pack: Record<stri
 /** Le contenu à envoyer : `format` (1 s'il manque), `documents` (ou `letters`, son ancien nom), un id à chaque exercice
     qui n'en a pas ou dont l'id n'est pas un UUID v4 (jamais enregistré : aucune progression n'y est attachée), `path`
     et `version` retirés (FILE_KEYS), clés dans l'ordre de CONTENT_KEYS. Les autres clés de la racine sont retirées (le
-    contrat les refuse). */
-export function normalize(pack: Record<string, unknown>, uuidRe: RegExp, uuid: () => string = () => crypto.randomUUID()): { content: Record<string, unknown>; addedIds: number; replacedIds: number; addedFormat: boolean; dropped: string[] } {
+    contrat les refuse), comme les champs facultatifs à null (`documents`, `letters`, OPTIONAL_META_KEYS : le contrat
+    refuse null), listés dans `nulls` ; une clé obligatoire à null reste, pour l'erreur des règles des packs. */
+export function normalize(pack: Record<string, unknown>, uuidRe: RegExp, uuid: () => string = () => crypto.randomUUID()): { content: Record<string, unknown>; addedIds: number; replacedIds: number; addedFormat: boolean; dropped: string[]; nulls: string[] } {
   let addedIds = 0, replacedIds = 0;
   const worlds = Array.isArray(pack.worlds)
     ? pack.worlds.map((w) => {
@@ -110,13 +115,25 @@ export function normalize(pack: Record<string, unknown>, uuidRe: RegExp, uuid: (
     })
     : pack.worlds;
   const addedFormat = pack.format === undefined;
-  const content: Record<string, unknown> = { format: addedFormat ? 1 : pack.format, lang: pack.lang, meta: pack.meta };
-  const renamed = pack.documents === undefined && pack.letters !== undefined;
-  if (pack.documents !== undefined) content.documents = pack.documents;
+  const nulls: string[] = [];
+  let meta = pack.meta;
+  if (isObject(pack.meta)) {
+    const kept: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(pack.meta)) {
+      if (v === null && (OPTIONAL_META_KEYS as readonly string[]).includes(k)) nulls.push("meta." + k);
+      else kept[k] = v;
+    }
+    meta = kept;
+  }
+  const content: Record<string, unknown> = { format: addedFormat ? 1 : pack.format, lang: pack.lang, meta };
+  const renamed = pack.documents == null && pack.letters != null;
+  if (pack.documents != null) content.documents = pack.documents;
   else if (renamed) content.documents = pack.letters;
+  if (pack.documents === null) nulls.push("documents");
+  if (pack.letters === null) nulls.push("letters");
   content.worlds = worlds;
-  const dropped = Object.keys(pack).filter((k) => !(FILE_KEYS as readonly string[]).includes(k) && !(CONTENT_KEYS as readonly string[]).includes(k) && !(renamed && k === "letters"));
-  return { content, addedIds, replacedIds, addedFormat, dropped };
+  const dropped = Object.keys(pack).filter((k) => !(FILE_KEYS as readonly string[]).includes(k) && !(CONTENT_KEYS as readonly string[]).includes(k) && !((renamed || pack.letters === null) && k === "letters"));
+  return { content, addedIds, replacedIds, addedFormat, dropped, nulls };
 }
 
 /** Niveau et matière d'un chemin `<niveau>/<matiere>/<cours>`, s'ils sont dans les énumérations du contrat. */
@@ -130,13 +147,14 @@ export function levelAndSubject(path: string | null, rules: PackRulesLib): { lev
 /** Le texte d'un chapitre lu, mis en forme et vérifié par les règles des packs. */
 export function analyze(text: string, rules: PackRulesLib, uuid?: () => string): ChapterAnalysis {
   const read = readText(text, rules);
-  if ("error" in read) return fail(read.error);
+  if ("error" in read) return failedAnalysis(read.error);
   const pack = read.pack;
   const path = typeof pack.path === "string" ? pack.path : null;
   const version = Number.isInteger(pack.version) && (pack.version as number) >= 1 ? (pack.version as number) : null;
-  const { content, addedIds, replacedIds, addedFormat, dropped } = normalize(pack, rules.UUID_RE, uuid);
+  const { content, addedIds, replacedIds, addedFormat, dropped, nulls } = normalize(pack, rules.UUID_RE, uuid);
   const errors: string[] = [];
   const warnings: string[] = dropped.map((k) => `clé « ${k} » inconnue, retirée (seulement ${CONTENT_KEYS.join(", ")})`);
+  for (const k of nulls) warnings.push(`clé « ${k} » vide (null), retirée`);
   if (pack.version !== undefined && version === null) warnings.push("clé « version » ignorée : ce n'est pas un nombre entier positif (gardez celle du fichier téléchargé)");
   if (replacedIds) warnings.push(replacedIds > 1 ? `${replacedIds} ids d'exercice remplacés (un id d'exercice est un UUID v4, ajouté à l'import)` : "1 id d'exercice remplacé (un id d'exercice est un UUID v4, ajouté à l'import)");
   const err = (m: string) => { errors.push(m); };
@@ -163,6 +181,9 @@ export function analyze(text: string, rules: PackRulesLib, uuid?: () => string):
     exercises,
   };
 }
+
+/** Une mise à jour depuis un texte sans `version` : la base est la version affichée, pas celle du téléchargement. */
+export const NO_VERSION_WARNING = "Ce texte n'a pas de « version » : si un autre adulte a modifié le chapitre depuis votre téléchargement, ses changements seront remplacés. Repartez du fichier téléchargé pour l'éviter.";
 
 /** Le chapitre de la liste dont le chemin est `path` (`<niveau>/<matiere>/perso-<id>`), ou null. */
 export function knownCourse<T extends Pick<Course, "path">>(path: string | null, courses: T[]): T | null {

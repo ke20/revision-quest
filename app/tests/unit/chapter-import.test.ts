@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { analyze, CONTENT_KEYS, download, GAME_CODE_REFUSED, knownCourse, normalize, slug, stripFence, worldsSummary, type CourseContent } from "../../src/chapter-import";
+import { analyze, CONTENT_KEYS, download, failedAnalysis, GAME_CODE_REFUSED, knownCourse, normalize, slug, stripFence, worldsSummary, type CourseContent } from "../../src/chapter-import";
 import { CREATE_EXAMPLE } from "../../src/llm-prompts";
 import type { PackRulesLib } from "../../src/pack-rules";
 
@@ -46,6 +46,28 @@ test("keys in the order format, lang, meta, documents, worlds; unknown keys drop
   expect(Object.keys(content)).toEqual(["format", "lang", "meta", "documents", "worlds"]);
   expect(dropped).toEqual(["extra"]);
   expect(analyze(JSON.stringify(pack({ notes: "à revoir" })), rules, uuid).warnings[0]).toContain("clé « notes » inconnue, retirée");
+});
+
+test("optional fields at null are removed (the contract refuses null), a required one stays an error", () => {
+  const meta = { title: "L'eau", description: "Les états de l'eau.", icon: "💧", color: null, license: null, author: null, basedOn: null };
+  const r = analyze(JSON.stringify(pack({ documents: null, meta })), rules, uuid);
+  expect(r.errors).toEqual([]);
+  expect(Object.keys(r.content ?? {})).toEqual(["format", "lang", "meta", "worlds"]);
+  expect(r.content?.meta).toEqual({ title: "L'eau", description: "Les états de l'eau.", icon: "💧" });
+  expect(r.warnings).toEqual(expect.arrayContaining(["clé « documents » vide (null), retirée", "clé « meta.color » vide (null), retirée", "clé « meta.basedOn » vide (null), retirée"]));
+  // letters, l'ancien nom de documents : pris seulement s'il n'est pas null
+  const docs = [{ id: 1, text: "Un texte." }];
+  expect(normalize({ documents: null, letters: docs }, rules.UUID_RE, uuid).content.documents).toEqual(docs);
+  const nullLetters = normalize({ letters: null, worlds: [] }, rules.UUID_RE, uuid);
+  expect(["documents" in nullLetters.content, nullLetters.dropped, nullLetters.nulls]).toEqual([false, [], ["letters"]]);
+  // une clé obligatoire à null : l'erreur des règles des packs
+  const missing = analyze(JSON.stringify(pack({ meta: { title: "L'eau", description: null, icon: "💧" } })), rules, uuid);
+  expect(missing.content).toBeNull();
+  expect(missing.errors.join(" ")).toContain("description");
+});
+
+test("a text that could not be read: one error, nothing to send", () => {
+  expect(failedAnalysis("Choisissez un fichier .json ou .js.")).toMatchObject({ content: null, errors: ["Choisissez un fichier .json ou .js."], warnings: [], version: null });
 });
 
 test("the strict format and a markdown code block around the answer of an AI", () => {

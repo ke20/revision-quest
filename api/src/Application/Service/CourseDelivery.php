@@ -20,8 +20,8 @@ use App\Domain\Family\ChildId;
 /**
  * Les chapitres qu'un enfant reçoit sur un appareil, s'il y est relié et déverrouillé. Sur un appareil familial ou un
  * poste partagé : ceux de sa famille, et ceux des enseignants de ses classes (donnés à la classe, ou à l'élève tant
- * qu'il est dans une classe de l'enseignant). Sur un poste de classe : seulement ceux de l'enseignant de la classe par
- * laquelle l'élève y est relié.
+ * qu'il est dans une classe de l'enseignant qui a la matière : Course::teacherClassroomOf()). Sur un poste de classe :
+ * seulement ceux de l'enseignant de la classe par laquelle l'élève y est relié.
  */
 final readonly class CourseDelivery
 {
@@ -71,18 +71,14 @@ final readonly class CourseDelivery
         if (CourseOrigin::Family === $course->origin()) {
             return $post instanceof Classroom || !$course->isGivenToChild($childId) ? false : null;
         }
-        foreach ($course->classrooms() as $classroom) {
-            foreach ($classrooms as $mine) {
-                if ($mine->id()->equals($classroom->id())) {
-                    return $mine;
-                }
-            }
+        $given = $course->givenClassroomAmong($classrooms);
+        if ($given instanceof Classroom) {
+            return $given;
         }
-        if (!$course->reachesChild($childId, $memberships)) {
+        $teacherClassroom = $course->isGivenToChild($childId) ? $course->teacherClassroomOf($memberships) : null;
+        if (!$teacherClassroom instanceof Classroom) {
             return false;
         }
-        $teacherClassroom = $course->teacherClassroomOf($memberships);
-        \assert($teacherClassroom instanceof Classroom);
         if ($post instanceof Classroom) {
             return $post->id()->equals($teacherClassroom->id()) || $post->isTaughtBy($teacherClassroom->teacher()->id()) ? $post : false;
         }

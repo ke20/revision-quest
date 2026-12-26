@@ -17,7 +17,8 @@ use App\Domain\Family\ChildRepository;
 
 /**
  * Choisit à qui un chapitre est donné. Un parent le donne à ses enfants (les destinataires d'une autre famille
- * restent) ; un enseignant à ses classes, ou à des élèves de ses classes, dans une matière de la classe.
+ * restent) ; un enseignant à ses classes qui ont la matière du chapitre, ou à des élèves d'une de ces classes
+ * (Course::reachesPupilsOf()).
  */
 final readonly class CourseRecipients
 {
@@ -69,7 +70,7 @@ final readonly class CourseRecipients
         $classrooms = [];
         foreach ($classroomIds as $classroomId) {
             $classroom = $taught[$classroomId->value] ?? throw InvalidCourseException::field($prefix.'classroomIds', 'Une classe inconnue.');
-            if (!$classroom->covers($course->path())) {
+            if (!$course->reachesPupilsOf($classroom)) {
                 throw InvalidCourseException::field($prefix.'classroomIds', \sprintf('La matière du chapitre n\'est pas une matière de la classe « %s ».', $classroom->name()->value));
             }
             $classrooms[] = $classroom;
@@ -94,7 +95,7 @@ final readonly class CourseRecipients
                 continue;
             }
             $member = $found;
-            if ($classroom->covers($course->path())) {
+            if ($course->reachesPupilsOf($classroom)) {
                 return $found->child();
             }
         }

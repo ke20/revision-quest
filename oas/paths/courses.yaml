@@ -5,8 +5,9 @@ courses:
     summary: Les chapitres que l'adulte voit
     description: |
       Les chapitres qu'il a écrits, ceux qu'un autre parent donne à un de ses enfants, et, pour un parent, ceux qu'un
-      enseignant donne à son enfant ou à une de ses classes (en lecture seule). Du plus récemment modifié au plus
-      ancien. `childId` ne garde que les chapitres donnés à cet enfant ou à ses classes.
+      enseignant donne à une des classes de son enfant ou à son enfant lui-même, tant qu'il est dans une classe de cet
+      enseignant qui a la matière du chapitre (en lecture seule). Du plus récemment modifié au plus ancien. `childId`
+      ne garde que les chapitres que cet enfant reçoit.
     security:
       - adultSession: []
     parameters:
@@ -162,8 +163,10 @@ recipients:
     summary: Choisir à qui le chapitre est donné
     description: |
       Remplace les destinataires que l'adulte voit (ses enfants pour un parent, ses classes et leurs élèves pour un
-      enseignant) ; les autres restent. Pour un adulte qui peut le modifier (`editable`, 403 sinon). Un parent qui
-      retire tous ses enfants ne voit plus le chapitre, sauf s'il en est l'auteur : réponse 204, sans corps.
+      enseignant). Pour un parent, les enfants d'une autre famille restent. Pour un enseignant, tous les élèves sont
+      remplacés : un élève qui n'est plus dans une de ses classes qui a la matière du chapitre est retiré. Pour un
+      adulte qui peut le modifier (`editable`, 403 sinon). Un parent qui retire tous ses enfants ne voit plus le
+      chapitre, sauf s'il en est l'auteur : réponse 204, sans corps.
     security:
       - adultSession: []
     requestBody:
@@ -199,10 +202,11 @@ deviceCourses:
     operationId: listDeviceCourses
     summary: Les chapitres donnés à l'enfant, pour le jeu
     description: |
-      Seulement pour un enfant relié à cet appareil et déverrouillé (403 sinon). Limite de débit partagée avec
-      `getDeviceCourse` : 60 lectures / 15 min par enfant et par appareil. Sur un appareil familial ou un poste
-      partagé : les chapitres de sa famille et ceux des enseignants de ses classes. Sur un poste de classe : seulement
-      ceux de l'enseignant de la classe par laquelle l'élève y est relié.
+      Seulement pour un enfant relié à cet appareil et déverrouillé (403 sinon). Limite de débit : 60 lectures /
+      15 min par enfant et par appareil. Sur un appareil familial ou un poste partagé : les chapitres de sa famille et
+      ceux des enseignants de ses classes (donnés à une de ses classes, ou à lui-même tant qu'il est dans une classe de
+      l'enseignant qui a la matière du chapitre). Sur un poste de classe : seulement ceux de l'enseignant de la classe
+      par laquelle l'élève y est relié.
     security:
       - deviceKey: []
     responses:
@@ -228,7 +232,10 @@ deviceCourse:
     tags: [courses]
     operationId: getDeviceCourse
     summary: Le contenu d'un chapitre donné à l'enfant, pour le jeu
-    description: Mêmes règles que `listDeviceCourses` ; 404 pour un chapitre absent de cette liste.
+    description: |
+      Mêmes règles que `listDeviceCourses` ; 404 pour un chapitre absent de cette liste. Limite de débit à part : 300
+      lectures / 15 min par enfant et par appareil (le premier chargement lit chaque chapitre reçu, plus de 100
+      possibles).
     security:
       - deviceKey: []
     responses:

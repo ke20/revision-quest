@@ -16,8 +16,8 @@ use App\Domain\Family\ChildRepository;
 
 /**
  * Les chapitres vus par un adulte : parmi leurs destinataires, seulement ceux qu'il voit. Un parent : ses enfants et les
- * classes de ses enfants. Un enseignant : ses classes, et les élèves d'une de ses classes qui a la matière du chapitre
- * (ceux à qui il peut le donner, CourseRecipients).
+ * classes de ses enfants. Un enseignant : ses classes, et les élèves d'une de ses classes par laquelle le chapitre leur
+ * parvient (Course::reachesPupilsOf(), même règle que pour le leur donner dans CourseRecipients).
  */
 final readonly class CourseViewer
 {
@@ -97,7 +97,8 @@ final readonly class CourseViewer
     }
 
     /**
-     * Le nom de l'élève dans une classe de l'enseignant qui a la matière du chapitre ; null s'il n'est dans aucune.
+     * Le nom de l'élève dans une classe de l'enseignant par laquelle le chapitre lui parvient ; null s'il n'est dans
+     * aucune.
      *
      * @param list<Classroom> $taught
      */
@@ -105,7 +106,7 @@ final readonly class CourseViewer
     {
         foreach ($taught as $classroom) {
             $member = $classroom->member($child->id());
-            if (null !== $member && $classroom->covers($course->path())) {
+            if (null !== $member && $course->reachesPupilsOf($classroom)) {
                 return $member->displayName()->value;
             }
         }

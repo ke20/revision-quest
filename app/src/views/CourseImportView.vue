@@ -5,7 +5,7 @@
 import { computed, onMounted, ref, shallowRef } from "vue";
 import { useRouter } from "vue-router";
 import { api, apiError, call, errorMessage, type ApiError, type Course, type Level, type Schemas } from "../api/client";
-import { knownCourse, type ChapterAnalysis } from "../chapter-import";
+import { knownCourse, NO_VERSION_WARNING, type ChapterAnalysis } from "../chapter-import";
 import { SUBJECT_LABELS, SUBJECTS, type Subject } from "../classrooms";
 import ChapterInput from "../components/ChapterInput.vue";
 import CourseRecipients from "../components/CourseRecipients.vue";
@@ -138,6 +138,7 @@ async function update(): Promise<void> {
         Ce chapitre est déjà dans votre espace : « {{ known.title }} » (version {{ known.version }}, modifié le
         {{ longDate(known.updatedAt) }}). Le mettre à jour garde ses destinataires et les étoiles des enfants.
       </p>
+      <p v-if="analysis.version === null && conflictVersion === null" class="note warn">{{ NO_VERSION_WARNING }}</p>
       <p v-if="sendError" class="note warn" role="alert">{{ sendError }}</p>
       <p class="row-actions">
         <button type="button" class="btn" :disabled="busy" @click="update">Mettre à jour ce chapitre</button>

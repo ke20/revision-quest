@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Doctrine\Repository;
 
 use App\Domain\Account\AdultId;
+use App\Domain\Classroom\Classroom;
 use App\Domain\Classroom\ClassroomChild;
 use App\Domain\Classroom\ClassroomId;
 use App\Domain\Course\Course;
@@ -14,6 +15,7 @@ use App\Domain\Course\CourseId;
 use App\Domain\Course\CourseOrigin;
 use App\Domain\Course\CourseRepository;
 use App\Domain\Course\Exception\CourseNotFoundException;
+use App\Domain\Family\Child;
 use App\Domain\Family\ChildId;
 use App\Domain\Family\Guardian;
 use Doctrine\ORM\QueryBuilder;
@@ -25,18 +27,18 @@ final readonly class DoctrineCourseRepository extends DoctrineRepository impleme
 {
     public function getVisibleTo(CourseId $id, AdultId $adultId): Course
     {
-        $courses = $this->withRecipients($this->visibleTo($adultId)
+        $courses = $this->seenBy($adultId, $this->withRecipients($this->visibleTo($adultId)
             ->andWhere('course.id = :id')
-            ->setParameter('id', $id->value));
+            ->setParameter('id', $id->value)));
 
         return $courses[0] ?? throw CourseNotFoundException::withId($id);
     }
 
     public function findVisibleTo(AdultId $adultId): array
     {
-        return $this->withRecipients($this->visibleTo($adultId)
+        return $this->seenBy($adultId, $this->withRecipients($this->visibleTo($adultId)
             ->orderBy('course.updatedAt', 'DESC')
-            ->addOrderBy('course.id', 'ASC'));
+            ->addOrderBy('course.id', 'ASC')));
     }
 
     public function findGivenTo(ChildId $childId, ClassroomId ...$classroomIds): array
@@ -168,29 +170,19 @@ final readonly class DoctrineCourseRepository extends DoctrineRepository impleme
     }
 
     /**
-     * Les chapitres qu'un adulte voit : son auteur, un parent d'un enfant destinataire, un parent d'un élève d'une
-     * classe destinataire. Un chapitre d'enseignant donné à l'élève lui-même n'est vu par son parent que tant que
-     * l'élève est dans une classe de l'auteur, comme Course::reachesChild() pour le jeu.
+     * Les chapitres qu'un adulte peut voir : son auteur, un parent d'un enfant destinataire, un parent d'un élève d'une
+     * classe destinataire. Pour un chapitre d'enseignant donné à l'élève lui-même, la requête retient plus large :
+     * seenBy() garde ensuite ceux qui parviennent à l'élève.
      */
     private function visibleTo(AdultId $adultId): QueryBuilder
     {
         $qb = $this->withAuthor();
-        $inAuthorClassroom = $this->entityManager->createQueryBuilder()
-            ->select('1')
-            ->from(ClassroomChild::class, 'vt')
-            ->join('vt.classroom', 'vtc')
-            ->where('vt.child = vc.child')
-            ->andWhere('vtc.teacher = course.author');
         $guardedChild = $this->entityManager->createQueryBuilder()
             ->select('1')
             ->from(CourseChild::class, 'vc')
             ->join(Guardian::class, 'vg', 'WITH', 'vg.child = vc.child')
             ->where('vc.course = course')
             ->andWhere('vg.adult = :adult');
-        $guardedChild->andWhere($guardedChild->expr()->orX(
-            'course.origin = :family',
-            $guardedChild->expr()->exists($inAuthorClassroom->getDQL()),
-        ));
         $guardedPupil = $this->entityManager->createQueryBuilder()
             ->select('1')
             ->from(CourseClassroom::class, 'vk')
@@ -205,7 +197,44 @@ final readonly class DoctrineCourseRepository extends DoctrineRepository impleme
                 $qb->expr()->exists($guardedChild->getDQL()),
                 $qb->expr()->exists($guardedPupil->getDQL()),
             ))
+            ->setParameter('adult', $adultId->value);
+    }
+
+    /**
+     * Parmi les chapitres lus par visibleTo(), ceux que l'adulte voit : un chapitre d'enseignant donné à son enfant
+     * lui-même seulement s'il lui parvient dans le jeu (Course::reachesChild() : classe de l'auteur qui a la matière,
+     * comparée ici en PHP, car les matières d'une classe sont une liste JSON).
+     *
+     * @param list<Course> $courses lus avec leurs destinataires (withRecipients())
+     *
+     * @return list<Course>
+     */
+    private function seenBy(AdultId $adultId, array $courses): array
+    {
+        if ([] === $courses) {
+            return [];
+        }
+        /** @var list<ClassroomChild> $found */
+        $found = $this->entityManager->createQueryBuilder()
+            ->select('m', 'c', 't')
+            ->from(ClassroomChild::class, 'm')
+            ->join('m.classroom', 'c')
+            ->join('c.teacher', 't')
+            ->join(Guardian::class, 'g', 'WITH', 'g.child = m.child')
+            ->where('g.adult = :adult')
             ->setParameter('adult', $adultId->value)
-            ->setParameter('family', CourseOrigin::Family);
+            ->getQuery()
+            ->getResult();
+        $memberships = [];
+        $classroomIds = [];
+        foreach ($found as $membership) {
+            $memberships[$membership->child()->id()->value][] = $membership;
+            $classroomIds[$membership->classroom()->id()->value] = true;
+        }
+
+        return array_values(array_filter($courses, static fn (Course $course): bool => true === $course->author()?->id()->equals($adultId)
+            || [] !== array_filter($course->classrooms(), static fn (Classroom $classroom): bool => isset($classroomIds[$classroom->id()->value]))
+            || [] !== array_filter($course->children(), static fn (Child $child): bool => $child->isGuardian($adultId)
+                && $course->reachesChild($child->id(), $memberships[$child->id()->value] ?? []))));
     }
 }
