@@ -76,6 +76,8 @@
     closeText: closeText,
     answerKey: answerKey,
     questionAccepted: questionAccepted,
+    answerFraction: X.answerFraction,
+    typedFractions: X.typedFractions,
     pickVoice: pickVoice,
     voiceQuality: voiceQuality,
     voiceKey: voiceKey,

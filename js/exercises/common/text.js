@@ -1,4 +1,5 @@
-/* Révision Quest — UI texts (T) and rich text: escaping, **bold**, [[word|translation]], French glosses, lists, normalisation.
+/* Révision Quest — UI texts (T) and rich text: escaping, fraction(a/b), **bold**, [[word|translation]], French glosses, lists,
+   normalisation.
    Part of window.Exercises, built by js/exercises/exercises.js (loaded last). */
 // @ts-check
 (/** @param {ExercisesParts} X */ function (X) {
@@ -28,16 +29,63 @@
     return l === "en" || l === "es";
   }
 
-  /** Escape, then **bold** and [[word|translation]] (and, in language packs, the French "(…)" glosses).
+  /* fraction(a/b): a fraction written on two lines (numerator, bar, denominator). Each part is short, not blank, without
+     "/", "(", ")" nor a line break; spaces around it are dropped. A bare "20/100" stays as written. Same syntax as
+     js/core/pack-rules.js (FRACTION). */
+  var FRAC_PART = "[^\\s/()]+(?:[^\\S\\n]+[^\\s/()]+)*"; // words separated by spaces
+  var SP = "[^\\S\\n]*"; // spaces, not a line break
+  var FRACTION = new RegExp("fraction\\(" + SP + "(" + FRAC_PART + ")" + SP + "/" + SP + "(" + FRAC_PART + ")" + SP + "\\)", "g");
+  // a fraction already turned into HTML by rich(), before the other markup is applied (its parts hold no tag yet)
+  var FRAC_HTML = /<span class="frac"><span class="frac-num">([^<]*)<\/span><span class="frac-sep">\/<\/span><span class="frac-den">([^<]*)<\/span><\/span>/g;
+
+  /** The HTML of a fraction (num and den: escaped text). The "/" is hidden on screen, read by
+      screen readers and kept when the text is copied. @param {string} num @param {string} den @returns {string} */
+  function fracHtml(num, den) {
+    return '<span class="frac"><span class="frac-num">' + num + '</span><span class="frac-sep">/</span><span class="frac-den">' + den + "</span></span>";
+  }
+
+  /** An answer written fraction(a/b) and nothing else → { num, den }; else null. @param {unknown} answer
+      @returns {{ num: string, den: string } | null} */
+  function answerFraction(answer) {
+    var m = new RegExp("^\\s*" + FRACTION.source + "\\s*$").exec(String(answer == null ? "" : answer));
+    return m ? { num: m[1], den: m[2] } : null;
+  }
+
+  /** A typed text with its whole-number fractions "a/b" drawn on two lines (escaped), or "" when it has none. A date
+      (14/07/1789) is left as typed. Only a visual help under a text box. @param {string} text @returns {string} */
+  function typedFractions(text) {
+    var found = false;
+    var s = escapeHtml(text).replace(/(^|[^\d/])(\d+)[^\S\n]*\/[^\S\n]*(\d+)(?![\d/])/g, function (_, before, num, den) {
+      found = true;
+      return before + fracHtml(num, den);
+    });
+    return found ? s : "";
+  }
+
+  /** The fraction with a blank (___ as its numerator, its denominator or both) of a fill sentence, or null.
+      num / den: the part written in the sentence, or null for a blank to type.
+      @param {string} sentence @returns {FractionBlank | null} */
+  function fractionBlank(sentence) {
+    var s = String(sentence == null ? "" : sentence), re = new RegExp(FRACTION.source, "g"), m;
+    while ((m = re.exec(s))) {
+      if (m[1] === "___" || m[2] === "___") {
+        return { before: s.slice(0, m.index), after: s.slice(m.index + m[0].length), num: m[1] === "___" ? null : m[1], den: m[2] === "___" ? null : m[2] };
+      }
+    }
+    return null;
+  }
+
+  /** Escape, then fraction(a/b), **bold** and [[word|translation]] (and, in language packs, the French "(…)" glosses).
       @param {string} text @returns {string} */
   function rich(text) {
-    var s = escapeHtml(text);
+    var s = escapeHtml(text).replace(FRACTION, function (_, num, den) { return fracHtml(num, den); });
     if (isLanguagePack()) {
       s = s.replace(FR_GLOSS, function (m, inner) {
         return inner && /[A-Za-zÀ-ÿ]/.test(inner) ? '<span class="tr-fr">(' + inner + ")</span>" : m;
       });
     }
     s = s.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, function (_, word, tr) {
+      tr = tr.replace(FRAC_HTML, "$1/$2"); // the bubble shows plain text: a fraction there reads "a/b"
       return '<span class="tr" tabindex="0" role="button" data-tr="' + tr + '">' + word + "</span>";
     });
     s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
@@ -106,9 +154,18 @@
     return out;
   }
 
+  /** An answer for the correction bar (answerText, shown with rich()): [[word|translation]] and ** removed, fraction(a/b)
+      kept so it is drawn as a fraction. @param {unknown} text @returns {string} */
+  function answerText(text) {
+    return String(text == null ? "" : text)
+      .replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, "$1")
+      .replace(/\*\*(.+?)\*\*/g, "$1");
+  }
+
   /** Plain text version (strip markup) — used for comparisons. @param {string} text @returns {string} */
   function plain(text) {
     return String(text == null ? "" : text)
+      .replace(FRACTION, "$1/$2")
       .replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, "$1")
       .replace(/\*\*(.+?)\*\*/g, "$1");
   }
@@ -131,7 +188,11 @@
   X.T = T;
   X.escapeHtml = escapeHtml;
   X.rich = rich;
+  X.fractionBlank = fractionBlank;
+  X.answerFraction = answerFraction;
+  X.typedFractions = typedFractions;
   X.plain = plain;
+  X.answerText = answerText;
   X.normalize = normalize;
   X.powers = powers;
 })(window.ExercisesParts = window.ExercisesParts || /** @type {ExercisesParts} */ ({}));

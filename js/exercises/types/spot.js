@@ -4,7 +4,7 @@
 (/** @param {ExercisesParts} X */ function (X) {
   "use strict";
 
-  var T = X.T, escapeHtml = X.escapeHtml, rich = X.rich, plain = X.plain, el = X.el, frame = X.frame,
+  var T = X.T, escapeHtml = X.escapeHtml, rich = X.rich, plain = X.plain, answerText = X.answerText, el = X.el, frame = X.frame,
     lockAll = X.lockAll, revealBox = X.revealBox;
 
   /* ---------- SPOT ---------- */
@@ -40,7 +40,7 @@
         if (!ok) btns[selected].classList.add("wrong", "shake");
         f.body.appendChild(revealBox('<div class="reveal-label">' + T("correction") + '</div><div class="reveal-text"><s>' +
           escapeHtml(plain(ex.tokens[ex.wrongIndex])) + "</s> → <b>" + rich(ex.correction) + "</b></div>", ok ? "ok" : "ko"));
-        done({ correct: ok, attempts: 1, answerText: plain(ex.tokens[ex.wrongIndex]) + " → " + plain(ex.correction), given: ok ? undefined : plain(ex.tokens[selected]) });
+        done({ correct: ok, attempts: 1, answerText: answerText(ex.tokens[ex.wrongIndex]) + " → " + answerText(ex.correction), given: ok ? undefined : plain(ex.tokens[selected]) });
       }
     };
   }

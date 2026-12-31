@@ -4,29 +4,37 @@
 (/** @param {ExercisesParts} X */ function (X) {
   "use strict";
 
-  var T = X.T, escapeHtml = X.escapeHtml, rich = X.rich, fillAccepted = X.fillAccepted, el = X.el, frame = X.frame,
-    lockAll = X.lockAll, revealBox = X.revealBox, listenBar = X.listenBar;
+  var T = X.T, escapeHtml = X.escapeHtml, rich = X.rich, plain = X.plain, answerText = X.answerText, fractionBlank = X.fractionBlank, fillValue = X.fillValue,
+    fillAccepted = X.fillAccepted, el = X.el, frame = X.frame, lockAll = X.lockAll, revealBox = X.revealBox, listenBar = X.listenBar,
+    typingBox = X.typingBox, fractionBoxes = X.fractionBoxes, chainBoxes = X.chainBoxes;
 
   /* ---------- FILL ---------- */
 
-  /** @param {FillExercise} ex @param {HTMLElement} container @param {ExDone} done @param {ExRenderOpts} opts
+  /** A sentence with one blank: a word to type (___), or a fraction to complete (fraction(___/100), fraction(73/___),
+      fraction(___/___)), drawn on two lines with a box for each part to type.
+      @param {FillExercise} ex @param {HTMLElement} container @param {ExDone} done @param {ExRenderOpts} opts
       @returns {ExerciseController} */
   function renderFill(ex, container, done, opts) {
     var f = frame(ex, container, opts);
-    var parts = String(ex.sentence).split("___");
+    var blank = fractionBlank(ex.sentence);
     var p = el("div", "fill-sentence");
-    var input = el("input", "fill-input");
-    input.type = "text";
-    input.maxLength = 300; // an answer is short; also bounds the cost of comparing it
-    input.autocomplete = "off";
-    input.setAttribute("autocapitalize", "off");
-    input.setAttribute("autocorrect", "off");
-    input.spellcheck = false;
-    input.setAttribute("aria-label", T("yourAnswer"));
-    input.placeholder = "…";
-    p.appendChild(el("span", "", rich(parts[0] || "")));
-    p.appendChild(input);
-    p.appendChild(el("span", "", rich(parts.slice(1).join("___"))));
+    /** @type {HTMLInputElement[]} */
+    var inputs = [];
+    if (blank) {
+      var boxes = fractionBoxes(blank.num, blank.den);
+      inputs = boxes.inputs;
+      p.appendChild(el("span", "", rich(blank.before)));
+      p.appendChild(boxes.root);
+      p.appendChild(el("span", "", rich(blank.after)));
+    } else {
+      var parts = String(ex.sentence).split("___");
+      var input = typingBox("fill-input", T("yourAnswer"));
+      input.placeholder = "…";
+      inputs = [input];
+      p.appendChild(el("span", "", rich(parts[0] || "")));
+      p.appendChild(input);
+      p.appendChild(el("span", "", rich(parts.slice(1).join("___"))));
+    }
     f.body.appendChild(p);
     var attempts = 0, finished = false;
     if (typeof ex.listen === "string" && ex.listen.trim()) {
@@ -38,42 +46,39 @@
       });
     }
 
-    function size() { input.style.width = Math.max(5, input.value.length + 2) + "ch"; }
-    input.addEventListener("input", function () { size(); opts.onReady(input.value.trim().length > 0); });
-    input.addEventListener("keydown", function (/** @type {KeyboardEvent} */ e) {
-      if (e.key === "Enter") { e.preventDefault(); if (input.value.trim()) api.check(); }
-    });
-    size();
-    opts.onReady(false);
-    setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
+    var values = function () { return inputs.map(function (i) { return i.value; }); };
+    var chain = chainBoxes(inputs, opts.onReady, function () { api.check(); }, blank ? 3 : 5);
 
     /** The first wrong answer typed (a mistake even when the 2nd try is right). */
     var firstWrong = "";
     var api = {
       check: function () {
-        if (finished || !input.value.trim()) return;
+        if (finished || !chain.filled()) return;
         attempts++;
-        var ok = fillAccepted(ex, input.value);
-        if (!ok && attempts === 1) firstWrong = input.value.trim();
+        var typed = values();
+        var ok = fillAccepted(ex, typed);
+        if (!ok && attempts === 1) firstWrong = fillValue(ex, typed).trim();
         if (ok) {
           finished = true;
-          input.classList.add("correct", "pop");
+          inputs.forEach(function (i) { i.classList.add("correct", "pop"); });
           lockAll(f.root);
           done({ correct: true, attempts: attempts, given: firstWrong || undefined });
           return;
         }
         if (attempts === 1) {
-          input.classList.add("wrong", "shake");
-          setTimeout(function () { input.classList.remove("shake"); }, 500);
+          inputs.forEach(function (i) { i.classList.add("wrong", "shake"); });
+          setTimeout(function () { inputs.forEach(function (i) { i.classList.remove("shake"); }); }, 500);
           opts.onRetry(T("fillRetry"));
-          input.select();
+          inputs[0].select();
           return;
         }
         finished = true;
-        input.classList.add("wrong");
+        inputs.forEach(function (i) { i.classList.add("wrong"); });
         lockAll(f.root);
-        f.body.appendChild(revealBox('<div class="reveal-label">' + T("fillAnswer") + '</div><div class="reveal-text">' + escapeHtml(ex.answers[0]) + "</div>", "ko"));
-        done({ correct: false, attempts: attempts, answerText: ex.answers[0], given: firstWrong });
+        // a fraction answer is shown on two lines, and sent as "a/b"
+        var shown = blank ? rich(ex.answers[0]) : escapeHtml(plain(ex.answers[0]));
+        f.body.appendChild(revealBox('<div class="reveal-label">' + T("fillAnswer") + '</div><div class="reveal-text">' + shown + "</div>", "ko"));
+        done({ correct: false, attempts: attempts, answerText: answerText(ex.answers[0]), given: firstWrong });
       }
     };
     return api;

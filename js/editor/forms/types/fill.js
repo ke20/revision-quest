@@ -1,5 +1,6 @@
 // @ts-check
-/* Révision Quest — course editor: fill (a sentence with exactly one ___, the accepted answers, optional dictation). */
+/* Révision Quest — course editor: fill (a sentence with exactly one ___ or one fraction to complete, the accepted answers,
+   optional dictation). */
 import { button } from "../../dom.js";
 import { edited } from "../../state.js";
 import { text, textList } from "../fields.js";
@@ -8,7 +9,7 @@ import { text, textList } from "../fields.js";
 export function fillForm(root, ex) {
   if (!Array.isArray(ex.answers)) ex.answers = [""];
   var sentence = text(root, { label: "Phrase avec un trou ___", f: "sentence", value: ex.sentence, check: "^sentence|trou",
-    help: "Exactement un trou, écrit avec trois tirets bas : ___", placeholder: "La prise de la Bastille a lieu le 14 juillet ___.",
+    help: "Exactement un trou, écrit avec trois tirets bas : ___. Une fraction à compléter : fraction(___/100), fraction(73/___) ou fraction(___/___), avec des réponses écrites fraction(73/100).", placeholder: "La prise de la Bastille a lieu le 14 juillet ___.",
     onInput: function (v) { ex.sentence = v; edited(); } });
   /** @type {HTMLElement} */ (sentence.parentElement).appendChild(button("btn btn-ghost btn-small", "Insérer le trou ___", function () {
     var at = sentence.selectionStart == null ? sentence.value.length : sentence.selectionStart;

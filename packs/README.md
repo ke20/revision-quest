@@ -158,11 +158,17 @@ Le **dernier** monde est le **boss** du chapitre (dès 2 mondes) : le contrôle 
   💚 Émeraude (80 %), 💎 Diamant (90 %), 🏆 Platine (100 %). La meilleure reste affichée sur la carte.
 - **80 %** ou plus valide le chapitre (badge « Chapitre terminé »).
 
-## 2. Les textes : `**gras**` et `[[mot|explication]]`
+## 2. Les textes : `**gras**`, `[[mot|explication]]` et `fraction(a/b)`
 
 - `**mot**` → mot en gras (surligné de la couleur du monde).
 - `[[mot|explication]]` → mot souligné en pointillés ; quand on le touche, une bulle affiche l'explication
   (traduction pour l'anglais 🇫🇷, définition pour les autres matières 💡). Compte pour le badge « Curieux ».
+- `fraction(a/b)` → une fraction écrite comme dans un cahier : le numérateur au-dessus, une barre, le dénominateur en
+  dessous (`"Léa mange fraction(3/4) de la tarte."`). Toute fraction d'un texte s'écrit ainsi (leçon, exemple,
+  consigne, option, explication, indice). Numérateur et dénominateur : courts, non vides, sans `/` ni parenthèses
+  (`fraction(3/4)`, `fraction(x/2)`, `fraction(2×3/5)`) ; les espaces autour sont ignorés. Un `20/100` écrit sans
+  `fraction(…)` reste tel quel, comme une date (`14/07`) ou une unité (`km/h`). Le validateur refuse un `fraction(`
+  mal formé.
 - `\n` → retour à la ligne (dans les documents).
 - Lignes qui commencent par `- ` (après un `\n`) → liste à puces : pour aérer plusieurs exemples dans un point de
   leçon ou une explication (`"Pour montrer qu'on comprend :\n- [[I understand how you feel|je comprends ce que tu ressens]]\n- …"`).
@@ -285,6 +291,17 @@ Peut servir aussi pour une frise chronologique (une étiquette = un événement)
 Exactement **un** `___`. `answers` = toutes les réponses acceptées (casse, espaces et apostrophes ’/' ignorés ;
 les **accents comptent**). Deux essais.
 
+**Fraction à compléter** : le trou peut être une partie d'une fraction, `fraction(___/100)`, `fraction(73/___)` ou
+`fraction(___/___)`. La fraction s'affiche empilée, avec une case pour chaque partie à écrire (Entrée passe à la case
+suivante). Chaque réponse acceptée s'écrit `fraction(a/b)`, avec les nombres déjà écrits dans la phrase ; une
+fraction égale n'est acceptée que si elle est dans `answers`. Pour faire écrire une fraction, c'est la forme à
+utiliser : un élève n'écrit pas « 73/100 » au clavier.
+
+```js
+{ type: "fill", prompt: "Écris la fraction.", sentence: "73 centièmes = fraction(___/100)",
+  answers: ["fraction(73/100)"], explanation: "73 parts sur 100 : fraction(73/100)." }
+```
+
 **Écouter et écrire (`listen`)** : un `fill` peut faire lire un texte par la voix de l'appareil (dictée de mots,
 compréhension orale). Deux boutons s'affichent sous la consigne : « 🔊 Écouter » et « 🐢 Plus lentement ».
 
@@ -337,6 +354,19 @@ Un seul essai : juste ou faux, la bonne réponse (`answers[0]`) s'affiche après
 - Langues : une phrase en français à traduire, avec **seulement** le vocabulaire et les tournures du chapitre.
   Autres matières : une question à réponse **courte et précise** (une date, un nom, un nombre, un mot).
 - `listen` n'existe pas sur `question` (utiliser `fill`).
+- **Réponse fraction** : quand **toutes** les réponses sont `fraction(a/b)` seules (et sans `multiline`), l'élève
+  remplit deux cases empilées, numérateur au-dessus du dénominateur, comme dans un `fill`. C'est la façon de faire
+  écrire une fraction dans le contrôle final. Une fraction égale n'est acceptée que si elle est listée.
+
+  ```js
+  { type: "question", prompt: "Écris 73 centièmes sous forme de fraction.",
+    answers: ["fraction(73/100)"], explanation: "73 parts sur 100 : fraction(73/100)." }
+  ```
+
+  Une réponse qui mêle fraction et texte (`"fraction(3/4) de litre"`) garde la case de texte : l'élève tape « 3/4 de
+  litre », et la fraction tapée s'affiche empilée sous la case pour l'aider à se relire. Mélanger des réponses
+  `fraction(a/b)` seules et d'autres (`"0,75"`) garde aussi la case de texte (le validateur le signale en conseil).
+  Dans une réponse tapée, la barre entre deux nombres compte : « 3/4 » n'est ni « 3 4 » ni « 34 ».
 
 ### Les figures (géométrie, schémas, cartes, frises, blocs)
 

@@ -2,7 +2,7 @@
 // et des mondes, énoncé d'un exercice raté. Ce sont des scripts du site (relus par Pull Request, comme pour le jeu) ;
 // leur texte ne s'affiche jamais en HTML. Les chapitres des adultes (`<niveau>/<matiere>/perso-<id>`) se lisent par
 // l'API (GET /courses, GET /courses/{id}), quand l'adulte les voit.
-import { expectedOf, type Expected } from "./answers";
+import { expectedOf, FRACTION_RE, type Expected } from "./answers";
 import { api, call, type Course } from "./api/client";
 
 export interface CatalogGroup { id: string; label: string; worldCount: number }
@@ -95,9 +95,9 @@ export function withCourses(catalog: Catalog, courses: Pick<Course, "path" | "ti
 }
 
 /** Le texte d'un pack sans sa mise en forme (js/core/pack-rules.js) : **gras** → gras, [[mot|traduction]] → mot
-    (traduction), comme l'infobulle du jeu. */
+    (traduction), comme l'infobulle du jeu, fraction(a/b) → a/b. */
 export function packMarkup(text: string): string {
-  return text.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, "$1 ($2)").replace(/\*\*(.+?)\*\*/g, "$1");
+  return text.replace(FRACTION_RE, "$1/$2").replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, "$1 ($2)").replace(/\*\*(.+?)\*\*/g, "$1");
 }
 
 /** Le texte d'un fragment HTML d'un pack (gras, retours à la ligne…), sans balise. */

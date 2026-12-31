@@ -10,9 +10,13 @@ export type Expected =
   /** spot : l'enfant touche un mot ; la réponse attendue est le mot faux et sa correction, sans diff. */
   | { kind: "spot"; text: string };
 
-/** Le texte comme le jeu le compare (plain() de js/exercises/common/text.js) : [[mot|traduction]] → mot, sans **. */
+/** fraction(a/b) des packs (js/core/pack-rules.js), écrite « a/b » en texte. */
+export const FRACTION_RE = /fraction\([^\S\n]*([^\s/()]+(?:[^\S\n]+[^\s/()]+)*)[^\S\n]*\/[^\S\n]*([^\s/()]+(?:[^\S\n]+[^\s/()]+)*)[^\S\n]*\)/g;
+
+/** Le texte comme le jeu le compare (plain() de js/exercises/common/text.js) : fraction(a/b) → a/b,
+    [[mot|traduction]] → mot, sans **. */
 export function gamePlain(s: unknown): string {
-  return String(s ?? "").replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, "$1").replace(/\*\*(.+?)\*\*/g, "$1");
+  return String(s ?? "").replace(FRACTION_RE, "$1/$2").replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, "$1").replace(/\*\*(.+?)\*\*/g, "$1");
 }
 
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === "string") : []);
@@ -31,7 +35,7 @@ export function expectedOf(raw: Record<string, unknown>): Expected | null {
     }
     case "fill":
     case "question": {
-      const texts = strings(raw.answers);
+      const texts = strings(raw.answers).map(gamePlain);
       return texts.length ? { kind: "text", texts } : null;
     }
     case "order": {

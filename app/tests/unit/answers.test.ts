@@ -19,6 +19,9 @@ test("among several accepted answers, the closest to the given one", () => {
   const fill = { type: "fill", answers: ["−3,4", "-3,4", "-3.4"] };
   expect(answer(fill, "3.4")).toBe("-3.4");
   expect(answer({ type: "question", answers: ["They are happy.", "They're happy."] }, "Their happy.")).toBe("They're happy.");
+  // une fraction à compléter : le jeu envoie « num/den », la réponse fraction(a/b) se lit « a/b »
+  expect(answer({ type: "fill", sentence: "fraction(___/100)", answers: ["fraction(73/100)", "fraction( 146 / 200 )"] }, "70/100")).toBe("73/100");
+  expect(answer({ type: "question", answers: ["fraction(3/4) de litre"] }, "3/5 de litre")).toBe("3/4 de litre");
 });
 
 test("the diff marks what differs, word by word, or letter by letter for one word", () => {

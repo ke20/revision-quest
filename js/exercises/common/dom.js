@@ -90,6 +90,72 @@
     for (var i = 0; i < b.length; i++) b[i].disabled = true;
   }
 
+  /* ---------- typing boxes ---------- */
+
+  /** A box to type a short answer in (no capitals, no autocorrect). @param {string} cls @param {string} label
+      @returns {HTMLInputElement} */
+  function typingBox(cls, label) {
+    var input = el("input", cls);
+    input.type = "text";
+    input.maxLength = 300; // an answer is short; also bounds the cost of comparing it
+    input.autocomplete = "off";
+    input.setAttribute("autocapitalize", "off");
+    input.setAttribute("autocorrect", "off");
+    input.spellcheck = false;
+    input.setAttribute("aria-label", label);
+    return input;
+  }
+
+  /** A fraction on two lines (numerator, bar, denominator), with a box for each part to type (null) and the parts
+      already written as text. @param {string | null} num @param {string | null} den
+      @returns {{ root: HTMLSpanElement, inputs: HTMLInputElement[] }} */
+  function fractionBoxes(num, den) {
+    var root = el("span", "frac frac-fill");
+    /** @type {HTMLInputElement[]} */
+    var inputs = [];
+    /** @param {string | null} known @param {string} cls @param {string} label */
+    var part = function (known, cls, label) {
+      var cell = el("span", cls);
+      if (known == null) {
+        var input = typingBox("fill-input fill-part", label);
+        input.placeholder = "?";
+        input.setAttribute("inputmode", "numeric"); // a number most of the time; "x" can still be typed elsewhere
+        cell.appendChild(input);
+        inputs.push(input);
+      } else cell.innerHTML = rich(known);
+      root.appendChild(cell);
+    };
+    part(num, "frac-num", T("numerator"));
+    root.appendChild(el("span", "frac-sep", "/"));
+    part(den, "frac-den", T("denominator"));
+    return { root: root, inputs: inputs };
+  }
+
+  /** Boxes answered together: ready when every box is filled; Enter goes to the next empty box, and answers once all
+      are filled. Each box grows with its text (minWidth: in ch).
+      @param {HTMLInputElement[]} inputs @param {(ready: boolean) => void} onReady @param {() => void} answer
+      @param {number} minWidth */
+  function chainBoxes(inputs, onReady, answer, minWidth) {
+    var filled = function () { return inputs.every(function (i) { return i.value.trim().length > 0; }); };
+    /** @param {HTMLInputElement} input */
+    var size = function (input) { input.style.width = Math.max(minWidth, input.value.length + 2) + "ch"; };
+    inputs.forEach(function (input, k) {
+      input.addEventListener("input", function () { size(input); onReady(filled()); });
+      input.addEventListener("keydown", function (/** @type {KeyboardEvent} */ e) {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        if (filled()) { answer(); return; }
+        var order = inputs.slice(k + 1).concat(inputs.slice(0, k + 1)); // the next empty box, then from the first
+        var next = order.filter(function (i) { return !i.value.trim(); })[0];
+        if (next && next !== input) next.focus();
+      });
+      size(input);
+    });
+    onReady(false);
+    setTimeout(function () { try { inputs[0].focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
+    return { filled: filled };
+  }
+
   /** @param {string} html @param {string} [cls] */
   function revealBox(html, cls) {
     return el("div", "reveal pop " + (cls || ""), html);
@@ -101,4 +167,7 @@
   X.frame = frame;
   X.lockAll = lockAll;
   X.revealBox = revealBox;
+  X.typingBox = typingBox;
+  X.fractionBoxes = fractionBoxes;
+  X.chainBoxes = chainBoxes;
 })(window.ExercisesParts = window.ExercisesParts || /** @type {ExercisesParts} */ ({}));

@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { expect, test } from "vitest";
 import { analyze, analyzeAll, MAX_CHAPTERS } from "../../src/chapter-import";
-import { CREATE_EXAMPLE, CREATE_PROMPT, UPDATE_PROMPT } from "../../src/llm-prompts";
+import { CREATE_EXAMPLE, CREATE_PROMPT, FRACTION_FILL_EXAMPLE, FRACTION_QUESTION_EXAMPLE, UPDATE_PROMPT } from "../../src/llm-prompts";
 import type { PackRulesLib } from "../../src/pack-rules";
 
 const rules = createRequire(import.meta.url)("../../../js/core/pack-rules.js") as PackRulesLib;
@@ -49,4 +49,21 @@ test("the creation prompt splits a long course, or one with distinct notions, in
   expect(two.map((a) => [a.errors, a.warnings, a.level, a.subject])).toEqual([[[], [], "cm1", "sciences"], [[], [], "cm1", "sciences"]]);
   // la mise à jour reste à un seul chapitre
   expect(UPDATE_PROMPT).not.toContain("tableau JSON");
+});
+
+test("the prompts ask for fraction(a/b) in texts and a fraction to complete in a fill, whose example passes the rules", () => {
+  expect(CREATE_PROMPT).toContain("fraction(a/b) : une fraction écrite comme dans un cahier");
+  expect(CREATE_PROMPT).toContain("ne demande jamais de taper « 73/100 »");
+  expect(CREATE_PROMPT).toContain(JSON.stringify(FRACTION_FILL_EXAMPLE));
+  expect(UPDATE_PROMPT).toContain("Une fraction s'écrit fraction(a/b)");
+  expect(UPDATE_PROMPT).toContain("dans le contrôle final, une \"question\" dont toutes les réponses sont fraction(a/b) seules");
+  expect(CREATE_PROMPT).toContain(JSON.stringify(FRACTION_QUESTION_EXAMPLE));
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const ctx = { err: (m: string) => { errors.push(m); }, warn: (m: string) => { warnings.push(m); } };
+  const lib = rules as unknown as { validateExercise: (e: unknown, where: string, ctx: object) => void };
+  lib.validateExercise(FRACTION_FILL_EXAMPLE, "fill", ctx);
+  lib.validateExercise(FRACTION_QUESTION_EXAMPLE, "question", ctx);
+  expect(errors).toEqual([]);
+  expect(warnings).toEqual([]);
 });

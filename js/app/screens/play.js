@@ -174,7 +174,7 @@ export function playExercise(w, ui) {
     } else {
       Sound.wrong();
       if (!Engine.session || !Engine.session.boss) qs(ui.node, ".hearts").classList.add("shake");
-      var ans = res.answerText ? '<div class="fb-answer">' + T("correctAnswer") + ": <b>" + E(res.answerText) + "</b></div>" : "";
+      var ans = res.answerText ? '<div class="fb-answer">' + T("correctAnswer") + ": <b>" + R(res.answerText) + "</b></div>" : "";
       var kind = boostOn() && !r.gameOver ? '<div class="fb-boost">' + pick(T("boostKo")) + "</div>" : "";
       var title = r.gameOver ? T("noHearts") : r.shieldUsed ? T("shieldUsed") : Engine.session && Engine.session.boss ? T("wrongAnswer") : T("lostHeart");
       setBar(ui, "ko" + (r.shieldUsed ? " shielded" : ""), '<div class="fb-title"><span class="fb-ico">' + (r.shieldUsed ? "😌" : "❌") + "</span> " + title + "</div>" + kind + note + ans + expl,

@@ -237,13 +237,14 @@ interface SpeechApi {
 
 interface ExercisesApi {
   render(exercise: Exercise, container: HTMLElement, onResult: (res: RenderedResult) => void, opts?: RenderOptions): ExerciseController;
-  /** Escape, then **bold**, [[word|translation]], French glosses (language packs) and "- " lists. */
+  /** Escape, then fraction(a/b), **bold**, [[word|translation]], French glosses (language packs) and "- " lists. */
   rich(text: string): string;
   /** Text without the markup (for comparisons). */
   plain(text: string): string;
   escapeHtml(s: unknown): string;
   normalize(s: string): string;
-  fillAccepted(ex: FillExercise, value: string): boolean;
+  /** value: the text typed, or the boxes of the blank in their order (a fraction to complete: numerator, denominator). */
+  fillAccepted(ex: FillExercise, value: string | string[]): boolean;
   orderAccepted(ex: OrderExercise, words: string[]): boolean;
   mcqMultiAccepted(ex: McqExercise, picked: number[]): boolean;
   findDocument(data: LoadedPack | Pack | null, ex: Exercise): PackDocument | null;
@@ -254,6 +255,10 @@ interface ExercisesApi {
   /** The comparable form of a typed answer (lang "en": English short forms expanded). */
   answerKey(s: string, lang?: string): string;
   questionAccepted(ex: QuestionExercise, value: string, lang?: string): boolean;
+  /** An answer written fraction(a/b) and nothing else, or null (a question whose answers all are: two boxes). */
+  answerFraction(answer: unknown): { num: string; den: string } | null;
+  /** A typed text with its "a/b" drawn as fractions (escaped HTML), or "" when it has none. */
+  typedFractions(text: string): string;
   pickVoice(voices: SpeechSynthesisVoice[], lang?: string, exclude?: string[]): SpeechSynthesisVoice | null;
   voiceQuality(v: SpeechSynthesisVoice): number;
   voiceKey(v: SpeechSynthesisVoice): string;

@@ -42,6 +42,7 @@ test("worlds in the order of the pack, unknown ones last", () => {
 test("the markup of a pack is removed: bold, and a word with its translation", () => {
   expect(packMarkup("Dans 2 064 539, quel est le **nombre de milliers** ?")).toBe("Dans 2 064 539, quel est le nombre de milliers ?");
   expect(packMarkup('"Vosotros ____ mucho." Verbe : [[comer|manger]].')).toBe('"Vosotros ____ mucho." Verbe : comer (manger).');
+  expect(packMarkup("**fraction(3/4)** de 20/100 = fraction(___/100)")).toBe("3/4 de 20/100 = ___/100");
   expect(packMarkup("Rien à changer.")).toBe("Rien à changer.");
 });
 

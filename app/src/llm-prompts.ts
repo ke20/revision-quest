@@ -63,6 +63,23 @@ export const CREATE_EXAMPLE = {
   ],
 };
 
+/** Un texte à trou dont le trou est une fraction à compléter (vérifié par Vitest contre les règles des packs). */
+export const FRACTION_FILL_EXAMPLE = {
+  type: "fill",
+  prompt: "Écris la fraction qui correspond.",
+  sentence: "73 centièmes = fraction(___/100)",
+  answers: ["fraction(73/100)"],
+  explanation: "73 centièmes, c'est 73 parts sur 100 : fraction(73/100).",
+};
+
+/** Une question du contrôle final dont la réponse est une fraction : deux cases empilées (vérifié par Vitest). */
+export const FRACTION_QUESTION_EXAMPLE = {
+  type: "question",
+  prompt: "Écris 73 centièmes sous forme de fraction.",
+  answers: ["fraction(73/100)"],
+  explanation: "73 centièmes, c'est 73 parts sur 100 : fraction(73/100) (monde 1).",
+};
+
 const one = (type: string): string => JSON.stringify(CREATE_EXAMPLE.worlds[0]?.exercises.find((e) => e.type === type));
 
 /** Écrire un chapitre depuis le cours de l'adulte, collé à la fin. */
@@ -94,6 +111,7 @@ export const CREATE_PROMPT = `Tu écris un chapitre de révision pour Révision 
 ## Mise en forme des textes
 - **mot** : en gras (toujours fermé). [[mot|explication]] : un mot expliqué dans une bulle (toujours complet).
 - "\\n" : retour à la ligne ; une ligne qui commence par "- " : liste à puces.
+- fraction(a/b) : une fraction écrite comme dans un cahier, le numérateur au-dessus du dénominateur. Toute fraction d'un texte (leçon, exemple, consigne, option, explication) s'écrit ainsi : "fraction(3/4) de la tarte", jamais "3/4". Numérateur et dénominateur courts, sans / ni parenthèses. Une date (14/07) ou une unité (km/h) reste écrite telle quelle.
 - Jamais de [[...]] dans ce qui est comparé à la réponse de l'élève : "options", "answers", "tokens", "words", "distractors", "alternatives", "pairs".
 - Pas de HTML.
 
@@ -115,10 +133,14 @@ ${one("match")}
 ${one("order")}
 - "fill", texte à trou : "sentence" avec exactement un "___", "answers" (toutes les réponses acceptées ; les accents comptent).
 ${one("fill")}
+  Pour faire écrire une fraction, ne demande jamais de taper « 73/100 » : le trou est dans la fraction, fraction(___/100), fraction(73/___) ou fraction(___/___) (l'élève remplit le numérateur, le dénominateur ou les deux), un seul trou par phrase. Chaque réponse s'écrit alors fraction(a/b), avec les nombres déjà écrits dans la phrase ; une fraction égale (fraction(146/200)) n'est acceptée que si tu l'ajoutes à "answers".
+${JSON.stringify(FRACTION_FILL_EXAMPLE)}
 - "spot", trouver l'erreur : "tokens" (les mots de la phrase, la ponctuation à part), "wrongIndex" (la place du mot faux, 0 pour le premier), "correction". Une seule erreur ; la phrase corrigée est juste.
 ${one("spot")}
 - "question", réponse tapée : "answers" (de 1 à 15 réponses acceptées, toutes différentes, réponses courtes : un mot, un nombre, une date). Majuscules, espaces et ponctuation ne comptent pas.
 ${one("question")}
+  Réponse fraction (le contrôle final peut en demander) : si toutes les réponses de "answers" sont fraction(a/b) seules, l'élève remplit deux cases, numérateur et dénominateur. Écris alors chaque réponse acceptée fraction(a/b), sans autre texte ni "multiline" ; une fraction égale n'est acceptée que si elle est dans "answers".
+${JSON.stringify(FRACTION_QUESTION_EXAMPLE)}
 
 ## Les documents (facultatif)
 Des textes à lire : "documents": [{ "id": "texte-1", "title": "…", "text": "…" }], chaque "id" unique. Un exercice affiche un document avec "docId": "texte-1".
@@ -144,6 +166,7 @@ export const UPDATE_PROMPT = `Tu modifies un chapitre de révision de Révision 
 - 7 types d'exercices : "mcq", "sort", "match", "order", "fill", "spot", "question", chacun avec "prompt" et "explanation".
 - Dès 2 mondes, le dernier est le contrôle final : de 10 à 20 exercices "question", sans "hint".
 - Texte simple dans "meta" (ni ** ni [[...]]) ; jamais de [[...]] dans "options", "answers", "tokens", "words", "distractors", "alternatives", "pairs".
+- Une fraction s'écrit fraction(a/b) (numérateur et dénominateur courts, sans / ni parenthèses). Pour faire écrire une fraction : un "fill" avec le trou dans la fraction (fraction(___/100)) et des réponses écrites fraction(73/100), ou, dans le contrôle final, une "question" dont toutes les réponses sont fraction(a/b) seules (deux cases à remplir).
 - Reste fidèle au cours : pas de fait inventé, ni d'erreur.
 
 Ce qu'il faut changer :

@@ -2,7 +2,7 @@
 /* Révision Quest — course editor: « ▶ Essayer » plays one world of the draft from start to end, like in the game
    (lesson, reading screen of a long text, each exercise with « Vérifier » and its explanation), over the editor.
    Nothing is saved: no player, no XP, no progress. */
-import { E, R, safeColor, T } from "../app/ui/util.js";
+import { R, safeColor, T } from "../app/ui/util.js";
 import { button, el, toast } from "./dom.js";
 import { exportPack, worldTotals } from "./model/export.js";
 import { lessonNode } from "./preview.js";
@@ -64,7 +64,7 @@ function open(pack, w, wi) {
   /** @param {string} state @param {string} html @param {string} [label] the button text (kept when not given) */
   function setBar(state, html, label) {
     bar.className = "checkbar" + (state ? " " + state : "");
-    feedback.innerHTML = html; // trusted markup, texts escaped with E() / R()
+    feedback.innerHTML = html; // trusted markup, texts escaped with R()
     if (label != null) btn.textContent = label;
   }
 
@@ -99,7 +99,7 @@ function open(pack, w, wi) {
       done = true;
       if (res.correct) right++;
       var expl = ex.explanation ? '<div class="fb-expl">' + R(ex.explanation) + "</div>" : "";
-      var ans = !res.correct && res.answerText ? '<div class="fb-answer">' + T("correctAnswer") + ": <b>" + E(res.answerText) + "</b></div>" : "";
+      var ans = !res.correct && res.answerText ? '<div class="fb-answer">' + T("correctAnswer") + ": <b>" + R(res.answerText) + "</b></div>" : "";
       var note = res.message ? '<div class="fb-note">' + res.message + "</div>" : ""; // trusted HTML from Exercises
       var title = res.skipped ? "⏭️ " + T("skipped") : res.correct ? "✅ Bonne réponse" : "❌ Ce n'est pas ça";
       setBar(res.skipped ? "" : res.correct ? "ok" : "ko", '<div class="fb-title">' + title + "</div>" + note + ans + expl,

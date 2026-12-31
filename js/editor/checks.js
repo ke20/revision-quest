@@ -39,7 +39,7 @@ var FRIENDLY = [
   [/^pas de carte leçon/, "Écris la leçon de ce monde."],
   [/^lesson\.points vide$/, "Écris au moins un point de leçon."],
   [/^options doit contenir au moins 2 choix$/, "Écris au moins 2 réponses proposées."],
-  [/^sentence doit contenir exactement un trou/, "La phrase doit contenir exactement un trou ___."],
+  [/^sentence doit contenir exactement un trou/, "La phrase doit contenir exactement un trou ___, ou une seule fraction à compléter comme fraction(___/100)."],
   [/^answers doit contenir au moins une réponse$/, "Écris au moins une réponse acceptée."],
   [/^words doit contenir au moins 2 mots$/, "Écris la phrase dans le bon ordre (au moins 2 étiquettes)."],
   [/^tokens doit contenir au moins 2 mots$/, "Écris la phrase qui contient une erreur."],

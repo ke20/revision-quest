@@ -12,6 +12,8 @@ type ExDone = (res: RenderedResult) => void;
 type ExRenderer<E> = (ex: E, container: HTMLElement, done: ExDone, opts: ExRenderOpts) => ExerciseController;
 /** Common frame of an exercise (js/exercises/common/dom.js). */
 interface ExFrame { root: HTMLDivElement; body: HTMLDivElement; head: HTMLDivElement }
+/** The fraction to complete of a fill sentence: the text around it, and each part (null: a blank to type). */
+interface FractionBlank { before: string; after: string; num: string | null; den: string | null }
 
 interface ExercisesParts {
   // common/text.js
@@ -20,11 +22,19 @@ interface ExercisesParts {
   escapeHtml: ExercisesApi["escapeHtml"];
   rich: ExercisesApi["rich"];
   plain: ExercisesApi["plain"];
+  /** An answer for the correction bar: markup removed except fraction(a/b) (drawn by rich()). */
+  answerText(text: unknown): string;
   normalize: ExercisesApi["normalize"];
+  /** The fraction with a blank of a fill sentence (fraction(___/100)…), or null. */
+  fractionBlank(sentence: string): FractionBlank | null;
+  answerFraction: ExercisesApi["answerFraction"];
+  typedFractions: ExercisesApi["typedFractions"];
   /** "x^2" typed on a phone keyboard → "x²" (and ^3 → ³); shared with checks.js. */
   powers(s: string): string;
   // common/checks.js
   fillAccepted: ExercisesApi["fillAccepted"];
+  /** The answer typed in the boxes of a fill, in their order ("num/den" for a fraction to complete). */
+  fillValue(ex: FillExercise, typed: string[]): string;
   orderAccepted: ExercisesApi["orderAccepted"];
   countWords: ExercisesApi["countWords"];
   answerKey: ExercisesApi["answerKey"];
@@ -37,6 +47,12 @@ interface ExercisesParts {
   frame(ex: Exercise, container: HTMLElement, opts: ExRenderOpts): ExFrame;
   lockAll(root: HTMLElement): void;
   revealBox(html: string, cls?: string): HTMLDivElement;
+  /** A box to type a short answer in. */
+  typingBox(cls: string, label: string): HTMLInputElement;
+  /** A fraction on two lines with a box for each part to type (null). */
+  fractionBoxes(num: string | null, den: string | null): { root: HTMLSpanElement; inputs: HTMLInputElement[] };
+  /** Boxes answered together (ready when all filled, Enter to the next empty box, then answer). */
+  chainBoxes(inputs: HTMLInputElement[], onReady: (ready: boolean) => void, answer: () => void, minWidth: number): { filled: () => boolean };
   // common/bubbles.js
   closeBubble: ExercisesApi["closeBubble"];
   initTranslations: ExercisesApi["initTranslations"];

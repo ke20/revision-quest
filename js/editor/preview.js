@@ -108,7 +108,7 @@ function exercise(box, w, ex, pack, errors) {
       check.hidden = true;
       bar.classList.add(res.correct ? "ok" : "ko");
       var expl = ex.explanation ? '<div class="fb-expl">' + R(ex.explanation) + "</div>" : "";
-      var ans = !res.correct && res.answerText ? '<div class="fb-answer">' + T("correctAnswer") + ": <b>" + E(res.answerText) + "</b></div>" : "";
+      var ans = !res.correct && res.answerText ? '<div class="fb-answer">' + T("correctAnswer") + ": <b>" + R(res.answerText) + "</b></div>" : "";
       var note = res.message ? '<div class="fb-note">' + res.message + "</div>" : ""; // trusted HTML from Exercises
       feedback.innerHTML = '<div class="fb-title">' + (res.skipped ? "⏭️ " + T("skipped") : res.correct ? "✅ Bonne réponse" : "❌ Ce n'est pas ça") + "</div>" + note + ans + expl;
     }, {

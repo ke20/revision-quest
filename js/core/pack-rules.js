@@ -48,6 +48,38 @@
     if (count(text, /\*\*/g) % 2) err(where + " : ** (gras) non fermé");
   }
 
+  /* fraction(a/b): a fraction drawn on two lines by the game (rich() in js/exercises/common/text.js, same syntax). Each part
+     is short, not blank, without "/", "(", ")" nor a line break; spaces around it are dropped. */
+  const FRAC_PART = "[^\\s/()]+(?:[^\\S\\n]+[^\\s/()]+)*"; // words separated by spaces
+  const SP = "[^\\S\\n]*"; // spaces, not a line break
+  const FRACTION_SRC = `fraction\\(${SP}(${FRAC_PART})${SP}/${SP}(${FRAC_PART})${SP}\\)`;
+  const FRACTION_RE = new RegExp(FRACTION_SRC, "g");
+  const ANSWER_FRACTION_RE = new RegExp(`^\\s*${FRACTION_SRC}\\s*$`);
+  const BLANK = "___";
+
+  /** Every "fraction(" must open a well-formed fraction(a/b). @param {unknown} text @param {string} where @param {PackReport} err */
+  function checkFractions(text, where, err) {
+    if (typeof text !== "string" || !text.includes("fraction(")) return;
+    if (count(text, /fraction\(/g) !== count(text, FRACTION_RE)) {
+      err(where + " : syntaxe fraction(a/b) mal formée (numérateur et dénominateur non vides, sans / ni parenthèses : fraction(3/4))");
+    }
+  }
+
+  /** The blanks of a fill sentence: words (___ outside a fraction), fractions with a blank part ({ num, den }, "___"
+      for the blank), glued (a ___ inside a part of a fraction without being the whole part).
+      @param {string} sentence */
+  function fillBlanks(sentence) {
+    /** @type {{ words: number, fractions: Array<{ num: string, den: string }>, glued: number }} */
+    const out = { words: 0, fractions: [], glued: 0 };
+    const rest = sentence.replace(FRACTION_RE, (m, num, den) => {
+      if ((num !== BLANK && num.includes(BLANK)) || (den !== BLANK && den.includes(BLANK))) out.glued++;
+      else if (num === BLANK || den === BLANK) out.fractions.push({ num, den });
+      return " ";
+    });
+    out.words = rest.split(BLANK).length - 1;
+    return out;
+  }
+
   /** Fields compared as plain text: no [[...]] allowed. @param {unknown} v @param {string} where @param {PackReport} err */
   function noTr(v, where, err) {
     if (strings(v).some((s) => s.includes("[["))) err(where + " : [[...]] interdit dans ce champ (le texte est comparé tel quel)");
@@ -55,7 +87,7 @@
 
   /** Text without the markup. @param {unknown} s @returns {string} */
   function plain(s) {
-    return String(s).replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, "$1").replace(/\*\*(.+?)\*\*/g, "$1");
+    return String(s).replace(FRACTION_RE, "$1/$2").replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, "$1").replace(/\*\*(.+?)\*\*/g, "$1");
   }
 
   /** Keys of obj that are not in the allowed list. @param {object} obj @param {string[]} allowed @returns {string[]} */
@@ -564,6 +596,7 @@
       if (d.screen != null && typeof d.screen !== "boolean") err(w + " : screen doit être true ou false");
       if (isStr(d.text) && !d.screen && plain(d.text).length > 450) warn(w + " : texte long au-dessus de la question : mets screen: true (écran de lecture)");
       checkMarkup(d.text, w + ".text", err);
+      strings(d).forEach((s) => checkFractions(s, w, err));
     });
 
     // worlds
@@ -699,6 +732,7 @@
     if (!isArr(lesson.points) || !lesson.points.length) warn(W + " : lesson.points vide");
     else if (lesson.points.length > 5) warn(W + ` : ${lesson.points.length} points dans la leçon (5 max conseillé, reste court)`);
     strings(lesson).forEach((s) => checkMarkup(s, W + " leçon", err));
+    strings(lesson).forEach((s) => checkFractions(s, W + " leçon", err));
     tipLists([lesson.title].concat(isArr(lesson.points) ? lesson.points : [], isArr(lesson.examples) ? lesson.examples : []), W + " leçon", warn);
     if (lesson.figures != null) {
       if (!isArr(lesson.figures)) err(W + " : lesson.figures doit être un tableau");
@@ -734,6 +768,7 @@
     if (isStr(e.prompt) && plain(e.prompt).length > 160) warn(t + " : consigne longue (" + plain(e.prompt).length + " caractères) — fais simple");
     if (isStr(e.explanation) && plain(e.explanation).length > 300) warn(t + " : explication longue (" + plain(e.explanation).length + " caractères)");
     strings([e.prompt, e.explanation, e.hint]).forEach((s) => checkMarkup(s, t, err));
+    strings(e).forEach((s) => checkFractions(s, t, err));
     tipLists([e.explanation], t + " explication", warn);
     // text to read: any exercise can show a pack document (docId; letterId was its old name)
     if (e.docId != null && e.letterId != null) err(t + " : utilise docId OU letterId, pas les deux");
@@ -807,8 +842,25 @@
       if (!isStr(e.translation)) warn(t + " : translation (phrase traduite / reformulée) conseillée");
     },
     fill(e, t, err, warn) {
-      if (!isStr(e.sentence) || e.sentence.split("___").length !== 2) err(t + " : sentence doit contenir exactement un trou ___");
-      if (!isArr(e.answers) || !e.answers.length || e.answers.some(/** @param {any} a */ (a) => !isStr(a))) err(t + " : answers doit contenir au moins une réponse");
+      const blanks = isStr(e.sentence) ? fillBlanks(e.sentence) : null;
+      const one = !!blanks && blanks.words + blanks.fractions.length + blanks.glued === 1;
+      if (!one) err(t + " : sentence doit contenir exactement un trou ___, ou une seule fraction à compléter (fraction(___/100), fraction(___/___))");
+      if (blanks && blanks.glued) err(t + " : dans une fraction, le trou ___ remplace tout le numérateur ou tout le dénominateur (fraction(___/100))");
+      const answersOk = isArr(e.answers) && e.answers.length > 0 && e.answers.every(isStr);
+      if (!answersOk) err(t + " : answers doit contenir au moins une réponse");
+      const frac = one && blanks && blanks.fractions.length ? blanks.fractions[0] : null;
+      /** @param {string} x @param {string} y */
+      const same = (x, y) => x.replace(/\s+/g, " ").toLowerCase() === y.replace(/\s+/g, " ").toLowerCase();
+      if (answersOk && frac) {
+        e.answers.forEach(/** @param {string} a @param {number} i */ (a, i) => {
+          const m = ANSWER_FRACTION_RE.exec(a);
+          if (!m) return err(t + ` : answers[${i}] ${json(a)} : la phrase a une fraction à compléter, chaque réponse s'écrit fraction(a/b), par ex. fraction(73/100)`);
+          if (frac.num !== BLANK && !same(m[1], frac.num)) err(t + ` : answers[${i}] ${json(a)} : numérateur ${json(m[1])} différent de celui écrit dans la phrase (${json(frac.num)})`);
+          if (frac.den !== BLANK && !same(m[2], frac.den)) err(t + ` : answers[${i}] ${json(a)} : dénominateur ${json(m[2])} différent de celui écrit dans la phrase (${json(frac.den)})`);
+        });
+      } else if (answersOk && one && e.answers.some(/** @param {string} a */ (a) => a.includes("fraction("))) {
+        warn(t + " : réponse fraction(a/b) avec un trou ___ : l'élève taperait « a/b » ; mets le trou dans la fraction (fraction(___/___))");
+      }
       noTr(e.answers, t + " answers", err);
       checkMarkup(e.sentence, t + " sentence", err);
       if (e.listen != null) {
@@ -827,13 +879,17 @@
       if (!isStr(e.correction)) err(t + " : correction manquante");
       noTr(e.tokens, t + " tokens", err);
     },
-    question(e, t, err) {
+    question(e, t, err, warn) {
       if (!isArr(e.answers) || !e.answers.length) return err(t + " : answers doit contenir au moins une réponse");
       if (e.answers.length > 15) err(t + " : 15 réponses acceptées au plus");
       if (!e.answers.every(isStr)) err(t + " : answers ne contient que du texte non vide");
       if (hasDup(e.answers)) err(t + " : answers en double");
       noTr(e.answers, t + " answers", err);
       if (e.multiline != null && typeof e.multiline !== "boolean") err(t + " : multiline doit être true ou false");
+      // answers all written fraction(a/b): the game shows two boxes (numerator over denominator), on a single line box only
+      const fracs = e.answers.filter(/** @param {any} a */ (a) => typeof a === "string" && ANSWER_FRACTION_RE.test(a)).length;
+      if (fracs && fracs < e.answers.length) warn(t + " : certaines réponses sont fraction(a/b) seules, d'autres non : l'élève tape sa réponse dans une case de texte (toutes en fraction(a/b) pour deux cases empilées)");
+      else if (fracs && e.multiline === true) warn(t + " : réponses fraction(a/b) avec multiline : l'élève tape sa réponse dans une grande case (sans multiline pour deux cases empilées)");
     }
   };
 
@@ -841,7 +897,7 @@
     ID_RE, WORLD_ID_RE, PATH_RE, PACK_PATH_RE, COLOR_RE, UUID_RE, TYPES, FORMAT,
     MAX_ROWS, MAX_COLS, MAX_CELL, MAX_PACK_SIZE, BOSS_MIN, BOSS_MAX, BOSS_POOL,
     parseStrict, formatStrict,
-    isStr, plain, checkMarkup,
+    isStr, plain, checkMarkup, checkFractions,
     checkPath, checkFormat, checkLang, validateMeta, catalogEntry, bossOf, LICENSES,
     validateContent, validateLesson, validateExercise, bossVocabulary,
     validateFigure, validateTable, inlineList, mapHeight, WORLD_VIEW,

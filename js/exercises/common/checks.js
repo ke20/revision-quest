@@ -4,12 +4,24 @@
 (/** @param {ExercisesParts} X */ function (X) {
   "use strict";
 
-  var plain = X.plain, normalize = X.normalize, powers = X.powers;
+  var plain = X.plain, normalize = X.normalize, powers = X.powers, fractionBlank = X.fractionBlank;
+
+  /** fill: the answer typed in the boxes, in their order. A fraction to complete gives "num/den": the parts written in
+      the sentence with the typed ones. @param {FillExercise} ex @param {string[]} typed @returns {string} */
+  function fillValue(ex, typed) {
+    var blank = fractionBlank(ex.sentence), k = 0;
+    /** @param {string | null} part */
+    var take = function (part) { return part != null ? part : String(typed[k++] || "").trim(); };
+    if (!blank) return String(typed[0] || "");
+    var num = take(blank.num);
+    return num + "/" + take(blank.den);
+  }
 
   /** fill: is the typed value one of the accepted answers (case, spaces, apostrophes and final punctuation ignored)?
-      @param {FillExercise} ex @param {string} value */
+      value: the text typed, or the boxes typed in order (fillValue). An answer fraction(a/b) is compared as "a/b".
+      @param {FillExercise} ex @param {string | string[]} value */
   function fillAccepted(ex, value) {
-    var val = normalize(value);
+    var val = normalize(Array.isArray(value) ? fillValue(ex, value) : value);
     return (ex.answers || []).some(function (a) { return normalize(a) === val; });
   }
   /** order: does the sequence of chosen words match ex.words or one of ex.alternatives?
@@ -53,11 +65,12 @@
       not 2 500); hyphens inside a word (« vingt-cinq » is not « vingt cinq »; spaces
       around them ignored); a minus sign before a number (−36 is not 36); numbers written with spaces between
       thousands are joined (3 000 = 3000); √ is kept (√149 is not 149); a minus between two terms is a hyphen, whatever its sign and spaces
-      (7x − 98 = 7x - 98 = 7x–98). @param {string} t */
+      (7x − 98 = 7x - 98 = 7x–98); a slash between two numbers is kept, spaces around it ignored (3/4 is not 3 4 nor 34;
+      ½ is 1/2 once NFKC-normalized). @param {string} t */
   function words(t) {
-    return t.replace(/#/g, " ").replace(/^\s*[-−–]\s+(?=\d)/, "−").replace(/([=<>≤≥])\s*[-−–—]\s*(?=\d)/g, "$1 −").replace(/(\d)[,.](?=\d)/g, "$1#").replace(/[‐‑]/g, "-").replace(/(^|[\s(=<>≤≥;:])[-−–—](?=\d)/g, "$1−")
+    return t.replace(/#/g, " ").replace(/(\d)[^\S\n]*[/⁄][^\S\n]*(?=\d)/g, "$1⁄").replace(/^\s*[-−–]\s+(?=\d)/, "−").replace(/([=<>≤≥])\s*[-−–—]\s*(?=\d)/g, "$1 −").replace(/(\d)[,.](?=\d)/g, "$1#").replace(/[‐‑]/g, "-").replace(/(^|[\s(=<>≤≥;:])[-−–—](?=\d)/g, "$1−")
       .replace(/([a-z0-9²³)])\s*[−–—]\s*(?=[a-z0-9(])/gi, "$1-")
-      .replace(/[^a-zA-Z0-9À-ÖØ-öø-ÿŒœÆæ'\s−#√-]/g, " ").replace(/(^|\s)'|'(\s|$)/g, " ")
+      .replace(/[^a-zA-Z0-9À-ÖØ-öø-ÿŒœÆæ'\s−#√⁄-]/g, " ").replace(/(^|\s)'|'(\s|$)/g, " ")
       .replace(/\s*-+\s*/g, "-").replace(/(^|\s)-+|-+(?=\s|$)/g, "$1").replace(/\s+/g, " ").trim()
       .replace(/√ /g, "√").replace(/(\d) (?=\d{3}(?!\d))/g, "$1");
   }
@@ -86,7 +99,7 @@
     var raw = lang === "en" ? "" : words(plain(value).normalize("NFKC").replace(/[’‘ʼ`´]/g, "'"));
     var aligned = raw.length === v.length;
     return (ex.answers || []).some(function (a) {
-      if (EXPR.test(a) && signs(a) !== signs(value)) return false;
+      if (EXPR.test(plain(a)) && signs(a) !== signs(value)) return false;
       var want = answerKey(a, lang);
       if (want === v) return true;
       if (!aligned || want.length !== v.length) return false;
@@ -108,6 +121,7 @@
     return want.length === got.length && want.every(function (v, i) { return v === got[i]; });
   }
 
+  X.fillValue = fillValue;
   X.fillAccepted = fillAccepted;
   X.orderAccepted = orderAccepted;
   X.countWords = countWords;

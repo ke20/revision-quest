@@ -373,3 +373,53 @@ test("calculator on a world: true (allowed) or false (not allowed), nothing else
   assert.deepStrictEqual(run(undefined), []);
   assert.ok(run("oui").some((m) => /calculator doit être true/.test(m)));
 });
+
+test("fraction(a/b): well formed in every text shown; a fill with a fraction to complete, answers written fraction(a/b)", () => {
+  const Rules = require("../../js/core/pack-rules.js");
+  const check = (ex) => {
+    const errors = [], warnings = [];
+    Rules.validateExercise(Object.assign({ prompt: "p", explanation: "e" }, ex), "ex", { err: (m) => errors.push(m), warn: (m) => warnings.push(m) });
+    return { errors, warnings };
+  };
+  const fill = (sentence, answers) => check({ type: "fill", sentence, answers });
+  // syntax, in any field of an exercise
+  assert.deepStrictEqual(check({ type: "mcq", prompt: "Prends fraction( 3 / 4 ).", options: ["fraction(1/2)", "fraction(x/2)", "20/100"], answer: 0 }).errors, []);
+  for (const bad of ["fraction(3/)", "fraction(3/4", "fraction(/4)", "fraction(1/2/3)", "fraction((1)/2)", "fraction(1\n/2)"]) {
+    assert.match(check({ type: "mcq", options: ["a", bad], answer: 0 }).errors.join(" | "), /syntaxe fraction\(a\/b\) mal formée/, bad);
+  }
+  assert.match(check({ type: "mcq", options: ["a", "b"], answer: 0, explanation: "fraction(1/" }).errors.join(" | "), /mal formée/);
+  // blanks
+  for (const [s, a] of [["73 centièmes = fraction(___/100)", ["fraction(73/100)"]], ["fraction(73/___)", ["fraction( 73 / 100 )"]],
+    ["fraction(___/___)", ["fraction(1/2)", "fraction(2/4)"]], ["fraction(1/2) + fraction(1/4) = fraction(___/4)", ["fraction(3/4)"]]]) {
+    assert.deepStrictEqual(fill(s, a), { errors: [], warnings: [] }, s);
+  }
+  assert.match(fill("___ et fraction(___/2)", ["fraction(1/2)"]).errors.join(" | "), /exactement un trou ___, ou une seule fraction à compléter/);
+  assert.match(fill("fraction(___/2) et fraction(___/3)", ["fraction(1/2)"]).errors.join(" | "), /exactement un trou/);
+  assert.match(fill("fraction(1___/4)", ["fraction(1/4)"]).errors.join(" | "), /le trou ___ remplace tout le numérateur ou tout le dénominateur/);
+  assert.match(fill("fraction(___/100)", ["73/100"]).errors.join(" | "), /answers\[0\] "73\/100" : la phrase a une fraction à compléter, chaque réponse s'écrit fraction\(a\/b\)/);
+  assert.match(fill("fraction(___/100)", ["fraction(73/10)"]).errors.join(" | "), /dénominateur "10" différent de celui écrit dans la phrase \("100"\)/);
+  assert.match(fill("fraction(73/___)", ["fraction(7/100)"]).errors.join(" | "), /numérateur "7" différent/);
+  assert.match(fill("fraction(1/2) + fraction(1/4) = ___", ["fraction(3/4)"]).warnings.join(" | "), /mets le trou dans la fraction/);
+  assert.strictEqual(Rules.plain("**fraction( 3 / 4 )**"), "3/4");
+  // documents and lessons too
+  const errors = [];
+  Rules.validateContent({ documents: [{ id: 1, title: "T", text: "fraction(1/" }], worlds: [{ id: 1, title: "M", icon: "x", color: "#123456",
+    lesson: { title: "L", points: ["fraction(1/2", "fraction(1/2)"], examples: [] },
+    exercises: [{ type: "mcq", prompt: "p", explanation: "e", options: ["a", "b"], answer: 0 }] }] }, (m) => errors.push(m), () => {});
+  assert.match(errors.join(" | "), /documents\[0\] : syntaxe fraction/);
+  assert.match(errors.join(" | "), /monde 1 leçon : syntaxe fraction/);
+});
+
+test("question with fraction answers: all fraction(a/b) gives two boxes, a mix or multiline is a tip", () => {
+  const Rules = require("../../js/core/pack-rules.js");
+  const check = (ex) => {
+    const errors = [], warnings = [];
+    Rules.validateExercise(Object.assign({ type: "question", prompt: "p", explanation: "e" }, ex), "ex", { err: (m) => errors.push(m), warn: (m) => warnings.push(m) });
+    return { errors, warnings };
+  };
+  assert.deepStrictEqual(check({ answers: ["fraction(73/100)", "fraction(146/200)"] }), { errors: [], warnings: [] });
+  assert.deepStrictEqual(check({ answers: ["fraction(3/4) de litre", "0,75 L"] }), { errors: [], warnings: [] }, "a fraction inside a sentence: the text box");
+  assert.match(check({ answers: ["fraction(3/4)", "0,75"] }).warnings.join(" | "), /certaines réponses sont fraction\(a\/b\) seules, d'autres non/);
+  assert.match(check({ answers: ["fraction(3/4)"], multiline: true }).warnings.join(" | "), /réponses fraction\(a\/b\) avec multiline/);
+  assert.match(check({ answers: ["fraction(3/"] }).errors.join(" | "), /syntaxe fraction\(a\/b\) mal formée/);
+});

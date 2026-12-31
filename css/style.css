@@ -484,9 +484,21 @@ code { background: #F3E8FF; padding: 1px 6px; border-radius: 6px; }
   font: inherit; font-weight: 600; font-size: 1.25rem; color: var(--purple); border: 0; border-bottom: 4px solid var(--c); background: color-mix(in srgb, var(--c) 8%, #fff);
   border-radius: 10px 10px 4px 4px; padding: 2px 8px; margin: 0 4px; min-width: 5ch; max-width: 100%; text-align: center; outline: none; transition: width .1s;
 }
+.fill-input.fill-part { border: 2px solid color-mix(in srgb, var(--c) 60%, #fff); border-radius: 10px; margin: 0; padding: 4px 8px; min-width: 3ch; line-height: 1.3; }
 .fill-input:focus { background: color-mix(in srgb, var(--c) 15%, #fff); }
 .fill-input.correct { color: #15803D; border-color: var(--green); background: var(--green-bg); }
 .fill-input.wrong { color: #B91C1C; border-color: var(--red); background: var(--red-bg); }
+
+/* fraction(a/b) (rich() in js/exercises/common/text.js): numerator over denominator, the bar is the numerator's border.
+   The "/" stays in the text for screen readers and copy, hidden on screen. */
+.frac { position: relative; display: inline-flex; flex-direction: column; align-items: stretch; vertical-align: middle; text-align: center; font-size: .85em; line-height: 1.15; margin: 0 .15em; white-space: nowrap; }
+.frac-num { border-bottom: 2px solid currentColor; padding: 0 .25em .06em; }
+.frac-den { padding: .06em .25em 0; }
+.frac-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.frac-fill { font-size: 1em; line-height: 1.3; margin: 0 .25em; }
+.frac-fill .frac-num { border-bottom-width: 3px; padding: 0 .1em 6px; }
+.frac-fill .frac-den { padding: 6px .1em 0; }
+.option .frac { font-size: 1em; } /* a fraction as a whole answer: as big as the text */
 
 /* spot */
 .spot-sentence { display: flex; flex-wrap: wrap; gap: 8px; font-size: 1.25rem; }
@@ -524,6 +536,10 @@ code { background: #F3E8FF; padding: 1px 6px; border-radius: 6px; }
 .question-input:focus { border-color: var(--c); }
 .question-input.correct { color: #15803D; border-color: var(--green); background: var(--green-bg); }
 .question-input.wrong { color: #B91C1C; border-color: var(--red); background: var(--red-bg); }
+.question-frac { font-size: 1.5rem; line-height: 1.4; text-align: center; padding: 4px 0; }
+.question-frac .fill-input { font-size: 1.4rem; }
+.question-preview { margin-top: 8px; color: var(--ink-soft); font-size: 1.15rem; font-weight: 600; line-height: 2; min-height: 0; overflow-wrap: anywhere; }
+.question-preview:empty { display: none; }
 
 /* translation */
 .tr { border-bottom: 2px dotted var(--purple); cursor: pointer; color: inherit; padding-bottom: 0; border-radius: 2px; }

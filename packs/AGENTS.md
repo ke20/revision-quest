@@ -22,6 +22,10 @@ règle utile aussi à un humain va dans ce guide ; ce fichier garde la démarche
 
 - QCM : le jeu mélange les options, donc aucune option ne dépend de sa position (« A et B »).
 - `spot` : la phrase contient exactement une erreur, et devient entièrement juste une fois le mot corrigé.
+- Fractions : toujours `fraction(a/b)` dans un texte, jamais `3/4` nu. Faire écrire une fraction : un `fill` dont le
+  trou est dans la fraction (`fraction(___/100)`), ou un `question` (le seul type du boss) dont **toutes** les
+  réponses sont `fraction(a/b)` seules : l'élève remplit deux cases empilées. Jamais un `___` simple où il tape
+  « 73/100 ».
 - Figures : coordonnées calculées (alignement, angle droit, milieu), points d'appui `"hidden"` pour faire passer une
   droite, `alt` toujours rempli, `h` ≤ 10 (environ 0,6 × `w` pour une figure large) pour garder les réponses à
   l'écran.

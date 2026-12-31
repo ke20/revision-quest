@@ -46,9 +46,33 @@ test("rich: the text is escaped before the markup is applied (no HTML / attribut
   assert.strictEqual(X.rich("<br>\n"), "&lt;br&gt;<br>", "only real line breaks become <br>");
 });
 
+test("rich: fraction(a/b) becomes a fraction on two lines; only this syntax, inside bold or a bubble too", () => {
+  const frac = (n, d) => '<span class="frac"><span class="frac-num">' + n + '</span><span class="frac-sep">/</span><span class="frac-den">' + d + "</span></span>";
+  assert.strictEqual(X.rich("fraction(20/100)"), frac("20", "100"));
+  assert.strictEqual(X.rich("Prends fraction( 3 / 4 ) de la tarte."), "Prends " + frac("3", "4") + " de la tarte.", "spaces around the parts dropped");
+  assert.strictEqual(X.rich("fraction(2×3/5) et fraction(x/2)"), frac("2×3", "5") + " et " + frac("x", "2"));
+  assert.strictEqual(X.rich("**fraction(1/2)**"), "<strong>" + frac("1", "2") + "</strong>", "a fraction in bold");
+  assert.strictEqual(X.rich("fraction(**3**/4)"), frac("<strong>3</strong>", "4"), "bold inside a part");
+  assert.strictEqual(X.rich("[[fraction(1/2)|la moitié]]"), '<span class="tr" tabindex="0" role="button" data-tr="la moitié">' + frac("1", "2") + "</span>");
+  assert.strictEqual(X.rich("[[half|fraction(1/2)]]"), '<span class="tr" tabindex="0" role="button" data-tr="1/2">half</span>', "in a bubble: plain a/b");
+  assert.strictEqual(X.rich("- fraction(1/2)\n- fraction(1/4)"), '<ul class="rich-list"><li>' + frac("1", "2") + "</li><li>" + frac("1", "4") + "</li></ul>");
+  for (const t of ["20/100", "le 14/07/1789", "90 km/h", "fraction(3/)", "fraction(3/4", "fraction(/4)", "fraction( /4)", "fraction(1/2/3)", "fraction(1\n/2)", "fraction((1)/2)", "Fraction(1/2)"]) {
+    assert.ok(!X.rich(t).includes('class="frac'), t);
+  }
+});
+
+test("rich: a fraction cannot inject HTML (its parts are escaped first)", () => {
+  const out = X.rich('fraction(<img src=x onerror=alert(1)>/"x")');
+  assert.ok(!/<img/.test(out), out);
+  assert.strictEqual(X.rich('fraction(a<b/"c")'), '<span class="frac"><span class="frac-num">a&lt;b</span><span class="frac-sep">/</span><span class="frac-den">&quot;c&quot;</span></span>');
+  assert.strictEqual(X.rich("[[x|fraction(\" onclick=\"/2)]]"), '<span class="tr" tabindex="0" role="button" data-tr="&quot; onclick=&quot;/2">x</span>');
+});
+
 test("plain: strips **bold** and keeps the word of [[word|translation]]", () => {
   assert.strictEqual(X.plain("You **should** [[talk|parler]] to her."), "You should talk to her.");
   assert.strictEqual(X.plain(null), "");
+  assert.strictEqual(X.plain("**fraction( 73 / 100 )** et 20/100"), "73/100 et 20/100");
+  assert.strictEqual(X.plain("fraction(3/)"), "fraction(3/)", "a broken fraction stays as written");
 });
 
 test("normalize: case, spaces, curly apostrophes / quotes and final punctuation are ignored", () => {
@@ -60,6 +84,7 @@ test("normalize: case, spaces, curly apostrophes / quotes and final punctuation 
   assert.strictEqual(X.normalize("Yes ."), "yes");
   assert.strictEqual(X.normalize("a, b"), "a, b", "inner punctuation is kept");
   assert.strictEqual(X.normalize("**Bold** [[w|t]]."), "bold w");
+  assert.strictEqual(X.normalize("fraction(73/100)"), X.normalize("73/100"));
 });
 
 /* ---------- answer checking ---------- */
@@ -69,6 +94,25 @@ test("fillAccepted: any accepted answer, case / spaces / apostrophes / final pun
   for (const v of ["shouldn't", "Shouldn’t", "  should   not ", "should not."]) assert.strictEqual(X.fillAccepted(ex, v), true, v);
   for (const v of ["should", "shouldnt", "", "should not go"]) assert.strictEqual(X.fillAccepted(ex, v), false, v);
   assert.strictEqual(X.fillAccepted({}, "x"), false, "no answers → nothing accepted");
+});
+
+test("fillAccepted: a fraction to complete, the boxes typed in order with the parts written in the sentence", () => {
+  const num = { sentence: "73 centièmes = fraction(___/100)", answers: ["fraction(73/100)"] };
+  assert.strictEqual(X.fillAccepted(num, ["73"]), true);
+  assert.strictEqual(X.fillAccepted(num, [" 73 "]), true, "spaces around a box ignored");
+  assert.strictEqual(X.fillAccepted(num, ["70"]), false);
+  assert.strictEqual(X.fillAccepted(num, ["73/100"]), false, "the whole fraction typed in the numerator box");
+  const den = { sentence: "fraction(73/___)", answers: ["fraction(73/100)"] };
+  assert.strictEqual(X.fillAccepted(den, ["100"]), true);
+  assert.strictEqual(X.fillAccepted(den, ["10"]), false);
+  const both = { sentence: "La moitié : fraction(___/___)", answers: ["fraction(1/2)", "fraction(2/4)"] };
+  assert.strictEqual(X.fillAccepted(both, ["1", "2"]), true);
+  assert.strictEqual(X.fillAccepted(both, ["2", "4"]), true, "an equal fraction listed by the author");
+  assert.strictEqual(X.fillAccepted(both, ["3", "6"]), false, "an equal fraction not listed is not accepted");
+  assert.strictEqual(X.fillAccepted(both, ["2", "1"]), false);
+  assert.strictEqual(X.fillAccepted({ sentence: "fraction(___/2)", answers: ["fraction(x/2)"] }, ["X"]), true, "a letter, case ignored");
+  assert.strictEqual(X.fillAccepted({ sentence: "Le ___ dort.", answers: ["chat"] }, ["chat"]), true, "a word blank, given as boxes");
+  assert.strictEqual(X.fillAccepted({ sentence: "fraction(1/2) + fraction(1/4) = ___", answers: ["fraction(3/4)"] }, "3/4"), true, "a fraction answer typed in a word blank");
 });
 
 test("orderAccepted: the words, or one of the alternatives; case and apostrophes ignored", () => {
@@ -255,4 +299,30 @@ test("rich: lines \"1. \", \"2. \"… become numbered steps; a \"- \" line under
     "a lone step stays as written, its bullets stay a list");
   assert.strictEqual(X.rich("1. segment · 2. milieu"), "1. segment · 2. milieu", "steps inside one line: untouched");
   assert.strictEqual(X.rich("En 1789.\n2024 fut"), "En 1789.<br>2024 fut", "a year is not a step");
+});
+
+test("question: answers all fraction(a/b) are typed in two boxes; num/den compared like a typed a/b", () => {
+  assert.strictEqual(JSON.stringify(X.answerFraction(" fraction( 73 / 100 ) ")), JSON.stringify({ num: "73", den: "100" }));
+  for (const a of ["73/100", "fraction(3/4) de litre", "fraction(3/)", "", null]) assert.strictEqual(X.answerFraction(a), null, String(a));
+  const ok = (answers, value) => X.questionAccepted({ answers }, value, "fr");
+  for (const v of ["3/4", " 3 / 4 ", "3⁄4", "¾"]) assert.strictEqual(ok(["fraction(3/4)"], v), true, v);
+  for (const v of ["34", "3 4", "4/3", "3/40", "30/4"]) assert.strictEqual(ok(["fraction(3/4)"], v), false, v);
+  assert.strictEqual(ok(["fraction(3/4)", "fraction(6/8)"], "6/8"), true, "an equal fraction listed by the author");
+  assert.strictEqual(ok(["fraction(3/4)"], "6/8"), false, "not listed: not accepted");
+  assert.strictEqual(ok(["fraction(x/2)"], "X/2"), true, "a letter, case ignored");
+  // mixed answers: a fraction in a sentence, typed in the text box
+  assert.strictEqual(ok(["fraction(3/4) de litre"], "3/4 de litre"), true);
+  assert.strictEqual(ok(["fraction(3/4) de litre"], "3 de litre"), false);
+  assert.strictEqual(ok(["fraction(1/2) + fraction(1/4) = fraction(3/4)"], "1/2 + 1/4 = 3/4"), true, "signs of an expression with fractions");
+  assert.strictEqual(ok(["fraction(1/2) + fraction(1/4) = fraction(3/4)"], "1/2 - 1/4 = 3/4"), false);
+  // a slash between two words still reads as a space, as before (units)
+  assert.strictEqual(ok(["1 g/cm³"], "1 g/cm³"), true);
+  assert.strictEqual(ok(["kg/m³"], "kg m³"), true);
+});
+
+test("typedFractions: a typed a/b drawn as a fraction (escaped), a date or a text without a/b gives nothing", () => {
+  const frac = (n, d) => '<span class="frac"><span class="frac-num">' + n + '</span><span class="frac-sep">/</span><span class="frac-den">' + d + "</span></span>";
+  assert.strictEqual(X.typedFractions("3/4 de litre"), frac("3", "4") + " de litre");
+  assert.strictEqual(X.typedFractions("<b> 1 / 2"), "&lt;b&gt; " + frac("1", "2"));
+  for (const t of ["", "trois quarts", "14/07/1789", "km/h", "3/", "x/2"]) assert.strictEqual(X.typedFractions(t), "", t);
 });

@@ -188,9 +188,25 @@ async function solve(page, ex) {
     case "order":
       for (let k = 0; k < ex.words.length; k++) await page.locator(`.order-bank .chip[data-i="${k}"], .order-line .chip[data-i="${k}"]`).first().click();
       break;
-    case "fill": await page.fill(".fill-input", ex.answers[0]); break;
+    case "fill": {
+      // a fraction to complete (fraction(___/100)…): one box per blank part
+      const frac = /^\s*fraction\(\s*(.+?)\s*\/\s*(.+?)\s*\)\s*$/.exec(ex.answers[0]);
+      if (frac && await page.locator(".frac-fill").count()) {
+        if (await page.locator(".frac-num .fill-input").count()) await page.fill(".frac-num .fill-input", frac[1]);
+        if (await page.locator(".frac-den .fill-input").count()) await page.fill(".frac-den .fill-input", frac[2]);
+      } else await page.fill(".fill-input", ex.answers[0]);
+      break;
+    }
     case "spot": await page.locator(".spot-token").nth(ex.wrongIndex).click(); break;
-    case "question": await page.fill(".question-input", ex.answers[0]); break;
+    case "question": {
+      // answers all fraction(a/b): two boxes, numerator and denominator
+      const frac = /^\s*fraction\(\s*(.+?)\s*\/\s*(.+?)\s*\)\s*$/.exec(ex.answers[0]);
+      if (frac && await page.locator(".question-frac").count()) {
+        await page.fill(".question-frac .frac-num .fill-input", frac[1]);
+        await page.fill(".question-frac .frac-den .fill-input", frac[2]);
+      } else await page.fill(".question-input", ex.answers[0]);
+      break;
+    }
   }
   await tap(page, "[data-act=check]");
 }
