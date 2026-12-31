@@ -40,3 +40,35 @@ export function excerpt(text, max) {
   var s = String(text == null ? "" : text).replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, "$1").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   return s.length > max ? s.slice(0, max - 1) + "…" : s;
 }
+
+/** Several blanks in a fill sentence (a fraction to complete counts as one): one answer per ___ (js/core/pack-rules.js).
+    @param {unknown} sentence @returns {boolean} */
+export function severalBlanks(sentence) {
+  var units = 0;
+  var rest = String(sentence || "").replace(/fraction\(([^()/\n]*)\/([^()/\n]*)\)/g, function (m, a, b) {
+    if ((a + b).indexOf("___") < 0) return m;
+    units++;
+    return " ";
+  });
+  return units + rest.split("___").length - 1 > 1;
+}
+
+/** The answers of a fill as the pack writes them, for its sentence. In the editor « | » separates the answers accepted
+    for one blank: with several blanks, an entry holding « | » becomes the list of its box (one answer alone stays a
+    text); with one blank, every answer is a line of its own (a list and « | » are spread over several lines). No « | »
+    is left, no answer is lost. @param {unknown} sentence @param {unknown[]} answers @returns {Array<string | string[]>} */
+export function fillAnswers(sentence, answers) {
+  /** @param {unknown} v @returns {string[]} */
+  var split = function (v) {
+    var s = String(v == null ? "" : v);
+    return s.indexOf("|") < 0 ? [s] : s.split("|").map(function (x) { return x.trim(); }).filter(Boolean);
+  };
+  /** @param {unknown} entry @returns {string[]} */
+  var spread = function (entry) {
+    return (Array.isArray(entry) ? entry : [entry]).reduce(function (/** @type {string[]} */ out, v) { return out.concat(split(v)); }, []);
+  };
+  if (severalBlanks(sentence)) {
+    return answers.map(function (entry) { var list = spread(entry); return list.length === 1 ? list[0] : list; });
+  }
+  return answers.reduce(function (/** @type {string[]} */ out, entry) { return out.concat(spread(entry)); }, []);
+}

@@ -23,6 +23,18 @@ function problems(ex, lang) {
       } else if (!(ex.answer >= 0 && ex.answer < ex.options.length)) out.push("answer out of range");
       break;
     case "fill":
+      if (X.multiFill(ex)) { // several blanks: the first answer of each box, then each accepted answer of each box
+        const lists = ex.answers.map((a) => [].concat(a));
+        const firsts = lists.map((l) => l[0]);
+        if (!X.fillAccepted(ex, firsts)) out.push(`first answers ${JSON.stringify(firsts)} refused`);
+        lists.forEach((l, i) => l.slice(1).forEach((a) => {
+          const grid = firsts.slice();
+          grid[i] = a;
+          if (!X.fillAccepted(ex, grid)) out.push(`box ${i + 1}: answer "${a}" refused`);
+        }));
+        if (!/\S/.test(X.normalize(String(firsts[0] || "")))) out.push("first answer is empty once normalised");
+        break;
+      }
       ex.answers.forEach((a) => { if (!X.fillAccepted(ex, a)) out.push(`answer "${a}" refused`); });
       if (!/\S/.test(X.normalize(ex.answers[0]))) out.push("first answer is empty once normalised");
       break;
@@ -95,6 +107,10 @@ test("bossVocabulary(): a word never taught is reported, a taught or basic word 
 
 test("problems(): a wrong expected answer is reported (the check is not a no-op)", () => {
   assert.deepStrictEqual(problems({ type: "fill", answers: ["?"] }), ["first answer is empty once normalised"]);
+  // several blanks
+  assert.deepStrictEqual(problems({ type: "fill", sentence: "fraction(1/4) = fraction(___/12) = fraction(___/24)", answers: ["3", ["6", "six"]] }), []);
+  assert.deepStrictEqual(problems({ type: "fill", sentence: "Le ___ et le ___.", answers: ["chat"] }), ['first answers ["chat"] refused'], "a box without answer");
+  assert.deepStrictEqual(problems({ type: "fill", sentence: "___ et ___", answers: ["?", "b"] }), ["first answer is empty once normalised"]);
   assert.match(problems({ type: "question", answers: ["I am 12.", "I'm 12"] }, "en")[0], /is the same as "I am 12\." once compared/);
   assert.match(problems({ type: "question", answers: ["   "] }, "fr")[0], /refused/);
   assert.deepStrictEqual(problems({ type: "sort", categories: [{ id: "a" }], items: [{ text: "x", cat: "b" }] }), ['item "x" has no box']);

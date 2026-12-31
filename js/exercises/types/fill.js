@@ -4,10 +4,10 @@
 (/** @param {ExercisesParts} X */ function (X) {
   "use strict";
 
-  var T = X.T, escapeHtml = X.escapeHtml, rich = X.rich, plain = X.plain, answerText = X.answerText, fractionBlank = X.fractionBlank, fillValue = X.fillValue,
+  var T = X.T, escapeHtml = X.escapeHtml, rich = X.rich, plain = X.plain, answerText = X.answerText, fillValue = X.fillValue,
     fillAccepted = X.fillAccepted, el = X.el, frame = X.frame, lockAll = X.lockAll, revealBox = X.revealBox, listenBar = X.listenBar,
     typingBox = X.typingBox, fractionBoxes = X.fractionBoxes, chainBoxes = X.chainBoxes, fillParts = X.fillParts, multiFill = X.multiFill,
-    fillBoxes = X.fillBoxes, fillSolution = X.fillSolution;
+    fillBoxes = X.fillBoxes, fillSolution = X.fillSolution, numericBoxes = X.numericBoxes;
 
   /* ---------- FILL ---------- */
 
@@ -18,42 +18,30 @@
       @returns {ExerciseController} */
   function renderFill(ex, container, done, opts) {
     var f = frame(ex, container, opts);
-    var multi = multiFill(ex);
-    var blank = multi ? null : fractionBlank(ex.sentence);
+    var multi = multiFill(ex), numeric = numericBoxes(ex), fraction = false;
     var p = el("div", "fill-sentence" + (multi ? " fill-multi" : ""));
     /** @type {HTMLInputElement[]} */
     var inputs = [];
-    if (multi) {
-      fillParts(ex.sentence).forEach(function (part) {
-        if ("text" in part) p.appendChild(el("span", "", rich(part.text)));
-        else if ("blank" in part) {
-          var box = typingBox("fill-input", T("blankN", inputs.length + 1));
-          box.placeholder = "?";
-          inputs.push(box);
-          p.appendChild(box);
-        } else {
-          var fb = fractionBoxes(part.num, part.den);
-          inputs = inputs.concat(fb.inputs);
-          p.appendChild(fb.root);
-        }
-      });
-      // a box changed after a check is neither right nor wrong any more
-      inputs.forEach(function (i) { i.addEventListener("input", function () { i.classList.remove("correct", "wrong"); }); });
-    } else if (blank) {
-      var boxes = fractionBoxes(blank.num, blank.den);
-      inputs = boxes.inputs;
-      p.appendChild(el("span", "", rich(blank.before)));
-      p.appendChild(boxes.root);
-      p.appendChild(el("span", "", rich(blank.after)));
-    } else {
-      var parts = String(ex.sentence).split("___");
-      var input = typingBox("fill-input", T("yourAnswer"));
-      input.placeholder = "…";
-      inputs = [input];
-      p.appendChild(el("span", "", rich(parts[0] || "")));
-      p.appendChild(input);
-      p.appendChild(el("span", "", rich(parts.slice(1).join("___"))));
-    }
+    var parts = fillParts(ex.sentence);
+    if (!parts.some(function (part) { return !("text" in part); })) parts.push({ blank: true }); // no blank written: one at the end
+    parts.forEach(function (part) {
+      if ("text" in part) p.appendChild(el("span", "", rich(part.text)));
+      else if ("blank" in part) {
+        // one word to type, or one box of several (numbered for screen readers)
+        var box = typingBox("fill-input", multi ? T("blankN", inputs.length + 1) : T("yourAnswer"));
+        box.placeholder = multi ? "?" : "…";
+        if (multi && numeric[inputs.length]) box.setAttribute("inputmode", "numeric");
+        inputs.push(box);
+        p.appendChild(box);
+      } else {
+        var fb = fractionBoxes(part.num, part.den, numeric.slice(inputs.length));
+        inputs = inputs.concat(fb.inputs);
+        p.appendChild(fb.root);
+        fraction = true;
+      }
+    });
+    // several blanks: a box changed after a check is neither right nor wrong any more
+    if (multi) inputs.forEach(function (i) { i.addEventListener("input", function () { i.classList.remove("correct", "wrong"); }); });
     f.body.appendChild(p);
     var attempts = 0, finished = false;
     if (typeof ex.listen === "string" && ex.listen.trim()) {
@@ -66,7 +54,7 @@
     }
 
     var values = function () { return inputs.map(function (i) { return i.value; }); };
-    var chain = chainBoxes(inputs, opts.onReady, function () { api.check(); }, blank || multi ? 3 : 5);
+    var chain = chainBoxes(inputs, opts.onReady, function () { api.check(); }, fraction || multi ? 3 : 5);
     /** Several blanks: each box marked right or wrong; the wrong ones shake. @param {boolean[]} rights */
     var mark = function (rights) {
       inputs.forEach(function (i, k) {
@@ -81,7 +69,7 @@
       var first = /** @type {string} */ (ex.answers[0]);
       if (multi) { var full = fillSolution(ex); return { html: rich(full), text: answerText(full) }; }
       // a fraction answer is shown on two lines
-      return { html: blank ? rich(first) : escapeHtml(plain(first)), text: answerText(first) };
+      return { html: fraction ? rich(first) : escapeHtml(plain(first)), text: answerText(first) };
     };
 
     /** The first wrong answer typed (a mistake even when the 2nd try is right). */

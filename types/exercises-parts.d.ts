@@ -12,8 +12,6 @@ type ExDone = (res: RenderedResult) => void;
 type ExRenderer<E> = (ex: E, container: HTMLElement, done: ExDone, opts: ExRenderOpts) => ExerciseController;
 /** Common frame of an exercise (js/exercises/common/dom.js). */
 interface ExFrame { root: HTMLDivElement; body: HTMLDivElement; head: HTMLDivElement }
-/** The fraction to complete of a fill sentence: the text around it, and each part (null: a blank to type). */
-interface FractionBlank { before: string; after: string; num: string | null; den: string | null }
 /** A part of a fill sentence: text, a word blank, or a fraction with blank parts (null: a part to type). */
 type FillPart = { text: string } | { blank: true } | { num: string | null; den: string | null };
 
@@ -28,11 +26,12 @@ interface ExercisesParts {
   answerText(text: unknown): string;
   normalize: ExercisesApi["normalize"];
   /** The fraction with a blank of a fill sentence (fraction(___/100)…), or null. */
-  fractionBlank(sentence: string): FractionBlank | null;
   /** The parts of a fill sentence in reading order. */
   fillParts(sentence: string): FillPart[];
   /** Number of blanks of a fill sentence (a fraction to complete counts as one). */
   fillUnits(sentence: string): number;
+  /** Number of boxes to type in a fill sentence (one per ___). */
+  fillBoxCount(sentence: string): number;
   /** A fill sentence with its boxes filled in reading order, fractions kept fraction(a/b). */
   fillCompleted(sentence: string, values: string[]): string;
   answerFraction: ExercisesApi["answerFraction"];
@@ -42,8 +41,8 @@ interface ExercisesParts {
   // common/checks.js
   fillAccepted: ExercisesApi["fillAccepted"];
   fillValue: ExercisesApi["fillValue"];
-  /** A fill with several blanks (one answer per ___). */
-  multiFill(ex: FillExercise): boolean;
+  multiFill: ExercisesApi["multiFill"];
+  numericBoxes: ExercisesApi["numericBoxes"];
   fillBoxes: ExercisesApi["fillBoxes"];
   fillSolution: ExercisesApi["fillSolution"];
   orderAccepted: ExercisesApi["orderAccepted"];
@@ -61,7 +60,7 @@ interface ExercisesParts {
   /** A box to type a short answer in. */
   typingBox(cls: string, label: string): HTMLInputElement;
   /** A fraction on two lines with a box for each part to type (null). */
-  fractionBoxes(num: string | null, den: string | null): { root: HTMLSpanElement; inputs: HTMLInputElement[] };
+  fractionBoxes(num: string | null, den: string | null, numeric: boolean[]): { root: HTMLSpanElement; inputs: HTMLInputElement[] };
   /** Boxes answered together (ready when all filled, Enter to the next empty box, then answer). */
   chainBoxes(inputs: HTMLInputElement[], onReady: (ready: boolean) => void, answer: () => void, minWidth: number): { filled: () => boolean };
   // common/bubbles.js

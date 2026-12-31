@@ -3,6 +3,7 @@
    pack mapped to the nodes of the plan. Pure data: the pack rules are passed in (window.PackRules in the browser,
    require("js/core/pack-rules.js") in the unit tests). */
 import { clone, syncPath } from "./draft.js";
+import { fillAnswers } from "./text.js";
 
 /** @param {unknown} v */
 var blank = function (v) { return v == null || (typeof v === "string" && !v.trim()); };
@@ -25,6 +26,7 @@ function tidyExercise(e) {
   dropBlank(e, ["hint", "translation", "listen", "docId"]);
   tidyList(e, "distractors", true);
   if (e.multiline !== true) delete e.multiline;
+  if (e.type === "fill" && Array.isArray(e.answers)) e.answers = fillAnswers(e.sentence, e.answers); // no « | » in the pack
   tidyList(e, "answers", false);
   if (Array.isArray(e.alternatives)) {
     e.alternatives = e.alternatives.filter(function (a) { return !Array.isArray(a) || a.length; });

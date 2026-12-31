@@ -881,6 +881,9 @@
         warn(t + " : réponse fraction(a/b) avec un trou ___ : l'élève taperait « a/b » ; mets le trou dans la fraction (fraction(___/___))");
       }
       noTr(e.answers, t + " answers", err);
+      if (strings(e.answers).some((x) => x.includes("|"))) {
+        err(t + " : answers : « | » interdit dans une réponse : les réponses acceptées d'un trou forment une liste ([\"5\", \"cinq\"]) ; dans l'éditeur, une ligne par réponse, ou « | » entre les réponses d'une case");
+      }
       checkMarkup(e.sentence, t + " sentence", err);
       if (e.listen != null) {
         // text read aloud by the device voice: plain text, short (some voices stop after ~15 s)

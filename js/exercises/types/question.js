@@ -8,7 +8,7 @@
 
   var T = X.T, escapeHtml = X.escapeHtml, rich = X.rich, plain = X.plain, answerText = X.answerText, questionAccepted = X.questionAccepted, el = X.el,
     frame = X.frame, lockAll = X.lockAll, revealBox = X.revealBox, answerFraction = X.answerFraction, typedFractions = X.typedFractions,
-    fractionBoxes = X.fractionBoxes, chainBoxes = X.chainBoxes;
+    fractionBoxes = X.fractionBoxes, chainBoxes = X.chainBoxes, numericBoxes = X.numericBoxes;
 
   /** Every accepted answer is fraction(a/b) alone (and the box is a single line): the answer is typed in two boxes,
       numerator over denominator. @param {QuestionExercise} ex */
@@ -31,7 +31,7 @@
     /** @type {HTMLElement[]} the boxes, marked right or wrong */
     var marked;
     if (fractionAnswer(ex)) {
-      var boxes = fractionBoxes(null, null), wrap = el("div", "question-frac");
+      var boxes = fractionBoxes(null, null, numericBoxes(ex)), wrap = el("div", "question-frac");
       wrap.appendChild(boxes.root);
       f.body.appendChild(wrap);
       var chain = chainBoxes(boxes.inputs, opts.onReady, function () { api.check(); }, 3);

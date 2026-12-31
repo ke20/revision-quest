@@ -357,7 +357,8 @@ Un seul essai : juste ou faux, la bonne réponse (`answers[0]`) s'affiche après
 
 - `answers` : **toutes** les bonnes réponses (15 au plus), texte simple. Une traduction peut souvent s'écrire de
   plusieurs façons : les lister.
-- Ne comptent pas : majuscules, espaces, ponctuation, et l'accent d'une **majuscule tapée par
+- Ne comptent pas : majuscules, espaces, ponctuation (sauf la **barre entre deux nombres** : « 14/07/1789 » n'est pas
+  « 14 07 1789 », lister les autres écritures d'une date), et l'accent d'une **majuscule tapée par
   l'élève** (« A la maison » = « à la maison », « Edit » = « Édit » ; mais « Ou » n'est pas « où »). Les autres accents
   comptent, les **traits d'union** aussi (« peut être » n'est pas « peut-être » ; pour un nombre en
   lettres, lister l'orthographe traditionnelle et la rectifiée si les deux sont admises). « 3 000 » = « 3000 », « 3,7 » = « 3.7 » (mais « 2,500 » n'est pas « 2 500 » ; en anglais « 1,000 » = « 1000 »), « cm³ » = « cm3 » = « cm^3 » ; le signe moins compte (−4 n'est pas 4), quelle que soit sa forme (−, -, –) et avec ou sans espace.

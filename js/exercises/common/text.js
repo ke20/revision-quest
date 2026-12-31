@@ -62,19 +62,6 @@
     return found ? s : "";
   }
 
-  /** The fraction with a blank (___ as its numerator, its denominator or both) of a fill sentence, or null.
-      num / den: the part written in the sentence, or null for a blank to type.
-      @param {string} sentence @returns {FractionBlank | null} */
-  function fractionBlank(sentence) {
-    var s = String(sentence == null ? "" : sentence), re = new RegExp(FRACTION.source, "g"), m;
-    while ((m = re.exec(s))) {
-      if (m[1] === "___" || m[2] === "___") {
-        return { before: s.slice(0, m.index), after: s.slice(m.index + m[0].length), num: m[1] === "___" ? null : m[1], den: m[2] === "___" ? null : m[2] };
-      }
-    }
-    return null;
-  }
-
   /** The parts of a fill sentence, in reading order: text, a word blank ({ blank: true }), or a fraction with blank
       parts ({ num, den }, null for a part to type). A fraction without a blank stays in the text.
       @param {string} sentence @returns {FillPart[]} */
@@ -103,6 +90,16 @@
       answers), else every ___ is a box with its own answer. @param {string} sentence @returns {number} */
   function fillUnits(sentence) {
     return fillParts(sentence).filter(function (p) { return !("text" in p); }).length;
+  }
+
+  /** Number of boxes to type in a fill sentence: one per ___, alone or in a fraction. @param {string} sentence
+      @returns {number} */
+  function fillBoxCount(sentence) {
+    return fillParts(sentence).reduce(function (n, p) {
+      if ("text" in p) return n;
+      if ("blank" in p) return n + 1;
+      return n + (p.num == null ? 1 : 0) + (p.den == null ? 1 : 0);
+    }, 0);
   }
 
   /** A fill sentence with its boxes filled in reading order (values[i] for the i-th ___), fractions kept fraction(a/b).
@@ -231,9 +228,9 @@
   X.T = T;
   X.escapeHtml = escapeHtml;
   X.rich = rich;
-  X.fractionBlank = fractionBlank;
   X.fillParts = fillParts;
   X.fillUnits = fillUnits;
+  X.fillBoxCount = fillBoxCount;
   X.fillCompleted = fillCompleted;
   X.answerFraction = answerFraction;
   X.typedFractions = typedFractions;

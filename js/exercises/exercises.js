@@ -69,6 +69,8 @@
     normalize: normalize,
     fillAccepted: fillAccepted,
     fillBoxes: X.fillBoxes,
+    multiFill: X.multiFill,
+    numericBoxes: X.numericBoxes,
     fillSolution: X.fillSolution,
     fillValue: X.fillValue,
     orderAccepted: orderAccepted,

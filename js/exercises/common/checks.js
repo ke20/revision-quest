@@ -4,8 +4,8 @@
 (/** @param {ExercisesParts} X */ function (X) {
   "use strict";
 
-  var plain = X.plain, normalize = X.normalize, powers = X.powers, fractionBlank = X.fractionBlank, fillUnits = X.fillUnits,
-    fillCompleted = X.fillCompleted;
+  var plain = X.plain, normalize = X.normalize, powers = X.powers, fillParts = X.fillParts, fillUnits = X.fillUnits,
+    fillBoxCount = X.fillBoxCount, fillCompleted = X.fillCompleted, answerFraction = X.answerFraction;
 
   /** fill with several blanks (2 or more): answers has one entry per ___, a text or a list of accepted texts.
       @param {FillExercise} ex */
@@ -18,12 +18,40 @@
       (fractions written a/b). @param {FillExercise} ex @param {string[]} typed @returns {string} */
   function fillValue(ex, typed) {
     if (multiFill(ex)) return plain(fillCompleted(ex.sentence, typed));
-    var blank = fractionBlank(ex.sentence), k = 0;
+    var frac = fillParts(ex.sentence).filter(function (p) { return "num" in p; })[0], k = 0;
+    if (!frac || !("num" in frac)) return String(typed[0] || "");
     /** @param {string | null} part */
     var take = function (part) { return part != null ? part : String(typed[k++] || "").trim(); };
-    if (!blank) return String(typed[0] || "");
-    var num = take(blank.num);
-    return num + "/" + take(blank.den);
+    var num = take(frac.num);
+    return num + "/" + take(frac.den);
+  }
+
+  /** Whole numbers only (digits): the box gets a number keypad on phones. @param {string[]} list */
+  function digitsOnly(list) { return list.length > 0 && list.every(function (a) { return /^\d+$/.test(String(a).trim()); }); }
+
+  /** For each box to type, in reading order: do all its expected answers hold only digits (a number keypad on phones)?
+      A fill (a fraction to complete: the part of each answer fraction(a/b); several blanks: the answers of the box), or a
+      question whose answers are all fraction(a/b) (numerator, denominator). A word blank: false.
+      @param {FillExercise | QuestionExercise} ex @returns {boolean[]} */
+  function numericBoxes(ex) {
+    var answers = ex.answers || [];
+    /** @param {"num" | "den"} k */
+    var fracPart = function (k) {
+      return digitsOnly(answers.map(function (a) { var f = answerFraction(a); return f ? f[k] : ""; }));
+    };
+    if (ex.type === "question") return [fracPart("num"), fracPart("den")];
+    var fill = /** @type {FillExercise} */ (ex);
+    if (multiFill(fill)) return fill.answers.map(function (entry) { return digitsOnly(accepted(entry)); });
+    /** @type {boolean[]} */
+    var out = [];
+    fillParts(fill.sentence).forEach(function (p) {
+      if ("blank" in p) out.push(false);
+      else if ("num" in p) {
+        if (p.num == null) out.push(fracPart("num"));
+        if (p.den == null) out.push(fracPart("den"));
+      }
+    });
+    return out;
   }
 
   /** fill with several blanks: is each box right? (case, spaces, apostrophes and final punctuation ignored)
@@ -47,8 +75,8 @@
       @param {FillExercise} ex @param {string | string[]} value */
   function fillAccepted(ex, value) {
     if (multiFill(ex)) {
-      var typed = Array.isArray(value) ? value : [value], boxes = fillBoxes(ex, typed);
-      return boxes.length > 0 && boxes.length === typed.length && boxes.every(Boolean);
+      var typed = Array.isArray(value) ? value : [value], boxes = fillBoxes(ex, typed), count = fillBoxCount(ex.sentence);
+      return boxes.length === count && typed.length === count && boxes.every(Boolean);
     }
     var val = normalize(Array.isArray(value) ? fillValue(ex, value) : value);
     return (ex.answers || []).some(function (a) { return normalize(String(a)) === val; });
@@ -152,6 +180,7 @@
 
   X.fillValue = fillValue;
   X.multiFill = multiFill;
+  X.numericBoxes = numericBoxes;
   X.fillBoxes = fillBoxes;
   X.fillSolution = fillSolution;
   X.fillAccepted = fillAccepted;

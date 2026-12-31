@@ -245,6 +245,10 @@ interface ExercisesApi {
   normalize(s: string): string;
   /** value: the text typed, or the boxes of the blank in their order (a fraction to complete: numerator, denominator). */
   fillAccepted(ex: FillExercise, value: string | string[]): boolean;
+  /** A fill with several blanks (one answer per ___, a fraction to complete counting as one blank only when alone). */
+  multiFill(ex: FillExercise): boolean;
+  /** The boxes to type, in reading order, that take whole numbers only (a number keypad on phones). */
+  numericBoxes(ex: FillExercise | QuestionExercise): boolean[];
   /** A fill with several blanks: is each box right? */
   fillBoxes(ex: FillExercise, typed: string[]): boolean[];
   /** A fill with several blanks: the sentence completed with the first answer of each box, fractions kept fraction(a/b). */

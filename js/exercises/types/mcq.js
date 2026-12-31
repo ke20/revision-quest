@@ -85,7 +85,7 @@
         got.forEach(function (i) { if (ex.answer.indexOf(i) === -1) buttons[i].classList.add("wrong", "shake"); });
         if (ok) list.classList.add("pop");
         done({ correct: ok, attempts: 1, answerText: ex.answer.map(function (i) { return answerText(ex.options[i]); }).join(" · "),
-          given: ok ? undefined : got.map(function (i) { return answerText(ex.options[i]); }).join(" · ") });
+          given: ok ? undefined : got.map(function (i) { return plain(ex.options[i]); }).join(" · ") });
       }
     };
   }

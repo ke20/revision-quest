@@ -107,9 +107,10 @@
   }
 
   /** A fraction on two lines (numerator, bar, denominator), with a box for each part to type (null) and the parts
-      already written as text. @param {string | null} num @param {string | null} den
+      already written as text. numeric: for each box, in order, whether it takes whole numbers only (a number keypad).
+      @param {string | null} num @param {string | null} den @param {boolean[]} numeric
       @returns {{ root: HTMLSpanElement, inputs: HTMLInputElement[] }} */
-  function fractionBoxes(num, den) {
+  function fractionBoxes(num, den, numeric) {
     var root = el("span", "frac frac-fill");
     /** @type {HTMLInputElement[]} */
     var inputs = [];
@@ -119,7 +120,7 @@
       if (known == null) {
         var input = typingBox("fill-input fill-part", label);
         input.placeholder = "?";
-        input.setAttribute("inputmode", "numeric"); // a number most of the time; "x" can still be typed elsewhere
+        if (numeric[inputs.length]) input.setAttribute("inputmode", "numeric"); // every expected answer: digits only
         cell.appendChild(input);
         inputs.push(input);
       } else cell.innerHTML = rich(known);

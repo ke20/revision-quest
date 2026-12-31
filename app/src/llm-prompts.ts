@@ -148,7 +148,7 @@ ${JSON.stringify(FRACTION_FILL_EXAMPLE)}
 ${JSON.stringify(MULTI_FILL_EXAMPLE)}
 - "spot", trouver l'erreur : "tokens" (les mots de la phrase, la ponctuation à part), "wrongIndex" (la place du mot faux, 0 pour le premier), "correction". Une seule erreur ; la phrase corrigée est juste.
 ${one("spot")}
-- "question", réponse tapée : "answers" (de 1 à 15 réponses acceptées, toutes différentes, réponses courtes : un mot, un nombre, une date). Majuscules, espaces et ponctuation ne comptent pas.
+- "question", réponse tapée : "answers" (de 1 à 15 réponses acceptées, toutes différentes, réponses courtes : un mot, un nombre, une date). Majuscules, espaces et ponctuation ne comptent pas, sauf la barre entre deux nombres (14/07/1789 n'est pas « 14 07 1789 ») : ajoute les autres écritures d'une date dans "answers".
 ${one("question")}
   Réponse fraction (le contrôle final peut en demander) : si toutes les réponses de "answers" sont fraction(a/b) seules, l'élève remplit deux cases, numérateur et dénominateur. Écris alors chaque réponse acceptée fraction(a/b), sans autre texte ni "multiline" ; une fraction égale n'est acceptée que si elle est dans "answers".
 ${JSON.stringify(FRACTION_QUESTION_EXAMPLE)}

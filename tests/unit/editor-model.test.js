@@ -287,3 +287,28 @@ test("export: a fill with several blanks keeps its answers per box (texts and li
   assert.deepStrictEqual(out.answers, ["3", ["2", "deux"], "5"]);
   assert.deepStrictEqual(exerciseErrors(out), []);
 });
+
+test("fill answers: « | » separates the answers of one blank and never reaches the pack, whatever the order of typing", async () => {
+  const T = await load("text.js");
+  const D = await load("draft.js");
+  const X = await load("export.js");
+  const one = "fraction(1/4) = fraction(___/12)", two = one + " = fraction(___/24)";
+  assert.strictEqual(T.severalBlanks(one), false);
+  assert.strictEqual(T.severalBlanks(two), true);
+  // typed with one blank, then a second blank added: « 3 | trois » becomes the list of box 1
+  let answers = T.fillAnswers(two, ["3 | trois"]);
+  assert.deepStrictEqual(answers, [["3", "trois"]]);
+  answers = answers.concat(["6"]);
+  // a blank removed: the answers spread over lines, no « | »
+  assert.deepStrictEqual(T.fillAnswers(one, answers), ["3", "trois", "6"]);
+  assert.deepStrictEqual(T.fillAnswers(one, ["chat | matou", "minou"]), ["chat", "matou", "minou"], "one blank: « | » makes lines");
+  assert.deepStrictEqual(T.fillAnswers(two, ["3 |", " 6 "]), ["3", " 6 "], "a lone answer stays a text, as typed");
+  // the export applies it: the file has lists, never a « | »
+  const d = D.draftFromPack({ lang: "fr", path: "cm2/maths/x", meta: { title: "T", description: "D", icon: "📘" },
+    worlds: [{ id: 1, title: "A", exercises: [{ type: "fill", prompt: "p", explanation: "e", sentence: two, answers: ["3 | trois", "6"] }] }] });
+  const out = X.exportPack(d).worlds[0].exercises[0];
+  assert.deepStrictEqual(out.answers, [["3", "trois"], "6"]);
+  assert.deepStrictEqual(exerciseErrors(out), []);
+  assert.ok(exerciseErrors({ type: "fill", prompt: "p", explanation: "e", sentence: one, answers: ["fraction(3/12) | fraction(6/24)"] }).some((m) => /« \| » interdit/.test(m)),
+    "the rules refuse a « | » left in a pack");
+});

@@ -201,3 +201,21 @@ test("fill with several blanks: two wrong tries show the whole sentence complete
   ok(await page.locator(".checkbar .fb-answer .frac").count() === 5, "the correction bar draws them too");
   R.done();
 });
+
+test("mcq with several answers and fraction options: the given answer sent as plain a/b, the right ones drawn", async ({ page }) => {
+  const R = H.makeReporter(); const ok = R.ok;
+  R.watch(page, "mcq-multi");
+  const MULTI_MCQ = { id: "9c2d7f9a-3b1e-4c5d-8e6f-1a2b3c4d5e6f", type: "mcq", prompt: "Which fractions equal one half?",
+    options: ["fraction(1/2)", "fraction(2/4)", "fraction(1/3)", "fraction(3/4)"], answer: [0, 1], explanation: "fraction(2/4) = fraction(1/2)" };
+  await openPack(page, [MULTI_MCQ]);
+  await H.startWorld(page, 0);
+  await page.evaluate(() => { window.__mistakes = []; Sync.recordMistake = function () { window.__mistakes.push([].slice.call(arguments)); }; });
+  await page.locator('.option[data-i="0"]').click();
+  await page.locator('.option[data-i="2"]').click();
+  await H.tap(page, "[data-act=check]");
+  await expect(page.locator(".checkbar.ko")).toBeVisible();
+  const given = await page.evaluate(() => window.__mistakes.map((m) => m[3]));
+  ok(JSON.stringify(given) === JSON.stringify(["1/2 · 1/3"]), "given in plain text: " + JSON.stringify(given));
+  ok(await page.locator(".checkbar .fb-answer .frac").count() === 2, "the right answers drawn as fractions");
+  R.done();
+});

@@ -345,3 +345,16 @@ test("fill with several blanks: one answer per ___ (a text or a list), each box 
   assert.strictEqual(X.fillAccepted({ sentence: "Le ___ dort.", answers: ["chat", "matou"] }, "matou"), true);
   assert.strictEqual(X.fillAccepted({ sentence: "fraction(___/___)", answers: ["fraction(1/2)"] }, ["1", "2"]), true);
 });
+
+test("numericBoxes: a number keypad only for a box whose expected answers all are digits", () => {
+  const nb = (ex) => JSON.stringify(X.numericBoxes(ex));
+  assert.strictEqual(nb({ type: "question", answers: ["fraction(3/4)", "fraction(6/8)"] }), "[true,true]");
+  assert.strictEqual(nb({ type: "question", answers: ["fraction(-3/4)"] }), "[false,true]", "a minus sign: text keyboard for the numerator");
+  assert.strictEqual(nb({ type: "question", answers: ["fraction(x/2)"] }), "[false,true]", "a letter");
+  assert.strictEqual(nb({ type: "question", answers: ["fraction(2,5/10)"] }), "[false,true]", "a decimal comma");
+  assert.strictEqual(nb({ type: "question", answers: ["fraction(3/4)", "fraction(3/x)"] }), "[true,false]", "every answer counts");
+  assert.strictEqual(nb({ type: "fill", sentence: "fraction(___/100)", answers: ["fraction(73/100)"] }), "[true]");
+  assert.strictEqual(nb({ type: "fill", sentence: "fraction(___/___)", answers: ["fraction(-1/2)"] }), "[false,true]");
+  assert.strictEqual(nb({ type: "fill", sentence: "fraction(1/4) = fraction(___/12) = ___", answers: ["3", ["0,25", "0.25"]] }), "[true,false]", "several blanks: the answers of each box");
+  assert.strictEqual(nb({ type: "fill", sentence: "Le ___ dort.", answers: ["12"] }), "[false]", "a word blank keeps the text keyboard");
+});
