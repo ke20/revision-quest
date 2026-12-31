@@ -32,6 +32,8 @@ interface Window {
   PackRules?: PackRulesApi;
   /** js/core/courses.js: « Mes cours » (only on the game page) */
   MyCourses?: MyCoursesApi;
+  /** js/core/received.js: the chapters given by an adult (only on the game page) */
+  Received?: ReceivedApi;
 }
 
 // Classic scripts loaded before the screens (index.html): their objects, used as globals by js/app/*.js.

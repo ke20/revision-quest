@@ -52,6 +52,7 @@ async function mockApi(page, state) {
     if (key === "GET /api/sync/" + LEO) return route.fulfill({ status: 204 });
     if (key === "PUT /api/sync/" + LEO) return state.failSync ? json(500, { status: 500 }) : json(200, { version: 1, updatedAt: "2026-12-15T10:00:00Z" });
     if (key === "POST /api/devices/me/lock") { state.locks++; state.unlocked = false; return route.fulfill({ status: 204 }); }
+    if (/^GET \/api\/devices\/me\/children\/[^/]+\/courses$/.test(key)) return json(200, []); // no chapter given by an adult
     return json(404, { status: 404 });
   });
 }

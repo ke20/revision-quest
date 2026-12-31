@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { chapterOf, exerciseOf, inPackOrder, packMarkup, readCatalog, worldTitle, type Pack } from "../../src/catalog";
+import { chapterOf, courseIdOf, exerciseOf, inPackOrder, packMarkup, readCatalog, withCourses, worldTitle, type Pack } from "../../src/catalog";
 
 const catalog = readCatalog({
   packs: [
@@ -43,4 +43,18 @@ test("the markup of a pack is removed: bold, and a word with its translation", (
   expect(packMarkup("Dans 2 064 539, quel est le **nombre de milliers** ?")).toBe("Dans 2 064 539, quel est le nombre de milliers ?");
   expect(packMarkup('"Vosotros ____ mucho." Verbe : [[comer|manger]].')).toBe('"Vosotros ____ mucho." Verbe : comer (manger).');
   expect(packMarkup("Rien à changer.")).toBe("Rien à changer.");
+});
+
+test("a chapter given by an adult is named by its title when the adult sees it, never by its path otherwise", () => {
+  const id = "1c3e5a7b-2d4f-4a6b-8c9d-0e1f2a3b4c5d";
+  const path = "cm2/francais/perso-" + id;
+  expect(courseIdOf(path)).toBe(id);
+  expect(courseIdOf("cm2/francais/perso-abc")).toBeNull();
+  expect(courseIdOf("5e/maths/fractions")).toBeNull();
+
+  const named = withCourses(catalog, [{ path, title: "Les mots du jardin", icon: "🌱" }, { path: "5e/maths/fractions", title: "Copie", icon: "x" }]);
+  expect(chapterOf(named, path)).toEqual({ path, title: "Les mots du jardin", icon: "🌱", worldCount: null });
+  expect(chapterOf(named, "5e/maths/fractions").title).toBe("Les fractions");
+  expect(catalog.packs).toHaveLength(2);
+  expect(chapterOf(catalog, path)).toEqual({ path, title: "Chapitre donné par un adulte", icon: "🎁", worldCount: null });
 });

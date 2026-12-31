@@ -1,7 +1,9 @@
 // Les chapitres du jeu, lus là où le jeu les lit (/packs/catalog.js, puis /packs/<chemin>.js) : titres des chapitres
 // et des mondes, énoncé d'un exercice raté. Ce sont des scripts du site (relus par Pull Request, comme pour le jeu) ;
-// leur texte ne s'affiche jamais en HTML.
+// leur texte ne s'affiche jamais en HTML. Les chapitres des adultes (`<niveau>/<matiere>/perso-<id>`) se lisent par
+// l'API (GET /courses, GET /courses/{id}), quand l'adulte les voit.
 import { expectedOf, type Expected } from "./answers";
+import { api, call, type Course } from "./api/client";
 
 export interface CatalogGroup { id: string; label: string; worldCount: number }
 export interface CatalogEntry { path: string; title: string; icon?: string; worldCount?: number; groups?: CatalogGroup[] }
@@ -72,8 +74,24 @@ export function chapterOf(catalog: Catalog, path: string): Chapter {
   const parent = catalog.packs.find((p) => p.path === path.slice(0, cut));
   const group = parent?.groups?.find((g) => g.id === path.slice(cut + 1));
   if (parent && group) return { path, title: parent.title + " · " + group.label, icon: parent.icon ?? "📘", worldCount: group.worldCount };
+  // un chapitre d'adulte que cet adulte ne voit pas (ou supprimé) : sans son chemin, qui ne dit rien
+  if (courseIdOf(path)) return { path, title: "Chapitre donné par un adulte", icon: "🎁", worldCount: null };
   // un chapitre retiré du catalogue, ou un cours personnel (« Mes cours ») : seulement son chemin
   return { path, title: path, icon: "📘", worldCount: null };
+}
+
+const COURSE_PATH = /^[a-z0-9-]{1,30}\/[a-z0-9-]{1,30}\/perso-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+/** L'id du chapitre d'un adulte d'après son chemin dans le jeu (`<niveau>/<matiere>/perso-<id>`), ou null. */
+export function courseIdOf(path: string): string | null {
+  return COURSE_PATH.exec(path)?.[1] ?? null;
+}
+
+/** Le catalogue avec les chapitres des adultes que l'adulte voit (titre, icône) : leur progression est nommée. */
+export function withCourses(catalog: Catalog, courses: Pick<Course, "path" | "title" | "icon">[]): Catalog {
+  const known = new Set(catalog.packs.map((p) => p.path));
+  const added = courses.filter((c) => courseIdOf(c.path) && !known.has(c.path)).map((c): CatalogEntry => ({ path: c.path, title: c.title, icon: c.icon || "🎁" }));
+  return { ...catalog, packs: [...catalog.packs, ...added] };
 }
 
 /** Le texte d'un pack sans sa mise en forme (js/core/pack-rules.js) : **gras** → gras, [[mot|traduction]] → mot
@@ -123,21 +141,34 @@ export function script(src: string): Promise<void> {
 }
 
 let catalog: Promise<Catalog> | null = null;
-/** Le catalogue, chargé une fois ; vide si le fichier manque. */
+/** Le catalogue, chargé une fois (vide si le fichier manque), avec les chapitres des adultes relus à chaque appel. */
 export function loadCatalog(): Promise<Catalog> {
   catalog ??= script("/packs/catalog.js").then(() => readCatalog(window.CATALOG), () => ({ packs: [] }));
-  return catalog;
+  const courses = call(api.GET("/courses")).then(({ data }) => data ?? []);
+  return Promise.all([catalog, courses]).then(([c, list]) => withCourses(c, list));
 }
 
 const PATH = /^[a-z0-9-]{1,30}\/[a-z0-9-]{1,30}\/[a-z0-9-]{1,60}(\/[a-z0-9-]{1,30})?$/;
 const packs = new Map<string, Promise<Pack | null>>();
 const waiting = new Map<string, (pack: Pack | null) => void>();
 
-/** Un pack du catalogue, chargé une fois ; null s'il manque (cours personnel, chapitre retiré). */
+/** Le contenu d'un chapitre d'adulte, lu par l'API ; null si l'adulte ne le voit pas. */
+function loadCourse(path: string, courseId: string): Promise<Pack | null> {
+  return call(api.GET("/courses/{courseId}", { params: { path: { courseId } } }))
+    .then(({ data }) => (data ? readPack({ path, worlds: data.content.worlds }) : null));
+}
+
+/** Un pack du catalogue ou un chapitre d'adulte, chargé une fois ; null s'il manque (cours personnel, chapitre retiré). */
 export function loadPack(path: string): Promise<Pack | null> {
   if (!PATH.test(path)) return Promise.resolve(null);
   const known = packs.get(path);
   if (known) return known;
+  const courseId = courseIdOf(path);
+  if (courseId) {
+    const course = loadCourse(path, courseId);
+    packs.set(path, course);
+    return course;
+  }
   window.registerPack = (data: unknown) => {
     const pack = readPack(data);
     const done = pack ? waiting.get(pack.path) : undefined;

@@ -1,5 +1,8 @@
+import type { components } from "../../src/api/schema";
 import { LEO, mockApi, progressOf } from "./api";
 import { expect, test, today } from "./fixtures";
+
+type S = components["schemas"];
 
 test("the progress of a child: play time, chapters from the catalogue", async ({ page }) => {
   await mockApi(page, { children: [LEO], progress: { [LEO.id]: progressOf(LEO, today()) } });
@@ -78,4 +81,38 @@ test("the period at the top drives the whole page: bars, calendar, figures; it s
   await expect(period.getByRole("button", { name: "Tout" })).toHaveAttribute("aria-pressed", "true");
   // le temps de jeu de tout l'historique, lu une fois par page : la période en est tirée sur place
   expect(api.requests.filter((r) => r.path.endsWith("/activity")).map((r) => r.query)).toEqual(["", ""]);
+});
+
+test("a chapter given by an adult: named by its title, its worlds and mistakes read through the API", async ({ page }) => {
+  const id = "3f2e1d0c-9b8a-4f7e-8d6c-5b4a39281706", path = "cm2/sciences/perso-" + id, exercise = "3f2e1d0c-0000-4000-8000-000000000001";
+  const content: S["CourseContent"] = {
+    format: 1, lang: "fr", meta: { title: "Les états de l'eau", description: "Solide, liquide, gazeux.", icon: "💧" },
+    worlds: [{ id: 1, title: "Les trois états", exercises: [{ type: "mcq", id: exercise, prompt: "Dans quel état est la glace ?", options: ["solide", "liquide", "gazeux"], answer: 0 } as S["CourseContent"]["worlds"][number]["exercises"][number]] }],
+  };
+  const course: S["CourseDetail"] = {
+    id, path, level: "cm2", subject: "sciences", title: content.meta.title, icon: content.meta.icon, version: 2,
+    createdAt: "2026-12-20T09:00:00Z", updatedAt: "2026-12-21T09:00:00Z", authorHint: "p•••@example.org", editable: true,
+    children: [{ childId: LEO.id, name: "Léo" }], classrooms: [], content,
+  };
+  const progress = progressOf(LEO, today());
+  progress.worlds = [{ pack: path, world: "1", stars: 2, accuracy: 0.5, completed: true, firstCompletedAt: today() + "T08:10:00Z", updatedAt: today() + "T08:10:00Z" }];
+  progress.mistakes = [{ id: "5d2c1b0a-9e8f-4a7b-8c6d-5e4f3a2b1c0d", type: "mistake", at: today() + "T08:05:00Z", pack: path, exercise, given: "liquide" }];
+  const api = await mockApi(page, {
+    children: [LEO], progress: { [LEO.id]: progress }, courses: [course],
+    stats: { [LEO.id]: [{ pack: path, mistakes: 3, repeatedExercises: 0, answered: 10, correct: 5, seconds: 300, previous: { mistakes: 0, answered: 0, correct: 0 } }] },
+  });
+  await page.goto("/suivi/enfants/" + LEO.id);
+
+  const chapter = page.locator(".chapter", { hasText: "Les états de l'eau" });
+  await expect(chapter).toBeVisible();
+  await chapter.locator("summary").click();
+  await expect(chapter.locator(".worlds li").first()).toContainText("Les trois états");
+
+  const skills = page.locator("section.skills");
+  await skills.locator(".focus-card.todo").getByRole("button", { name: /Les états de l'eau/ }).click();
+  const mistake = skills.locator(".chapter-skill[open] .mistake");
+  await expect(mistake).toContainText("Dans quel état est la glace ?");
+  await expect(mistake.locator(".given")).toHaveText("liquide");
+  await expect(mistake.locator(".expected")).toHaveText("solide");
+  expect(api.requests.filter((r) => r.path === "/courses/" + id)).toHaveLength(1); // read once for the whole page
 });

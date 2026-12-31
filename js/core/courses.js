@@ -2,7 +2,8 @@
    by all the players of the device. A private course is plain JSON: it is checked with the shared pack rules
    (js/core/pack-rules.js) when it is saved AND each time it is read back, and it is never executed (no <script>,
    no eval). Its id is its path "<niveau>/<matiere>/<cours>", the same as when it becomes an official chapter, so the
-   stars of the players stay attached to it. Loaded after js/core/packs.js and js/core/pack-rules.js.
+   stars of the players stay attached to it. A path whose course starts with "perso-" is kept for the chapters given by an
+   adult (js/core/received.js): refused here. Loaded after js/core/packs.js and js/core/pack-rules.js.
    Exposes window.MyCourses (js/core/packs.js reads it to show and load a private course). ES2017. */
 // @ts-check
 /** @typedef {{ pack: Pack, saved: number, sent?: string }} MyCourseItem A private course as stored (pack checked, saved: time in ms,
@@ -80,6 +81,10 @@
     return errors.length ? { pack: null, errors: errors } : { pack: /** @type {Pack} */ (pack), errors: [] };
   }
 
+  /** The course part of a path starts with "perso-": the path of a chapter given by an adult. @param {string} path */
+  function reserved(path) { return /^[^/]+\/[^/]+\/perso-/.test(path); }
+  const RESERVED_ERROR = "les chemins « …/perso-… » sont réservés aux chapitres donnés par un adulte : choisis un autre identifiant";
+
   /* ---------- storage ---------- */
 
   let lastRaw = /** @type {string | null} */ (null);
@@ -105,7 +110,7 @@
     db.courses.slice(0, MAX_COURSES).forEach((/** @type {any} */ item) => {
       if (!isObj(item)) return;
       const c = check(item.pack);
-      if (!c.pack || Object.prototype.hasOwnProperty.call(seen, c.pack.path)) return;
+      if (!c.pack || reserved(c.pack.path) || Object.prototype.hasOwnProperty.call(seen, c.pack.path)) return;
       seen[c.pack.path] = true;
       const saved = Math.round(+item.saved);
       /** @type {MyCourseItem} */
@@ -282,6 +287,7 @@
     save: function (data, opts) {
       const c = check(data);
       if (!c.pack) return { ok: false, errors: c.errors };
+      if (reserved(c.pack.path)) return { ok: false, errors: [RESERVED_ERROR] };
       const list = read().slice();
       const i = indexOf(c.pack.path);
       /** @type {MyCourseItem} */

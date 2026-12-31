@@ -3,6 +3,7 @@
    (Engine.mergeCopy). The server never merges: a write from an old version gets 409 and the current copy, merged here
    before writing again. The links (player → child, last version) stay in this browser (revisionQuest.sync), never in
    the save: an exported .save carries no link. The device key is an HttpOnly cookie the game never sees.
+   After a sync the server took, the chapters given to the child are read (js/core/received.js).
    Without a server (GitHub Pages, file opened locally, /api/health unanswered) nothing changes. */
 // @ts-check
 (function () {
@@ -91,13 +92,25 @@
     var links = readLinks();
     return Object.prototype.hasOwnProperty.call(links, id) ? links[id] : null;
   }
-  /** A link removed takes the player's waiting events with it: they belong to that child only.
-      @param {string} id @param {SyncLink | null} link */
+  /** A link removed takes the player's waiting events with it: they belong to that child only. The chapters given to
+      a child leave this browser with its last link. @param {string} id @param {SyncLink | null} link */
   function setLink(id, link) {
-    var links = readLinks();
+    var links = readLinks(), old = Object.prototype.hasOwnProperty.call(links, id) ? links[id] : null;
     if (link) links[id] = link; else delete links[id];
     writeLinks(links);
     if (!link) setEvents(id, []);
+    if (old && (!link || link.childId !== old.childId)) forgetCourses(old.childId, links);
+  }
+  /** The chapters received for this child leave this browser when no player is linked to it any more.
+      @param {string} childId @param {Record<string, SyncLink>} links the links left */
+  function forgetCourses(childId, links) {
+    var linked = Object.keys(links).some(function (k) { return links[k].childId === childId; });
+    if (!linked && window.Received) window.Received.forget(childId);
+  }
+  /** Read the chapters given to this child (js/core/received.js), after a sync the server took.
+      @param {string} childId @returns {Promise<unknown>} */
+  function receive(childId) {
+    return window.Received ? window.Received.refresh(childId, function (path) { return request("GET", path); }) : Promise.resolve();
   }
   /** @param {string} id */
   function hasPlayer(id) { return Engine.profiles().some(function (p) { return p.id === id; }); }
@@ -233,7 +246,7 @@
       if (remote && Engine.sameCopy(id, remote.data)) { saveVersion(id, remote.version, true); setStatus("ok"); return; }
       return write(id, childId, remote ? remote.version : 0, 1);
     }).then(function () {
-      return status === "ok" ? flush(id, childId) : undefined;
+      return status === "ok" ? flush(id, childId).then(function () { return status === "ok" ? receive(childId) : undefined; }) : undefined;
     }).then(function () { running[id] = false; }, function (e) { running[id] = false; console.error(e); setStatus("error"); });
   }
 
@@ -296,6 +309,7 @@
     if (store.shared) wipe(Object.keys(store.links), true); // nothing can be sent any more
     writeLinks({}, { paired: false, shared: false });
     clearEvents();
+    if (window.Received) window.Received.clear();
     deviceClassrooms = null;
     setStatus("unlinked");
   }
@@ -381,8 +395,10 @@
       var cur = Engine.currentProfile();
       if (cur && kept.indexOf(cur.id) !== -1) Engine.leaveProfile(); // locked: nobody plays it without its code
     });
+    var children = gone.map(function (id) { return links[id] ? links[id].childId : ""; });
     gone.forEach(function (id) { delete links[id]; setEvents(id, []); });
     writeLinks(links);
+    children.forEach(function (childId) { if (childId) forgetCourses(childId, links); });
     return kept;
   }
 
@@ -626,6 +642,7 @@
       if (r.status !== 204 && r.status !== 401) return false;
       writeLinks({}, { paired: false, shared: false });
       clearEvents();
+      if (window.Received) window.Received.clear();
       deviceChildren = null;
       setStatus("off");
       return true;
@@ -783,6 +800,7 @@
     status: function () { return status; },
     onStatus: function (cb) { listeners.push(cb); },
     isLinked: function (id) { return !!linkOf(id); },
+    childOf: function (id) { var l = linkOf(id); return l ? l.childId : null; },
     pair: pair,
     cardPinKind: cardPinKind,
     sync: sync,

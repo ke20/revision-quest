@@ -102,6 +102,8 @@ interface CatalogPack {
   /** A private course: the official catalogue has the same id; it changed since it was proposed. */
   official?: boolean;
   modified?: boolean;
+  /** A chapter given by an adult (js/core/received.js): who gave it. */
+  given?: CourseGiver;
 }
 
 /** A pack once loaded (window.registerPack): the catalogue decides its language. */
@@ -121,7 +123,8 @@ interface PacksApi {
   list(): CatalogPack[];
   /** Playable packs: chapters without groups and every group. */
   units(): CatalogPack[];
-  /** A chapter or a group, by id; else a private course of « Mes cours » (mine: true). */
+  /** A chapter or a group, by id; else a chapter given to the current player (given), else a private course of
+      « Mes cours » (mine: true). */
   get(id: string): CatalogPack | null;
   subject(id: string): CatalogSubject | null;
   /** A subject of the grades: a game subject, or a report-card subject without chapters (gradeSubjects). */
@@ -161,6 +164,34 @@ interface MyCoursesApi {
   /** Adds a course, or replaces the one with the same id. */
   save(data: unknown, opts?: { sent?: boolean }): MyCourseSave;
   remove(id: string): boolean;
+}
+
+/* ---------- js/core/received.js (window.Received) ---------- */
+
+/** Who gave a chapter (`from` of oas DeviceCourse): the child's family, or the teacher of one of its classes. */
+interface CourseGiver { kind: "family" | "classroom"; classroomName: string | null }
+/** A chapter of the server's list, without its content. */
+interface ReceivedListed { id: string; path: string; version: number; updatedAt: string; from: CourseGiver }
+/** A received chapter as kept in this browser: its content checked like a pack, with its path. */
+interface ReceivedCourse extends ReceivedListed { pack: Pack }
+
+interface ReceivedApi {
+  /** Is this pack id the one of a received chapter ("<niveau>/<matiere>/perso-<id>")? */
+  isReceivedId(id: string): boolean;
+  /** Read the chapters given to a child (list, then the new or changed contents); true when they changed. */
+  refresh(childId: string, get: (path: string) => Promise<{ status: number; body: any }>): Promise<boolean>;
+  /** The chapters of a child leave this browser. */
+  forget(childId: string): void;
+  /** Every child's chapters leave this browser. */
+  clear(): void;
+  /** Called when the chapters kept here change. */
+  onChange(cb: () => void): void;
+  /** Catalogue cards of the current player's chapters, in the server's order. */
+  list(): CatalogPack[];
+  get(id: string): CatalogPack | null;
+  /** What the game plays: a fresh copy, never executed. */
+  data(id: string): LoadedPack | null;
+  _reset(): void;
 }
 
 /* ---------- js/exercises/exercises.js (window.Exercises, built from js/exercises/common/ and types/) ---------- */
@@ -409,6 +440,8 @@ interface SyncApi {
   status(): SyncStatus;
   onStatus(cb: (status: SyncStatus) => void): void;
   isLinked(profileId: string): boolean;
+  /** The server child linked to this player, or null. */
+  childOf(profileId: string): string | null;
   pair(fields: SyncPairing, profileId: string | null): Promise<SyncPairResult>;
   /** The kind of the child's code that goes with a card (QR secret or short code). */
   cardPinKind(card: string): Promise<SyncCardLookup>;

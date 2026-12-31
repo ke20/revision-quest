@@ -6,7 +6,8 @@
    Il est chargé seulement quand on le choisit, avec une balise <script src> (compatible avec la
    Content-Security-Policy script-src 'self' : pas de script inline, pas d'eval, pas de fetch).
    A private course of « Mes cours » (js/core/courses.js, loaded after this file) is found and loaded here too, after
-   the official catalogue: it is JSON kept in the browser, never a script.
+   the official catalogue: it is JSON kept in the browser, never a script. So is a chapter given to the current player
+   by an adult (js/core/received.js), looked for before « Mes cours ».
    Exposes window.Packs and window.registerPack. */
 // @ts-check
 /** @typedef {{ id: string, label: string, difficulty: number, worldCount: number, boss: string }} PkGroup A validated group of a catalogue entry. */
@@ -155,8 +156,9 @@
   function load(id, cb) {
     var entry = find(units, id); // a grouped chapter has no file: only its groups can be loaded
     if (!entry) {
-      // « Mes cours » (js/core/courses.js): JSON checked when read back, never executed
-      var mine = window.MyCourses ? window.MyCourses.data(id) : null;
+      // a chapter given by an adult (js/core/received.js), « Mes cours » (js/core/courses.js): JSON checked when read
+      // back, never executed
+      var mine = (window.Received ? window.Received.data(id) : null) || (window.MyCourses ? window.MyCourses.data(id) : null);
       return mine ? cb(null, mine) : cb({ code: "unknown", message: ERRORS.unknown });
     }
     if (own(registry, id)) return cb(null, registry[id]);
@@ -191,8 +193,11 @@
     list: function () { return packs.slice(); },
     /** Playable packs (what gets loaded, saved and ranked): chapters without groups and every group. */
     units: function () { return units.slice(); },
-    /** A chapter or a group, by id; else a private course of « Mes cours » (mine: true). */
-    get: function (id) { return find(packs, id) || find(units, id) || (window.MyCourses ? window.MyCourses.get(id) : null); },
+    /** A chapter or a group, by id; else a chapter given to the current player (given), else a private course of
+        « Mes cours » (mine: true). */
+    get: function (id) {
+      return find(packs, id) || find(units, id) || (window.Received ? window.Received.get(id) : null) || (window.MyCourses ? window.MyCourses.get(id) : null);
+    },
     subject: function (id) { return find(subjects, id); },
     gradeSubject: function (id) { return find(subjects, id) || find(gradeSubjects, id); },
     level: function (id) { return find(levels, id); },

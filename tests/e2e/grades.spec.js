@@ -47,6 +47,7 @@ async function familyDevice(page, { level = "4e", shared = false, grades = () =>
       if (r === "network") return route.abort("internetdisconnected");
       return json(r.status, r.body);
     }
+    if (/^GET \/api\/devices\/me\/children\/[^/]+\/courses$/.test(key)) return json(200, []); // no chapter given by an adult
     return json(404, { status: 404 });
   });
   await page.goto(BASE);

@@ -86,7 +86,8 @@ test("catalogue: path segments must be a known level and subject, no duplicates,
       { path: "4e/maths/a", title: "t", lang: "fr", worldCount: 1 },
       { path: "../js/app", title: "t", lang: "fr", worldCount: 1 },
       { path: "4e/anglais/giving-advice", title: "t", lang: "fr", worldCount: 1 },
-      { path: "4e/anglais/giving-advice", title: "", lang: "de", worldCount: 0, color: "red" }
+      { path: "4e/anglais/giving-advice", title: "", lang: "de", worldCount: 0, color: "red" },
+      { path: "4e/anglais/perso-chapitre", title: "t", lang: "fr", worldCount: 1 }
     ]
   });
   const has = (re) => assert.ok(errs.some((e) => re.test(e)), `${re} in:\n${errs.join("\n")}`);
@@ -94,6 +95,7 @@ test("catalogue: path segments must be a known level and subject, no duplicates,
   has(/matière "maths" inconnue/);
   has(/\(\.\.\/js\/app\) : path invalide/);
   has(/path en double/);
+  has(/perso-chapitre\) : un cours en "perso-…" est réservé/);
   has(/title manquant/);
   has(/lang doit être fr, en ou es/);
   has(/color invalide/);

@@ -136,6 +136,7 @@ function validateCatalog(catalog, opts = {}) {
     const m = p && String(p.path).match(PATH_RE);
     if (!m) { errors.push(P + ' : path invalide (attendu "<niveau>/<matiere>/<cours>")'); return; }
     if (ids.has(p.path)) errors.push(P + " : path en double");
+    if (m[3].startsWith("perso-")) errors.push(P + ' : un cours en "perso-…" est réservé aux chapitres donnés par un adulte (js/core/received.js)');
     ids.add(p.path);
     if (!lv.has(m[1])) errors.push(P + ` : niveau "${m[1]}" inconnu (CATALOG.levels)`);
     if (!subj.has(m[2])) errors.push(P + ` : matière "${m[2]}" inconnue (CATALOG.subjects)`);

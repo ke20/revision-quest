@@ -79,6 +79,8 @@ export function boot() {
     setInterval(function () { if (!Engine.session) Sync.checkExpiry(); }, 30000); // « locked » → lockedOut below
   });
   Sync.onStatus(function (status) { if (status === "locked" && !Engine.session) lockedOut(); });
+  // chapters given by an adult received or taken back (js/core/received.js): the current screen shows them
+  if (window.Received) window.Received.onChange(function () { if (!Engine.session && !openModals.length && rerender) rerender(); });
   // a link opened while the game is already open in this tab
   window.addEventListener("hashchange", function () {
     var c = takeSharedCode(); if (c) importShared(c);

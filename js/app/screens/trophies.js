@@ -10,9 +10,10 @@ import { E, T, safeColor } from "../ui/util.js";
 
 /* ================= My trophies ================= */
 
-/** Every playable pack: the official ones (each group of a chapter "par groupes"), then « Mes cours ». */
+/** Every playable pack: the official ones (each group of a chapter "par groupes"), the chapters given to this player,
+    then « Mes cours ». */
 function allUnits() {
-  return Packs.units().concat(window.MyCourses ? window.MyCourses.shown() : []);
+  return Packs.units().concat(window.Received ? window.Received.list() : [], window.MyCourses ? window.MyCourses.shown() : []);
 }
 
 export function showTrophies() {

@@ -61,6 +61,12 @@ export function reviewTagHtml(p) {
   var due = p.groups ? p.groups.some(function (g) { return Engine.needsReview(g.id); }) : Engine.needsReview(p.id);
   return due ? '<span class="tag tag-review">🔁 à réviser</span>' : "";
 }
+/** « 🎁 Donné par … » tag of a chapter given by an adult (js/core/received.js). @param {CatalogPack} p */
+export function givenTagHtml(p) {
+  if (!p.given) return "";
+  var who = p.given.kind === "classroom" && p.given.classroomName ? "ta classe " + E(p.given.classroomName) : "ta famille";
+  return '<span class="tag tag-given">🎁 Donné par ' + who + "</span>";
+}
 /** Small trophy icon of a card (nothing before bronze). @param {Trophy} t */
 export function trophyIconHtml(t) {
   return t.tier ? '<span class="pack-trophy trophy-' + E(t.id) + '" title="Trophée ' + E(t.name) + '" aria-label="Trophée ' + E(t.name) + '">' + E(t.icon) + "</span>" : "";
@@ -135,7 +141,8 @@ export function showCatalog() {
   route("catalogue");
   leavePack();
   setNav(showHome, showCatalog);
-  var all = Packs.list();
+  // the chapters given to this player by an adult (js/core/received.js): with the official ones, first, read only
+  var all = Packs.list().concat(window.Received ? window.Received.list() : []);
   const grade = myGrade(), onlyMine = !!grade && !S.catAllGrades;
   var usedLevels = Packs.levels().filter(function (l) { return all.some(function (p) { return p.level === l.id; }); });
   if (S.catFilter.level && !usedLevels.some(function (l) { return l.id === S.catFilter.level; })) S.catFilter.level = "";
@@ -147,12 +154,12 @@ export function showCatalog() {
     return !S.catFilter.subject || p.subject === S.catFilter.subject;
   }).sort(function (a, b) {
     var la = must(Packs.level(a.level)).order, lb = must(Packs.level(b.level)).order; // levels checked by js/core/packs.js
-    return la - lb || a.title.localeCompare(b.title);
+    return (b.given ? 1 : 0) - (a.given ? 1 : 0) || la - lb || a.title.localeCompare(b.title);
   });
   var cards = list.map(function (p) {
     var sub = must(Packs.subject(p.subject)), lvl = must(Packs.level(p.level));
     var tags = '<span class="tag tag-subject">' + E(sub.icon) + " " + E(sub.label) + '</span><span class="tag tag-level">' + E(lvl.label) + "</span>" +
-      (p.groups ? '<span class="tag tag-groups">👥 ' + p.groups.length + " groupes</span>" : "") + reviewTagHtml(p);
+      (p.groups ? '<span class="tag tag-groups">👥 ' + p.groups.length + " groupes</span>" : "") + givenTagHtml(p) + reviewTagHtml(p);
     return packCard(p, p.title, tags, p.description, chapterSummary(p));
   }).join("");
   var node = h('<section class="screen catalog">' +

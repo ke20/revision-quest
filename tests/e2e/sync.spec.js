@@ -33,6 +33,7 @@ test("a player is linked with a parent's code and its progress is sent", async (
     }
     if (key === "GET /api/sync/" + CHILD) return route.fulfill({ status: 204 });
     if (key === "PUT /api/sync/" + CHILD) { puts.push(JSON.parse(req.postData())); return json(200, { version: 1, updatedAt: "2026-12-08T10:00:00Z" }); }
+    if (/^GET \/api\/devices\/me\/children\/[^/]+\/courses$/.test(key)) return json(200, []); // no chapter given by an adult
     return json(404, { status: 404 });
   });
   await page.goto(BASE);
@@ -76,6 +77,7 @@ test("shared post: a child unlocks with its pictures, plays, then ends its sessi
     if (key === "GET /api/sync/" + TOM.id) return route.fulfill({ status: 204 });
     if (key === "PUT /api/sync/" + TOM.id) return json(200, { version: 1, updatedAt: "2026-12-08T10:00:00Z" });
     if (key === "POST /api/devices/me/lock") { locked++; return route.fulfill({ status: 204 }); }
+    if (/^GET \/api\/devices\/me\/children\/[^/]+\/courses$/.test(key)) return json(200, []); // no chapter given by an adult
     return json(404, { status: 404 });
   });
   // a shared post where a child was already linked once (its local copy was wiped at the end of its session)
@@ -112,6 +114,7 @@ test("a linked player's wrong answer and time played are sent to the parents", a
     if (key === "GET /api/sync/" + CHILD) return route.fulfill({ status: 204 });
     if (key === "PUT /api/sync/" + CHILD) return json(200, { version: 1, updatedAt: "2026-12-08T10:00:00Z" });
     if (key === "POST /api/children/" + CHILD + "/events") { const b = JSON.parse(req.postData()); batches.push(b.events); return json(202, { accepted: b.events.length, duplicates: 0 }); }
+    if (/^GET \/api\/devices\/me\/children\/[^/]+\/courses$/.test(key)) return json(200, []); // no chapter given by an adult
     return json(404, { status: 404 });
   });
   await page.goto(BASE);
@@ -169,6 +172,7 @@ test("a child's card scanned (#carte=…): only its code is typed, on the keypad
     }
     if (key === "GET /api/sync/" + CHILD) return route.fulfill({ status: 204 });
     if (key === "PUT /api/sync/" + CHILD) return json(200, { version: 1, updatedAt: "2026-12-08T10:00:00Z" });
+    if (/^GET \/api\/devices\/me\/children\/[^/]+\/courses$/.test(key)) return json(200, []); // no chapter given by an adult
     return json(404, { status: 404 });
   });
   await page.goto(BASE + "#carte=" + SECRET);
@@ -200,6 +204,7 @@ test("a card's code typed: an unknown card stays on its step, a known one shows 
       lookups.push(body.card);
       return body.card === "b4wt-9khe" ? json(200, { pinKind: "digits" }) : json(404, { type: "about:blank", title: "Introuvable.", status: 404 });
     }
+    if (/^GET \/api\/devices\/me\/children\/[^/]+\/courses$/.test(key)) return json(200, []); // no chapter given by an adult
     return json(404, { status: 404 });
   });
   await page.goto(BASE);
@@ -260,6 +265,7 @@ test("« Relier cet appareil-ci » (#relier=…): the parent's code is already t
     }
     if (key === "GET /api/sync/" + CHILD) return route.fulfill({ status: 204 });
     if (key === "PUT /api/sync/" + CHILD) return json(200, { version: 1, updatedAt: "2026-12-08T10:00:00Z" });
+    if (/^GET \/api\/devices\/me\/children\/[^/]+\/courses$/.test(key)) return json(200, []); // no chapter given by an adult
     return json(404, { status: 404 });
   });
   await page.goto(BASE);
