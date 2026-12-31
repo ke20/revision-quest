@@ -431,6 +431,12 @@ label.file-pick { display: inline-block; margin: 0; font-weight: 600; cursor: po
 .tips { margin: 0 0 1rem; }
 .tips summary { cursor: pointer; font-weight: 600; }
 .chapter-found { display: flex; align-items: center; gap: .8rem; }
+.import-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .8rem; }
+.import-item { border: 1px solid var(--line); border-radius: 12px; padding: .8rem; min-width: 0; }
+.import-item .chapter-found { margin: 0; }
+.import-item .chapter-found > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.import-item .note, .import-item .tips { margin: .6rem 0 0; }
+.import-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0 .8rem; }
 .recipients { border: 0; padding: 0; margin: 1rem 0 0; }
 .recipients legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .recipient-pupils { padding-left: 1.8rem; }

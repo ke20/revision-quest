@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { analyze, CONTENT_KEYS, download, failedAnalysis, GAME_CODE_REFUSED, knownCourse, normalize, slug, stripFence, worldsSummary, type CourseContent } from "../../src/chapter-import";
+import { analyze, analyzeAll, CONTENT_KEYS, download, failedAnalysis, GAME_CODE_REFUSED, knownCourse, MAX_CHAPTERS, normalize, slug, stripFence, worldsSummary, type CourseContent } from "../../src/chapter-import";
 import { CREATE_EXAMPLE } from "../../src/llm-prompts";
 import type { PackRulesLib } from "../../src/pack-rules";
 
@@ -151,6 +151,55 @@ test("level and subject come from the path only when both are in the contract", 
   const withoutPath: { path?: string } = pack();
   delete withoutPath.path;
   expect(analyze(JSON.stringify(withoutPath), rules, uuid)).toMatchObject({ level: null, subject: null, path: null });
+});
+
+test("several chapters: a JSON array, each analysed on its own; a single chapter stays as with analyze", () => {
+  n = 0;
+  const all = analyzeAll(JSON.stringify([pack(), pack({ path: "cm1/sciences/cycle-eau", meta: { title: "Le cycle", description: "Le cycle de l'eau.", icon: "🌧️" } })]), rules, uuid);
+  expect(all.map((a) => [a.errors, a.title, a.path, a.level, a.subject, a.worlds, a.exercises, a.addedIds])).toEqual([
+    [[], "L'eau", "cm1/sciences/etats-eau", "cm1", "sciences", 1, 2, 1],
+    [[], "Le cycle", "cm1/sciences/cycle-eau", "cm1", "sciences", 1, 2, 1],
+  ]);
+  expect(all.every((a) => a.content !== null && Object.keys(a.content)[0] === "format")).toBe(true);
+  n = 0;
+  const one = analyzeAll(JSON.stringify(pack()), rules, uuid);
+  n = 0;
+  expect(one).toEqual([analyze(JSON.stringify(pack()), rules, uuid)]);
+  // une mise à jour (analyze) lit un seul chapitre
+  expect(analyze(JSON.stringify([pack(), pack({ path: "cm1/sciences/autre" })]), rules).errors).toEqual(["Ce texte contient 2 chapitres : collez-en un seul."]);
+  expect(analyze("[]", rules).errors[0]).toMatch(/^Ce texte n'est pas un chapitre/);
+  expect(analyze("[1, 2]", rules).errors[0]).toMatch(/^Ce texte n'est pas un chapitre/);
+  expect(analyzeAll("[" + JSON.stringify(pack()), rules)[0]?.errors[0]).toMatch(/^Le texte n'est pas du JSON valide .*du « \[ » du début au « \] » de la fin\.$/);
+});
+
+test("several chapters: one markdown code block each, with sentences around; an unreadable block keeps its place", () => {
+  const block = (p: object) => "```json\n" + JSON.stringify(p, null, 2) + "\n```";
+  const answer = `Voici le chapitre 1 :\n${block(pack())}\n\nEt le chapitre 2 :\n${block(pack({ path: "cm1/sciences/cycle-eau" }))}\nBonne révision !`;
+  expect(analyzeAll(answer, rules, uuid).map((a) => [a.errors, a.path])).toEqual([[[], "cm1/sciences/etats-eau"], [[], "cm1/sciences/cycle-eau"]]);
+  // un bloc coupé (réponse trop longue de l'IA) : son erreur à sa place, les autres chapitres restent
+  const cut = `${block(pack())}\n\`\`\`json\n{ "lang": "fr", "meta":\n\`\`\`\n${block(pack({ path: "cm1/sciences/autre" }))}`;
+  const read = analyzeAll(cut, rules, uuid);
+  expect(read.map((a) => a.content !== null)).toEqual([true, false, true]);
+  expect(read[1]?.errors[0]).toMatch(/^Bloc de code 2 : Le texte n'est pas du JSON valide/);
+  // un seul bloc : lu comme avant
+  expect(analyzeAll("Voici :\n" + block(pack()), rules, uuid).map((a) => a.errors)).toEqual([[]]);
+});
+
+test("several chapters: at most 5 per import, the same path twice is an error, a chapter in error leaves the others", () => {
+  const six = Array.from({ length: MAX_CHAPTERS + 1 }, (_, i) => pack({ path: "cm1/sciences/eau-" + i }));
+  expect(analyzeAll(JSON.stringify(six), rules, uuid)).toEqual([expect.objectContaining({ content: null, errors: ["Ce texte contient 6 chapitres : 5 au plus par import. Importez les autres ensuite, ou demandez à l'IA d'en regrouper."] })]);
+  expect(analyzeAll(JSON.stringify(six.slice(0, MAX_CHAPTERS)), rules, uuid).every((a) => a.content !== null)).toBe(true);
+
+  const twice = analyzeAll(JSON.stringify([pack(), pack({ path: "cm1/sciences/autre" }), pack()]), rules, uuid);
+  expect(twice.map((a) => a.content !== null)).toEqual([true, true, false]);
+  expect(twice[2]?.errors).toEqual(["même « path » que le chapitre 1 (cm1/sciences/etats-eau) : chaque chapitre a le sien"]);
+  // sans path : pas de doublon possible, niveau et matière à choisir
+  const noPath = (): object => { const p: { path?: string } = pack(); delete p.path; return p; };
+  expect(analyzeAll(JSON.stringify([noPath(), noPath()]), rules, uuid).map((a) => [a.errors, a.level])).toEqual([[[], null], [[], null]]);
+
+  const bad = analyzeAll(JSON.stringify([pack(), pack({ path: "cm1/sciences/autre", meta: { title: "**Gras**", description: "x", icon: "💧" } })]), rules, uuid);
+  expect(bad[0]?.content).not.toBeNull();
+  expect(bad[1]).toMatchObject({ content: null, title: "**Gras**", errors: ["meta.title : texte simple seulement (pas de ** ni de [[...]])"] });
 });
 
 test("a chapter already in the list is recognised by its path", () => {

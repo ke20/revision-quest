@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { expect, test } from "vitest";
-import { analyze } from "../../src/chapter-import";
+import { analyze, analyzeAll, MAX_CHAPTERS } from "../../src/chapter-import";
 import { CREATE_EXAMPLE, CREATE_PROMPT, UPDATE_PROMPT } from "../../src/llm-prompts";
 import type { PackRulesLib } from "../../src/pack-rules";
 
@@ -34,4 +34,19 @@ test("the update prompt keeps path, version, format and every id", () => {
   expect(UPDATE_PROMPT).toContain('Garde "path", "version" et "format" tels quels.');
   expect(UPDATE_PROMPT).toContain("N'invente jamais d'id");
   expect(UPDATE_PROMPT).toContain('Un nouvel exercice n\'a pas d\'"id"');
+});
+
+test("the creation prompt splits a long course, or one with distinct notions, into at most 5 chapters, in a JSON array", () => {
+  expect(CREATE_PROMPT).toContain("## Un ou plusieurs chapitres");
+  expect(CREATE_PROMPT).toContain(`Plusieurs chapitres, ${MAX_CHAPTERS} au plus, si le cours couvre plusieurs notions distinctes`);
+  expect(CREATE_PROMPT).toContain("plus de 7 mondes");
+  expect(CREATE_PROMPT).toContain("réponds par un tableau JSON [ { … }, { … } ]");
+  expect(CREATE_PROMPT).toContain('"path" : "<niveau>/<matière>/<nom>"');
+  expect(CREATE_PROMPT).toContain("Niveaux : cp, ce1, ce2, cm1, cm2, 6e");
+  expect(CREATE_PROMPT).toContain("Matières : anglais, espagnol, francais, maths");
+  // l'exemple deux fois, avec chacun son path : deux chapitres valides, niveau et matière lus dans le path
+  const two = analyzeAll(JSON.stringify([{ path: "cm1/sciences/etats-de-l-eau", ...CREATE_EXAMPLE }, { path: "cm1/sciences/cycle-de-l-eau", ...CREATE_EXAMPLE }]), rules);
+  expect(two.map((a) => [a.errors, a.warnings, a.level, a.subject])).toEqual([[[], [], "cm1", "sciences"], [[], [], "cm1", "sciences"]]);
+  // la mise à jour reste à un seul chapitre
+  expect(UPDATE_PROMPT).not.toContain("tableau JSON");
 });

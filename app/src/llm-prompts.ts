@@ -1,6 +1,10 @@
 // Les consignes à copier dans l'IA de l'adulte : écrire un chapitre depuis son cours, ou modifier un chapitre
 // téléchargé. Les règles citées sont celles qui bloquent dans js/core/pack-rules.js (et packs/README.md) ; l'exemple
-// complet passe ces règles (tests/unit/llm-prompts.test.ts).
+// complet passe ces règles (tests/unit/llm-prompts.test.ts). Un cours long ou qui couvre plusieurs notions donne
+// plusieurs chapitres (MAX_CHAPTERS au plus), lus ensemble par l'import (analyzeAll).
+import { MAX_CHAPTERS } from "./chapter-import";
+import { SUBJECTS } from "./classrooms";
+import { LEVELS } from "./levels";
 
 /** Un chapitre complet et valide : un monde avec les 7 types d'exercices, puis le contrôle final (boss). */
 export const CREATE_EXAMPLE = {
@@ -65,12 +69,19 @@ const one = (type: string): string => JSON.stringify(CREATE_EXAMPLE.worlds[0]?.e
 export const CREATE_PROMPT = `Tu écris un chapitre de révision pour Révision Quest, un jeu éducatif pour les élèves du CP à la terminale. Mon cours est à la fin de ce message : transforme-le en chapitre, au format décrit ci-dessous.
 
 ## Ta réponse
-- Réponds seulement par le JSON du chapitre : aucune phrase avant ou après, aucun commentaire.
+- Réponds seulement par le JSON du chapitre (ou des chapitres, voir « Un ou plusieurs chapitres ») : aucune phrase avant ou après, aucun commentaire.
 - JSON pur : clés et textes entre guillemets doubles, pas de virgule après le dernier élément.
-- Clés, dans cet ordre : "format", "lang", "meta", "documents" (facultatif), "worlds". Rien d'autre (pas de "path").
+- Clés, dans cet ordre : "format", "lang", "meta", "documents" (facultatif), "worlds". Rien d'autre ("path" seulement pour plusieurs chapitres).
 - "format": 1.
 - Aucun "id" dans les exercices : ils sont ajoutés à l'import.
 - Reste fidèle au cours : pas de fait qui n'y est pas, ni d'erreur.
+
+## Un ou plusieurs chapitres
+- Un seul chapitre le plus souvent : réponds par un objet JSON { … }, comme l'exemple complet à la fin.
+- Plusieurs chapitres, ${MAX_CHAPTERS} au plus, si le cours couvre plusieurs notions distinctes (par exemple les fractions et la géométrie), ou s'il faudrait plus de 7 mondes, sans compter le contrôle final, pour tout faire pratiquer : un chapitre par notion ou par partie du cours. Sinon, un seul.
+- Plusieurs chapitres : réponds par un tableau JSON [ { … }, { … } ], en un seul bloc. Chaque chapitre est complet, avec ses mondes et son contrôle final, et commence par "path", avant "format".
+- "path" : "<niveau>/<matière>/<nom>", le même niveau et la même matière pour tous les chapitres, un <nom> différent pour chacun (minuscules, chiffres et tirets, 60 caractères au plus). Exemple : [ { "path": "cm1/sciences/etats-de-l-eau", "format": 1, … }, { "path": "cm1/sciences/cycle-de-l-eau", "format": 1, … } ].
+- Niveaux : ${LEVELS.join(", ")}. Matières : ${SUBJECTS.join(", ")}.
 
 ## Langue
 - "lang" : "fr" pour toutes les matières ; "en" pour un chapitre d'anglais, "es" pour un chapitre d'espagnol (les boutons du jeu sont alors dans cette langue, avec une aide en français).

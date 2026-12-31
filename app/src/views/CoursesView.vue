@@ -19,7 +19,12 @@ const DONE: Record<string, string> = {
   supprime: "Chapitre supprimé.",
   retire: "Destinataires enregistrés : ce chapitre ne vous est plus donné.",
 };
-const done = computed(() => (typeof route.query.fait === "string" ? DONE[route.query.fait] ?? "" : ""));
+const done = computed(() => {
+  const fait = route.query.fait;
+  // plusieurs chapitres importés en une fois : leur nombre dans `nombre`
+  if (fait === "importes") return Number(route.query.nombre) > 1 ? `${Number(route.query.nombre)} chapitres importés.` : "Chapitre importé.";
+  return typeof fait === "string" ? DONE[fait] ?? "" : "";
+});
 
 onMounted(async () => {
   const { data, response, error: raw } = await call(api.GET("/courses"));

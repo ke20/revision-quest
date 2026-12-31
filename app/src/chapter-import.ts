@@ -1,7 +1,8 @@
-// Import d'un chapitre dans l'espace adulte, sans Vue : lecture d'un texte collé ou d'un fichier (JSON, ou format strict
-// window.registerPack(…) lu par PackRules.parseStrict, jamais exécuté), mise en forme du contenu envoyé à l'API,
-// vérification par les règles des packs du jeu, niveau et matière proposés d'après le chemin, chapitre déjà connu, et
-// fichier JSON à télécharger. Les règles (PackRules) arrivent en paramètre.
+// Import de chapitres dans l'espace adulte, sans Vue : lecture d'un texte collé ou d'un fichier (JSON, tableau JSON ou
+// blocs de code de plusieurs chapitres, ou format strict window.registerPack(…) lu par PackRules.parseStrict, jamais
+// exécuté), mise en forme du contenu envoyé à l'API, vérification par les règles des packs du jeu, niveau et matière
+// proposés d'après le chemin, chapitre déjà connu, et fichier JSON à télécharger. Les règles (PackRules) arrivent en
+// paramètre.
 import type { Course, Level, Schemas } from "./api/client";
 import { SUBJECTS, type Subject } from "./classrooms";
 import { LEVELS } from "./levels";
@@ -21,6 +22,8 @@ export const FILE_KEYS = ["path", "version"] as const;
 /** Un chapitre lu et vérifié. `content` est null quand une erreur bloque l'envoi. */
 export interface ChapterAnalysis {
   content: CourseContent | null;
+  /** Le titre lu dans `meta`, même quand une erreur bloque l'envoi, ou null. */
+  title: string | null;
   /** Le `path` du texte lu (gardé pour l'analyse, jamais envoyé), ou null. */
   path: string | null;
   /** La `version` du chapitre écrite dans le fichier téléchargé (la base de sa mise à jour), ou null. */
@@ -42,18 +45,26 @@ export interface ChapterAnalysis {
 export const OPTIONAL_META_KEYS = ["color", "license", "author", "basedOn"] as const;
 
 /** L'analyse d'un texte qui n'a pas pu être lu : cette seule erreur, rien à envoyer. */
-export const failedAnalysis = (error: string): ChapterAnalysis => ({ content: null, path: null, version: null, errors: [error], warnings: [], level: null, subject: null, addedIds: 0, addedFormat: false, worlds: 0, exercises: 0 });
+export const failedAnalysis = (error: string): ChapterAnalysis => ({ content: null, title: null, path: null, version: null, errors: [error], warnings: [], level: null, subject: null, addedIds: 0, addedFormat: false, worlds: 0, exercises: 0 });
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** Le début d'un texte qui est déjà un chapitre, sans bloc de code autour : objet ou tableau JSON, format strict. */
+const STARTS_AS_CHAPTER = /^(\{|\[|\/\*|window\.registerPack)/;
 
 /** Le texte sans le bloc de code markdown d'une réponse de LLM (```json … ```), même entouré de phrases. */
 export function stripFence(text: string): string {
   const t = text.trim();
   const whole = t.match(/^```[^\n]*\n([\s\S]*?)\n?[ \t]*```$/);
   if (whole) return (whole[1] ?? "").trim();
-  if (/^(\{|\/\*|window\.registerPack)/.test(t)) return t;
+  if (STARTS_AS_CHAPTER.test(t)) return t;
   const inner = t.match(/```[^\n]*\n([\s\S]*?)\n[ \t]*```/);
   return inner ? (inner[1] ?? "").trim() : t;
+}
+
+/** Les blocs de code markdown d'une réponse de LLM, dans l'ordre. */
+function fences(text: string): string[] {
+  return [...text.matchAll(/```[^\n]*\n([\s\S]*?)\n[ \t]*```/g)].map((m) => (m[1] ?? "").trim());
 }
 
 /** Un lien `#cours=` ou le contenu d'un fichier `.cours` du jeu (code compressé). */
@@ -64,30 +75,66 @@ export function isGameCode(text: string): boolean {
 
 export const GAME_CODE_REFUSED = "Les liens « #cours= » et les fichiers .cours du jeu ne s'importent pas encore ici. Collez le texte JSON du chapitre, ou choisissez son fichier .json ou .js.";
 
-/** Le texte → l'objet du pack, ou un message d'erreur. */
-export function readText(text: string, rules: PackRulesLib): { pack: Record<string, unknown> } | { error: string } {
-  if (text.length > MAX_TEXT_CHARS) return { error: `Le texte est trop long (${text.length.toLocaleString("fr-FR")} caractères, ${MAX_TEXT_CHARS.toLocaleString("fr-FR")} au plus).` };
-  if (isGameCode(text)) return { error: GAME_CODE_REFUSED };
-  const t = stripFence(text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text);
-  if (!t) return { error: "Le texte est vide : collez le chapitre écrit par l'IA, ou choisissez son fichier." };
-  if (t.startsWith("{")) {
+const EMPTY_TEXT = "Le texte est vide : collez le chapitre écrit par l'IA, ou choisissez son fichier.";
+
+/** Les chapitres d'un même import au plus. */
+export const MAX_CHAPTERS = 5;
+
+/** Un chapitre lu : son objet, ou l'erreur qui empêche de le lire. */
+export type ReadChapter = { pack: Record<string, unknown> } | { error: string };
+
+/** Un texte sans bloc de code → ses chapitres : un objet JSON, un tableau JSON d'objets, ou le format strict. */
+function readBlock(t: string, rules: PackRulesLib): { packs: Record<string, unknown>[] } | { error: string } {
+  if (!t) return { error: EMPTY_TEXT };
+  if (t.startsWith("{") || t.startsWith("[")) {
     let data: unknown;
     try {
       data = JSON.parse(t);
     } catch (e) {
-      return { error: "Le texte n'est pas du JSON valide (" + (e as Error).message + "). Vérifiez qu'il est complet, du « { » du début au « } » de la fin." };
+      const [open, close] = t.startsWith("[") ? ["[", "]"] : ["{", "}"];
+      return { error: `Le texte n'est pas du JSON valide (${(e as Error).message}). Vérifiez qu'il est complet, du « ${open} » du début au « ${close} » de la fin.` };
     }
-    return isObject(data) ? { pack: data } : { error: "Le JSON doit être un objet { … }." };
+    if (isObject(data)) return { packs: [data] };
+    if (Array.isArray(data) && data.length && data.every(isObject)) return { packs: data };
+    return { error: "Ce texte n'est pas un chapitre : un tableau JSON contient des chapitres, chacun entre { et }." };
   }
   if (/^(\/\*|window\.registerPack)/.test(t)) {
     try {
       const data = rules.parseStrict(t);
-      return isObject(data) ? { pack: data } : { error: "Le fichier doit contenir un objet { … }." };
+      return isObject(data) ? { packs: [data] } : { error: "Le fichier doit contenir un objet { … }." };
     } catch (e) {
       return { error: "Fichier de chapitre illisible : " + (e as Error).message + "." };
     }
   }
   return { error: "Ce texte n'est pas un chapitre : collez le JSON (il commence par « { ») ou le fichier .js du chapitre." };
+}
+
+/** Le texte → ses chapitres, dans l'ordre : un objet JSON, un tableau JSON de chapitres, ou plusieurs blocs de code
+    successifs (un ou plusieurs chapitres chacun ; un bloc illisible donne son erreur à sa place). Une erreur qui
+    empêche de lire tout le texte : `error`. */
+export function readChapters(text: string, rules: PackRulesLib): { chapters: ReadChapter[] } | { error: string } {
+  if (text.length > MAX_TEXT_CHARS) return { error: `Le texte est trop long (${text.length.toLocaleString("fr-FR")} caractères, ${MAX_TEXT_CHARS.toLocaleString("fr-FR")} au plus).` };
+  if (isGameCode(text)) return { error: GAME_CODE_REFUSED };
+  const t = (text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text).trim();
+  const blocks = STARTS_AS_CHAPTER.test(t) ? [] : fences(t);
+  if (blocks.length < 2) {
+    const read = readBlock(stripFence(t), rules);
+    return "error" in read ? read : { chapters: read.packs.map((pack) => ({ pack })) };
+  }
+  return {
+    chapters: blocks.flatMap((b, i): ReadChapter[] => {
+      const read = readBlock(b, rules);
+      return "error" in read ? [{ error: `Bloc de code ${i + 1} : ${read.error}` }] : read.packs.map((pack) => ({ pack }));
+    }),
+  };
+}
+
+/** Le texte d'un seul chapitre → l'objet du pack, ou un message d'erreur. */
+export function readText(text: string, rules: PackRulesLib): ReadChapter {
+  const read = readChapters(text, rules);
+  if ("error" in read) return read;
+  if (read.chapters.length > 1) return { error: `Ce texte contient ${read.chapters.length} chapitres : collez-en un seul.` };
+  return read.chapters[0] ?? { error: EMPTY_TEXT };
 }
 
 /** Le contenu à envoyer : `format` (1 s'il manque), `documents` (ou `letters`, son ancien nom), un id à chaque exercice
@@ -147,8 +194,33 @@ export function levelAndSubject(path: string | null, rules: PackRulesLib): { lev
 /** Le texte d'un chapitre lu, mis en forme et vérifié par les règles des packs. */
 export function analyze(text: string, rules: PackRulesLib, uuid?: () => string): ChapterAnalysis {
   const read = readText(text, rules);
-  if ("error" in read) return failedAnalysis(read.error);
-  const pack = read.pack;
+  return "error" in read ? failedAnalysis(read.error) : analyzePack(read.pack, rules, uuid);
+}
+
+/** Le texte d'un ou plusieurs chapitres (readChapters) : chacun lu, mis en forme et vérifié par les règles des packs.
+    Un texte illisible ou de plus de MAX_CHAPTERS chapitres : une seule analyse, en échec. Un chapitre dont le `path`
+    est celui d'un chapitre précédent du texte est en erreur. */
+export function analyzeAll(text: string, rules: PackRulesLib, uuid?: () => string): ChapterAnalysis[] {
+  const read = readChapters(text, rules);
+  if ("error" in read) return [failedAnalysis(read.error)];
+  const n = read.chapters.length;
+  if (n > MAX_CHAPTERS) return [failedAnalysis(`Ce texte contient ${n} chapitres : ${MAX_CHAPTERS} au plus par import. Importez les autres ensuite, ou demandez à l'IA d'en regrouper.`)];
+  const first = new Map<string, number>();
+  return read.chapters.map((chapter, i) => {
+    if ("error" in chapter) return failedAnalysis(chapter.error);
+    const a = analyzePack(chapter.pack, rules, uuid);
+    if (a.path === null) return a;
+    const before = first.get(a.path);
+    if (before === undefined) {
+      first.set(a.path, i);
+      return a;
+    }
+    return { ...a, content: null, errors: [`même « path » que le chapitre ${before + 1} (${a.path}) : chaque chapitre a le sien`, ...a.errors] };
+  });
+}
+
+/** Un chapitre lu, mis en forme et vérifié par les règles des packs. */
+export function analyzePack(pack: Record<string, unknown>, rules: PackRulesLib, uuid?: () => string): ChapterAnalysis {
   const path = typeof pack.path === "string" ? pack.path : null;
   const version = Number.isInteger(pack.version) && (pack.version as number) >= 1 ? (pack.version as number) : null;
   const { content, addedIds, replacedIds, addedFormat, dropped, nulls } = normalize(pack, rules.UUID_RE, uuid);
@@ -170,6 +242,7 @@ export function analyze(text: string, rules: PackRulesLib, uuid?: () => string):
   const exercises = worlds.reduce((n: number, w) => n + (isObject(w) && Array.isArray(w.exercises) ? w.exercises.length : 0), 0);
   return {
     content: errors.length ? null : (content as unknown as CourseContent),
+    title: isObject(pack.meta) && typeof pack.meta.title === "string" && pack.meta.title.trim() ? pack.meta.title : null,
     path,
     version,
     errors,
