@@ -219,3 +219,22 @@ test("mcq with several answers and fraction options: the given answer sent as pl
   ok(await page.locator(".checkbar .fb-answer .frac").count() === 2, "the right answers drawn as fractions");
   R.done();
 });
+
+test("order with fraction words: chips and the right order drawn as fractions, the given answer sent as plain a/b", async ({ page }) => {
+  const R = H.makeReporter(); const ok = R.ok;
+  R.watch(page, "order-frac");
+  const ORDER = { id: "frac-order", type: "order", prompt: "Put the equality in order.", words: ["fraction(1/2)", "=", "fraction(2/4)"],
+    explanation: "fraction(1/2) = fraction(2/4)" };
+  await openPack(page, [ORDER]);
+  await H.startWorld(page, 0);
+  await page.evaluate(() => { window.__mistakes = []; Sync.recordMistake = function () { window.__mistakes.push([].slice.call(arguments)); }; });
+  ok(await page.locator(".chip.word .frac").count() === 2, "the fraction chips drawn as fractions");
+  for (const w of ["2/4", "=", "1/2"]) await page.locator(".chip.word", { hasText: w }).first().click();
+  await H.tap(page, "[data-act=check]");
+  await expect(page.locator(".checkbar.ko")).toBeVisible();
+  ok(await page.locator(".reveal.ko .reveal-text .frac").count() === 2, "the right order drawn with fractions");
+  ok(!(await page.locator(".reveal.ko .reveal-text").textContent()).includes("fraction("), "no raw fraction( in the reveal");
+  const given = await page.evaluate(() => window.__mistakes.map((m) => m[3]));
+  ok(JSON.stringify(given) === JSON.stringify(["2/4 = 1/2"]), "given in plain text: " + JSON.stringify(given));
+  R.done();
+});

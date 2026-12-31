@@ -6,7 +6,7 @@
 
   /** @typedef {HTMLButtonElement & { _slot: HTMLElement }} ExOrderChip */
 
-  var T = X.T, escapeHtml = X.escapeHtml, rich = X.rich, plain = X.plain, orderAccepted = X.orderAccepted,
+  var T = X.T, rich = X.rich, plain = X.plain, answerText = X.answerText, orderAccepted = X.orderAccepted,
     shuffleDifferent = X.shuffleDifferent, el = X.el, frame = X.frame, lockAll = X.lockAll, revealBox = X.revealBox;
 
   /* ---------- ORDER ---------- */
@@ -32,7 +32,7 @@
 
     order.forEach(function (i) {
       var slot = el("span", "order-slot");
-      var chip = /** @type {ExOrderChip} */ (el("button", "chip word", escapeHtml(plain(all[i]))));
+      var chip = /** @type {ExOrderChip} */ (el("button", "chip word", rich(answerText(all[i]))));
       chip.type = "button";
       chip.setAttribute("data-i", String(i));
       chip._slot = slot;
@@ -60,12 +60,12 @@
         lockAll(f.root);
         line.classList.add(ok ? "correct" : "wrong");
         if (!ok) line.classList.add("shake");
-        var html = "";
-        if (!ok) html += '<div class="reveal-label">' + T("orderCorrect") + '</div><div class="reveal-text">' + escapeHtml(ex.words.join(" ").replace(/\s+([?.!,])/g, "$1")) + "</div>";
+        var html = "", sentence = ex.words.join(" ").replace(/\s+([?.!,])/g, "$1"); // fraction(a/b) drawn, sent as "a/b"
+        if (!ok) html += '<div class="reveal-label">' + T("orderCorrect") + '</div><div class="reveal-text">' + rich(answerText(sentence)) + "</div>";
         if (ex.translation) html += '<div class="reveal-tr">🇫🇷 ' + rich(ex.translation) + "</div>";
         if (html) f.body.appendChild(revealBox(html, ok ? "ok" : "ko"));
-        done({ correct: ok, attempts: 1, answerText: ex.words.join(" ").replace(/\s+([?.!,])/g, "$1"),
-          given: ok ? undefined : answer.join(" ").replace(/\s+([?.!,])/g, "$1") });
+        done({ correct: ok, attempts: 1, answerText: answerText(sentence),
+          given: ok ? undefined : plain(answer.join(" ").replace(/\s+([?.!,])/g, "$1")) });
       }
     };
   }
