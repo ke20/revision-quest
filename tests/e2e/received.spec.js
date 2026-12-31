@@ -24,15 +24,9 @@ function content(title) {
 }
 const listed = (id, version, from) => ({ id, path: "cm2/francais/perso-" + id, version, updatedAt: "2026-12-30T10:00:00Z", from });
 
-test("a linked player receives a chapter, plays it like a chapter; updated, taken back, unseen by another player", async ({ page }) => {
-  const R = H.makeReporter();
-  R.watch(page, "[received]");
-  const api = {
-    list: [listed(A, 1, FAMILY), listed(B, 1, CLASS)],
-    content: { [A]: content("Les mots du jardin"), [B]: content("Les mots de la classe") },
-    reads: [], puts: [], events: []
-  };
-  await page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
+/** The API of a family device where Léo is linked: api.list and api.content say what was given to him. */
+function mockApi(page, api) {
+  return page.route((url) => url.pathname.startsWith("/api/"), async (route) => {
     const req = route.request(), url = new URL(req.url()), key = req.method() + " " + url.pathname;
     const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     const courses = "/api/devices/me/children/" + CHILD + "/courses";
@@ -47,6 +41,17 @@ test("a linked player receives a chapter, plays it like a chapter; updated, take
     if (one) { api.reads.push(one.id); return json(200, Object.assign({}, one, { content: api.content[one.id] })); }
     return json(404, { status: 404 });
   });
+}
+
+test("a linked player receives a chapter, plays it like a chapter; updated, taken back, unseen by another player", async ({ page }) => {
+  const R = H.makeReporter();
+  R.watch(page, "[received]");
+  const api = {
+    list: [listed(A, 1, FAMILY), listed(B, 1, CLASS)],
+    content: { [A]: content("Les mots du jardin"), [B]: content("Les mots de la classe") },
+    reads: [], puts: [], events: []
+  };
+  await mockApi(page, api);
 
   await page.goto(BASE);
   const zoe = await page.evaluate(() => { Engine.createProfile("Zoé", "🐼"); return Engine.currentProfile().id; });
@@ -100,5 +105,29 @@ test("a linked player receives a chapter, plays it like a chapter; updated, take
   await page.evaluate((id) => { Engine.selectProfile(id); App.showCatalog(); }, zoe);
   await expect(page.locator(".pack-card[data-pack^='cm2/francais/perso-']")).toHaveCount(0);
   R.ok(await page.evaluate((p) => Packs.get(p), PATH_A) === null, "nor finds it by its id");
+  R.done();
+});
+
+test("« Seulement ma classe » keeps the chapters given to the player, whatever their level; a chosen level filters them", async ({ page }) => {
+  const R = H.makeReporter();
+  R.watch(page, "[received]");
+  await mockApi(page, { list: [listed(A, 1, FAMILY)], content: { [A]: content("Les mots du jardin") }, reads: [], puts: [], events: [] });
+  await page.goto(BASE);
+  await page.waitForFunction(() => Sync.available());
+  R.ok((await page.evaluate(() => Sync.pair({ pairingCode: "K7MP4QXR" }, null))).ok, "linked");
+  await page.evaluate(() => { Engine.setSettings({ grade: "6e" }); Engine.setSound(false); App.showCatalog(); });
+
+  const cardA = page.locator(`.pack-card[data-pack="${PATH_A}"]`);
+  await expect(page.locator(".grade-pill")).toContainText("6e");
+  await expect(cardA).toBeVisible();
+  R.ok(await page.locator(".pack-list .pack-card[data-pack^='cm2/']:not([data-pack*='/perso-'])").count() === 0, "the official CM2 chapters stay hidden");
+
+  await tap(page, "[data-act=all-grades]");
+  await expect(cardA).toBeVisible();
+  const level = await page.evaluate(() => [...document.querySelectorAll("[data-level]")].map((b) => b.getAttribute("data-level")).find((l) => l && l !== "cm2"));
+  await tap(page, `[data-level="${level}"]`);
+  await expect(cardA).toHaveCount(0);
+  await tap(page, '[data-level="cm2"]');
+  await expect(cardA).toBeVisible();
   R.done();
 });

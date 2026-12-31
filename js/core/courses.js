@@ -2,8 +2,8 @@
    by all the players of the device. A private course is plain JSON: it is checked with the shared pack rules
    (js/core/pack-rules.js) when it is saved AND each time it is read back, and it is never executed (no <script>,
    no eval). Its id is its path "<niveau>/<matiere>/<cours>", the same as when it becomes an official chapter, so the
-   stars of the players stay attached to it. A path whose course starts with "perso-" is kept for the chapters given by an
-   adult (js/core/received.js): refused here. Loaded after js/core/packs.js and js/core/pack-rules.js.
+   stars of the players stay attached to it. A path "<niveau>/<matiere>/perso-<uuid>" is kept for the chapters given by
+   an adult (js/core/received.js): refused here. Loaded after js/core/packs.js and js/core/pack-rules.js.
    Exposes window.MyCourses (js/core/packs.js reads it to show and load a private course). ES2017. */
 // @ts-check
 /** @typedef {{ pack: Pack, saved: number, sent?: string }} MyCourseItem A private course as stored (pack checked, saved: time in ms,
@@ -48,14 +48,16 @@
       Same rules as an official chapter, plus: a chapter path (no group), a level and a subject of the catalogue,
       a size limit. The advice (warnings) of the rules never blocks.
       @param {unknown} data not checked yet
+      @param {number} [maxChars] size limit of its JSON (default MAX_COURSE_CHARS)
       @returns {{ pack: Pack, errors: [] } | { pack: null, errors: string[] }} */
-  function check(data) {
+  function check(data, maxChars) {
+    const max = maxChars || MAX_COURSE_CHARS;
     const R = rules();
     if (!R) return { pack: null, errors: ["règles des cours introuvables (js/core/pack-rules.js)"] };
     if (!isObj(data)) return { pack: null, errors: ["un cours est un objet { path, lang, meta, worlds }"] };
     let text;
     try { text = JSON.stringify(data); } catch (e) { return { pack: null, errors: ["cours illisible (" + /** @type {Error} */ (e).message + ")"] }; }
-    if (text.length > MAX_COURSE_CHARS) return { pack: null, errors: [`cours trop gros (${text.length} caractères, ${MAX_COURSE_CHARS} max)`] };
+    if (text.length > max) return { pack: null, errors: [`cours trop gros (${text.length} caractères, ${max} max)`] };
     /** @type {any} a plain JSON copy: no function, no prototype, nothing shared with the caller */
     const copy = parse(text);
     /** @type {any} */
@@ -81,9 +83,9 @@
     return errors.length ? { pack: null, errors: errors } : { pack: /** @type {Pack} */ (pack), errors: [] };
   }
 
-  /** The course part of a path starts with "perso-": the path of a chapter given by an adult. @param {string} path */
-  function reserved(path) { return /^[^/]+\/[^/]+\/perso-/.test(path); }
-  const RESERVED_ERROR = "les chemins « …/perso-… » sont réservés aux chapitres donnés par un adulte : choisis un autre identifiant";
+  /** The path of a chapter given by an adult: its course is "perso-" and the server id (a UUID). @param {string} path */
+  function reserved(path) { return /^[^/]+\/[^/]+\/perso-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(path); }
+  const RESERVED_ERROR = "les chemins « …/perso-<identifiant du serveur> » sont réservés aux chapitres donnés par un adulte : choisis un autre identifiant";
 
   /* ---------- storage ---------- */
 

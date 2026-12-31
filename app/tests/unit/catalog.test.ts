@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { chapterOf, courseIdOf, exerciseOf, inPackOrder, packMarkup, readCatalog, withCourses, worldTitle, type Pack } from "../../src/catalog";
 
 const catalog = readCatalog({
@@ -57,4 +57,75 @@ test("a chapter given by an adult is named by its title when the adult sees it, 
   expect(chapterOf(named, "5e/maths/fractions").title).toBe("Les fractions");
   expect(catalog.packs).toHaveLength(2);
   expect(chapterOf(catalog, path)).toEqual({ path, title: "Chapitre donné par un adulte", icon: "🎁", worldCount: null });
+});
+
+// Ce que le module garde des chapitres des adultes lus par l'API : la liste (GET /courses) quelques secondes, le contenu
+// d'un chapitre jusqu'à ce qu'il change ; un échec n'est jamais gardé.
+
+const server = vi.hoisted(() => ({
+  calls: [] as string[],
+  /** La réponse d'une route ("GET /courses") : des données, ou null (échec). */
+  answer: ((): unknown => null) as (key: string) => unknown,
+}));
+
+vi.mock("../../src/api/client", () => ({
+  api: {
+    GET: (path: string, opts?: { params?: { path?: { courseId?: string } } }) => {
+      const key = "GET " + path.replace("{courseId}", opts?.params?.path?.courseId ?? "");
+      server.calls.push(key);
+      return key;
+    },
+  },
+  call: (key: string) => Promise.resolve({ data: server.answer(key) ?? undefined }),
+}));
+
+const ID = "1c3e5a7b-2d4f-4a6b-8c9d-0e1f2a3b4c5d";
+const PATH = "cm2/francais/perso-" + ID;
+const course = (title: string) => ({ id: ID, path: PATH, title, icon: "🌱" });
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.useFakeTimers();
+  server.calls = [];
+});
+afterEach(() => { vi.useRealTimers(); });
+
+test("the content of an adult's chapter: a failure is asked again, forgetCourse reads it again", async () => {
+  const { forgetCourse, loadPack } = await import("../../src/catalog");
+  let ok = false;
+  server.answer = (key) => (key === "GET /courses/" + ID && ok ? { content: { worlds: [] } } : null);
+
+  expect(await loadPack(PATH)).toBeNull();
+  ok = true;
+  expect(await loadPack(PATH)).toEqual({ path: PATH, worlds: [] });
+  expect(await loadPack(PATH)).toEqual({ path: PATH, worlds: [] });
+  expect(server.calls).toEqual(["GET /courses/" + ID, "GET /courses/" + ID]);
+
+  forgetCourse(ID);
+  await loadPack(PATH);
+  expect(server.calls).toHaveLength(3);
+});
+
+test("the list of the adult's chapters: kept a few seconds between pages, a failure not kept, forgetCourse reads it again", async () => {
+  const { chapterOf, forgetCourse, loadCatalog } = await import("../../src/catalog");
+  let title: string | null = null;
+  server.answer = (key) => (key === "GET /courses" && title ? [course(title)] : null);
+  const lists = () => server.calls.filter((k) => k === "GET /courses").length;
+
+  expect(chapterOf(await loadCatalog(), PATH).title).toBe("Chapitre donné par un adulte");
+  title = "Les mots du jardin";
+  expect(chapterOf(await loadCatalog(), PATH).title).toBe("Les mots du jardin");
+  expect(lists()).toBe(2);
+
+  title = "Les mots du potager";
+  expect(chapterOf(await loadCatalog(), PATH).title).toBe("Les mots du jardin");
+  expect(lists()).toBe(2);
+  vi.advanceTimersByTime(31_000);
+  expect(chapterOf(await loadCatalog(), PATH).title).toBe("Les mots du potager");
+  expect(lists()).toBe(3);
+
+  title = "Les mots de la ferme";
+  forgetCourse(ID);
+  expect(chapterOf(await loadCatalog(), PATH).title).toBe("Les mots de la ferme");
+  expect(lists()).toBe(4);
 });

@@ -4,7 +4,7 @@
 import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api, apiError, call, errorMessage, type ApiError, type CourseDetail, type Schemas } from "../api/client";
-import { packMarkup } from "../catalog";
+import { forgetCourse, packMarkup } from "../catalog";
 import { download, NO_VERSION_WARNING, worldsSummary, type ChapterAnalysis } from "../chapter-import";
 import { SUBJECT_LABELS } from "../classrooms";
 import ChapterInput from "../components/ChapterInput.vue";
@@ -97,6 +97,7 @@ async function update(): Promise<void> {
   const e = apiError(response, raw);
   if (e?.type === "/problems/course-conflict") {
     const current = (raw as Schemas["CourseConflict"]).current;
+    forgetCourse(current.id);
     show(current);
     conflictVersion.value = current.version;
     updateError.value = `Un autre adulte a modifié ce chapitre entre-temps : la page montre maintenant sa version ${current.version}, du ${longDate(current.updatedAt)}. Vérifiez-la ; « Mettre à jour le chapitre » la remplacera par le vôtre.`;
@@ -108,6 +109,7 @@ async function update(): Promise<void> {
     return;
   }
   if (!data) return;
+  forgetCourse(data.id);
   show(data);
   analysis.value = null;
   updateKey.value++;
@@ -130,6 +132,7 @@ async function saveRecipients(): Promise<void> {
   }
   // 204 : enregistré, mais plus aucun de ses enfants ne le reçoit et il n'en est pas l'auteur
   if (response?.status === 204) {
+    forgetCourse(c.id);
     await router.push({ name: "courses", query: { fait: "retire" } });
     return;
   }
@@ -150,6 +153,7 @@ async function remove(): Promise<void> {
   const e = apiError(response, raw);
   // déjà supprimé : 404, comme supprimé
   if (e && e.status !== 404) { actionError.value = failed(e); return; }
+  forgetCourse(c.id);
   await router.push({ name: "courses", query: { fait: "supprime" } });
 }
 </script>

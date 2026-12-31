@@ -147,7 +147,8 @@ export function showCatalog() {
   var usedLevels = Packs.levels().filter(function (l) { return all.some(function (p) { return p.level === l.id; }); });
   if (S.catFilter.level && !usedLevels.some(function (l) { return l.id === S.catFilter.level; })) S.catFilter.level = "";
   var level = onlyMine ? grade.id : S.catFilter.level;
-  var ofLevel = all.filter(function (p) { return !level || p.level === level; });
+  // « Seulement ma classe » leaves the received chapters shown: an adult gave them to this player, whatever their level
+  var ofLevel = all.filter(function (p) { return !level || p.level === level || (onlyMine && !!p.given); });
   var usedSubjects = Packs.subjects().filter(function (s) { return ofLevel.some(function (p) { return p.subject === s.id; }); });
   if (S.catFilter.subject && !usedSubjects.some(function (s) { return s.id === S.catFilter.subject; })) S.catFilter.subject = "";
   var list = ofLevel.filter(function (p) {

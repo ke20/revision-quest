@@ -8,7 +8,6 @@ règle utile aussi à un humain va dans ce guide ; ce fichier garde la démarche
 
 - Le chemin `packs/<niveau>/<matiere>/<cours>.js` identifie la progression des joueurs, comme l'id de chaque
   exercice : une fois publiés, ils restent fixes.
-- Un `<cours>` ne commence jamais par `perso-` : ce préfixe est celui des chapitres donnés par un adulte.
 - Produire le fichier par un script (hors du dépôt) qui écrit le format strict : un commentaire `/* … */` d'en-tête
   avec la source du cours, puis `window.registerPack(` + JSON indenté (caractères non ASCII gardés) + `);`.
 - Le document source reste dans `resources/` (hors git). Le pack et ses commentaires ne nomment aucun enfant,

@@ -219,6 +219,72 @@ test("several chapters: the limit of 100 reached on the way stops the import and
   await expect(page.locator(".courses li")).toHaveCount(100);
 });
 
+test("several chapters: checked again after a partial import, the chapters already added are not sent twice", async ({ page }) => {
+  const courses = Array.from({ length: 99 }, (_, i) => course(crypto.randomUUID(), { title: "Chapitre " + (i + 1) }));
+  const api = await mockApi(page, { children: [LEO], courses });
+  await page.goto("/suivi/chapitres/importer");
+  await page.getByLabel("Texte du chapitre").fill(JSON.stringify([chapter("cm1/sciences/a", "Premier"), chapter("cm1/sciences/b", "Second")]));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await page.getByRole("button", { name: "Ajouter les 2 chapitres" }).click();
+  await expect(page.getByText("Pas ajouté : limite de 100 chapitres atteinte.")).toBeVisible();
+
+  // un chapitre supprimé ailleurs, puis le même texte vérifié de nouveau : le premier reste ajouté
+  api.courses.shift();
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  const items = page.locator(".import-item");
+  await expect(items.nth(0)).toContainText("Ajouté.");
+  await expect(items.nth(1)).not.toContainText("Pas ajouté");
+  await expect(page.getByText("1 chapitre sur 2 sera ajouté.")).toBeVisible();
+  await page.getByRole("button", { name: "Ajouter 1 chapitre" }).click();
+
+  await expect(page).toHaveURL(/\/suivi\/chapitres\?fait=importes&nombre=2$/);
+  const sent = api.requests.filter((r) => r.method === "POST" && r.path === "/courses").map((r) => (r.body as S["CourseCreate"]).content.meta.title);
+  expect(sent).toEqual(["Premier", "Second", "Second"]);
+});
+
+test("several chapters: one treated alone (updated, or added as new) comes back to the list, the others are kept", async ({ page }) => {
+  const OTHER_ID = "4a3b2c1d-0e9f-4a8b-9c7d-6e5f4a3b2c1d";
+  const api = await mockApi(page, { children: [LEO], courses: [course(COURSE_ID), course(OTHER_ID, { title: "Autre", path: "cm1/sciences/perso-" + OTHER_ID })] });
+  await page.goto("/suivi/chapitres/importer");
+  const text = JSON.stringify([chapter(null, "Sans chemin"), chapter("cm1/sciences/perso-" + COURSE_ID, "Déjà là, version 2"), chapter("cm1/sciences/perso-" + OTHER_ID, "Copie de l'autre")]);
+  await page.getByLabel("Texte du chapitre").fill(text);
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  const items = page.locator(".import-item");
+  await expect(items).toHaveCount(3);
+  await page.getByLabel("Léo").check();
+
+  // mis à jour seul : retour à la liste, marqué « Mis à jour », sans quitter la page ; les destinataires cochés pour la
+  // liste ne passent pas au chapitre seul
+  await items.nth(1).getByRole("button", { name: "Le mettre à jour seul" }).click();
+  await page.getByRole("button", { name: "Mettre à jour ce chapitre" }).click();
+  await expect(items).toHaveCount(3);
+  await expect(page).toHaveURL(/\/suivi\/chapitres\/importer$/);
+  await expect(items.nth(1)).toContainText("Mis à jour.");
+  await expect(items.nth(1).getByRole("button", { name: "Le mettre à jour seul" })).toHaveCount(0);
+  await expect(page.getByLabel("Léo")).not.toBeChecked();
+
+  // ajouté comme nouveau, seul : retour à la liste, marqué « Ajouté »
+  await items.nth(2).getByRole("button", { name: "Le mettre à jour seul" }).click();
+  await page.getByRole("button", { name: "Créer plutôt un nouveau chapitre" }).click();
+  await expect(page.getByLabel("Léo")).not.toBeChecked();
+  await page.getByLabel("Léo").check();
+  await page.getByRole("button", { name: "Ajouter le chapitre" }).click();
+  await expect(items).toHaveCount(3);
+  await expect(items.nth(2)).toContainText("Ajouté.");
+  await expect(page.getByLabel("Léo")).not.toBeChecked();
+
+  await items.nth(0).getByLabel("Niveau").selectOption("ce2");
+  await items.nth(0).getByLabel("Matière").selectOption("sciences");
+  await expect(page.getByText("1 chapitre sur 3 sera ajouté.")).toBeVisible();
+  await page.getByRole("button", { name: "Ajouter 1 chapitre" }).click();
+  await expect(page).toHaveURL(/\/suivi\/chapitres\?fait=importes&nombre=2$/);
+
+  const puts = api.requests.filter((r) => r.method === "PUT").map((r) => [r.path, (r.body as S["CourseUpdate"]).content.meta.title]);
+  expect(puts).toEqual([["/courses/" + COURSE_ID, "Déjà là, version 2"]]);
+  const sent = api.requests.filter((r) => r.method === "POST" && r.path === "/courses").map((r) => [(r.body as S["CourseCreate"]).content.meta.title, (r.body as S["CourseCreate"]).recipients.childIds]);
+  expect(sent).toEqual([["Copie de l'autre", [LEO.id]], ["Sans chemin", []]]);
+});
+
 test("a parent downloads a chapter, updates it from the file (conflict with another parent included), chooses its recipients and deletes it", async ({ page }) => {
   const api = await mockApi(page, { children: [LEO, ZOE], courses: [course(COURSE_ID)] });
   await page.goto("/suivi/chapitres/" + COURSE_ID);
@@ -391,4 +457,28 @@ test("a teacher only sees the classes that have the subject of the chapter, and 
   await expect(page.getByRole("status")).toHaveText("Chapitre importé.");
   await expect(page.getByText("Pour : 5e B — sciences et Zoé")).toBeVisible();
   expect((api.requests.find((r) => r.method === "POST" && r.path === "/courses")?.body as S["CourseCreate"]).recipients).toEqual({ childIds: [ZOE.id], classroomIds: [SCIENCES.id] });
+});
+
+test("a teacher importing several chapters: the classes ticked for one subject are not sent with another", async ({ page }) => {
+  const classroom = (id: string, name: string, subjects: S["Subject"][]): S["ClassroomDetail"] => ({ id, name, subjects, joinCode: "K7P2QX", createdAt: "2026-12-14T10:00:00Z", childCount: 0, children: [] });
+  const SCIENCES = classroom("2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e", "5e B — sciences", ["sciences"]);
+  const ENGLISH = classroom("3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f", "4e C — anglais", ["anglais"]);
+  const api = await mockApi(page, { adult: TEACHER, classrooms: [SCIENCES, ENGLISH] });
+  await page.goto("/suivi/chapitres/importer");
+  await page.getByLabel("Texte du chapitre").fill(JSON.stringify([chapter("cm1/sciences/a", "Premier"), chapter("cm1/sciences/b", "Second")]));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await page.getByLabel("Toute la classe 5e B — sciences").check();
+
+  // matières différentes (sans destinataire), puis la même autre matière pour les deux
+  const items = page.locator(".import-item");
+  await items.nth(1).getByLabel("Matière").selectOption("anglais");
+  await expect(page.getByText("Ces chapitres n'ont pas tous la même matière")).toBeVisible();
+  await items.nth(0).getByLabel("Matière").selectOption("anglais");
+  await expect(page.getByLabel("Toute la classe 4e C — anglais")).not.toBeChecked();
+  await page.getByLabel("Toute la classe 4e C — anglais").check();
+  await page.getByRole("button", { name: "Ajouter les 2 chapitres" }).click();
+
+  await expect(page).toHaveURL(/\/suivi\/chapitres\?fait=importes&nombre=2$/);
+  const sent = api.requests.filter((r) => r.method === "POST" && r.path === "/courses").map((r) => (r.body as S["CourseCreate"]).recipients);
+  expect(sent).toEqual([{ childIds: [], classroomIds: [ENGLISH.id] }, { childIds: [], classroomIds: [ENGLISH.id] }]);
 });

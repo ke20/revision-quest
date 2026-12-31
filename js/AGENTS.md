@@ -47,10 +47,12 @@ ferment les alertes déjà rencontrées.
 - `BADGES` (`core/engine/constants.js`) s'agrandit seulement par la fin : le cookie garde des index.
 - Synchro avec le serveur (`core/sync.js`, seulement s'il répond à `/api/health`, jamais sur GitHub Pages) : le lien
   joueur → enfant du serveur reste hors de la sauvegarde (`revisionQuest.sync`), un `.save` exporté n'en porte pas.
-- Chapitres donnés par un adulte (`core/received.js`) : lus après chaque synchro d'un joueur relié, gardés hors de la
-  sauvegarde (`revisionQuest.received`, par enfant), vérifiés comme un pack à la réception et à chaque relecture, vus
+- Chapitres donnés par un adulte (`core/received.js`) : relus à la synchro d'un joueur relié, au plus toutes les
+  5 minutes par page et par enfant, gardés hors de la sauvegarde (`revisionQuest.received`, par enfant, 1 500 000
+  caractères au plus, le reste dans la page seulement), vérifiés comme un pack à la réception et à chaque relecture, vus
   seulement par le joueur relié à l'enfant. Leur progression se range sous leur chemin `<niveau>/<matiere>/perso-<id>` :
-  ni un chapitre officiel (`mise run validate`) ni « Mes cours » (`MyCourses.save`) ne prennent ce préfixe.
+  un chapitre officiel ne commence jamais par `perso-` (`mise run validate`), « Mes cours » refuse ce chemin exact
+  (`MyCourses.save`).
 - Trophées et étiquette « à réviser » se calculent (`Engine.trophy`, `Engine.needsReview`), sans être stockés. Un
   bonus d'XP se donne au moment où il est gagné.
 

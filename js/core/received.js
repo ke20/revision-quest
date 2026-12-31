@@ -3,9 +3,10 @@
    of a linked player: the list (id, version, who gave it), then the content of the new or changed ones only.
    Each content is checked like a pack (MyCourses.check: format, path, catalogue, PackRules), never executed; a refused
    one is left out. The copies stay in this browser (revisionQuest.received, per child), outside the save: an exported
-   .save carries none, and the chapters are played offline. Only the player linked to the child sees them, read only.
+   .save carries none, and the chapters are played offline; beyond MAX_TOTAL_CHARS they stay in the page only. Only the
+   player linked to the child sees them, read only.
    A received chapter is played under its path "<niveau>/<matiere>/perso-<id du chapitre>": the server id makes it
-   unique, an official chapter never starts with "perso-", and « Mes cours » refuses that prefix (js/core/courses.js).
+   unique, an official chapter never starts with "perso-", and « Mes cours » refuses that form (js/core/courses.js).
    Loaded after js/core/courses.js and js/core/sync.js. Exposes window.Received. */
 // @ts-check
 (function () {
@@ -21,6 +22,14 @@
   /** The list of a child is read at most this often in a page (server: 60 lists / 15 min per device and child). A
       page opened reads it at its first sync. */
   var LIST_GAP_MS = 5 * 60 * 1000;
+  /** All the children's chapters kept in localStorage, as JSON. The save (js/core/engine/), the link to the server
+      (revisionQuest.sync), the queue of events and « Mes cours » (up to 2 000 000) share the same 5 million
+      characters or so per site: a full storage makes their writes fail. The chapters beyond stay in the page only. */
+  var MAX_TOTAL_CHARS = 1500000;
+  /** One chapter, as the game measures it (JSON.stringify, UTF-16, with its path). The server allows 300 000 code
+      points of JSON without the path (CourseContent::MAX_CHARS, mb_strlen): a code point outside the BMP (emoji) is
+      two UTF-16 units here, and the path adds about 120 characters. */
+  var MAX_CHAPTER_CHARS = 2 * 300000 + 200;
 
   /** @param {unknown} v @returns {v is Record<string, any>} */
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
@@ -63,7 +72,7 @@
       @param {ReceivedListed} listed @param {unknown} content @returns {Pack | null} */
   function packOf(listed, content) {
     if (!isObj(content) || !window.MyCourses) return null;
-    var c = window.MyCourses.check(Object.assign({}, content, { path: listed.path }));
+    var c = window.MyCourses.check(Object.assign({}, content, { path: listed.path }), MAX_CHAPTER_CHARS);
     if (!c.pack) { console.error("Chapitre reçu refusé", listed.id, c.errors); return null; }
     return c.pack.path === listed.path ? c.pack : null;
   }
@@ -111,21 +120,50 @@
     return cache;
   }
 
-  /** Keep these chapters. Storage full: they stay in this page only, and are read again at the next page.
-      @param {Record<string, ReceivedCourse[]>} all */
-  function write(all) {
+  /** The chapters that fit in MAX_TOTAL_CHARS: the children in this order (first: the one just received), each
+      child's chapters in the server's order; a chapter too big for what is left is skipped.
+      @param {Record<string, ReceivedCourse[]>} children @param {string[]} order @returns {Record<string, ReceivedCourse[]>} */
+  function within(children, order) {
+    var left = MAX_TOTAL_CHARS - JSON.stringify({ version: VERSION, children: {} }).length;
+    /** @type {Record<string, ReceivedCourse[]>} */
+    var kept = {};
+    order.forEach(function (k) {
+      var room = JSON.stringify(k).length + 4; // "<id>":[] and a comma
+      /** @type {ReceivedCourse[]} */
+      var list = [];
+      children[k].forEach(function (c) {
+        var n = JSON.stringify(c).length + 1;
+        if (room + n > left) return;
+        list.push(c);
+        room += n;
+      });
+      if (list.length) { kept[k] = list; left -= room; }
+    });
+    return kept;
+  }
+
+  /** Keep these chapters: in localStorage as many as MAX_TOTAL_CHARS allows (first: the child `first`), the others in
+      this page only, read again at the next page. Storage full: the old value leaves (it would still take the room),
+      every chapter stays in this page only. @param {Record<string, ReceivedCourse[]>} all @param {string} [first] */
+  function write(all, first) {
     var children = /** @type {Record<string, ReceivedCourse[]>} */ ({});
     Object.keys(all).forEach(function (k) { if (all[k].length) children[k] = all[k]; });
+    var order = Object.keys(children).sort(function (a, b) { return (b === first ? 1 : 0) - (a === first ? 1 : 0); });
+    var stored = within(children, order);
     try {
-      if (Object.keys(children).length) {
-        var raw = JSON.stringify({ version: VERSION, children: children });
+      if (Object.keys(stored).length) {
+        var raw = JSON.stringify({ version: VERSION, children: stored });
         window.localStorage.setItem(KEY, raw);
         lastRaw = raw;
       } else {
         window.localStorage.removeItem(KEY);
         lastRaw = null;
       }
-    } catch (e) { console.error("Chapitres reçus gardés pour cette page seulement", e); }
+    } catch (e) {
+      console.error("Chapitres reçus gardés pour cette page seulement", e);
+      try { window.localStorage.removeItem(KEY); } catch (e2) { /* storage closed */ }
+      lastRaw = lsGet(KEY);
+    }
     cache = children;
   }
 
@@ -138,7 +176,7 @@
   function setCourses(childId, list) {
     var all = Object.assign({}, read());
     if (list.length) all[childId] = list; else delete all[childId];
-    write(all);
+    write(all, childId);
   }
 
   /* ---------- reception ---------- */
@@ -149,6 +187,11 @@
   var busy = {};
   /** @type {Record<string, number>} chapter id → version refused in this page (not read again until it changes) */
   var refused = {};
+  /** @type {Record<string, number>} child id → its chapters forgotten so far in this page (forget, clear): a reception
+      that started before writes nothing */
+  var forgotten = {};
+  /** Times every child's chapters were forgotten in this page (clear). */
+  var cleared = 0;
   /** @type {Array<() => void>} */
   var listeners = [];
 
@@ -166,10 +209,13 @@
     if (Date.now() - (lastList[childId] || 0) < LIST_GAP_MS) return Promise.resolve(false);
     busy[childId] = true;
     lastList[childId] = Date.now();
+    var era = (forgotten[childId] || 0) + ":" + cleared;
+    /** Forgotten since this reception started. */
+    function stale() { return (forgotten[childId] || 0) + ":" + cleared !== era; }
     var base = "/devices/me/children/" + childId + "/courses";
     return get(base).then(function (r) {
       if (r.status === 0) delete lastList[childId]; // offline: read again as soon as a sync goes through
-      if (r.status !== 200 || !Array.isArray(r.body)) return false;
+      if (r.status !== 200 || !Array.isArray(r.body) || stale()) return false;
       /** @type {Record<string, boolean>} */
       var seen = {};
       var listed = /** @type {ReceivedListed[]} */ (r.body.map(listedOf).filter(function (/** @type {ReceivedListed | null} */ c) {
@@ -189,7 +235,7 @@
       });
       return reads.reduce(function (/** @type {Promise<void>} */ p, l) {
         return p.then(function () {
-          if (stop) return;
+          if (stop || stale()) { stop = true; return; }
           return get(base + "/" + l.id).then(function (d) {
             if (d.status === 404) return; // taken back since the list
             if (d.status !== 200 || !isObj(d.body)) { stop = true; return; } // 429, offline, locked: next sync
@@ -200,6 +246,7 @@
           });
         });
       }, Promise.resolve()).then(function () {
+        if (stale()) return false;
         /** @type {ReceivedCourse[]} */
         var next = [];
         listed.forEach(function (l) {
@@ -218,6 +265,7 @@
       @param {string} childId */
   function forget(childId) {
     delete lastList[childId];
+    forgotten[childId] = (forgotten[childId] || 0) + 1;
     if (!coursesOf(childId).length) return;
     setCourses(childId, []);
     changed();
@@ -226,6 +274,7 @@
   /** Every child's chapters leave this browser (device forgotten, or no longer known to the server). */
   function clear() {
     lastList = {};
+    cleared++;
     if (!Object.keys(read()).length) return;
     write({});
     changed();
@@ -261,7 +310,6 @@
 
   /** @type {ReceivedApi} */
   var Received = {
-    isReceivedId: isReceivedId,
     refresh: refresh,
     forget: forget,
     clear: clear,
@@ -281,7 +329,7 @@
       return { id: p.path, lang: p.lang, documents: p.documents || [], worlds: p.worlds };
     },
     /** Used by the unit tests only. */
-    _reset: function () { lastList = {}; busy = {}; refused = {}; listeners = []; lastRaw = null; cache = {}; }
+    _reset: function () { lastList = {}; busy = {}; refused = {}; forgotten = {}; cleared = 0; listeners = []; lastRaw = null; cache = {}; }
   };
   window.Received = Received;
 })();

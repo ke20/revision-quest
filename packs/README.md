@@ -13,7 +13,9 @@ Chaque pack est **un seul fichier** `packs/<niveau>/<matiere>/<cours>.js`, charg
   `<matiere>` = un id de `CATALOG.subjects` (`anglais`, `histoire`…) ; le validateur le vérifie.
 - `<cours>` : minuscules, chiffres et tirets (60 caractères max). **Nommer d'après le contenu de la leçon**,
   pas d'après le titre de la fiche : `giving-advice` (donner des conseils) plutôt que `agony-aunt` ;
-  `revolution-francaise` plutôt que `fiche-3`.
+  `revolution-francaise` plutôt que `fiche-3`. Il ne commence pas par `perso-` : ce préfixe est celui des chapitres
+  donnés par un adulte dans l'espace parents (le validateur refuse un chapitre officiel en `perso-…`, « Mes cours »
+  refuse `perso-` suivi d'un identifiant du serveur).
 - ⚠️ Renommer ou déplacer un fichier change son identifiant : la progression déjà enregistrée sous l'ancien nom n'est
   plus reprise. Choisir le nom une fois pour toutes.
 

@@ -149,8 +149,9 @@ interface MyCoursesApi {
   encode(data: unknown): Promise<{ ok: true; code: string } | { ok: false; errors: string[] }>;
   /** Reads a code: checked like a saved course, never executed. */
   decode(code: string): Promise<MyCourseReceived>;
-  /** A clean copy of a course (known keys, plain JSON), or the errors in French. */
-  check(data: unknown): { pack: Pack; errors: [] } | { pack: null; errors: string[] };
+  /** A clean copy of a course (known keys, plain JSON), or the errors in French. maxChars: size limit of its JSON
+      (default: the one of a private course). */
+  check(data: unknown, maxChars?: number): { pack: Pack; errors: [] } | { pack: null; errors: string[] };
   /** Catalogue cards of the private courses, most recently saved first. */
   list(): CatalogPack[];
   /** The ones shown in « Mes cours » (an official one not modified since it was proposed is hidden). */
@@ -176,8 +177,6 @@ interface ReceivedListed { id: string; path: string; version: number; updatedAt:
 interface ReceivedCourse extends ReceivedListed { pack: Pack }
 
 interface ReceivedApi {
-  /** Is this pack id the one of a received chapter ("<niveau>/<matiere>/perso-<id>")? */
-  isReceivedId(id: string): boolean;
   /** Read the chapters given to a child (list, then the new or changed contents); true when they changed. */
   refresh(childId: string, get: (path: string) => Promise<{ status: number; body: any }>): Promise<boolean>;
   /** The chapters of a child leave this browser. */

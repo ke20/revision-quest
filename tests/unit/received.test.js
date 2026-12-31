@@ -231,6 +231,12 @@ test("« Mes cours » refuses the paths of the received chapters", () => {
   assert.strictEqual(r.ok, false);
   assert.match(r.errors[0], /réservés aux chapitres donnés par un adulte/);
   assert.ok(j(w.MyCourses.save(Object.assign(content("Le mien"), { path: "cm2/francais/mon-perso" }))).ok);
+  // only the exact form of a received chapter: a course of « Mes cours » named "perso-…" stays
+  const mine = j(w.MyCourses.save(Object.assign(content("Mes tables"), { path: "cm2/francais/perso-tables" })));
+  assert.ok(mine.ok, JSON.stringify(mine));
+  const again = page({}, w.localStorage);
+  assert.deepStrictEqual(j(again.w.MyCourses.list()).map((c) => c.id).sort(), ["cm2/francais/mon-perso", "cm2/francais/perso-tables"]);
+  assert.strictEqual(j(w.MyCourses.save(Object.assign(content("Presque"), { path: "cm2/francais/perso-" + A.slice(0, 35) }))).ok, true);
 });
 
 test("a list or a content that does not match its id is left out", async () => {
@@ -242,4 +248,85 @@ test("a list or a content that does not match its id is left out", async () => {
   await p.Sync.pair({ pairingCode: "K7MP4QXR" }, null);
   assert.deepStrictEqual(p.server.calls.filter((c) => c.key.startsWith(LIST)).map((c) => c.key), [LIST, ONE(A)]);
   assert.deepStrictEqual(j(p.R.list()), []);
+});
+
+/** A content whose JSON (without path) is `chars` code points long, as the server measures it (mb_strlen): a long
+    point in the first lesson, made of `pad` (one code point). */
+function sized(title, chars, pad = "a") {
+  const c = content(title);
+  c.worlds[0].lesson.points.push("");
+  const base = [...JSON.stringify(c)].length;
+  c.worlds[0].lesson.points[c.worlds[0].lesson.points.length - 1] = pad.repeat(chars - base);
+  return c;
+}
+const BIG = ["4f6a8b0c-5a7b-4d9e-8f2a-3b4c5d6e7f80", "5a7b9c1d-6b8c-4e0f-9a3b-4c5d6e7f8091", "6b8c0d2e-7c9d-4f1a-8b4c-5d6e7f8091a2",
+  "7c9d1e3f-8d0e-4a2b-9c5d-6e7f8091a2b3", "8d0e2f4a-9e1f-4b3c-8d6e-7f8091a2b3c4", "9e1f3a5b-0f2a-4c4d-9e7f-8091a2b3c4d5"];
+/** A GET on the API answering from a list and contents (id → content), for Received.refresh. */
+const getter = (list, contents) => (p) => {
+  if (p === "/devices/me/children/" + CHILD + "/courses") return Promise.resolve({ status: 200, body: list });
+  const l = list.find((c) => p.endsWith("/" + c.id));
+  return Promise.resolve(l ? { status: 200, body: Object.assign({}, l, { content: contents[l.id] }) } : { status: 404, body: null });
+};
+const storedIds = (ls) => (ls.getItem(KEY) ? Object.values(JSON.parse(ls.getItem(KEY)).children).flat().map((c) => c.id) : []);
+
+test("storage: 1 500 000 characters at most, the first chapters of the list; the others stay in the page only", async () => {
+  const { R, ls } = await linked();
+  R._reset();
+  const list = BIG.map((id) => listed(id, 1));
+  const contents = {};
+  BIG.forEach((id, i) => { contents[id] = sized("Gros " + i, 280000); });
+  assert.strictEqual(await R.refresh(CHILD, getter(list, contents)), true);
+
+  assert.ok(ls.getItem(KEY).length <= 1500000, "under the limit: " + ls.getItem(KEY).length);
+  assert.deepStrictEqual(storedIds(ls), BIG.slice(0, 5));
+  assert.deepStrictEqual(j(R.list()).map((c) => c.title), BIG.map((id, i) => "Gros " + i), "all of them in this page");
+});
+
+test("storage full: the old value leaves, the chapters stay in the page", async () => {
+  const { R, ls } = await linked();
+  assert.ok(ls.getItem(KEY));
+  R._reset();
+  const set = ls.setItem;
+  ls.setItem = (k, v) => { if (k === KEY) throw new Error("QuotaExceededError"); set(k, v); };
+  const list = [listed(A, 2), listed(C, 1)];
+  assert.strictEqual(await R.refresh(CHILD, getter(list, { [A]: content("Cours A, version 2"), [C]: content("Cours C") })), true);
+  assert.strictEqual(ls.getItem(KEY), null, "the old chapters no longer take the room");
+  assert.deepStrictEqual(j(R.list()).map((c) => c.title), ["Cours A, version 2", "Cours C"]);
+});
+
+test("forget or clear during a reception: the reception writes nothing", async () => {
+  for (const drop of [(R) => R.forget(CHILD), (R) => R.clear()]) {
+    const { R, ls } = await linked();
+    R._reset();
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const list = [listed(A, 2), listed(C, 1)];
+    const get = getter(list, { [A]: content("Cours A, version 2"), [C]: content("Cours C") });
+    const running = R.refresh(CHILD, (p) => (p.endsWith("/courses") ? get(p) : gate.then(() => get(p))));
+    await new Promise((resolve) => setImmediate(resolve));
+    drop(R);
+    release();
+    assert.strictEqual(await running, false);
+    assert.strictEqual(ls.getItem(KEY), null);
+    assert.deepStrictEqual(j(R.list()), []);
+    made.splice(0).forEach((w) => { w.Sync._reset(); w.Received._reset(); });
+  }
+});
+
+test("size: a chapter the server accepts (300 000 code points of JSON without its path) is accepted by the game", async () => {
+  const { R } = await linked();
+  R._reset();
+  const exact = sized("Juste à la limite", 300000);
+  assert.strictEqual([...JSON.stringify(exact)].length, 300000);
+  const emoji = sized("Des emojis", 300000, "🌱"); // 2 UTF-16 units each, 1 code point for the server
+  assert.ok([...JSON.stringify(emoji)].length === 300000 && JSON.stringify(emoji).length > 300000);
+  const list = [listed(A, 2), listed(C, 1)];
+  await R.refresh(CHILD, getter(list, { [A]: exact, [C]: emoji }));
+  assert.deepStrictEqual(j(R.list()).map((c) => c.title), ["Juste à la limite", "Des emojis"]);
+
+  // « Mes cours » keeps its limit, path included
+  const { w } = page({});
+  const r = j(w.MyCourses.save(Object.assign(sized("Trop gros", 300000), { path: "cm2/francais/trop-gros" })));
+  assert.strictEqual(r.ok, false);
+  assert.match(r.errors[0], /cours trop gros/);
 });

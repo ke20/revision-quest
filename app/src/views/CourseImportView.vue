@@ -3,10 +3,12 @@
 // règles des packs du jeu, son niveau, sa matière et ses destinataires. Un chapitre déjà dans l'espace (même chemin)
 // se met à jour au lieu d'être créé une seconde fois. Un texte de plusieurs chapitres donne une liste : niveau et
 // matière par chapitre, destinataires communs, puis les chapitres sans erreur créés un par un ; un chapitre déjà dans
-// l'espace n'en fait partie qu'ajouté comme nouveau, ou se met à jour seul.
-import { computed, markRaw, onMounted, ref, shallowRef } from "vue";
+// l'espace n'en fait partie qu'ajouté comme nouveau, ou se traite seul puis revient à la liste. Un chapitre ajouté ou mis
+// à jour depuis la page le reste quand le texte est vérifié de nouveau : il n'est pas renvoyé.
+import { computed, markRaw, onMounted, ref, shallowRef, watch } from "vue";
 import { useRouter } from "vue-router";
 import { api, apiError, call, errorMessage, type ApiError, type Course, type Level, type Schemas } from "../api/client";
+import { forgetCourse } from "../catalog";
 import { knownCourse, NO_VERSION_WARNING, type ChapterAnalysis } from "../chapter-import";
 import { SUBJECT_LABELS, SUBJECTS, type Subject } from "../classrooms";
 import ChapterInput from "../components/ChapterInput.vue";
@@ -26,8 +28,9 @@ interface Item {
   subject: Subject | "";
   /** Créer un nouveau chapitre même si celui-ci est déjà dans l'espace. */
   asNew: boolean;
-  /** Le résultat de son envoi : ajouté, refusé par le serveur (avec la raison), ou pas envoyé (plafond atteint). */
-  result: { kind: "added" } | { kind: "refused"; reason: string } | { kind: "stopped" } | null;
+  /** Le résultat de son envoi : ajouté, mis à jour (traité seul), refusé par le serveur (avec la raison), ou pas
+      envoyé (plafond atteint). */
+  result: { kind: "added" } | { kind: "updated" } | { kind: "refused"; reason: string } | { kind: "stopped" } | null;
 }
 
 const router = useRouter();
@@ -47,8 +50,11 @@ const sendError = ref("");
 const conflictVersion = ref<number | null>(null);
 /** Les chapitres d'un texte qui en contient plusieurs (vide sinon). */
 const items = ref<Item[]>([]);
-/** Un chapitre de la liste mis à jour seul : la page montre ce chapitre comme s'il avait été collé seul. */
-const alone = ref(false);
+/** Le chapitre de la liste traité seul : la page le montre comme s'il avait été collé seul. */
+const aloneItem = shallowRef<Item | null>(null);
+const alone = computed(() => aloneItem.value !== null);
+/** Les chapitres ajoutés ou mis à jour depuis cette page, par contenu (voir doneKey) → id du chapitre de l'espace. */
+const done = new Map<string, { kind: "added" | "updated"; id: string }>();
 const batchError = ref("");
 
 /** Le chapitre de l'espace qui a le même chemin. */
@@ -60,15 +66,30 @@ const otherErrors = computed(() => Object.entries(fieldErrors.value).filter(([f]
 const recipientsError = computed(() => Object.entries(fieldErrors.value).find(([f]) => f.startsWith("recipients"))?.[1] ?? "");
 
 const knownOf = (item: Item): Course | null => knownCourse(item.analysis.path, courses.value);
+/** Le chapitre est déjà ajouté ou mis à jour. */
+const isDone = (item: Item): boolean => item.result?.kind === "added" || item.result?.kind === "updated";
+/** Un contenu sans ses id : une nouvelle analyse du même texte donne d'autres id aux exercices qui n'en avaient pas. */
+const doneKey = (content: NonNullable<ChapterAnalysis["content"]>): string => JSON.stringify(content, (k, v: unknown) => (k === "id" ? undefined : v));
+function remember(content: NonNullable<ChapterAnalysis["content"]>, kind: "added" | "updated", id: string): void {
+  done.set(doneKey(content), { kind, id });
+}
+function clearRecipients(): void {
+  recipients.value = { childIds: [], classroomIds: [] };
+}
 /** Un chapitre de la liste à créer : sans erreur, pas encore ajouté, nouveau (ou ajouté comme nouveau), niveau et
     matière choisis. */
-const readyOf = (item: Item): boolean => !!item.analysis.content && item.result?.kind !== "added" && (!knownOf(item)?.editable || item.asNew) && item.level !== "" && item.subject !== "";
+const readyOf = (item: Item): boolean => !!item.analysis.content && !isDone(item) && (!knownOf(item)?.editable || item.asNew) && item.level !== "" && item.subject !== "";
 const toAdd = computed(() => items.value.filter(readyOf));
 const added = computed(() => items.value.filter((i) => i.result?.kind === "added").length);
 /** Les matières des chapitres à ajouter : un enseignant ne donne plusieurs chapitres à ses classes que d'une même matière. */
 const subjects = computed(() => [...new Set(items.value.filter((i) => readyOf(i) && i.subject !== "").map((i) => i.subject as Subject))]);
 const mixedSubjects = computed(() => teacher.value && subjects.value.length > 1);
 const doneRoute = computed(() => ({ name: "courses", query: { fait: "importes", nombre: String(added.value) } }));
+
+// les destinataires cochés pour d'autres chapitres ou une autre matière ne passent pas d'un formulaire à l'autre : un
+// enseignant n'enverrait sinon des classes qui n'ont pas la matière
+watch(mixedSubjects, (mixed) => { if (mixed) clearRecipients(); });
+watch(updating, clearRecipients);
 
 /** « 2 mondes · 17 exercices ». */
 const size = (a: ChapterAnalysis): string => `${a.worlds} monde${a.worlds > 1 ? "s" : ""} · ${a.exercises} exercice${a.exercises > 1 ? "s" : ""}`;
@@ -84,21 +105,30 @@ onMounted(async () => {
 
 /** Les chapitres lus : un seul se traite comme avant (création ou mise à jour), plusieurs donnent la liste. */
 function analyzedAll(results: ChapterAnalysis[] | null): void {
-  alone.value = false;
+  const wasList = items.value.length > 0 && !alone.value;
+  aloneItem.value = null;
   batchError.value = "";
   const several = results && results.length > 1 ? results : null;
-  items.value = several ? several.map((a) => ({ analysis: markRaw(a), level: a.level ?? "", subject: a.subject ?? "", asNew: false, result: null })) : [];
+  items.value = several
+    ? several.map((a) => {
+      const before = a.content ? done.get(doneKey(a.content)) : undefined;
+      return { analysis: markRaw(a), level: a.level ?? "", subject: a.subject ?? "", asNew: false, result: before ? { kind: before.kind } : null };
+    })
+    : [];
+  if (wasList !== !!several) clearRecipients();
   analyzed(several ? null : results?.[0] ?? null);
 }
 
-/** Un chapitre de la liste, déjà dans l'espace, mis à jour seul. */
+/** Un chapitre de la liste, déjà dans l'espace, traité seul (mis à jour, ou ajouté comme nouveau). */
 function updateAlone(item: Item): void {
-  alone.value = true;
+  aloneItem.value = item;
+  clearRecipients();
   analyzed(item.analysis);
 }
 
 function backToList(): void {
-  alone.value = false;
+  aloneItem.value = null;
+  clearRecipients();
   analyzed(null);
 }
 
@@ -129,6 +159,10 @@ async function create(): Promise<void> {
   busy.value = false;
   const e = apiError(response, raw);
   if (e || !data) { if (e) failed(e); return; }
+  remember(content, "added", data.id);
+  forgetCourse(data.id);
+  const item = aloneItem.value;
+  if (item) { item.result = { kind: "added" }; backToList(); return; }
   await router.push({ name: "course", params: { id: data.id }, query: { fait: "importe" } });
 }
 
@@ -153,7 +187,7 @@ async function createAll(): Promise<void> {
     const body = { level: item.level, subject: item.subject, content, recipients: sent };
     const { data, response, error: raw } = await call(api.POST("/courses", { body }));
     const e = apiError(response, raw);
-    if (!e && data) { item.result = { kind: "added" }; continue; }
+    if (!e && data) { item.result = { kind: "added" }; remember(content, "added", data.id); forgetCourse(data.id); continue; }
     if (e && sessionExpired(e)) { expired = true; break; }
     if (e?.type === "/problems/too-many-courses") {
       for (const rest of list.slice(n)) rest.result = { kind: "stopped" };
@@ -191,6 +225,10 @@ async function update(): Promise<void> {
     return;
   }
   if (e || !data) { if (e) failed(e); return; }
+  forgetCourse(data.id);
+  courses.value = courses.value.map((c) => (c.id === data.id ? data : c));
+  const item = aloneItem.value;
+  if (item) { remember(content, "updated", data.id); item.result = { kind: "updated" }; backToList(); return; }
   await router.push({ name: "course", params: { id: data.id }, query: { fait: "maj" } });
 }
 </script>
@@ -288,6 +326,7 @@ async function update(): Promise<void> {
           </span>
         </p>
         <p v-if="item.result?.kind === 'added'" class="note ok">Ajouté.</p>
+        <p v-else-if="item.result?.kind === 'updated'" class="note ok">Mis à jour.</p>
         <p v-else-if="item.result?.kind === 'refused'" class="note warn">Refusé : {{ item.result.reason }}</p>
         <p v-else-if="item.result?.kind === 'stopped'" class="note warn">Pas ajouté : limite de {{ MAX_COURSES }} chapitres atteinte.</p>
         <div v-if="item.analysis.errors.length" class="note warn">
@@ -302,7 +341,7 @@ async function update(): Promise<void> {
             <li v-for="(w, j) in item.analysis.warnings" :key="j">{{ w }}</li>
           </ul>
         </details>
-        <template v-if="item.analysis.content && item.result?.kind !== 'added'">
+        <template v-if="item.analysis.content && !isDone(item)">
           <div v-if="knownOf(item)?.editable && !item.asNew" class="note info">
             <p>
               Déjà dans votre espace : « {{ knownOf(item)?.title }} » (version {{ knownOf(item)?.version }}). Il n'est pas

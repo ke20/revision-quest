@@ -141,11 +141,26 @@ export function script(src: string): Promise<void> {
 }
 
 let catalog: Promise<Catalog> | null = null;
-/** Le catalogue, chargé une fois (vide si le fichier manque), avec les chapitres des adultes relus à chaque appel. */
+/** Les chapitres des adultes (GET /courses) sont relus au plus une fois par COURSES_TTL_MS, d'une page à l'autre. */
+const COURSES_TTL_MS = 30_000;
+let courseList: { at: number; list: Promise<Course[]> } | null = null;
+
+/** Les chapitres que l'adulte voit ; un échec n'est pas gardé. */
+function loadCourses(): Promise<Course[]> {
+  if (courseList && Date.now() - courseList.at < COURSES_TTL_MS) return courseList.list;
+  const entry = { at: Date.now(), list: Promise.resolve<Course[]>([]) };
+  entry.list = call(api.GET("/courses")).then(({ data }) => {
+    if (!data && courseList === entry) courseList = null;
+    return data ?? [];
+  });
+  courseList = entry;
+  return entry.list;
+}
+
+/** Le catalogue, chargé une fois (vide si le fichier manque), avec les chapitres des adultes. */
 export function loadCatalog(): Promise<Catalog> {
   catalog ??= script("/packs/catalog.js").then(() => readCatalog(window.CATALOG), () => ({ packs: [] }));
-  const courses = call(api.GET("/courses")).then(({ data }) => data ?? []);
-  return Promise.all([catalog, courses]).then(([c, list]) => withCourses(c, list));
+  return Promise.all([catalog, loadCourses()]).then(([c, list]) => withCourses(c, list));
 }
 
 const PATH = /^[a-z0-9-]{1,30}\/[a-z0-9-]{1,30}\/[a-z0-9-]{1,60}(\/[a-z0-9-]{1,30})?$/;
@@ -158,14 +173,25 @@ function loadCourse(path: string, courseId: string): Promise<Pack | null> {
     .then(({ data }) => (data ? readPack({ path, worlds: data.content.worlds }) : null));
 }
 
-/** Un pack du catalogue ou un chapitre d'adulte, chargé une fois ; null s'il manque (cours personnel, chapitre retiré). */
+/** Un chapitre d'adulte changé ou supprimé (PUT, DELETE) : son contenu et la liste des chapitres sont relus à la
+    prochaine demande. */
+export function forgetCourse(courseId: string): void {
+  courseList = null;
+  for (const path of packs.keys()) if (courseIdOf(path) === courseId) packs.delete(path);
+}
+
+/** Un pack du catalogue ou un chapitre d'adulte, chargé une fois ; null s'il manque (cours personnel, chapitre retiré).
+    Un chapitre d'adulte qui n'a pas pu être lu est redemandé à l'appel suivant. */
 export function loadPack(path: string): Promise<Pack | null> {
   if (!PATH.test(path)) return Promise.resolve(null);
   const known = packs.get(path);
   if (known) return known;
   const courseId = courseIdOf(path);
   if (courseId) {
-    const course = loadCourse(path, courseId);
+    const course: Promise<Pack | null> = loadCourse(path, courseId).then((pack) => {
+      if (!pack && packs.get(path) === course) packs.delete(path);
+      return pack;
+    });
     packs.set(path, course);
     return course;
   }
