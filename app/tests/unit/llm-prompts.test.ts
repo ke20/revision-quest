@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { expect, test } from "vitest";
 import { analyze, analyzeAll, MAX_CHAPTERS } from "../../src/chapter-import";
-import { CREATE_EXAMPLE, CREATE_PROMPT, FRACTION_FILL_EXAMPLE, FRACTION_QUESTION_EXAMPLE, UPDATE_PROMPT } from "../../src/llm-prompts";
+import { CREATE_EXAMPLE, CREATE_PROMPT, FRACTION_FILL_EXAMPLE, FRACTION_QUESTION_EXAMPLE, MULTI_FILL_EXAMPLE, UPDATE_PROMPT } from "../../src/llm-prompts";
 import type { PackRulesLib } from "../../src/pack-rules";
 
 const rules = createRequire(import.meta.url)("../../../js/core/pack-rules.js") as PackRulesLib;
@@ -64,6 +64,10 @@ test("the prompts ask for fraction(a/b) in texts and a fraction to complete in a
   const lib = rules as unknown as { validateExercise: (e: unknown, where: string, ctx: object) => void };
   lib.validateExercise(FRACTION_FILL_EXAMPLE, "fill", ctx);
   lib.validateExercise(FRACTION_QUESTION_EXAMPLE, "question", ctx);
+  lib.validateExercise(MULTI_FILL_EXAMPLE, "multi", ctx);
+  expect(CREATE_PROMPT).toContain(JSON.stringify(MULTI_FILL_EXAMPLE));
+  expect(CREATE_PROMPT).toContain('"answers" a alors une entrée par "___"');
+  expect(UPDATE_PROMPT).toContain('Un "fill" peut avoir plusieurs trous');
   expect(errors).toEqual([]);
   expect(warnings).toEqual([]);
 });

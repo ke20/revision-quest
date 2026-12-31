@@ -189,6 +189,12 @@ async function solve(page, ex) {
       for (let k = 0; k < ex.words.length; k++) await page.locator(`.order-bank .chip[data-i="${k}"], .order-line .chip[data-i="${k}"]`).first().click();
       break;
     case "fill": {
+      // several blanks: one box per ___, in reading order, each with its own answer
+      if (await page.locator(".fill-multi").count()) {
+        const boxes = page.locator(".fill-multi input.fill-input");
+        for (let k = 0; k < ex.answers.length; k++) await boxes.nth(k).fill([].concat(ex.answers[k])[0]);
+        break;
+      }
       // a fraction to complete (fraction(___/100)…): one box per blank part
       const frac = /^\s*fraction\(\s*(.+?)\s*\/\s*(.+?)\s*\)\s*$/.exec(ex.answers[0]);
       if (frac && await page.locator(".frac-fill").count()) {

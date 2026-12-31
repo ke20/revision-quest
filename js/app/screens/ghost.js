@@ -18,7 +18,7 @@ export function ghostAnswer(ex) {
       var good = Array.isArray(ex.answer) ? ex.answer : [ex.answer];
       return list(good.map(function (/** @type {number} */ i) { return E((ex.options || [])[i]); }));
     }
-    case "fill": return list((ex.answers || []).map(E));
+    case "fill": return list((ex.answers || []).map(function (/** @type {string | string[]} */ a) { return Array.isArray(a) ? a.map(E).join(" · ") : E(a); }));
     case "match": return list((ex.pairs || []).map(function (p) { return E(p.left) + " → " + E(p.right); }));
     case "sort": return list((ex.categories || []).map(function (c) {
       return "<b>" + E(c.label) + "</b> : " + (ex.items || []).filter(function (i) { return i.cat === c.id; }).map(function (i) { return E(i.text); }).join(" · ");

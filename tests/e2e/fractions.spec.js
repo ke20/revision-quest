@@ -152,3 +152,52 @@ test("question: mixed answer in the text box, the typed 3/4 drawn as a fraction 
   await expect(page.locator(".checkbar.ok")).toBeVisible();
   R.done();
 });
+
+const MULTI = { type: "fill", prompt: "Same denominator, then add.", sentence: "fraction(1/4) + fraction(1/6) = fraction(___/12) + fraction(___/12) = fraction(___/12)",
+  answers: ["3", "2", "5"], explanation: "fraction(3/12) + fraction(2/12) = fraction(5/12)" };
+
+test("fill with several blanks: a wrong box marked red, the right ones kept green, right at the 2nd try", async ({ page }) => {
+  const R = H.makeReporter(); const ok = R.ok;
+  R.watch(page, "fill-multi");
+  await openPack(page, [MULTI]);
+  await H.startWorld(page, 0);
+  const boxes = page.locator(".fill-multi input.fill-input");
+  await expect(boxes).toHaveCount(3);
+  await expect(boxes.nth(0)).toBeFocused();
+  ok(await page.locator(".fill-multi .frac").count() === 5, "every fraction drawn, 3 of them with a box");
+  await boxes.nth(0).fill("3");
+  await boxes.nth(0).press("Enter");
+  await expect(boxes.nth(1)).toBeFocused();
+  await boxes.nth(1).fill("4");
+  await boxes.nth(1).press("Enter");
+  await boxes.nth(2).fill("5");
+  await boxes.nth(2).press("Enter");
+  await expect(page.locator(".checkbar.retry")).toBeVisible();
+  const cls = async (k) => boxes.nth(k).getAttribute("class");
+  ok(/correct/.test(await cls(0)) && /wrong/.test(await cls(1)) && /correct/.test(await cls(2)), "box 2 red, boxes 1 and 3 green");
+  await expect(boxes.nth(1)).toBeFocused();
+  ok(await boxes.nth(0).inputValue() === "3" && await boxes.nth(2).inputValue() === "5", "the right boxes stay filled");
+  await boxes.nth(1).fill("2");
+  await boxes.nth(1).press("Enter");
+  await expect(page.locator(".checkbar.ok")).toBeVisible();
+  R.done();
+});
+
+test("fill with several blanks: two wrong tries show the whole sentence completed, fractions drawn", async ({ page }) => {
+  const R = H.makeReporter(); const ok = R.ok;
+  R.watch(page, "fill-multi-ko");
+  await openPack(page, [MULTI]);
+  await H.startWorld(page, 0);
+  const boxes = page.locator(".fill-multi input.fill-input");
+  for (let k = 0; k < 3; k++) await boxes.nth(k).fill("1");
+  await H.tap(page, "[data-act=check]");
+  await expect(page.locator(".checkbar.retry")).toBeVisible();
+  await boxes.nth(0).fill("3");
+  await H.tap(page, "[data-act=check]");
+  await expect(page.locator(".checkbar.ko")).toBeVisible();
+  const reveal = page.locator(".reveal.ko .reveal-text");
+  ok(await reveal.locator(".frac").count() === 5, "the completed sentence, its 5 fractions drawn");
+  ok((await reveal.textContent()).replace(/\s+/g, " ") === "1/4 + 1/6 = 3/12 + 2/12 = 5/12", "with the right answers: " + await reveal.textContent());
+  ok(await page.locator(".checkbar .fb-answer .frac").count() === 5, "the correction bar draws them too");
+  R.done();
+});

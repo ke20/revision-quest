@@ -43,7 +43,7 @@ const BROKEN = {
   "mcq-translation-in-options": /options : \[\[\.\.\.\]\] interdit/,
   "sort-unknown-category": /cat "zz" n'existe pas dans categories/,
   "order-alternative-unknown-word": /alternatives\[0\] utilise des mots absents des étiquettes : chien/,
-  "fill-two-blanks": /exactement un trou ___/,
+  "fill-two-blanks": /answers : 2 trous dans la phrase, il faut une réponse par trou/,
   "spot-index-out-of-range": /wrongIndex 9 hors limites/,
   "question-no-answer": /answers doit contenir au moins une réponse/,
   "question-unknown-document": /document nope introuvable/,
@@ -393,8 +393,9 @@ test("fraction(a/b): well formed in every text shown; a fill with a fraction to 
     ["fraction(___/___)", ["fraction(1/2)", "fraction(2/4)"]], ["fraction(1/2) + fraction(1/4) = fraction(___/4)", ["fraction(3/4)"]]]) {
     assert.deepStrictEqual(fill(s, a), { errors: [], warnings: [] }, s);
   }
-  assert.match(fill("___ et fraction(___/2)", ["fraction(1/2)"]).errors.join(" | "), /exactement un trou ___, ou une seule fraction à compléter/);
-  assert.match(fill("fraction(___/2) et fraction(___/3)", ["fraction(1/2)"]).errors.join(" | "), /exactement un trou/);
+  assert.match(fill("___ et fraction(___/2)", ["fraction(1/2)"]).errors.join(" | "), /2 trous dans la phrase, il faut une réponse par trou/);
+  assert.match(fill("fraction(___/2) et fraction(___/3)", ["fraction(1/2)"]).errors.join(" | "), /une réponse par trou/);
+  assert.match(fill("Rien à compléter.", ["x"]).errors.join(" | "), /sentence doit contenir au moins un trou ___/);
   assert.match(fill("fraction(1___/4)", ["fraction(1/4)"]).errors.join(" | "), /le trou ___ remplace tout le numérateur ou tout le dénominateur/);
   assert.match(fill("fraction(___/100)", ["73/100"]).errors.join(" | "), /answers\[0\] "73\/100" : la phrase a une fraction à compléter, chaque réponse s'écrit fraction\(a\/b\)/);
   assert.match(fill("fraction(___/100)", ["fraction(73/10)"]).errors.join(" | "), /dénominateur "10" différent de celui écrit dans la phrase \("100"\)/);
@@ -422,4 +423,27 @@ test("question with fraction answers: all fraction(a/b) gives two boxes, a mix o
   assert.match(check({ answers: ["fraction(3/4)", "0,75"] }).warnings.join(" | "), /certaines réponses sont fraction\(a\/b\) seules, d'autres non/);
   assert.match(check({ answers: ["fraction(3/4)"], multiline: true }).warnings.join(" | "), /réponses fraction\(a\/b\) avec multiline/);
   assert.match(check({ answers: ["fraction(3/"] }).errors.join(" | "), /syntaxe fraction\(a\/b\) mal formée/);
+});
+
+test("fill with several blanks: one answer per ___ (text or list), no fraction( in a box, 6 boxes at most", () => {
+  const Rules = require("../../js/core/pack-rules.js");
+  const fill = (sentence, answers) => {
+    const errors = [], warnings = [];
+    Rules.validateExercise({ type: "fill", prompt: "p", explanation: "e", sentence, answers }, "ex", { err: (m) => errors.push(m), warn: (m) => warnings.push(m) });
+    return { errors, warnings };
+  };
+  const calc = "fraction(1/4) + fraction(1/6) = fraction(___/12) + fraction(___/12) = fraction(___/12)";
+  assert.deepStrictEqual(fill(calc, ["3", "2", ["5", "cinq"]]), { errors: [], warnings: [] });
+  assert.deepStrictEqual(fill("Le ___ et le ___.", ["chat", "chien"]), { errors: [], warnings: [] });
+  assert.deepStrictEqual(fill("fraction(___/___) = ___", ["1", "2", "0,5"]), { errors: [], warnings: [] });
+  assert.match(fill(calc, ["3", "2"]).errors.join(" | "), /answers : 3 trous dans la phrase, il faut une réponse par trou, dans l'ordre \(reçu 2\)/);
+  assert.match(fill(calc, ["3", [], "5"]).errors.join(" | "), /answers\[1\] : la réponse du trou 2/);
+  assert.match(fill(calc, ["3", ["2", ""], "5"]).errors.join(" | "), /answers\[1\] : la réponse du trou 2/);
+  assert.match(fill(calc, ["3", "2", "fraction(5/12)"]).errors.join(" | "), /answers\[2\] : un trou attend un nombre ou un mot, pas fraction/);
+  assert.match(fill(calc, ["3", "[[2|deux]]", "5"]).errors.join(" | "), /\[\[\.\.\.\]\] interdit/);
+  assert.match(fill("___ ___ ___ ___ ___ ___ ___", ["1", "2", "3", "4", "5", "6", "7"]).errors.join(" | "), /7 trous dans la phrase, 6 au plus/);
+  assert.match(fill("fraction(1___/4) et ___", ["1", "2"]).errors.join(" | "), /le trou ___ remplace tout le numérateur/);
+  // one blank: unchanged
+  assert.deepStrictEqual(fill("fraction(___/100)", ["fraction(73/100)"]), { errors: [], warnings: [] });
+  assert.deepStrictEqual(fill("Le ___ dort.", ["chat", "matou"]), { errors: [], warnings: [] });
 });

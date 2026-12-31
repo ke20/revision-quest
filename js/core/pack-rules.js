@@ -56,6 +56,7 @@
   const FRACTION_RE = new RegExp(FRACTION_SRC, "g");
   const ANSWER_FRACTION_RE = new RegExp(`^\\s*${FRACTION_SRC}\\s*$`);
   const BLANK = "___";
+  const MAX_FILL_BOXES = 6; // a fill with several blanks: one box per ___
 
   /** Every "fraction(" must open a well-formed fraction(a/b). @param {unknown} text @param {string} where @param {PackReport} err */
   function checkFractions(text, where, err) {
@@ -78,6 +79,22 @@
     });
     out.words = rest.split(BLANK).length - 1;
     return out;
+  }
+
+  /** A fill with several blanks: one entry of answers per ___ (in reading order), an accepted text or a list of them;
+      a box takes a number or a word, never a whole fraction.
+      @param {any} e @param {string} t @param {ReturnType<typeof fillBlanks>} blanks @param {PackReport} err */
+  function fillBoxes(e, t, blanks, err) {
+    const boxes = blanks.words + blanks.fractions.reduce((n, f) => n + (f.num === BLANK ? 1 : 0) + (f.den === BLANK ? 1 : 0), 0);
+    if (boxes > MAX_FILL_BOXES) err(t + ` : ${boxes} trous dans la phrase, ${MAX_FILL_BOXES} au plus`);
+    if (!isArr(e.answers) || e.answers.length !== boxes) {
+      return err(t + ` : answers : ${boxes} trous dans la phrase, il faut une réponse par trou, dans l'ordre (reçu ${isArr(e.answers) ? e.answers.length : 0})`);
+    }
+    e.answers.forEach(/** @param {any} a @param {number} i */ (a, i) => {
+      const list = isArr(a) ? a : [a];
+      if (!list.length || !list.every(isStr)) return err(t + ` : answers[${i}] : la réponse du trou ${i + 1}, un texte ou une liste de réponses acceptées (["5", "cinq"])`);
+      if (list.some((x) => x.includes("fraction("))) err(t + ` : answers[${i}] : un trou attend un nombre ou un mot, pas fraction(…) (la fraction s'écrit dans la phrase : fraction(___/12))`);
+    });
   }
 
   /** Fields compared as plain text: no [[...]] allowed. @param {unknown} v @param {string} where @param {PackReport} err */
@@ -843,11 +860,13 @@
     },
     fill(e, t, err, warn) {
       const blanks = isStr(e.sentence) ? fillBlanks(e.sentence) : null;
-      const one = !!blanks && blanks.words + blanks.fractions.length + blanks.glued === 1;
-      if (!one) err(t + " : sentence doit contenir exactement un trou ___, ou une seule fraction à compléter (fraction(___/100), fraction(___/___))");
+      const units = blanks ? blanks.words + blanks.fractions.length + blanks.glued : 0;
+      const one = units === 1;
+      if (!units) err(t + " : sentence doit contenir au moins un trou ___ (ou une fraction à compléter : fraction(___/100))");
       if (blanks && blanks.glued) err(t + " : dans une fraction, le trou ___ remplace tout le numérateur ou tout le dénominateur (fraction(___/100))");
+      if (blanks && units > 1) fillBoxes(e, t, blanks, err);
       const answersOk = isArr(e.answers) && e.answers.length > 0 && e.answers.every(isStr);
-      if (!answersOk) err(t + " : answers doit contenir au moins une réponse");
+      if (units <= 1 && !answersOk) err(t + " : answers doit contenir au moins une réponse");
       const frac = one && blanks && blanks.fractions.length ? blanks.fractions[0] : null;
       /** @param {string} x @param {string} y */
       const same = (x, y) => x.replace(/\s+/g, " ").toLowerCase() === y.replace(/\s+/g, " ").toLowerCase();

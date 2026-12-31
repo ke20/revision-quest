@@ -72,6 +72,15 @@ export const FRACTION_FILL_EXAMPLE = {
   explanation: "73 centièmes, c'est 73 parts sur 100 : fraction(73/100).",
 };
 
+/** Un texte à plusieurs trous : un calcul écrit étape par étape, une réponse par ___ (vérifié par Vitest). */
+export const MULTI_FILL_EXAMPLE = {
+  type: "fill",
+  prompt: "Mets au même dénominateur, puis additionne.",
+  sentence: "fraction(1/4) + fraction(1/6) = fraction(___/12) + fraction(___/12) = fraction(___/12)",
+  answers: ["3", "2", "5"],
+  explanation: "Le dénominateur commun est 12 : fraction(3/12) + fraction(2/12) = fraction(5/12).",
+};
+
 /** Une question du contrôle final dont la réponse est une fraction : deux cases empilées (vérifié par Vitest). */
 export const FRACTION_QUESTION_EXAMPLE = {
   type: "question",
@@ -131,10 +140,12 @@ ${one("sort")}
 ${one("match")}
 - "order", remettre dans l'ordre : "words" (au moins 2 étiquettes, dans le bon ordre), "distractors" facultatifs (étiquettes en trop), "alternatives" facultatives (autres ordres justes, avec les mêmes étiquettes), "translation" (la phrase reformulée ou traduite).
 ${one("order")}
-- "fill", texte à trou : "sentence" avec exactement un "___", "answers" (toutes les réponses acceptées ; les accents comptent).
+- "fill", texte à trou : "sentence" avec un "___", "answers" (toutes les réponses acceptées ; les accents comptent).
 ${one("fill")}
   Pour faire écrire une fraction, ne demande jamais de taper « 73/100 » : le trou est dans la fraction, fraction(___/100), fraction(73/___) ou fraction(___/___) (l'élève remplit le numérateur, le dénominateur ou les deux), un seul trou par phrase. Chaque réponse s'écrit alors fraction(a/b), avec les nombres déjà écrits dans la phrase ; une fraction égale (fraction(146/200)) n'est acceptée que si tu l'ajoutes à "answers".
 ${JSON.stringify(FRACTION_FILL_EXAMPLE)}
+  Plusieurs trous, pour un calcul en plusieurs étapes (mettre au même dénominateur, puis additionner) : 2 à 6 "___", seuls ou dans des fractions. "answers" a alors une entrée par "___", dans l'ordre de lecture : un texte, ou une liste des réponses acceptées pour ce trou (["5", "cinq"]). Un trou attend un nombre ou un mot, jamais fraction(…). Avec un seul trou, "answers" reste la liste des réponses acceptées.
+${JSON.stringify(MULTI_FILL_EXAMPLE)}
 - "spot", trouver l'erreur : "tokens" (les mots de la phrase, la ponctuation à part), "wrongIndex" (la place du mot faux, 0 pour le premier), "correction". Une seule erreur ; la phrase corrigée est juste.
 ${one("spot")}
 - "question", réponse tapée : "answers" (de 1 à 15 réponses acceptées, toutes différentes, réponses courtes : un mot, un nombre, une date). Majuscules, espaces et ponctuation ne comptent pas.
@@ -167,6 +178,7 @@ export const UPDATE_PROMPT = `Tu modifies un chapitre de révision de Révision 
 - Dès 2 mondes, le dernier est le contrôle final : de 10 à 20 exercices "question", sans "hint".
 - Texte simple dans "meta" (ni ** ni [[...]]) ; jamais de [[...]] dans "options", "answers", "tokens", "words", "distractors", "alternatives", "pairs".
 - Une fraction s'écrit fraction(a/b) (numérateur et dénominateur courts, sans / ni parenthèses). Pour faire écrire une fraction : un "fill" avec le trou dans la fraction (fraction(___/100)) et des réponses écrites fraction(73/100), ou, dans le contrôle final, une "question" dont toutes les réponses sont fraction(a/b) seules (deux cases à remplir).
+- Un "fill" peut avoir plusieurs trous (2 à 6, un calcul étape par étape) : "answers" a alors une entrée par "___", dans l'ordre (un texte, ou une liste de réponses acceptées pour ce trou), jamais fraction(…) dans une entrée.
 - Reste fidèle au cours : pas de fait inventé, ni d'erreur.
 
 Ce qu'il faut changer :

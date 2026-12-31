@@ -495,6 +495,7 @@ code { background: #F3E8FF; padding: 1px 6px; border-radius: 6px; }
 .frac-num { border-bottom: 2px solid currentColor; padding: 0 .25em .06em; }
 .frac-den { padding: .06em .25em 0; }
 .frac-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.fill-sentence .frac { font-size: 1em; } /* the fractions of a sentence to complete: as big as the ones to fill */
 .frac-fill { font-size: 1em; line-height: 1.3; margin: 0 .25em; }
 .frac-fill .frac-num { border-bottom-width: 3px; padding: 0 .1em 6px; }
 .frac-fill .frac-den { padding: 6px .1em 0; }

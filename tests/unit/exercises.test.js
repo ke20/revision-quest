@@ -326,3 +326,22 @@ test("typedFractions: a typed a/b drawn as a fraction (escaped), a date or a tex
   assert.strictEqual(X.typedFractions("<b> 1 / 2"), "&lt;b&gt; " + frac("1", "2"));
   for (const t of ["", "trois quarts", "14/07/1789", "km/h", "3/", "x/2"]) assert.strictEqual(X.typedFractions(t), "", t);
 });
+
+test("fill with several blanks: one answer per ___ (a text or a list), each box checked, the sentence completed", () => {
+  const sentence = "fraction(1/4) + fraction(1/6) = fraction(___/12) + fraction(___/12) = fraction(___/12)";
+  const ex = { sentence, answers: ["3", ["2", "deux"], ["5"]] };
+  assert.strictEqual(X.fillAccepted(ex, ["3", "2", "5"]), true);
+  assert.strictEqual(X.fillAccepted(ex, [" 3 ", "DEUX", "5"]), true, "any accepted answer of a box, case and spaces ignored");
+  assert.strictEqual(X.fillAccepted(ex, ["3", "3", "5"]), false);
+  assert.strictEqual(X.fillAccepted(ex, ["3", "2"]), false, "a box missing");
+  assert.strictEqual(X.fillAccepted(ex, "3"), false, "a single text is not the boxes");
+  assert.strictEqual(JSON.stringify(X.fillBoxes(ex, ["3", "4", "5"])), "[true,false,true]", "each box right or wrong");
+  assert.strictEqual(X.fillSolution(ex), "fraction(1/4) + fraction(1/6) = fraction(3/12) + fraction(2/12) = fraction(5/12)");
+  assert.strictEqual(X.fillValue(ex, ["3", "4", "5"]), "1/4 + 1/6 = 3/12 + 4/12 = 5/12", "the given answer: the completed sentence, fractions a/b");
+  const word = { sentence: "Le ___ mange la ___.", answers: ["chat", ["souris", "sourit"]] };
+  assert.strictEqual(X.fillAccepted(word, ["Chat", "souris."]), true);
+  assert.strictEqual(X.fillAccepted(word, ["chien", "souris"]), false);
+  // one blank: the answers stay whole answers (unchanged format)
+  assert.strictEqual(X.fillAccepted({ sentence: "Le ___ dort.", answers: ["chat", "matou"] }, "matou"), true);
+  assert.strictEqual(X.fillAccepted({ sentence: "fraction(___/___)", answers: ["fraction(1/2)"] }, ["1", "2"]), true);
+});

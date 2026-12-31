@@ -26,6 +26,8 @@ règle utile aussi à un humain va dans ce guide ; ce fichier garde la démarche
   trou est dans la fraction (`fraction(___/100)`), ou un `question` (le seul type du boss) dont **toutes** les
   réponses sont `fraction(a/b)` seules : l'élève remplit deux cases empilées. Jamais un `___` simple où il tape
   « 73/100 ».
+- Calcul en plusieurs étapes (dénominateur commun, puis somme) : un `fill` à plusieurs trous, une réponse par `___`
+  dans l'ordre (`"answers": ["3", "2", "5"]`), plutôt que plusieurs exercices qui redonnent chacun l'étape d'avant.
 - Figures : coordonnées calculées (alignement, angle droit, milieu), points d'appui `"hidden"` pour faire passer une
   droite, `alt` toujours rempli, `h` ≤ 10 (environ 0,6 × `w` pour une figure large) pour garder les réponses à
   l'écran.

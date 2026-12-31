@@ -14,6 +14,8 @@ type ExRenderer<E> = (ex: E, container: HTMLElement, done: ExDone, opts: ExRende
 interface ExFrame { root: HTMLDivElement; body: HTMLDivElement; head: HTMLDivElement }
 /** The fraction to complete of a fill sentence: the text around it, and each part (null: a blank to type). */
 interface FractionBlank { before: string; after: string; num: string | null; den: string | null }
+/** A part of a fill sentence: text, a word blank, or a fraction with blank parts (null: a part to type). */
+type FillPart = { text: string } | { blank: true } | { num: string | null; den: string | null };
 
 interface ExercisesParts {
   // common/text.js
@@ -27,14 +29,23 @@ interface ExercisesParts {
   normalize: ExercisesApi["normalize"];
   /** The fraction with a blank of a fill sentence (fraction(___/100)…), or null. */
   fractionBlank(sentence: string): FractionBlank | null;
+  /** The parts of a fill sentence in reading order. */
+  fillParts(sentence: string): FillPart[];
+  /** Number of blanks of a fill sentence (a fraction to complete counts as one). */
+  fillUnits(sentence: string): number;
+  /** A fill sentence with its boxes filled in reading order, fractions kept fraction(a/b). */
+  fillCompleted(sentence: string, values: string[]): string;
   answerFraction: ExercisesApi["answerFraction"];
   typedFractions: ExercisesApi["typedFractions"];
   /** "x^2" typed on a phone keyboard → "x²" (and ^3 → ³); shared with checks.js. */
   powers(s: string): string;
   // common/checks.js
   fillAccepted: ExercisesApi["fillAccepted"];
-  /** The answer typed in the boxes of a fill, in their order ("num/den" for a fraction to complete). */
-  fillValue(ex: FillExercise, typed: string[]): string;
+  fillValue: ExercisesApi["fillValue"];
+  /** A fill with several blanks (one answer per ___). */
+  multiFill(ex: FillExercise): boolean;
+  fillBoxes: ExercisesApi["fillBoxes"];
+  fillSolution: ExercisesApi["fillSolution"];
   orderAccepted: ExercisesApi["orderAccepted"];
   countWords: ExercisesApi["countWords"];
   answerKey: ExercisesApi["answerKey"];

@@ -275,3 +275,15 @@ test("exercise ids: a new, duplicated or copied exercise gets its own UUID; an o
   const i = D.addExercise(w, "fill");
   assert.match(w.exercises[i].id, Rules.UUID_RE);
 });
+
+test("export: a fill with several blanks keeps its answers per box (texts and lists) and passes the rules", async () => {
+  const D = await load("draft.js");
+  const X = await load("export.js");
+  const ex = { type: "fill", prompt: "Mets au même dénominateur.", explanation: "e",
+    sentence: "fraction(1/4) + fraction(1/6) = fraction(___/12) + fraction(___/12) = fraction(___/12)", answers: ["3", ["2", "deux"], "5"] };
+  const d = D.draftFromPack({ lang: "fr", path: "cm2/maths/x", meta: { title: "T", description: "D", icon: "📘" },
+    worlds: [{ id: 1, title: "A", exercises: [ex] }] });
+  const out = X.exportPack(d).worlds[0].exercises[0];
+  assert.deepStrictEqual(out.answers, ["3", ["2", "deux"], "5"]);
+  assert.deepStrictEqual(exerciseErrors(out), []);
+});

@@ -126,7 +126,9 @@ interface OrderExercise extends ExerciseBase {
 interface FillExercise extends ExerciseBase {
   type: "fill";
   sentence: string;
-  answers: string[];
+  /** One blank (a ___ or one fraction to complete): the accepted answers. Several blanks: one entry per ___, in reading
+      order, an accepted text or the list of accepted texts for that box. */
+  answers: Array<string | string[]>;
   /** Text read aloud by the device voice (listening exercise). */
   listen?: string;
 }

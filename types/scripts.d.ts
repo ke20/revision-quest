@@ -245,6 +245,12 @@ interface ExercisesApi {
   normalize(s: string): string;
   /** value: the text typed, or the boxes of the blank in their order (a fraction to complete: numerator, denominator). */
   fillAccepted(ex: FillExercise, value: string | string[]): boolean;
+  /** A fill with several blanks: is each box right? */
+  fillBoxes(ex: FillExercise, typed: string[]): boolean[];
+  /** A fill with several blanks: the sentence completed with the first answer of each box, fractions kept fraction(a/b). */
+  fillSolution(ex: FillExercise): string;
+  /** The answer typed in the boxes of a fill, as sent to the parents ("num/den"; several blanks: the completed sentence). */
+  fillValue(ex: FillExercise, typed: string[]): string;
   orderAccepted(ex: OrderExercise, words: string[]): boolean;
   mcqMultiAccepted(ex: McqExercise, picked: number[]): boolean;
   findDocument(data: LoadedPack | Pack | null, ex: Exercise): PackDocument | null;

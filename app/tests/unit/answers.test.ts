@@ -22,6 +22,10 @@ test("among several accepted answers, the closest to the given one", () => {
   // une fraction à compléter : le jeu envoie « num/den », la réponse fraction(a/b) se lit « a/b »
   expect(answer({ type: "fill", sentence: "fraction(___/100)", answers: ["fraction(73/100)", "fraction( 146 / 200 )"] }, "70/100")).toBe("73/100");
   expect(answer({ type: "question", answers: ["fraction(3/4) de litre"] }, "3/5 de litre")).toBe("3/4 de litre");
+  // plusieurs trous : la phrase complétée avec la première réponse de chaque trou, comme le given du jeu
+  const multi = { type: "fill", sentence: "fraction(1/4) + fraction(1/6) = fraction(___/12) + fraction(___/12) = fraction(___/12)", answers: ["3", ["2", "deux"], ["5"]] };
+  expect(answer(multi, "1/4 + 1/6 = 3/12 + 3/12 = 6/12")).toBe("1/4 + 1/6 = 3/12 + 2/12 = 5/12");
+  expect(answer({ type: "fill", sentence: "Le ___ et le ___.", answers: ["chat", "chien"] }, "Le chat et le loup.")).toBe("Le chat et le chien.");
 });
 
 test("the diff marks what differs, word by word, or letter by letter for one word", () => {

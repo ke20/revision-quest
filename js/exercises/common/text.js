@@ -75,6 +75,49 @@
     return null;
   }
 
+  /** The parts of a fill sentence, in reading order: text, a word blank ({ blank: true }), or a fraction with blank
+      parts ({ num, den }, null for a part to type). A fraction without a blank stays in the text.
+      @param {string} sentence @returns {FillPart[]} */
+  function fillParts(sentence) {
+    var s = String(sentence == null ? "" : sentence), re = new RegExp(FRACTION.source, "g"), last = 0, m;
+    /** @type {FillPart[]} */
+    var out = [];
+    /** @param {string} t */
+    var text = function (t) {
+      t.split("___").forEach(function (piece, i) {
+        if (i) out.push({ blank: true });
+        if (piece) out.push({ text: piece });
+      });
+    };
+    while ((m = re.exec(s))) {
+      if (m[1] !== "___" && m[2] !== "___") continue;
+      text(s.slice(last, m.index));
+      out.push({ num: m[1] === "___" ? null : m[1], den: m[2] === "___" ? null : m[2] });
+      last = m.index + m[0].length;
+    }
+    text(s.slice(last));
+    return out;
+  }
+
+  /** Number of blanks of a fill sentence: 1 for a single ___ or a single fraction to complete (its answers are whole
+      answers), else every ___ is a box with its own answer. @param {string} sentence @returns {number} */
+  function fillUnits(sentence) {
+    return fillParts(sentence).filter(function (p) { return !("text" in p); }).length;
+  }
+
+  /** A fill sentence with its boxes filled in reading order (values[i] for the i-th ___), fractions kept fraction(a/b).
+      @param {string} sentence @param {string[]} values @returns {string} */
+  function fillCompleted(sentence, values) {
+    var k = 0;
+    var take = function () { var v = values[k++]; return String(v == null ? "" : v).trim(); };
+    return fillParts(sentence).map(function (p) {
+      if ("text" in p) return p.text;
+      if ("blank" in p) return take();
+      var num = p.num == null ? take() : p.num;
+      return "fraction(" + num + "/" + (p.den == null ? take() : p.den) + ")";
+    }).join("");
+  }
+
   /** Escape, then fraction(a/b), **bold** and [[word|translation]] (and, in language packs, the French "(…)" glosses).
       @param {string} text @returns {string} */
   function rich(text) {
@@ -189,6 +232,9 @@
   X.escapeHtml = escapeHtml;
   X.rich = rich;
   X.fractionBlank = fractionBlank;
+  X.fillParts = fillParts;
+  X.fillUnits = fillUnits;
+  X.fillCompleted = fillCompleted;
   X.answerFraction = answerFraction;
   X.typedFractions = typedFractions;
   X.plain = plain;

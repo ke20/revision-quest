@@ -19,6 +19,24 @@ export function gamePlain(s: unknown): string {
   return String(s ?? "").replace(FRACTION_RE, "$1/$2").replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, "$1").replace(/\*\*(.+?)\*\*/g, "$1");
 }
 
+/** Un texte à plusieurs trous (une fraction à compléter compte pour un) : la phrase complétée avec la première réponse
+    de chaque ___, dans l'ordre, fractions écrites a/b, au format du given du jeu (js/exercises/common/checks.js
+    fillValue). Null avec un seul trou : answers y liste les réponses entières. */
+export function fillSolution(sentence: unknown, answers: unknown): string | null {
+  const s = String(sentence ?? "");
+  let units = 0;
+  const rest = s.replace(FRACTION_RE, (m: string, a: string, b: string) => {
+    if (a !== "___" && b !== "___") return m;
+    units++;
+    return " ";
+  });
+  units += rest.split("___").length - 1;
+  if (units < 2 || !Array.isArray(answers)) return null;
+  const first = answers.map((a: unknown) => String((Array.isArray(a) ? a[0] : a) ?? ""));
+  let k = 0;
+  return gamePlain(s.replace(/___/g, () => first[k++] ?? ""));
+}
+
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === "string") : []);
 /** Des mots remis dans l'ordre, comme le jeu les joint (pas d'espace avant la ponctuation). */
 const sentence = (words: string[]): string => words.map(gamePlain).join(" ").replace(/\s+([?.!,])/g, "$1");
@@ -35,6 +53,8 @@ export function expectedOf(raw: Record<string, unknown>): Expected | null {
     }
     case "fill":
     case "question": {
+      const several = raw.type === "fill" ? fillSolution(raw.sentence, raw.answers) : null;
+      if (several !== null) return { kind: "text", texts: [several] };
       const texts = strings(raw.answers).map(gamePlain);
       return texts.length ? { kind: "text", texts } : null;
     }

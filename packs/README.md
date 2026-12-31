@@ -288,7 +288,7 @@ Peut servir aussi pour une frise chronologique (une étiquette = un événement)
   explanation: "…", hint: "Même année que le début de la Révolution." }
 ```
 
-Exactement **un** `___`. `answers` = toutes les réponses acceptées (casse, espaces et apostrophes ’/' ignorés ;
+Un `___`. `answers` = toutes les réponses acceptées (casse, espaces et apostrophes ’/' ignorés ;
 les **accents comptent**). Deux essais.
 
 **Fraction à compléter** : le trou peut être une partie d'une fraction, `fraction(___/100)`, `fraction(73/___)` ou
@@ -301,6 +301,22 @@ utiliser : un élève n'écrit pas « 73/100 » au clavier.
 { type: "fill", prompt: "Écris la fraction.", sentence: "73 centièmes = fraction(___/100)",
   answers: ["fraction(73/100)"], explanation: "73 parts sur 100 : fraction(73/100)." }
 ```
+
+**Plusieurs trous** : pour écrire un calcul étape par étape comme dans un cahier (mettre au même dénominateur, puis
+additionner), une phrase peut avoir 2 à 6 `___`, seuls ou dans des fractions. Chaque `___` est alors une case, et
+`answers` a **une entrée par `___`**, dans l'ordre de lecture : un texte (la réponse de cette case) ou une liste (les
+réponses acceptées pour cette case). Une case attend un nombre ou un mot, jamais `fraction(…)` : la fraction est écrite
+dans la phrase. C'est juste quand toutes les cases sont justes ; après un essai faux, les cases justes restent en vert
+et les fausses en rouge. Après deux erreurs, la phrase complétée s'affiche.
+
+```js
+{ type: "fill", prompt: "Mets au même dénominateur, puis additionne.",
+  sentence: "fraction(1/4) + fraction(1/6) = fraction(___/12) + fraction(___/12) = fraction(___/12)",
+  answers: ["3", "2", ["5"]], explanation: "fraction(3/12) + fraction(2/12) = fraction(5/12)." }
+```
+
+Avec un seul trou (un `___`, ou une seule fraction à compléter), `answers` garde son sens : la liste des réponses
+acceptées.
 
 **Écouter et écrire (`listen`)** : un `fill` peut faire lire un texte par la voix de l'appareil (dictée de mots,
 compréhension orale). Deux boutons s'affichent sous la consigne : « 🔊 Écouter » et « 🐢 Plus lentement ».

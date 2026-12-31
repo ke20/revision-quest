@@ -4,11 +4,20 @@
 (/** @param {ExercisesParts} X */ function (X) {
   "use strict";
 
-  var plain = X.plain, normalize = X.normalize, powers = X.powers, fractionBlank = X.fractionBlank;
+  var plain = X.plain, normalize = X.normalize, powers = X.powers, fractionBlank = X.fractionBlank, fillUnits = X.fillUnits,
+    fillCompleted = X.fillCompleted;
+
+  /** fill with several blanks (2 or more): answers has one entry per ___, a text or a list of accepted texts.
+      @param {FillExercise} ex */
+  function multiFill(ex) { return fillUnits(ex.sentence) > 1; }
+  /** The accepted texts of an entry of answers. @param {string | string[]} entry @returns {string[]} */
+  function accepted(entry) { return Array.isArray(entry) ? entry : [entry]; }
 
   /** fill: the answer typed in the boxes, in their order. A fraction to complete gives "num/den": the parts written in
-      the sentence with the typed ones. @param {FillExercise} ex @param {string[]} typed @returns {string} */
+      the sentence with the typed ones. Several blanks: the sentence completed with the typed boxes, as plain text
+      (fractions written a/b). @param {FillExercise} ex @param {string[]} typed @returns {string} */
   function fillValue(ex, typed) {
+    if (multiFill(ex)) return plain(fillCompleted(ex.sentence, typed));
     var blank = fractionBlank(ex.sentence), k = 0;
     /** @param {string | null} part */
     var take = function (part) { return part != null ? part : String(typed[k++] || "").trim(); };
@@ -17,12 +26,32 @@
     return num + "/" + take(blank.den);
   }
 
+  /** fill with several blanks: is each box right? (case, spaces, apostrophes and final punctuation ignored)
+      @param {FillExercise} ex @param {string[]} typed @returns {boolean[]} */
+  function fillBoxes(ex, typed) {
+    return (ex.answers || []).map(function (entry, i) {
+      var val = normalize(String(typed[i] == null ? "" : typed[i]));
+      return accepted(entry).some(function (a) { return normalize(String(a)) === val; });
+    });
+  }
+
+  /** The sentence completed with the first accepted answer of each box (several blanks), fractions kept fraction(a/b).
+      @param {FillExercise} ex @returns {string} */
+  function fillSolution(ex) {
+    return fillCompleted(ex.sentence, (ex.answers || []).map(function (entry) { return String(accepted(entry)[0]); }));
+  }
+
   /** fill: is the typed value one of the accepted answers (case, spaces, apostrophes and final punctuation ignored)?
       value: the text typed, or the boxes typed in order (fillValue). An answer fraction(a/b) is compared as "a/b".
+      Several blanks: every box right (value: the boxes typed in order).
       @param {FillExercise} ex @param {string | string[]} value */
   function fillAccepted(ex, value) {
+    if (multiFill(ex)) {
+      var typed = Array.isArray(value) ? value : [value], boxes = fillBoxes(ex, typed);
+      return boxes.length > 0 && boxes.length === typed.length && boxes.every(Boolean);
+    }
     var val = normalize(Array.isArray(value) ? fillValue(ex, value) : value);
-    return (ex.answers || []).some(function (a) { return normalize(a) === val; });
+    return (ex.answers || []).some(function (a) { return normalize(String(a)) === val; });
   }
   /** order: does the sequence of chosen words match ex.words or one of ex.alternatives?
       @param {OrderExercise} ex @param {string[]} words */
@@ -122,6 +151,9 @@
   }
 
   X.fillValue = fillValue;
+  X.multiFill = multiFill;
+  X.fillBoxes = fillBoxes;
+  X.fillSolution = fillSolution;
   X.fillAccepted = fillAccepted;
   X.orderAccepted = orderAccepted;
   X.countWords = countWords;
