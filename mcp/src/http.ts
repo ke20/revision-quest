@@ -1,7 +1,8 @@
 // Le serveur MCP sur HTTP (transport Streamable HTTP), pour un assistant qui se connecte par une adresse web (connecteur
 // personnalisé de claude.ai derrière un tunnel). Sans authentification du client : l'adresse porte un secret
-// (/mcp/<secret>), toute autre adresse répond 404. Le serveur agit avec RQ_TOKEN, le jeton de l'adulte : quiconque a
-// l'adresse complète agit sur ses chapitres. Chaque session MCP a son brouillon.
+// (/mcp/<secret>), toute autre adresse répond 404, puis 429 au-delà de MISS_LIMIT requêtes par minute et par IP client
+// (MissLimiter) : deviner le secret reste hors de portée. Le serveur agit avec RQ_TOKEN, le jeton de l'adulte :
+// quiconque a l'adresse complète agit sur ses chapitres. Chaque session MCP a son brouillon.
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -15,11 +16,79 @@ export const MAX_BODY_BYTES = 4 * 1024 * 1024;
 /** Sessions MCP gardées en même temps ; au-delà, celle qui a servi il y a le plus longtemps est fermée. */
 export const MAX_SESSIONS = 20;
 
+/** Requêtes sur une mauvaise adresse permises par IP client et par fenêtre glissante de MISS_WINDOW_MS ; au-delà, 429. */
+export const MISS_LIMIT = 30;
+export const MISS_WINDOW_MS = 60_000;
+/** IP suivies au plus ; au-delà, celles vues il y a le plus longtemps sont oubliées. */
+export const MAX_TRACKED_IPS = 10_000;
+
 export interface HttpOptions {
   api: Api;
   secret: string;
   port: number;
   host?: string;
+  /** L'horloge du limiteur, en millisecondes (Date.now par défaut). */
+  now?: () => number;
+}
+
+/** Les requêtes sur une mauvaise adresse, par IP client, sur une fenêtre glissante en mémoire : MISS_LIMIT au plus par
+    MISS_WINDOW_MS. Une requête refusée n'est pas comptée : la fenêtre se libère quand sa plus ancienne requête sort.
+    Les entrées expirées sont retirées au plus une fois par fenêtre, et MAX_TRACKED_IPS IP au plus sont suivies. */
+export class MissLimiter {
+  private readonly hits = new Map<string, number[]>();
+  private readonly now: () => number;
+  private lastSweep = 0;
+
+  constructor(now: () => number = Date.now) {
+    this.now = now;
+  }
+
+  /** Une requête de cette IP sur une mauvaise adresse : null si elle est permise (et comptée), sinon le délai d'attente
+      en secondes (Retry-After). */
+  miss(ip: string): number | null {
+    const now = this.now();
+    if (now - this.lastSweep >= MISS_WINDOW_MS) this.sweep(now);
+    const recent = (this.hits.get(ip) ?? []).filter((t) => now - t < MISS_WINDOW_MS);
+    this.hits.delete(ip);
+    if (recent.length >= MISS_LIMIT) {
+      this.hits.set(ip, recent);
+      return Math.max(1, Math.ceil(((recent[0] ?? now) + MISS_WINDOW_MS - now) / 1000));
+    }
+    recent.push(now);
+    // en fin de Map : les IP vues il y a le plus longtemps sont en tête, oubliées d'abord
+    this.hits.set(ip, recent);
+    while (this.hits.size > MAX_TRACKED_IPS) {
+      const [oldest] = this.hits.keys();
+      if (oldest === undefined) break;
+      this.hits.delete(oldest);
+    }
+    return null;
+  }
+
+  /** Le nombre d'IP suivies. */
+  get size(): number {
+    return this.hits.size;
+  }
+
+  private sweep(now: number): void {
+    this.lastSweep = now;
+    for (const [ip, times] of this.hits) {
+      if (!times.some((t) => now - t < MISS_WINDOW_MS)) this.hits.delete(ip);
+    }
+  }
+}
+
+const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+
+/** L'IP du client : derrière un tunnel local (connexion depuis 127.0.0.1 ou ::1), le dernier élément de
+    X-Forwarded-For, celui qu'ajoute le tunnel (les éléments d'avant viennent du client, qui peut les inventer) ; sinon
+    l'adresse de la connexion. */
+export function clientIp(req: IncomingMessage): string {
+  const socket = req.socket.remoteAddress ?? "";
+  const forwarded = req.headers["x-forwarded-for"];
+  const header = Array.isArray(forwarded) ? forwarded[forwarded.length - 1] : forwarded;
+  const last = header?.split(",").pop()?.trim();
+  return LOOPBACK.has(socket) && last ? last : socket;
 }
 
 /** Un secret d'adresse : 32 octets aléatoires en base64url. */
@@ -37,8 +106,8 @@ export function readSecret(env: Record<string, string | undefined>): { secret: s
   return SECRET_RE.test(given) ? { secret: given } : { error: BAD_SECRET };
 }
 
-function send(res: ServerResponse, status: number, body: unknown): void {
-  res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
+function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
+  res.writeHead(status, { "Content-Type": "application/json", ...headers }).end(JSON.stringify(body));
 }
 
 const rpcError = (message: string) => ({ jsonrpc: "2.0", error: { code: -32000, message }, id: null });
@@ -66,9 +135,14 @@ function matchesSecret(url: string | undefined, secret: string): boolean {
 
 export function startHttp(options: HttpOptions): Promise<Server> {
   const transports = new Map<string, StreamableHTTPServerTransport>();
+  const limiter = new MissLimiter(options.now);
 
   const handler = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    if (!matchesSecret(req.url, options.secret)) return send(res, 404, { error: "not found" });
+    if (!matchesSecret(req.url, options.secret)) {
+      const wait = limiter.miss(clientIp(req));
+      if (wait !== null) return send(res, 429, { error: "too many requests" }, { "Retry-After": String(wait) });
+      return send(res, 404, { error: "not found" });
+    }
     const sessionId = req.headers["mcp-session-id"];
     const existing = typeof sessionId === "string" ? transports.get(sessionId) : undefined;
     if (existing && typeof sessionId === "string") {

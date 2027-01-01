@@ -80,8 +80,13 @@ RQ_API_URL=… RQ_TOKEN=rq_at_… node src/index.ts --http
   lui, un nouveau secret est tiré à chaque lancement. Un secret plus court ou avec d'autres caractères arrête le
   serveur avec un message. Pour en générer un :
   `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`.
-- L'adresse affichée, `http://127.0.0.1:8787/mcp/<secret>`, est la seule qui répond (404 ailleurs). Chaque session MCP
-  a son brouillon ; 20 sessions au plus, celle qui a servi il y a le plus longtemps est fermée au-delà.
+- L'adresse affichée, `http://127.0.0.1:8787/mcp/<secret>`, est la seule qui répond (404 ailleurs). Au-delà de 30
+  requêtes sur une mauvaise adresse en une minute, une IP reçoit 429 (en-tête `Retry-After`, en secondes) tant que la
+  minute glissante est pleine ; la bonne adresse passe toujours. L'IP est le dernier élément de `X-Forwarded-For`
+  pour une connexion locale (celui qu'ajoute le tunnel ; ceux d'avant viennent du client), sinon l'adresse de la
+  connexion ; 10 000 IP au plus sont suivies, en mémoire.
+- Chaque session MCP a son brouillon ; 20 sessions au plus, celle qui a servi il y a le plus longtemps est fermée
+  au-delà.
 - Un tunnel (`ngrok http 8787`) la rend joignable : le connecteur se règle sur `https://<domaine du tunnel>/mcp/<secret>`,
   sans authentification.
 

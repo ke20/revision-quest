@@ -4,12 +4,12 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import type { AddressInfo } from "node:net";
-import type { Server } from "node:http";
+import type { IncomingMessage, Server } from "node:http";
 import { after, before, test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { Api } from "../src/api.ts";
-import { BAD_SECRET, MAX_SESSIONS, newSecret, readSecret, SECRET_RE, startHttp } from "../src/http.ts";
+import { BAD_SECRET, MAX_SESSIONS, MAX_TRACKED_IPS, MISS_LIMIT, MISS_WINDOW_MS, MissLimiter, clientIp, newSecret, readSecret, SECRET_RE, startHttp } from "../src/http.ts";
 import { startFakeApi, TOKEN, type FakeApi } from "./fake-api.ts";
 import { mcq, META, world } from "./helpers.ts";
 
@@ -105,4 +105,57 @@ test("http : au-delà de MAX_SESSIONS, la session qui a servi il y a le plus lon
   } finally {
     await Promise.allSettled(clients.map((c) => c.close()));
   }
+});
+
+test("http : au-delà de MISS_LIMIT mauvaises adresses par minute et par IP, 429 avec Retry-After ; la bonne adresse passe", async () => {
+  let clock = 1_000_000;
+  const limited = await startHttp({ api: new Api({ url: api.url, token: TOKEN }), secret, port: 0, now: () => clock });
+  const root = `http://127.0.0.1:${(limited.address() as AddressInfo).port}`;
+  const wrong = (ip: string) => fetch(`${root}/mcp/mauvais`, { headers: { "X-Forwarded-For": `198.51.100.200, ${ip}` } });
+  try {
+    for (let i = 0; i < MISS_LIMIT; i++) {
+      assert.equal((await wrong("203.0.113.7")).status, 404, `requête ${i + 1}`);
+      clock += 100;
+    }
+    const refused = await wrong("203.0.113.7");
+    assert.equal(refused.status, 429);
+    assert.equal(refused.headers.get("content-type"), "application/json");
+    assert.equal(refused.headers.get("retry-after"), String(Math.ceil((MISS_WINDOW_MS - MISS_LIMIT * 100) / 1000)));
+    assert.deepEqual(await refused.json(), { error: "too many requests" });
+    // la bonne adresse, depuis la même IP : toujours servie
+    const client = new Client({ name: "limite", version: "1.0.0" });
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${root}/mcp/${secret}`), { requestInit: { headers: { "X-Forwarded-For": "203.0.113.7" } } }));
+    assert.equal((await client.listTools()).tools.length, 21);
+    await client.close();
+    // une autre IP n'est pas touchée
+    assert.equal((await wrong("198.51.100.2")).status, 404);
+    // la fenêtre se libère quand la plus ancienne requête en sort
+    clock = 1_000_000 + MISS_WINDOW_MS;
+    assert.equal((await wrong("203.0.113.7")).status, 404);
+    assert.equal((await wrong("203.0.113.7")).status, 429);
+  } finally {
+    limited.closeAllConnections();
+    await new Promise((r) => limited.close(r));
+  }
+});
+
+test("MissLimiter : entrées expirées retirées, MAX_TRACKED_IPS IP au plus, les plus anciennes oubliées", () => {
+  let clock = 0;
+  const limiter = new MissLimiter(() => clock);
+  for (let i = 0; i < MAX_TRACKED_IPS + 5; i++) limiter.miss(`ip-${i}`);
+  assert.equal(limiter.size, MAX_TRACKED_IPS);
+  for (let i = 0; i < MISS_LIMIT; i++) assert.equal(limiter.miss("ip-0"), null); // ip-0 oubliée : elle repart de zéro
+  assert.notEqual(limiter.miss("ip-0"), null);
+  clock = MISS_WINDOW_MS * 2;
+  assert.equal(limiter.miss("autre"), null);
+  assert.equal(limiter.size, 1);
+});
+
+test("IP client : X-Forwarded-For seulement pour une connexion locale (tunnel), sinon l'adresse de la connexion", () => {
+  const req = (remoteAddress: string, xff?: string) => ({ socket: { remoteAddress }, headers: xff === undefined ? {} : { "x-forwarded-for": xff } }) as unknown as IncomingMessage;
+  assert.equal(clientIp(req("127.0.0.1", " 198.51.100.9 , 203.0.113.7 ")), "203.0.113.7"); // the first one comes from the client: ignored
+  assert.equal(clientIp(req("::1", "2001:db8::1")), "2001:db8::1");
+  assert.equal(clientIp(req("127.0.0.1")), "127.0.0.1");
+  assert.equal(clientIp(req("127.0.0.1", "")), "127.0.0.1");
+  assert.equal(clientIp(req("192.0.2.1", "203.0.113.7")), "192.0.2.1");
 });
