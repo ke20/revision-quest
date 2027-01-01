@@ -59,7 +59,7 @@ revision-quest/
 │       ├── <cours>.js      un chapitre (son chemin = son identifiant)
 │       └── <cours>/        chapitre « par groupes » : chapter.json + un fichier par groupe
 │           └── <groupe>.js un fichier par groupe
-├── mcp/                    serveur MCP local (assistant IA de l'adulte), TypeScript lancé par Node : voir mcp/README.md
+├── mcp/                    serveur MCP de l'assistant IA (en ligne, stdio, tunnel), TypeScript lancé par Node : voir mcp/README.md
 ├── tools/validate-pack.js  vérifie un chapitre ou tout le catalogue (--all), avec js/core/pack-rules.js
 ├── tools/pack-add.js      vérifie un chapitre et le met à sa place dans packs/
 ├── tools/catalog.js       construit le catalogue depuis les fichiers de packs

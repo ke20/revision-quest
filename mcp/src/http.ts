@@ -73,6 +73,13 @@ export class Limiter {
     return null;
   }
 
+  /** La clé a déjà sa fenêtre pleine : le délai d'attente en secondes, sinon null. Rien n'est compté. */
+  blocked(key: string): number | null {
+    const now = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((t) => now - t < this.windowMs);
+    return recent.length >= this.limit ? Math.max(1, Math.ceil(((recent[0] ?? now) + this.windowMs - now) / 1000)) : null;
+  }
+
   /** Le nombre de clés suivies. */
   get size(): number {
     return this.hits.size;
@@ -120,13 +127,14 @@ export function send(res: ServerResponse, status: number, body: unknown, headers
 
 export const rpcError = (message: string) => ({ jsonrpc: "2.0", error: { code: -32000, message }, id: null });
 
-/** Le corps JSON d'une requête, ou undefined s'il est vide ; une erreur au-delà de MAX_BODY_BYTES ou si le JSON est invalide. */
-export async function readJson(req: IncomingMessage): Promise<unknown> {
+/** Le corps JSON d'une requête, ou undefined s'il est vide ; une erreur au-delà de `max` octets (MAX_BODY_BYTES par
+    défaut) ou si le JSON est invalide. */
+export async function readJson(req: IncomingMessage, max = MAX_BODY_BYTES): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > MAX_BODY_BYTES) throw new Error("too-large");
+    if (size > max) throw new Error("too-large");
     chunks.push(chunk as Buffer);
   }
   const text = Buffer.concat(chunks).toString("utf8");

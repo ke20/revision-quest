@@ -1,6 +1,7 @@
 // La page « Assistant IA » : ce qu'il faut coller pour brancher l'assistant IA de l'adulte sur ses chapitres. En ligne
-// (claude.ai) : l'adresse du serveur MCP de Révision Quest et l'en-tête qui porte le jeton. Sur son ordinateur (Claude
-// Desktop, Claude Code) : le serveur MCP du dépôt (dossier mcp/, lancé par Node), avec l'adresse de l'API et le jeton.
+// (claude.ai) : l'adresse du serveur MCP de Révision Quest et l'en-tête qui porte le jeton. Pour les tests sur le site
+// de développement (*.localhost) : le serveur MCP du dépôt (dossier mcp/, lancé par Node) dans Claude Desktop ou Claude
+// Code, avec l'adresse de l'API et le jeton.
 import { API_BASE } from "./api/client";
 
 /** Le nom du serveur MCP dans la configuration de l'assistant. */
@@ -30,7 +31,8 @@ export function assistantApiUrl(origin: string): string {
   return origin.replace(/\/+$/, "") + API_BASE;
 }
 
-/** Vrai pour le site de développement (`*.localhost`), servi avec un certificat local. */
+/** Vrai pour le site de développement (`*.localhost`), servi avec un certificat local : seul à montrer la
+ * configuration du serveur MCP local. */
 export function isLocalHost(hostname: string): boolean {
   return hostname.endsWith(".localhost");
 }

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// « Assistant IA » : les jetons qui branchent l'assistant IA de l'adulte (claude.ai en ligne, Claude Desktop ou Claude
-// Code sur son ordinateur) sur ses chapitres, par le serveur MCP de Révision Quest. Le jeton n'est rendu qu'à sa création : il reste en mémoire le temps de le copier, jamais
-// stocké.
+// « Assistant IA » : les jetons qui branchent l'assistant IA en ligne de l'adulte (claude.ai) sur ses chapitres, par le
+// serveur MCP de Révision Quest. Sur le site de développement (*.localhost) seulement, la configuration du serveur MCP
+// local (Claude Desktop, Claude Code) pour les tests. Le jeton n'est rendu qu'à sa création : il reste en mémoire le
+// temps de le copier, jamais stocké.
 import { onMounted, ref, shallowRef } from "vue";
 import { api, apiError, call, errorMessage, type AssistantToken, type AssistantTokenCreated } from "../api/client";
 import { assistantApiUrl, authorizationHeader, claudeCodeCommand, claudeDesktopConfig, isLocalHost, MAX_ASSISTANT_TOKENS, mcpServerUrl, TOKEN_PLACEHOLDER } from "../assistant";
@@ -22,8 +23,8 @@ const revokeError = ref("");
 const done = ref("");
 const serverUrl = mcpServerUrl(location.origin);
 const apiUrl = assistantApiUrl(location.origin);
-/** Site de développement (*.localhost) : son certificat local n'est pas reconnu par Node. */
-const localTls = isLocalHost(location.hostname);
+/** Site de développement (*.localhost) : configuration locale montrée, certificat local accepté par Node. */
+const devHost = isLocalHost(location.hostname);
 
 async function load(): Promise<void> {
   const { data, response, error: raw } = await call(api.GET("/me/assistant-tokens"));
@@ -78,7 +79,7 @@ async function revoke(token: AssistantToken): Promise<void> {
     <p><RouterLink :to="{ name: 'account' }">‹ Mon compte</RouterLink></p>
     <h1>Assistant IA</h1>
     <p>
-      Branchez votre propre assistant IA (claude.ai, Claude Desktop…) sur vos chapitres : il lit les règles d'écriture,
+      Branchez votre propre assistant IA (claude.ai…) sur vos chapitres : il lit les règles d'écriture,
       crée ou modifie un chapitre pas à pas, le vérifie, puis l'enregistre dans « Mes chapitres ».
     </p>
     <ul class="assistant-rights">
@@ -114,7 +115,7 @@ async function revoke(token: AssistantToken): Promise<void> {
       <li>Dans une conversation, activez le connecteur Révision Quest (menu des outils), puis demandez votre chapitre.</li>
     </ol>
 
-    <details class="assistant-advanced">
+    <details v-if="devHost" class="assistant-advanced">
       <summary>Avancé : Claude Desktop ou Claude Code sur votre ordinateur</summary>
       <template v-if="created">
         <p class="small assistant-setup">
@@ -127,10 +128,10 @@ async function revoke(token: AssistantToken): Promise<void> {
           Réglages, Développeur, Modifier la configuration. Ajoutez ce bloc au fichier
           <code>claude_desktop_config.json</code>, puis relancez Claude Desktop.
         </p>
-        <PromptBox id="assistant-desktop" label="Configuration de Claude Desktop" :text="claudeDesktopConfig(apiUrl, created.token, localTls)" :rows="12" copied="Configuration copiée." />
+        <PromptBox id="assistant-desktop" label="Configuration de Claude Desktop" :text="claudeDesktopConfig(apiUrl, created.token, devHost)" :rows="12" copied="Configuration copiée." />
         <h3>Claude Code</h3>
         <p class="small">Dans un terminal :</p>
-        <PromptBox id="assistant-code" label="Commande pour Claude Code" :text="claudeCodeCommand(apiUrl, created.token, localTls)" :rows="4" copied="Commande copiée." />
+        <PromptBox id="assistant-code" label="Commande pour Claude Code" :text="claudeCodeCommand(apiUrl, created.token, devHost)" :rows="4" copied="Commande copiée." />
         <p class="muted small">
           Remplacez <code>&lt;chemin&gt;</code> par le dossier où se trouve Révision Quest sur votre ordinateur.
         </p>

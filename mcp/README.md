@@ -22,9 +22,10 @@ npm ci                  # ou : mise run mcp:install
 
 ## Créer un jeton
 
-Dans l'espace parents (`/suivi`), « Mon compte » → « Assistant IA » : donner un nom au jeton (« Claude sur mon
-ordinateur »), puis copier le jeton, montré une seule fois. Il commence par `rq_at_`, dure 90 jours et se révoque sur
-la même page. Il permet seulement de lister, lire, créer et modifier les chapitres de l'adulte.
+Dans l'espace parents (`/suivi`), « Mon compte » → « Assistant IA » : donner un nom au jeton (« claude.ai »), puis
+copier ce que la page montre une seule fois : la valeur d'en-tête `Bearer rq_at_…` pour le connecteur en ligne, ou la
+configuration de Claude Desktop ou de Claude Code. Le jeton commence par `rq_at_`, dure 90 jours et se révoque sur la
+même page. Il permet seulement de lister, lire, créer et modifier les chapitres de l'adulte.
 
 ## Configuration
 
@@ -74,30 +75,36 @@ Rien à installer. Dans claude.ai, Réglages → Connecteurs → « Ajouter un c
 
 - URL : `https://app.revisionquest.fr/mcp`
 - méthode de connexion : « Aucune connexion » ;
-- en-tête : `Authorization` = `Bearer rq_at_…` (le jeton créé dans /suivi, « Mon compte » → « Assistant IA »).
+- en-tête : `Authorization` = `Bearer rq_at_…` (la valeur donnée par /suivi, « Mon compte » → « Assistant IA »).
 
 Le jeton est envoyé à chaque requête ; le révoquer dans /suivi coupe l'accès.
 
 ### Pour l'hébergeur
 
 `node src/index.ts --http --public`, ou l'image `ghcr.io/<owner>/revision-quest-mcp:sha-<commit>` (`mcp/Dockerfile`,
-construite par la CI comme celle de l'API, poussée depuis `main`) :
+construite par la CI comme celle de l'API, poussée depuis `main`). Le serveur tourne dans le réseau interne, derrière
+le proxy de l'hébergement : son port n'est pas publié sur toutes les interfaces.
 
 ```sh
 docker build -f mcp/Dockerfile -t revision-quest-mcp .     # depuis la racine du dépôt
-docker run -p 8787:8787 -e RQ_API_URL=https://app.revisionquest.fr/api -e RQ_MCP_TRUST_PROXY=1 revision-quest-mcp
+# sur le réseau du proxy et de l'API (aucun port publié), ou -p 127.0.0.1:8787:8787 pour un proxy sur la machine
+docker run --network <réseau du proxy> -e RQ_API_URL=http://php/api -e RQ_MCP_TRUST_PROXY=1 revision-quest-mcp
 ```
 
 | Variable | Rôle | Par défaut |
 |---|---|---|
-| `RQ_API_URL` | l'adresse de l'API (réseau interne ou adresse publique) | `https://app.revisionquest.fr/api` |
+| `RQ_API_URL` | l'adresse **interne** de l'API (par exemple `http://php/api`) | `https://app.revisionquest.fr/api` |
 | `RQ_MCP_HOST` | l'adresse d'écoute | `127.0.0.1` (`0.0.0.0` dans l'image) |
 | `RQ_MCP_PORT` | le port | `8787` |
-| `RQ_MCP_TRUST_PROXY` | `1` derrière le proxy de l'hébergement : l'IP du client est le dernier élément de `X-Forwarded-For` | l'adresse de la connexion |
+| `RQ_MCP_TRUST_PROXY` | `1` seulement si le conteneur n'est joignable que par le proxy : l'IP du client est alors le dernier élément de `X-Forwarded-For` | l'adresse de la connexion |
 
 Aucun `RQ_TOKEN` : chaque requête porte le jeton de l'adulte.
 
 - **Une seule instance** : les brouillons vivent en mémoire, dans la session MCP.
+- `RQ_API_URL` vise l'API par le réseau interne, pas par son adresse publique : le proxy public remplacerait le
+  `X-Forwarded-For` du serveur MCP, et l'API compterait tous les échecs sur l'IP du serveur MCP.
+- `RQ_MCP_TRUST_PROXY=1` sur un conteneur joignable directement laisserait un client choisir son IP : le port ne
+  s'ouvre qu'au proxy.
 - Le proxy envoie `/mcp` et `/mcp/health` au conteneur (`/health` et `/mcp/health` répondent `{"status":"ok"}`, la
   sonde de l'image utilise `/health`).
 - Le serveur transmet l'IP du client à l'API en `X-Forwarded-For` : ajouter le conteneur MCP à `TRUSTED_PROXIES` de
@@ -106,8 +113,17 @@ Aucun `RQ_TOKEN` : chaque requête porte le jeton de l'adulte.
   session vérifie le jeton auprès de l'API (`GET /courses`) : un jeton inconnu, expiré ou révoqué n'en ouvre pas.
 - Une session (son brouillon) est liée à l'empreinte SHA-256 du jeton qui l'a ouverte : un autre jeton reçoit 404.
   Fermée après 2 h sans usage ; 5 sessions au plus par jeton et 500 en tout (la moins récemment utilisée est fermée).
-- Limites : 120 requêtes par minute et par jeton ; 30 requêtes refusées (401, 404) par minute et par IP, puis 429
-  (`Retry-After`). Requêtes de 4 Mo au plus. Aucun jeton dans les journaux ni dans les messages.
+- Une session inconnue (un redéploiement les perd toutes) ou d'un autre jeton reçoit 404 avant la lecture du corps :
+  le connecteur se reconnecte.
+- Limites : 120 requêtes par minute et par jeton ; 30 jetons refusés (401 : absent, mal formé ou refusé par l'API) par
+  minute et par IP, puis 429 (`Retry-After`) pour les requêtes de cette IP, sans lire le corps ni appeler l'API ; un
+  jeton qui a une session vivante (déjà validé par l'API) passe quand même, pour qu'un faux jeton ne coupe pas les
+  autres utilisateurs d'une IP partagée. Les 404 ne comptent pas (les connecteurs de claude.ai partagent les IP d'Anthropic). Une IPv6 compte par préfixe /64,
+  une IPv4 mappée (`::ffff:a.b.c.d`) comme l'IPv4, comme l'API ; l'IP entière est transmise à l'API.
+- Corps de 64 Ko au plus sans session ouverte (l'initialisation), 4 Mo dans une session. Aucun jeton dans les
+  journaux ni dans les messages.
+- API indisponible à l'ouverture d'une session : 503 (ni « jeton refusé », ni refus compté) ; un 429 de l'API est
+  relayé.
 
 ## Sur HTTP, derrière un tunnel (claude.ai)
 
@@ -190,11 +206,13 @@ mise run mcp:qa         # ESLint, tsc --noEmit, node --test
 npm start               # le serveur en stdio (dans mcp/)
 ```
 
-- `src/index.ts` : lancement en stdio, ou sur HTTP avec `--http` (`src/http.ts`). `src/server.ts` : les outils.
+- `src/index.ts` : lancement en stdio, sur HTTP avec `--http` (`src/http.ts`, adresse à secret), ou en ligne avec
+  `--http --public` (`src/public.ts`, jeton en en-tête). `src/server.ts` : les outils.
   `src/session.ts` : le brouillon et les opérations. `src/rules.ts` : les règles des packs et les contrôles de
   l'import. `src/api.ts` : les appels à l'API. `src/guide.ts` et `guide/*.md` : le guide.
 - Syntaxe TypeScript effaçable seulement (`erasableSyntaxOnly`), imports avec l'extension `.ts`.
 - Tests (`tests/`) : chaque outil par le protocole contre une fausse API (`tests/fake-api.ts`), chaque exemple JSON
   du guide contre `pack-rules.js`, `normalize`, les contrôles et les constantes comparés à ceux de
   `app/src/chapter-import.ts` (importé par le test) et au contrat, un passage de bout en bout en stdio avec le client
-  du SDK MCP, et le mode `--http` (adresse secrète, sessions).
+  du SDK MCP, le mode `--http` (adresse secrète, sessions, `tests/http.test.ts`) et le mode en ligne (jeton en
+  en-tête, sessions, limites, IP, `tests/public.test.ts`).

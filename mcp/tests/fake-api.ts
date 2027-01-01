@@ -37,6 +37,8 @@ export interface FakeApi {
   requests: Received[];
   /** Les jetons acceptés (TOKEN et TOKEN2) : en retirer un le révoque. */
   accepted: Set<string>;
+  /** Un statut renvoyé à toute requête (503, 429…), tant qu'il n'est pas remis à null. */
+  failWith: number | null;
   /** Un chapitre déjà en base, écrit par l'adulte (editable) ou reçu en lecture seule. */
   add(content: Record<string, unknown>, options?: { level?: string; subject?: string; editable?: boolean }): StoredCourse;
   close(): Promise<void>;
@@ -73,10 +75,16 @@ export async function startFakeApi(): Promise<FakeApi> {
     return c;
   };
 
+  const fake: FakeApi = { url: "", courses, requests, accepted, failWith: null, add, close: async () => {} };
+
   const server: Server = createServer((req, res) => {
     void (async () => {
       const url = new URL(req.url ?? "/", "http://localhost");
       const body = await read(req);
+      if (fake.failWith !== null) {
+        requests.push({ method: req.method ?? "", path: url.pathname, auth: req.headers.authorization, forwardedFor: req.headers["x-forwarded-for"] as string | undefined, body });
+        return send(res, fake.failWith, { type: "about:blank", title: "Indisponible.", status: fake.failWith });
+      }
       requests.push({ method: req.method ?? "", path: url.pathname, auth: req.headers.authorization, forwardedFor: req.headers["x-forwarded-for"] as string | undefined, body });
       if (![...accepted].some((t) => req.headers.authorization === "Bearer " + t)) return send(res, 401, { type: "about:blank", title: "Identification requise.", status: 401 });
       const one = /^\/api\/courses\/([0-9a-f-]+)$/.exec(url.pathname);
@@ -113,12 +121,7 @@ export async function startFakeApi(): Promise<FakeApi> {
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address() as AddressInfo;
-  return {
-    url: `http://127.0.0.1:${port}/api`,
-    courses,
-    requests,
-    accepted,
-    add,
-    close: () => new Promise<void>((resolve, reject) => server.close((e) => (e ? reject(e) : resolve()))),
-  };
+  fake.url = `http://127.0.0.1:${port}/api`;
+  fake.close = () => new Promise<void>((resolve, reject) => server.close((e) => (e ? reject(e) : resolve())));
+  return fake;
 }

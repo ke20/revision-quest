@@ -278,11 +278,11 @@ jobs:
 
   # MCP server image (mcp/Dockerfile, --http --public): the online server an assistant reaches with the adult's assistant
   # token in the Authorization header. Same rules as the API image: built on every push and pull request, pushed to
-  # GHCR from main only (sha-<short> and main), once the mcp job passed. Build context: the repository root (the server
-  # reads js/core/pack-rules.js and packs/levels-subjects.json).
+  # GHCR from main only (sha-<short> and main), once every test job passed (game, API, adult space, MCP server). Build
+  # context: the repository root (the server reads js/core/pack-rules.js and packs/levels-subjects.json).
   image-mcp:
     name: MCP server image (build; push to GHCR from main)
-    needs: [mcp]
+    needs: [test, api, app, mcp]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

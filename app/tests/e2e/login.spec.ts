@@ -35,6 +35,7 @@ test("the privacy summary comes first, then the empty list; logging out goes bac
   await expect(page).toHaveURL(/\/suivi\/confidentialite$/);
   await expect(page.locator(".facts li", { hasText: "Les jetons d'assistant IA" })).toContainText("sous forme d'empreinte");
   await expect(page.locator(".facts li", { hasText: "Les jetons d'assistant IA" })).toContainText("2 heures sans usage au plus");
+  await expect(page.locator(".facts li", { hasText: "Les jetons d'assistant IA" })).not.toContainText("Claude Desktop");
   await page.getByRole("button", { name: "J'accepte et je continue" }).click();
   await expect(page.getByRole("heading", { name: "Mes enfants" })).toBeVisible();
   await expect(page.getByText("Pas encore de profil")).toBeVisible();

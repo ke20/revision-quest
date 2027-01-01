@@ -4,18 +4,23 @@
 // écrit dans un journal ni dans un message.
 //   - Jeton absent ou mal formé : 401 + WWW-Authenticate, sans appeler l'API. Une nouvelle session vérifie le jeton
 //     auprès de l'API (GET /courses) : un jeton inconnu, expiré ou révoqué n'ouvre pas de session.
-//   - Une session MCP (son brouillon) est liée à l'empreinte SHA-256 du jeton qui l'a ouverte : un autre jeton = 404.
-//     Fermée après SESSION_IDLE_MS sans usage ; SESSIONS_PER_TOKEN par jeton et MAX_PUBLIC_SESSIONS en tout, la moins
-//     récemment utilisée fermée au-delà.
-//   - Limites : TOKEN_LIMIT requêtes par minute et par jeton ; REFUSAL_LIMIT requêtes refusées (401, 404) par minute et
-//     par IP, puis 429. IP : dernier élément de X-Forwarded-For si trustProxy (derrière le proxy de l'hébergement),
-//     sinon l'adresse de la connexion ; transmise à l'API en X-Forwarded-For.
+//   - Une session MCP (son brouillon) est liée à l'empreinte SHA-256 du jeton qui l'a ouverte : un autre jeton, ou une
+//     session inconnue (un redéploiement les perd toutes), reçoit 404 avant la lecture du corps : le client se
+//     reconnecte. Fermée après SESSION_IDLE_MS sans usage ; SESSIONS_PER_TOKEN par jeton et MAX_PUBLIC_SESSIONS en
+//     tout, la moins récemment utilisée fermée au-delà.
+//   - Corps lu au plus INIT_BODY_BYTES sans session ouverte, MAX_BODY_BYTES dans une session du jeton.
+//   - Limites : TOKEN_LIMIT requêtes par minute et par jeton ; REFUSAL_LIMIT 401 par minute et par IP (les 404 ne
+//     comptent pas : des connecteurs partagent leurs IP), puis 429 pour les requêtes de cette IP, avant la lecture du
+//     corps et tout appel à l'API, sauf celles d'un jeton qui a une session vivante (déjà validé par l'API). IP : dernier élément de X-Forwarded-For si trustProxy (derrière le proxy de
+//     l'hébergement), sinon l'adresse de la connexion ; comptée par ipKey (IPv4, préfixe /64 d'une IPv6, comme
+//     RateLimit::clientKey de l'API) et transmise entière à l'API en X-Forwarded-For.
 import { createHash, randomUUID } from "node:crypto";
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { isIPv6 } from "node:net";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import { Api, ApiError, HEADER_TOKEN_REFUSED } from "./api.ts";
-import { Limiter, MAX_TRACKED_IPS, readJson, rpcError, send } from "./http.ts";
+import { Limiter, MAX_BODY_BYTES, MAX_TRACKED_IPS, readJson, rpcError, send } from "./http.ts";
 import { createServer } from "./server.ts";
 import { Session } from "./session.ts";
 
@@ -26,7 +31,9 @@ export const SESSIONS_PER_TOKEN = 5;
 export const MAX_PUBLIC_SESSIONS = 500;
 /** Requêtes par minute et par jeton. */
 export const TOKEN_LIMIT = 120;
-/** Requêtes refusées (401, 404) par minute et par IP, avant 429. */
+/** Corps lu au plus tant qu'aucune session n'est ouverte (l'initialisation). */
+export const INIT_BODY_BYTES = 64 * 1024;
+/** Requêtes refusées en 401 par minute et par IP, avant 429. */
 export const REFUSAL_LIMIT = 30;
 export const LIMIT_WINDOW_MS = 60_000;
 /** Le nettoyage des sessions expirées passe toutes les minutes. */
@@ -80,6 +87,25 @@ export function publicClientIp(req: IncomingMessage, trustProxy: boolean): strin
   return header?.split(",").pop()?.trim() || socket;
 }
 
+/** La clé d'une IP pour les limites, comme RateLimit::clientKey de l'API : une IPv4 entière, une IPv4 mappée
+    (::ffff:a.b.c.d) ramenée à l'IPv4, une IPv6 ramenée à son préfixe /64 (un client en a souvent plusieurs). */
+export function ipKey(ip: string): string {
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip);
+  if (mapped) return mapped[1] ?? ip;
+  if (!isIPv6(ip)) return ip;
+  const [head = "", tail = ""] = ip.toLowerCase().split("::");
+  const parts = (h: string): string[] => (h ? h.split(":") : []).flatMap((p) => {
+    // une IPv4 à la fin (::1.2.3.4) : deux groupes de 16 bits
+    if (!p.includes(".")) return [p];
+    const [a = 0, b = 0, c = 0, d = 0] = p.split(".").map(Number);
+    return [((a << 8) | b).toString(16), ((c << 8) | d).toString(16)];
+  });
+  const left = parts(head);
+  const right = ip.includes("::") ? parts(tail) : [];
+  const groups = [...left, ...Array<string>(8 - left.length - right.length).fill("0"), ...right];
+  return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":") + "::/64";
+}
+
 export function startPublic(options: PublicOptions): Promise<PublicServer> {
   const now = options.now ?? Date.now;
   const trustProxy = options.trustProxy ?? false;
@@ -98,12 +124,24 @@ export function startPublic(options: PublicOptions): Promise<PublicServer> {
     for (const [id, entry] of sessions) if (t - entry.lastUsed >= SESSION_IDLE_MS) close(id);
   };
 
-  /** Une requête refusée (401, 404) : comptée pour l'IP, 429 quand elle en a trop. */
-  const refuse = (res: ServerResponse, ip: string, status: 401 | 404, message: string): void => {
-    const wait = refusals.hit(ip);
-    if (wait !== null) return send(res, 429, rpcError("Trop de requêtes refusées : réessayez plus tard."), { "Retry-After": String(wait) });
-    send(res, status, rpcError(message), status === 401 ? { "WWW-Authenticate": WWW_AUTHENTICATE } : {});
+  /** Ce jeton a une session ouverte et vivante (il a été validé par l'API à son ouverture). */
+  const hasLiveSession = (tokenHash: string): boolean => {
+    const t = now();
+    for (const entry of sessions.values()) if (entry.tokenHash === tokenHash && t - entry.lastUsed < SESSION_IDLE_MS) return true;
+    return false;
   };
+
+  const tooMany = (res: ServerResponse, wait: number): void => send(res, 429, rpcError("Trop de requêtes refusées : réessayez plus tard."), { "Retry-After": String(wait) });
+
+  /** Un jeton absent, mal formé ou refusé par l'API : 401, compté pour l'IP, 429 quand elle en a trop. */
+  const unauthorized = (res: ServerResponse, ip: string, message: string): void => {
+    const wait = refusals.hit(ipKey(ip));
+    if (wait !== null) return tooMany(res, wait);
+    send(res, 401, rpcError(message), { "WWW-Authenticate": WWW_AUTHENTICATE });
+  };
+
+  /** Une adresse ou une session inconnue : 404, non compté (le client se reconnecte après un redéploiement). */
+  const notFound = (res: ServerResponse, message = "Session MCP inconnue : reconnecte-toi."): void => send(res, 404, rpcError(message));
 
   /** Une nouvelle session pour ce jeton : au plus SESSIONS_PER_TOKEN par jeton et MAX_PUBLIC_SESSIONS en tout. */
   const admit = (id: string, entry: Entry): void => {
@@ -121,42 +159,48 @@ export function startPublic(options: PublicOptions): Promise<PublicServer> {
     const ip = publicClientIp(req, trustProxy);
     const path = (req.url || "").split("?")[0];
     if (req.method === "GET" && (path === "/health" || path === "/mcp/health")) return send(res, 200, { status: "ok" });
-    if (path !== "/mcp") return refuse(res, ip, 404, "Adresse inconnue : le serveur MCP est sur /mcp.");
+    // le format du jeton se vérifie sans coût, avant le blocage de l'IP
     const bearer = BEARER_RE.exec(String(req.headers.authorization ?? ""));
-    if (!bearer) return refuse(res, ip, 401, MISSING_TOKEN);
-    const token = bearer[1] ?? "";
-    const tokenHash = sha256(token);
+    const token = bearer?.[1] ?? "";
+    const tokenHash = bearer ? sha256(token) : "";
+    const blocked = refusals.blocked(ipKey(ip));
+    // IP bloquée (des connecteurs partagent leurs IP) : seul passe un jeton qui a une session vivante, donc déjà
+    // validé par l'API ; les autres reçoivent 429 sans lecture du corps ni appel à l'API
+    if (blocked !== null && !(bearer && hasLiveSession(tokenHash))) return tooMany(res, blocked);
+    if (path !== "/mcp") return notFound(res, "Adresse inconnue : le serveur MCP est sur /mcp.");
+    if (!bearer) return unauthorized(res, ip, MISSING_TOKEN);
     const wait = perToken.hit(tokenHash);
     if (wait !== null) return send(res, 429, rpcError("Trop de requêtes pour ce jeton (120 par minute au plus) : réessayez plus tard."), { "Retry-After": String(wait) });
 
     const sessionId = req.headers["mcp-session-id"];
-    let entry = typeof sessionId === "string" ? sessions.get(sessionId) : undefined;
-    if (entry && typeof sessionId === "string") {
-      if (entry.tokenHash !== tokenHash) return refuse(res, ip, 404, "Session MCP inconnue : reconnecte-toi.");
+    let entry: Entry | undefined;
+    if (sessionId !== undefined) {
+      // session inconnue, d'un autre jeton ou expirée : 404 tout de suite, sans lire le corps
+      entry = typeof sessionId === "string" ? sessions.get(sessionId) : undefined;
+      if (!entry || typeof sessionId !== "string" || entry.tokenHash !== tokenHash) return notFound(res);
       if (now() - entry.lastUsed >= SESSION_IDLE_MS) {
         close(sessionId);
-        entry = undefined;
-      } else {
-        // la session qui sert passe en fin de liste : l'éviction ferme celle qui a servi il y a le plus longtemps
-        entry.lastUsed = now();
-        entry.client.ip = ip;
-        sessions.delete(sessionId);
-        sessions.set(sessionId, entry);
+        return notFound(res);
       }
+      // la session qui sert passe en fin de liste : l'éviction ferme celle qui a servi il y a le plus longtemps
+      entry.lastUsed = now();
+      entry.client.ip = ip;
+      sessions.delete(sessionId);
+      sessions.set(sessionId, entry);
     }
     if (req.method === "GET" || req.method === "DELETE") {
-      if (!entry) return refuse(res, ip, 404, "Session MCP inconnue : reconnecte-toi.");
+      if (!entry) return notFound(res);
       return entry.transport.handleRequest(req, res);
     }
     if (req.method !== "POST") return send(res, 405, rpcError("Méthode non permise."));
     let body: unknown;
     try {
-      body = await readJson(req);
+      body = await readJson(req, entry ? MAX_BODY_BYTES : INIT_BODY_BYTES);
     } catch (e) {
       return send(res, (e as Error).message === "too-large" ? 413 : 400, rpcError("Requête illisible ou trop grande."));
     }
     if (entry) return entry.transport.handleRequest(req, res, body);
-    if (sessionId !== undefined || !isInitializeRequest(body)) return refuse(res, ip, 404, "Session MCP inconnue : reconnecte-toi.");
+    if (!isInitializeRequest(body)) return notFound(res);
 
     const client = { ip };
     const api = new Api({ url: options.apiUrl, token, fetch: options.fetch, forwardedFor: () => client.ip, tokenRefused: HEADER_TOKEN_REFUSED });
@@ -164,7 +208,7 @@ export function startPublic(options: PublicOptions): Promise<PublicServer> {
     try {
       await api.listCourses();
     } catch (e) {
-      if (e instanceof ApiError && e.status === 401) return refuse(res, ip, 401, HEADER_TOKEN_REFUSED);
+      if (e instanceof ApiError && e.status === 401) return unauthorized(res, ip, HEADER_TOKEN_REFUSED);
       if (e instanceof ApiError && e.status === 429) return send(res, 429, rpcError(e.message), { "Retry-After": "60" });
       return send(res, 503, rpcError(e instanceof ApiError ? e.message : "Révision Quest ne répond pas : réessayez plus tard."));
     }
