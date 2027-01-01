@@ -33,6 +33,21 @@ courses:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
+      '429':
+        description: >-
+          Seulement avec un jeton d'assistant : 300 lectures de chapitres (`listCourses` et `getCourse` ensemble) par
+          15 minutes et par jeton, ou 30 essais de jeton ratés par 15 minutes depuis cette adresse IP. Réessayer après
+          `Retry-After` secondes.
+        headers:
+          Retry-After:
+            description: Secondes à attendre.
+            schema:
+              type: integer
+              minimum: 1
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
   post:
     tags: [courses]
     operationId: createCourse
@@ -101,6 +116,21 @@ course:
         $ref: ../responses/problems.yaml#/Unauthorized
       '404':
         $ref: ../responses/problems.yaml#/NotFound
+      '429':
+        description: >-
+          Seulement avec un jeton d'assistant : 300 lectures de chapitres (`listCourses` et `getCourse` ensemble) par
+          15 minutes et par jeton, ou 30 essais de jeton ratés par 15 minutes depuis cette adresse IP. Réessayer après
+          `Retry-After` secondes.
+        headers:
+          Retry-After:
+            description: Secondes à attendre.
+            schema:
+              type: integer
+              minimum: 1
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
   put:
     tags: [courses]
     operationId: updateCourse

@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\RateLimiter\LimiterInterface;
+use Symfony\Component\RateLimiter\RateLimit as Limit;
 
 /**
  * Compte une tentative dans chaque limite de débit ; une limite atteinte : 429 avec Retry-After.
@@ -42,8 +43,28 @@ final class RateLimit
         foreach ($limiters as $limiter) {
             $limit = $limiter->consume();
             if (!$limit->isAccepted()) {
-                throw new TooManyRequestsHttpException(max(1, $limit->getRetryAfter()->getTimestamp() - time()));
+                self::refuse($limit);
             }
         }
+    }
+
+    /**
+     * Vrai si la limite est atteinte, sans rien compter.
+     */
+    public static function reached(LimiterInterface $limiter): bool
+    {
+        return 0 === $limiter->consume(0)->getRemainingTokens();
+    }
+
+    /**
+     * 429 avec Retry-After : secondes avant la prochaine tentative permise.
+     */
+    public static function refuse(LimiterInterface|Limit $limit): never
+    {
+        if ($limit instanceof LimiterInterface) {
+            $limit = $limit->consume(0);
+        }
+
+        throw new TooManyRequestsHttpException(max(1, $limit->getRetryAfter()->getTimestamp() - time()));
     }
 }

@@ -192,13 +192,76 @@ final class AssistantCoursesTest extends ApiTestCase
         self::assertResponseStatusCodeSame(429);
     }
 
+    public function testFailedTokensAreLimitedPerAddress(): void
+    {
+        $this->signUp('parent@example.org');
+        $token = $this->createToken();
+
+        // une route hors de portée ne compte pas : elle ne dit rien du jeton
+        for ($i = 0; $i < 5; ++$i) {
+            $this->assistant('GET', '/api/me', 'rq_at_'.str_repeat('B', 43));
+            self::assertResponseStatusCodeSame(401);
+        }
+        for ($i = 0; $i < 30; ++$i) {
+            $this->assistant('GET', '/api/courses', 0 === $i % 2 ? 'rq_at_'.str_repeat('A', 43) : 'abc');
+            self::assertResponseStatusCodeSame(401, 'try '.($i + 1));
+        }
+
+        foreach (['rq_at_'.str_repeat('A', 43), 'abc'] as $wrong) {
+            $this->assistant('GET', '/api/courses', $wrong);
+            self::assertResponseStatusCodeSame(429);
+            self::assertGreaterThanOrEqual(1, (int) $this->client->getResponse()->headers->get('Retry-After'));
+        }
+        // un jeton valide passe toujours, depuis la même adresse
+        $this->assistant('GET', '/api/courses', $token);
+        self::assertResponseIsSuccessful();
+        $this->assistant('POST', '/api/courses', $token, self::createBody([]));
+        self::assertResponseStatusCodeSame(201);
+        // une autre adresse n'est pas touchée
+        $this->assistant('GET', '/api/courses', 'abc', ip: '203.0.113.7');
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testReadsAreLimitedPerToken(): void
+    {
+        $this->signUp('parent@example.org');
+        $this->call('POST', '/api/courses', self::createBody([]));
+        $course = $this->json()['id'];
+        self::assertIsString($course);
+        $token = $this->createToken();
+        $other = $this->createToken();
+
+        // listCourses et getCourse ensemble : 300 par 15 minutes
+        for ($i = 0; $i < 300; ++$i) {
+            $this->client->request('GET', 0 === $i % 2 ? '/api/courses' : '/api/courses/'.$course, server: ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
+        }
+        self::assertResponseIsSuccessful();
+        $this->assistant('GET', '/api/courses/'.$course, $token);
+        self::assertResponseStatusCodeSame(429);
+        self::assertGreaterThanOrEqual(1, (int) $this->client->getResponse()->headers->get('Retry-After'));
+        $this->assistant('GET', '/api/courses', $token);
+        self::assertResponseStatusCodeSame(429);
+
+        // les écritures ont leur propre limite ; un autre jeton et la session lisent toujours
+        $this->assistant('PUT', '/api/courses/'.$course, $token, ['baseVersion' => 1, 'content' => self::content('Suite')]);
+        self::assertResponseIsSuccessful();
+        $this->assistant('GET', '/api/courses', $other);
+        self::assertResponseIsSuccessful();
+        for ($i = 0; $i < 301; ++$i) {
+            $this->client->request('GET', '/api/courses/'.$course);
+        }
+        self::assertResponseIsSuccessful();
+        $this->call('GET', '/api/courses');
+        self::assertResponseIsSuccessful();
+    }
+
     /**
      * Une requête de l'assistant : jeton dans `Authorization`, sans en-tête Origin, sans les cookies du navigateur
      * (sauf keepCookies), vérifiée contre le contrat.
      *
      * @param array<mixed>|null $body
      */
-    private function assistant(string $method, string $path, string $token, ?array $body = null, bool $keepCookies = false): void
+    private function assistant(string $method, string $path, string $token, ?array $body = null, bool $keepCookies = false, string $ip = '127.0.0.1'): void
     {
         $jar = $this->client->getCookieJar();
         $cookies = $jar->all();
@@ -208,7 +271,7 @@ final class AssistantCoursesTest extends ApiTestCase
         $this->client->request(
             $method,
             $path,
-            server: ['HTTP_AUTHORIZATION' => 'Bearer '.$token, 'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
+            server: ['HTTP_AUTHORIZATION' => 'Bearer '.$token, 'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'REMOTE_ADDR' => $ip],
             content: null === $body ? null : json_encode($body, \JSON_THROW_ON_ERROR),
         );
         MessageWorker::run(self::getContainer());

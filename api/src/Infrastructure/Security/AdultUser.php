@@ -42,6 +42,14 @@ final readonly class AdultUser implements UserInterface
     }
 
     /**
+     * Le jeton d'assistant de la requête ; null pour la session de l'adulte.
+     */
+    public function assistantTokenId(): ?AssistantTokenId
+    {
+        return $this->assistantTokenId;
+    }
+
+    /**
      * Vrai pour une requête de l'assistant IA de l'adulte (jeton d'assistant) : elle ne voit aucun destinataire.
      */
     public function isAssistant(): bool

@@ -91,6 +91,9 @@ Les erreurs sortent en Problem Details (RFC 9457).
   (`AssistantTokenAuthenticator::ROUTES`), 401 ailleurs ; réponses sans destinataires. Table `assistant_token` :
   empreinte SHA-256 du jeton, 90 jours, 5 en cours par adulte, dernier usage noté au plus une fois par heure ;
   supprimés à la révocation, avec le compte, ou par la purge de nuit une fois expirés.
+  Limites de débit : 300 lectures (`listCourses`, `getCourse`) par 15 minutes et par jeton ; essais ratés (jeton mal
+  formé, inconnu, expiré ou révoqué) 30 par 15 minutes et par IP, comptés seulement sur échec : au-delà, un essai raté
+  reçoit 429 à la place de 401 (un jeton mal formé n'est plus cherché en base) et un jeton valide passe toujours.
 - En local, les e-mails arrivent dans Mailpit : https://mail.revision-quest.localhost
 
 ## Tâches de nuit

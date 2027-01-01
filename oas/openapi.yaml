@@ -207,3 +207,8 @@ components:
         requête qui le porte. Un jeton inconnu, expiré (90 jours) ou révoqué : 401. Aucun cookie n'est lu ni posé, et
         l'en-tête `Origin` n'est pas demandé. L'assistant ne voit aucun destinataire : `children` et `classrooms` sont
         vides dans ses réponses, il ne filtre pas par enfant et crée un chapitre donné à personne.
+
+        Limites de débit (429 avec `Retry-After`) : 300 lectures (`listCourses` et `getCourse`) par 15 minutes et par
+        jeton ; les écritures comptent dans la limite de l'adulte (`createCourse`). Les essais ratés (jeton mal formé,
+        inconnu, expiré ou révoqué) sont limités à 30 par 15 minutes et par adresse IP : au-delà, un essai raté reçoit
+        429 à la place de 401 ; un jeton valide passe toujours.

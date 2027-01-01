@@ -8,7 +8,7 @@
 # choisie par l'adulte) : par adulte, et par adresse invitée (clé = empreinte de l'e-mail). Codes de classe (aperçu et
 # rattachement ensemble) : par adulte, contre la recherche de classes au hasard. Nouveau code d'un élève choisi par son
 # enseignant (un e-mail à chaque parent) : par enseignant et par élève. Chapitres : écrits par adulte, reçus par enfant
-# et par appareil. Clé IP : l'IPv4, ou le préfixe /64 d'une IPv6 (RateLimit::clientKey()).
+# et par appareil, lus par jeton d'assistant. Jetons d'assistant ratés : par IP. Clé IP : l'IPv4, ou le préfixe /64 d'une IPv6 (RateLimit::clientKey()).
 framework:
     rate_limiter:
         login_link_ip:
@@ -53,6 +53,18 @@ framework:
             policy: sliding_window
             limit: 60
             interval: '1 hour'
+            cache_pool: rate_limiter.cache
+        # jetons d'assistant ratés (mal formés, inconnus, expirés, révoqués), par adresse IP, comptés seulement sur échec
+        assistant_token_failure_ip:
+            policy: sliding_window
+            limit: 30
+            interval: '15 minutes'
+            cache_pool: rate_limiter.cache
+        # lectures de chapitres par l'assistant IA d'un adulte (listCourses, getCourse), par jeton
+        course_read_assistant_token:
+            policy: sliding_window
+            limit: 300
+            interval: '15 minutes'
             cache_pool: rate_limiter.cache
         # chapitres reçus : la liste, lue à chaque synchro
         course_device_child:
