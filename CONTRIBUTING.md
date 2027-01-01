@@ -7,7 +7,7 @@ Présentation du jeu et installation : voir le [README](README.md). Pour écrire
 ## Avant d'ouvrir une pull request
 
 - Lancer la QA de ce qui a changé : `mise run qa:front` (jeu, packs), `mise run qa:app` (espace parents, `app/`),
-  `mise run qa:back` (API, contrat), `mise run qa` pour les trois. La CI refait ces contrôles et ajoute les tests de
+  `mise run mcp:qa` (serveur MCP, `mcp/`), `mise run qa:back` (API, contrat), `mise run qa` pour tout. La CI refait ces contrôles et ajoute les tests de
   bout en bout.
 - Un chapitre est chargé par le jeu comme du JavaScript : il suit le **format strict** (`window.registerPack(` + JSON pur
   + `);`, vérifié sans exécution par le validateur) et il est **relu avant d'être fusionné**.
@@ -59,6 +59,7 @@ revision-quest/
 │       ├── <cours>.js      un chapitre (son chemin = son identifiant)
 │       └── <cours>/        chapitre « par groupes » : chapter.json + un fichier par groupe
 │           └── <groupe>.js un fichier par groupe
+├── mcp/                    serveur MCP local (assistant IA de l'adulte), TypeScript lancé par Node : voir mcp/README.md
 ├── tools/validate-pack.js  vérifie un chapitre ou tout le catalogue (--all), avec js/core/pack-rules.js
 ├── tools/pack-add.js      vérifie un chapitre et le met à sa place dans packs/
 ├── tools/catalog.js       construit le catalogue depuis les fichiers de packs
@@ -99,8 +100,9 @@ mise install          # Node.js épinglé dans mise.toml
 mise run install      # npm ci + navigateur Chromium de Playwright
 mise run qa:front     # jeu : lint, types, validate, tests unitaires (s'arrête au premier échec)
 mise run qa:app       # espace parents (app/) : lint, types, tests unitaires (mise run app:install une fois)
+mise run mcp:qa       # serveur MCP (mcp/) : lint, types, tests (mise run mcp:install une fois)
 mise run qa:back      # API : lint du contrat, puis api:qa (conteneurs Docker démarrés)
-mise run qa           # les trois, sans les tests de bout en bout
+mise run qa           # tout, sans les tests de bout en bout
 ```
 
 Sans mise (Node.js ≥ 20) :
@@ -128,7 +130,8 @@ npm run qa:front      # = npm run lint && npm run typecheck && npm test
 | `mise run app:e2e` | `npm --prefix app run test:e2e` | espace parents, API simulée (réponses typées par le contrat) : Playwright, bureau + téléphone |
 | `mise run app:e2e:api` | — | parcours d'un parent contre la vraie API (Docker, `mise run up`), e-mail de connexion lu dans Mailpit |
 | `mise run app:watch` | `npm --prefix app run watch` | reconstruit l'espace parents à chaque modification (servi sous `/suivi` par `mise run up`) |
-| `mise run qa` | — | `qa:front`, `qa:app` puis `qa:back`, sans tests de bout en bout |
+| `mise run mcp:qa` | `npm --prefix mcp run qa` | serveur MCP : ESLint, types (`tsc --noEmit`), tests `node --test` contre une fausse API, de bout en bout en stdio |
+| `mise run qa` | — | `qa:front`, `qa:app`, `mcp:qa` puis `qa:back`, sans tests de bout en bout |
 | `mise run api:pun` | — | essai de PunPHP sur l'API (`pun check`, configuration équivalente à nos outils) : informatif, hors `qa` |
 | `mise run report` | `npx playwright show-report` | ouvre le rapport HTML du dernier passage (`playwright-report/`) |
 | `mise run ci` | — | ce que fait le job du jeu dans la CI : `install`, `audit`, `qa:front`, `oas:lint`, `test:e2e` |
@@ -144,7 +147,7 @@ npm run qa:front      # = npm run lint && npm run typecheck && npm test
   `jdx/mise-action` installe Node.js depuis `mise.toml`, puis `mise run ci` (npm ci, Chromium avec ses dépendances
   système, audit, `qa:front`, lint du contrat, tests e2e avec 2 essais en cas d'échec). Le job `api` lance `composer qa`
   avec PostgreSQL. Le job `app` (espace parents) lance sa QA, ses tests e2e avec l'API simulée, puis le parcours d'un
-  parent contre l'API démarrée dans Docker. Le job `image` construit l'image de production (`api/Dockerfile`, cible
+  parent contre l'API démarrée dans Docker. Le job `mcp` installe seulement `mcp/` et lance sa QA. Le job `image` construit l'image de production (`api/Dockerfile`, cible
   `prod`) à chaque push et pull request. Le rapport Playwright est publié comme artefact (7 jours) si quelque chose
   échoue. Permissions en lecture seule, sauf pour les deux jobs de publication.
 - **Cours proposé depuis un fork** : la pull request d'un contributeur extérieur ajoute seulement son fichier dans

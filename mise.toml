@@ -5,7 +5,8 @@
 #   mise run qa:front   game: lint + type check + validate + unit tests (no end-to-end tests)
 #   mise run qa:back    API: contract lint + api:qa (Docker running)
 #   mise run qa:app     adult space (app/, Vue): lint + type check + unit tests
-#   mise run qa         all three, light (no end-to-end tests: the CI runs them, locally only on request)
+#   mise run mcp:qa     MCP server (mcp/): lint + type check + tests
+#   mise run qa         all of them, light (no end-to-end tests: the CI runs them, locally only on request)
 # npm scripts (package.json) stay usable without mise.
 
 [tools]
@@ -94,10 +95,11 @@ run = [
 ]
 
 [tasks.qa]
-description = "Light QA of every part: qa:front, qa:app, then qa:back (no end-to-end tests)"
+description = "Light QA of every part: qa:front, qa:app, mcp:qa, then qa:back (no end-to-end tests)"
 run = [
   { task = "qa:front" },
   { task = "qa:app" },
+  { task = "mcp:qa" },
   { task = "qa:back" },
 ]
 
@@ -149,6 +151,17 @@ run = [
   { task = "oas:lint" },
   { task = "test:e2e" },
 ]
+
+# ---------- serveur MCP (mcp/, TypeScript lancé par Node sans build, voir mcp/README.md) ----------
+[tasks."mcp:install"]
+description = "Install the MCP server dependencies (mcp/, npm ci)"
+dir = "mcp"
+run = "npm ci"
+
+[tasks."mcp:qa"]
+description = "MCP server QA, fail fast: lint, type check (tsc --noEmit), tests (node --test, fake API, stdio end to end)"
+dir = "mcp"
+run = "npm run qa"
 
 # ---------- serveur local (Docker, voir api/README.md) ----------
 [tasks.up]

@@ -159,6 +159,38 @@ jobs:
             app/playwright-report-api/
           retention-days: 7
 
+  # MCP server (mcp/, TypeScript run by Node): lint, types, tests against a fake API, end to end over stdio. Only mcp/ is
+  # installed; the tests read js/core/pack-rules.js, packs/levels-subjects.json, oas/ and app/src from the checkout.
+  mcp:
+    name: MCP server (lint, types, tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+        with:
+          cache: true
+
+      - name: Cache npm downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.npm
+          key: npm-mcp-${{ runner.os }}-${{ hashFiles('mcp/package-lock.json') }}
+
+      - name: Install, audit
+        run: |
+          npm ci
+          npm audit --audit-level=moderate
+
+      - name: Lint, types, tests
+        run: npm run qa
+
   # PunPHP trial (https://punphp.com): the same checks as PHP-CS-Fixer, Rector and PHPStan, with an equivalent
   # api/pun.toml, to compare them later. Informational: never blocks, and publishing does not wait for it.
   pun:
@@ -202,7 +234,7 @@ jobs:
   # test passed, tagged with the commit (sha-<short>) and `main`. Deployment lives in the private infra repository.
   image:
     name: Production image (build; push to GHCR from main)
-    needs: [test, api, app]
+    needs: [test, api, app, mcp]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -248,7 +280,7 @@ jobs:
   # One-time setup: Settings → Pages → Source: « GitHub Actions ».
   pages-build:
     name: Build the Pages site (game files only)
-    needs: [test, api, app]   # publish only when the game, the API and the adult space are green
+    needs: [test, api, app, mcp]   # publish only when the game, the API, the adult space and the MCP server are green
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5

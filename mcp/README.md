@@ -1,0 +1,144 @@
+# Serveur MCP de Révision Quest
+
+Un serveur [MCP](https://modelcontextprotocol.io) local qui branche un assistant IA (Claude Desktop, Claude Code ou
+tout client MCP en stdio) sur le compte d'un adulte de Révision Quest. L'assistant lit les règles d'écriture d'un
+chapitre, crée ou modifie un chapitre par petites opérations vérifiées, puis l'enregistre.
+
+Il ne donne jamais un chapitre et n'en supprime aucun : l'adulte choisit les enfants ou la classe dans l'espace
+parents. Il ne voit aucune donnée d'enfant.
+
+## Installer
+
+Node.js 22.18 ou plus récent (le dépôt épingle Node 26 dans `mise.toml`). Le serveur est du TypeScript lancé
+directement par Node, sans compilation. Il lit les règles des packs du jeu (`js/core/pack-rules.js`) et
+`packs/levels-subjects.json` dans le dépôt : il se lance depuis une copie complète du dépôt.
+
+```bash
+git clone https://github.com/ke20/revision-quest.git
+cd revision-quest/mcp
+npm ci                  # ou : mise run mcp:install
+```
+
+## Créer un jeton
+
+Dans l'espace parents (`/suivi`), « Mon compte » → « Assistant IA » : donner un nom au jeton (« Claude sur mon
+ordinateur »), puis copier le jeton, montré une seule fois. Il commence par `rq_at_`, dure 90 jours et se révoque sur
+la même page. Il permet seulement de lister, lire, créer et modifier les chapitres de l'adulte.
+
+## Configuration
+
+| Variable | Rôle | Par défaut |
+|---|---|---|
+| `RQ_TOKEN` | le jeton d'assistant | aucun : sans jeton, le guide et le brouillon marchent, pas la lecture ni l'enregistrement |
+| `RQ_API_URL` | l'adresse de l'API | `https://revisionquest.fr/api` |
+
+`RQ_API_URL` est l'origine du site suivie de `/api` (en développement : l'origine de `/suivi` + `/api`). Le lien
+rendu par `enregistrer` est la page du chapitre dans l'espace parents, sur la même origine
+(`https://revisionquest.fr/suivi/chapitres/<id>`).
+
+Le jeton n'ouvre que quatre routes : lister, lire, créer et modifier les chapitres (toute autre route répond 401). Un
+chapitre créé par l'assistant n'est donné à personne (`recipients` vides), et les réponses ne montrent aucun
+destinataire.
+
+## Brancher Claude Desktop
+
+Dans `claude_desktop_config.json` (Réglages → Développeur → Modifier la configuration), avec le chemin absolu du
+dépôt :
+
+```json
+{
+  "mcpServers": {
+    "revision-quest": {
+      "command": "node",
+      "args": ["/chemin/vers/revision-quest/mcp/src/index.ts"],
+      "env": { "RQ_API_URL": "https://revisionquest.fr/api", "RQ_TOKEN": "rq_at_…" }
+    }
+  }
+}
+```
+
+Puis relancer Claude Desktop. La page « Assistant IA » de l'espace parents donne ce bloc, rempli avec le jeton.
+
+## Brancher Claude Code
+
+```bash
+claude mcp add revision-quest --env RQ_API_URL=https://revisionquest.fr/api --env RQ_TOKEN=rq_at_… -- node "/chemin/vers/revision-quest/mcp/src/index.ts"
+```
+
+## Sur HTTP, derrière un tunnel (claude.ai)
+
+Un connecteur personnalisé de claude.ai se branche sur une adresse web. `--http` lance le serveur sur HTTP (transport
+Streamable HTTP), sur `127.0.0.1` :
+
+```sh
+RQ_API_URL=… RQ_TOKEN=rq_at_… node src/index.ts --http
+```
+
+- `RQ_MCP_PORT` : le port (8787 par défaut).
+- `RQ_MCP_SECRET` : le secret de l'adresse ; sans lui, un nouveau secret est tiré à chaque lancement.
+- L'adresse affichée, `http://127.0.0.1:8787/mcp/<secret>`, est la seule qui répond (404 ailleurs). Chaque session MCP
+  a son brouillon.
+- Un tunnel (`ngrok http 8787`) la rend joignable : le connecteur se règle sur `https://<domaine du tunnel>/mcp/<secret>`,
+  sans authentification.
+
+Le connecteur ne s'authentifie pas : le serveur agit avec `RQ_TOKEN`, et quiconque a l'adresse complète agit sur les
+chapitres de ce jeton. C'est un mode d'essai : arrêter le tunnel coupe l'accès, révoquer le jeton dans /suivi aussi.
+
+## Exemples de demandes
+
+- « Voici mon cours sur les fractions (CM2, maths). Écris un chapitre Révision Quest, puis enregistre-le. »
+- « Liste mes chapitres, ouvre « Les états de l'eau » et ajoute trois exercices sur la vaporisation dans le monde 2. »
+- « Dans mon chapitre d'anglais, corrige l'explication de l'exercice sur *be hungry* et enregistre. »
+- « Ajoute un texte à lire sur le serment du Jeu de paume et deux questions dessus. »
+
+## Les outils
+
+| Outil | Rôle |
+|---|---|
+| `guide(sujet?)` | les règles et des exemples : `format`, `lecon`, `exercices`, `fractions`, `figures`, `tableaux`, `documents`, `controle-final` ; sans sujet, le sommaire |
+| `lister_chapitres` | les chapitres que l'adulte voit : id, titre, chemin, version, modifiable ou non |
+| `ouvrir_chapitre(id)` | charge un chapitre dans le brouillon et renvoie son JSON |
+| `nouveau_chapitre(niveau, matiere, meta, langue?)` | un brouillon vide au chemin `<niveau>/<matiere>/perso-<uuid>` |
+| `modifier_meta`, `ajouter_monde`, `modifier_monde`, `supprimer_monde`, `modifier_lecon` | le chapitre et ses mondes |
+| `ajouter_exercice`, `modifier_exercice`, `supprimer_exercice`, `deplacer_exercice` | les exercices |
+| `ajouter_document`, `modifier_document`, `supprimer_document` | les textes à lire |
+| `remplacer_brouillon(chapitre)` | tout le contenu, en dernier recours |
+| `valider`, `voir_brouillon(monde?)` | les erreurs et conseils, le JSON |
+| `enregistrer` | crée (`POST /courses`, donné à personne) ou met à jour (`PUT /courses/{id}` avec `baseVersion`), rend le lien /suivi |
+| `abandonner` | oublie le brouillon |
+
+### Le brouillon et la validation
+
+- Un seul brouillon, en mémoire dans le serveur. Un autre ne s'ouvre pas tant que le brouillon a des modifications
+  non enregistrées : `enregistrer` ou `abandonner` d'abord.
+- Chaque opération travaille sur une copie du brouillon, vérifiée avec les mêmes contrôles que l'import de l'espace
+  parents (`app/src/chapter-import.ts`, reproduits dans `src/rules.ts`) : format, langue, `meta`, règles des packs,
+  100 documents et 300 000 caractères au plus, plus le caractère nul que l'API refuse.
+- **Erreur de forme** : l'opération est refusée, les erreurs sont renvoyées, le brouillon ne change pas.
+- **Manque de contenu**, permis jusqu'à `enregistrer` : un chapitre sans monde, un monde sans exercice, un contrôle
+  final pas encore écrit (dès 2 mondes, le dernier a un exercice qui n'est pas une question) ou qui a moins de 10
+  questions (ou moins que `draw`).
+- Un chapitre ouvert qui avait déjà des erreurs de forme : une opération est acceptée si elle n'en ajoute pas.
+- `enregistrer` n'accepte aucune erreur. Un 409 (chapitre modifié ailleurs depuis son ouverture) n'enregistre rien :
+  le brouillon reste, et il faut rouvrir le chapitre (`abandonner`, `ouvrir_chapitre`) pour refaire les changements
+  sur la version actuelle.
+- Ids : un nouvel exercice reçoit un UUID v4 du serveur ; un id existant ne change jamais. Dans
+  `remplacer_brouillon`, un exercice sans id reprend celui du brouillon s'il a le même monde, le même type et la même
+  consigne.
+- Sans position, un monde s'ajoute à la fin, ou juste avant le contrôle final quand le dernier monde est fait de
+  questions.
+
+## Développer
+
+```bash
+mise run mcp:qa         # ESLint, tsc --noEmit, node --test
+npm start               # le serveur en stdio (dans mcp/)
+```
+
+- `src/index.ts` : lancement en stdio, ou sur HTTP avec `--http` (`src/http.ts`). `src/server.ts` : les outils. `src/session.ts` : le brouillon et les
+  opérations. `src/rules.ts` : les règles des packs et les contrôles de l'import. `src/api.ts` : les appels à l'API.
+  `src/guide.ts` et `guide/*.md` : le guide.
+- Syntaxe TypeScript effaçable seulement (`erasableSyntaxOnly`), imports avec l'extension `.ts`.
+- Tests (`tests/`) : chaque outil par le protocole contre une fausse API (`tests/fake-api.ts`), chaque exemple JSON
+  du guide contre `pack-rules.js`, les constantes comparées à `app/src/chapter-import.ts` et au contrat, et un
+  passage de bout en bout en stdio avec le client du SDK MCP.
