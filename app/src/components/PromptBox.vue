@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Une consigne pour l'IA de l'adulte, en lecture seule, avec un bouton « Copier ». Si le navigateur refuse la copie, le
-// texte est sélectionné pour être copié à la main.
+// Un texte à copier pour l'IA de l'adulte (consigne, jeton, configuration), en lecture seule, avec un bouton « Copier ».
+// Si le navigateur refuse la copie, le texte est sélectionné pour être copié à la main.
 import { ref, useTemplateRef } from "vue";
 
-const props = defineProps<{ id: string; label: string; text: string }>();
+const props = withDefaults(defineProps<{ id: string; label: string; text: string; rows?: number; copied?: string }>(), { rows: 8, copied: "Consigne copiée." });
 const box = useTemplateRef<HTMLTextAreaElement>("box");
 const status = ref("");
 
@@ -11,7 +11,7 @@ async function copy(): Promise<void> {
   status.value = "";
   try {
     await navigator.clipboard.writeText(props.text);
-    status.value = "Consigne copiée.";
+    status.value = props.copied;
   } catch {
     box.value?.focus();
     box.value?.select();
@@ -23,7 +23,7 @@ async function copy(): Promise<void> {
 <template>
   <div class="prompt-box">
     <label :for="id">{{ label }}</label>
-    <textarea :id="id" ref="box" class="prompt-text" readonly rows="8" :value="text"></textarea>
+    <textarea :id="id" ref="box" class="prompt-text" readonly :rows="rows" :value="text"></textarea>
     <p class="row-actions">
       <button type="button" class="btn small" @click="copy">Copier</button>
       <span v-if="status" class="small" role="status">{{ status }}</span>

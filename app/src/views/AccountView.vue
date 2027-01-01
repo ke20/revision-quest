@@ -85,6 +85,12 @@ async function deleteAccount(): Promise<void> {
     </p>
     <p v-if="exportError" class="note warn" role="alert">{{ exportError }}</p>
     <p><button type="button" class="btn ghost" :disabled="exporting" @click="downloadExport">{{ exporting ? "Préparation…" : "Télécharger mes données" }}</button></p>
+
+    <template v-if="role">
+      <h2>Assistant IA</h2>
+      <p class="muted small">Branchez votre propre assistant IA (Claude…) pour écrire et modifier vos chapitres.</p>
+      <p><RouterLink :to="{ name: 'assistant' }" class="btn ghost">Brancher mon assistant IA</RouterLink></p>
+    </template>
   </section>
 
   <section class="card narrow">

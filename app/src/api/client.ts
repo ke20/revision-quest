@@ -25,8 +25,13 @@ export type PostCode = Schemas["PostCode"];
 export type Course = Schemas["Course"];
 export type CourseDetail = Schemas["CourseDetail"];
 export type ClassroomPost = Schemas["ClassroomPost"];
+export type AssistantToken = Schemas["AssistantToken"];
+export type AssistantTokenCreated = Schemas["AssistantTokenCreated"];
 
-export const api = createClient<paths>({ baseUrl: "/api", credentials: "same-origin", cache: "no-store" });
+/** Le préfixe de l'API sur le domaine du site. */
+export const API_BASE = "/api";
+
+export const api = createClient<paths>({ baseUrl: API_BASE, credentials: "same-origin", cache: "no-store" });
 
 /** Une réponse d'erreur de l'API (Problem Details), ou une panne réseau (status 0). */
 export interface ApiError {

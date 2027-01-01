@@ -1,0 +1,69 @@
+import type { components } from "../../src/api/schema";
+import { ASSISTANT_TOKEN, mockApi } from "./api";
+import { expect, test } from "./fixtures";
+
+type S = components["schemas"];
+
+const noOverflow = () => document.documentElement.scrollWidth <= innerWidth;
+const OLD: S["AssistantToken"] = { id: "7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d", label: "Ancien ordinateur", createdAt: "2026-12-01T09:00:00Z", expiresAt: "2027-03-01T09:00:00Z", lastUsedAt: "2026-12-05T14:30:00Z" };
+
+test("the AI assistant: a token is created and shown once with its configuration, then revoked", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const api = await mockApi(page, { assistantTokens: [OLD] });
+  await page.goto("/suivi/compte");
+  await page.getByRole("link", { name: "Brancher mon assistant IA" }).click();
+  await expect(page).toHaveURL(/\/suivi\/compte\/assistant$/);
+  await expect(page.getByRole("heading", { name: "Assistant IA" })).toBeVisible();
+  await expect(page.locator(".assistant-rights li", { hasText: "Il ne peut pas" })).toContainText("voir vos enfants ni vos classes, donner un chapitre");
+  await expect(page.locator(".assistant-tokens li")).toHaveCount(1);
+  await expect(page.locator(".assistant-tokens li").first()).toContainText("Ancien ordinateur");
+  await expect(page.locator(".assistant-tokens li").first()).toContainText("dernier usage le");
+
+  await page.getByLabel("Nom du jeton").fill("  Claude sur mon ordinateur ");
+  await page.getByRole("button", { name: "Créer un jeton" }).click();
+  await expect(page.getByRole("heading", { name: "Jeton « Claude sur mon ordinateur »" })).toBeVisible();
+  expect(api.requests.find((r) => r.method === "POST" && r.path === "/me/assistant-tokens")?.body).toEqual({ label: "Claude sur mon ordinateur" });
+  await expect(page.getByLabel("Jeton", { exact: true })).toHaveValue(ASSISTANT_TOKEN);
+  await page.locator(".assistant-created .prompt-box").first().getByRole("button", { name: "Copier" }).click();
+  await expect(page.getByText("Jeton copié.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(ASSISTANT_TOKEN);
+
+  // la configuration porte l'adresse de l'API du site et le jeton
+  const origin = new URL(page.url()).origin;
+  const desktop = JSON.parse(await page.getByLabel("Configuration de Claude Desktop").inputValue());
+  expect(desktop.mcpServers["revision-quest"]).toEqual({ command: "node", args: ["<chemin>/revision-quest/mcp/src/index.ts"], env: { RQ_API_URL: origin + "/api", RQ_TOKEN: ASSISTANT_TOKEN } });
+  await expect(page.getByLabel("Commande pour Claude Code")).toHaveValue(`claude mcp add revision-quest --env RQ_API_URL=${origin}/api --env RQ_TOKEN=${ASSISTANT_TOKEN} -- node "<chemin>/revision-quest/mcp/src/index.ts"`);
+  await expect(page.locator(".assistant-tokens li")).toHaveCount(2);
+  await expect(page.locator(".assistant-tokens li").first()).toContainText("jamais utilisé");
+  expect(await page.evaluate(noOverflow)).toBe(true);
+
+  // montré une seule fois : masqué, il ne revient pas (ni en rechargeant)
+  await page.getByRole("button", { name: "J'ai copié, masquer" }).click();
+  await expect(page.locator(".assistant-created")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".assistant-tokens li")).toHaveCount(2);
+  await expect(page.getByText(ASSISTANT_TOKEN)).toHaveCount(0);
+  await expect(page.locator(".assistant-created")).toHaveCount(0);
+
+  const createdId = api.assistantTokens.find((t) => t.label === "Claude sur mon ordinateur")?.id;
+  const created = page.locator(".assistant-tokens li", { hasText: "Claude sur mon ordinateur" });
+  await created.getByRole("button", { name: "Révoquer" }).click();
+  await expect(created.locator(".confirm")).toContainText("Révoquer ce jeton ?");
+  await created.getByRole("button", { name: "Annuler" }).click();
+  await expect(created.locator(".confirm")).toHaveCount(0);
+  await created.getByRole("button", { name: "Révoquer" }).click();
+  await created.locator(".confirm").getByRole("button", { name: "Révoquer" }).click();
+  await expect(page.locator(".note.ok")).toContainText("Jeton révoqué");
+  await expect(page.locator(".assistant-tokens li")).toHaveCount(1);
+  await expect(page.locator(".assistant-tokens li")).toContainText("Ancien ordinateur");
+  expect(api.requests.filter((r) => r.method === "DELETE").map((r) => r.path)).toEqual(["/me/assistant-tokens/" + createdId]);
+});
+
+test("the AI assistant: five tokens at most", async ({ page }) => {
+  const five = Array.from({ length: 5 }, (_, i): S["AssistantToken"] => ({ ...OLD, id: OLD.id.slice(0, -1) + i, label: "Jeton " + (i + 1) }));
+  await mockApi(page, { assistantTokens: five });
+  await page.goto("/suivi/compte/assistant");
+  await expect(page.locator(".assistant-tokens li")).toHaveCount(5);
+  await expect(page.getByText("5 jetons au plus")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Créer un jeton" })).toHaveCount(0);
+});

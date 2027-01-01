@@ -5,6 +5,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { homeRoute, pageAllowed, type Role } from "./roles";
 import { useSession } from "./stores/session";
 import AccountView from "./views/AccountView.vue";
+import AssistantView from "./views/AssistantView.vue";
 import CardView from "./views/CardView.vue";
 import ChildReportView from "./views/ChildReportView.vue";
 import ChildFormView from "./views/ChildFormView.vue";
@@ -58,6 +59,7 @@ export const router = createRouter({
     { path: "/chapitres/importer", name: "course-import", component: CourseImportView, meta: { title: "Importer un chapitre" } },
     { path: "/chapitres/:id", name: "course", component: CourseView, props: true, meta: { title: "Chapitre" } },
     { path: "/compte", name: "account", component: AccountView, meta: { title: "Mon compte" } },
+    { path: "/compte/assistant", name: "assistant", component: AssistantView, meta: { title: "Assistant IA" } },
     { path: "/:rest(.*)*", redirect: "/" },
   ],
   scrollBehavior: (to) => (to.hash ? { el: to.hash } : { top: 0 }),

@@ -68,6 +68,8 @@ export interface ApiState {
   grades: Record<string, GradeYear>;
   /** Les chapitres que l'adulte voit, avec leur contenu (le plus récent d'abord pour la liste). */
   courses: S["CourseDetail"][];
+  /** Les jetons d'assistant en cours, du plus récent au plus ancien. */
+  assistantTokens: S["AssistantToken"][];
   requests: { method: string; path: string; query: string; body: unknown }[];
 }
 
@@ -77,6 +79,9 @@ const problem = (status: number, type = "about:blank", extra: object = {}) => ({
 
 /** L'adresse masquée, comme le serveur (Email::hint()). */
 const hint = (email: string): string => email.slice(0, 1) + "•••" + email.slice(email.lastIndexOf("@"));
+
+/** Le secret rendu par la création d'un jeton d'assistant. */
+export const ASSISTANT_TOKEN = "rq_at_" + "Zk3".repeat(14) + "Q";
 
 /** Un autre parent, pour un enfant suivi à deux. */
 export const OTHER: S["Guardian"] = { adultId: "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d", emailHint: "a•••@example.org", since: "2026-12-02T09:00:00Z" };
@@ -180,7 +185,7 @@ const summary = (c: S["ClassroomDetail"]): S["Classroom"] => ({ id: c.id, name: 
 
 /** Simule l'API pour cette page ; rend l'état, que le test lit et modifie. */
 export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise<ApiState> {
-  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], classrooms: [], joinable: [], classProgress: {}, pupils: {}, posts: {}, postCodesExhausted: false, grades: {}, courses: [], requests: [], ...init };
+  const state: ApiState = { adult: ADULT, children: [], progress: {}, older: {}, stats: {}, activity: {}, devices: {}, invitations: {}, received: [], classrooms: [], joinable: [], classProgress: {}, pupils: {}, posts: {}, postCodesExhausted: false, grades: {}, courses: [], assistantTokens: [], requests: [], ...init };
   let codes = 0;
   const nextCode = (): string => JOIN_CODES[codes++ % JOIN_CODES.length] as string;
   /** Change un enfant dans la liste et dans son suivi. */
@@ -323,8 +328,22 @@ export async function mockApi(page: Page, init: Partial<ApiState> = {}): Promise
         return json(route, 204);
       }
       case "GET /me/export": {
-        const data: S["Export"] = { exportedAt: "2026-12-09T10:00:00Z", adult: state.adult, children: [], classrooms: state.classrooms.map((c) => ({ ...summary(c), posts: [] })), courses: [] };
+        const data: S["Export"] = { exportedAt: "2026-12-09T10:00:00Z", adult: state.adult, children: [], classrooms: state.classrooms.map((c) => ({ ...summary(c), posts: [] })), courses: [], assistantTokens: state.assistantTokens };
         return route.fulfill({ status: 200, contentType: "application/json", headers: { "Content-Disposition": 'attachment; filename="revision-quest-export.json"' }, body: JSON.stringify(data) });
+      }
+      case "GET /me/assistant-tokens": return json(route, 200, state.assistantTokens);
+      case "POST /me/assistant-tokens": {
+        const label = String(body.label ?? "").trim();
+        if (!label) return json(route, 400, problem(400, "/problems/validation", { violations: [{ field: "label", message: "Le nom est obligatoire." }] }));
+        if (state.assistantTokens.length >= 5) return json(route, 409, problem(409, "/problems/too-many-assistant-tokens"));
+        const created: S["AssistantTokenCreated"] = { id: crypto.randomUUID(), label, token: ASSISTANT_TOKEN, createdAt: "2026-12-09T10:00:00Z", expiresAt: "2027-03-09T10:00:00Z" };
+        state.assistantTokens = [{ id: created.id, label, createdAt: created.createdAt, expiresAt: created.expiresAt, lastUsedAt: null }, ...state.assistantTokens];
+        return json(route, 201, created);
+      }
+      case "DELETE /me/assistant-tokens/{id}": {
+        if (!state.assistantTokens.some((t) => t.id === id)) return json(route, 404, problem(404));
+        state.assistantTokens = state.assistantTokens.filter((t) => t.id !== id);
+        return json(route, 204);
       }
       case "DELETE /me": {
         const result: S["AccountDeletion"] = {
