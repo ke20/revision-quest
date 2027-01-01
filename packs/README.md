@@ -272,7 +272,7 @@ Chaque `item.cat` doit être l'`id` d'une catégorie. 4 à 8 cartes. Deux essais
 { type: "order", prompt: "Remets les mots dans l'ordre.",
   words: ["La", "Bastille", "est", "prise", "le", "14", "juillet", "1789", "."],   // ordre correct
   distractors: ["sont"],                    // optionnel : étiquettes pièges à ne pas utiliser
-  alternatives: [["Le", "14", "juillet", "1789", ",", "la", "Bastille", "est", "prise", "."]], // optionnel
+  alternatives: [["Le", "14", "juillet", "1789", "la", "Bastille", "est", "prise", "."]], // optionnel
   translation: "Reformulation ou traduction affichée après la réponse",
   explanation: "…" }
 ```
@@ -506,7 +506,7 @@ bandeau de la couleur du monde avec son nom en blanc (le mot à connaître), et 
 figure: {
   chain: {
     blocks: [                      // 2 à 6 blocs
-      { label: "Alimenter", detail: "batterie, prise", icon: "🔋" },  // label 20 caractères, detail 36, icon : un emoji
+      { label: "Alimenter", detail: "batterie, prise", icon: "🔋" },  // label 24 caractères, detail 36, icon : un emoji
       { label: "?", detail: "relais" },  // un nom à trouver : bandeau rose, sans icon (ce serait un indice)
       { label: "Convertir", detail: "moteur, lampe, vérin", icon: "🔄" }
     ]
