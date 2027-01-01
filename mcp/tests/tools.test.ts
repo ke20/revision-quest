@@ -433,6 +433,8 @@ describe("le contrat du jeton d'assistant", () => {
   test("le lien d'un chapitre part de l'origine de RQ_API_URL", () => {
     assert.equal(new Api({ url: "https://app.revisionquest.fr/api", token: TOKEN }).courseLink("abc"), "https://app.revisionquest.fr/suivi/chapitres/abc");
     assert.equal(new Api({ url: "https://app.revision-quest.localhost/api/", token: TOKEN }).courseLink("abc"), "https://app.revision-quest.localhost/suivi/chapitres/abc");
+    // API called by an internal address: the link uses the public address (RQ_APP_URL)
+    assert.equal(new Api({ url: "http://app.revisionquest.fr/api", appUrl: "https://app.revisionquest.fr", token: TOKEN }).courseLink("abc"), "https://app.revisionquest.fr/suivi/chapitres/abc");
   });
 
   test("seules les quatre routes des chapitres sont appelées, sans childId ni destinataires", async () => {

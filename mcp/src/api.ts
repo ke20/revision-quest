@@ -57,6 +57,8 @@ export interface ApiOptions {
   forwardedFor?: () => string | undefined;
   /** Le message d'un 401 de l'API (TOKEN_REFUSED par défaut). */
   tokenRefused?: string;
+  /** L'adresse publique de l'espace parents pour les liens (RQ_APP_URL) ; par défaut, l'origine de url. */
+  appUrl?: string;
 }
 
 export class Api {
@@ -65,6 +67,7 @@ export class Api {
   private readonly fetcher: typeof fetch;
   private readonly forwardedFor: (() => string | undefined) | undefined;
   private readonly tokenRefused: string;
+  private readonly appUrl: string;
 
   constructor(options: ApiOptions) {
     this.url = options.url.replace(/\/+$/, "");
@@ -72,11 +75,13 @@ export class Api {
     this.fetcher = options.fetch ?? fetch;
     this.forwardedFor = options.forwardedFor;
     this.tokenRefused = options.tokenRefused ?? TOKEN_REFUSED;
+    this.appUrl = options.appUrl?.trim() || this.url;
   }
 
-  /** La page d'un chapitre dans l'espace parents : l'origine de RQ_API_URL, puis /suivi/chapitres/<id>. */
+  /** La page d'un chapitre dans l'espace parents : l'origine de RQ_APP_URL (sinon de RQ_API_URL), puis
+      /suivi/chapitres/<id>. */
   courseLink(id: string): string {
-    return new URL("/suivi/chapitres/" + encodeURIComponent(id), this.url).href;
+    return new URL("/suivi/chapitres/" + encodeURIComponent(id), this.appUrl).href;
   }
 
   listCourses(): Promise<Course[]> {

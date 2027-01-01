@@ -47,6 +47,8 @@ const WWW_AUTHENTICATE = 'Bearer realm="revision-quest"';
 export interface PublicOptions {
   /** L'adresse de l'API, par exemple https://app.revisionquest.fr/api. */
   apiUrl: string;
+  /** L'adresse publique de l'espace parents pour les liens (RQ_APP_URL) ; par défaut, l'origine de apiUrl. */
+  appUrl?: string;
   port: number;
   host?: string;
   /** L'IP du client est le dernier élément de X-Forwarded-For (RQ_MCP_TRUST_PROXY=1). */
@@ -203,7 +205,7 @@ export function startPublic(options: PublicOptions): Promise<PublicServer> {
     if (!isInitializeRequest(body)) return notFound(res);
 
     const client = { ip };
-    const api = new Api({ url: options.apiUrl, token, fetch: options.fetch, forwardedFor: () => client.ip, tokenRefused: HEADER_TOKEN_REFUSED });
+    const api = new Api({ url: options.apiUrl, appUrl: options.appUrl, token, fetch: options.fetch, forwardedFor: () => client.ip, tokenRefused: HEADER_TOKEN_REFUSED });
     // le jeton est vérifié par l'API avant d'ouvrir une session : un jeton inventé n'occupe aucune place
     try {
       await api.listCourses();

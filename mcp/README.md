@@ -33,10 +33,11 @@ même page. Il permet seulement de lister, lire, créer et modifier les chapitre
 |---|---|---|
 | `RQ_TOKEN` | le jeton d'assistant | aucun : sans jeton, le guide et le brouillon marchent, pas la lecture ni l'enregistrement |
 | `RQ_API_URL` | l'adresse de l'API | `https://app.revisionquest.fr/api` |
+| `RQ_APP_URL` | l'adresse publique de l'espace parents, pour les liens des chapitres | l'origine de `RQ_API_URL` |
 
 `RQ_API_URL` est l'origine du site suivie de `/api` (en développement : l'origine de `/suivi` + `/api`). Le lien
-rendu par `enregistrer` est la page du chapitre dans l'espace parents, sur la même origine
-(`https://app.revisionquest.fr/suivi/chapitres/<id>`).
+rendu par `enregistrer` est la page du chapitre dans l'espace parents, sur l'origine de `RQ_APP_URL`, sinon de
+`RQ_API_URL` (`https://app.revisionquest.fr/suivi/chapitres/<id>`).
 
 Le jeton n'ouvre que quatre routes : lister, lire, créer et modifier les chapitres (toute autre route répond 401). Un
 chapitre créé par l'assistant n'est donné à personne (`recipients` vides), et les réponses ne montrent aucun
@@ -88,12 +89,13 @@ le proxy de l'hébergement : son port n'est pas publié sur toutes les interface
 ```sh
 docker build -f mcp/Dockerfile -t revision-quest-mcp .     # depuis la racine du dépôt
 # sur le réseau du proxy et de l'API (aucun port publié), ou -p 127.0.0.1:8787:8787 pour un proxy sur la machine
-docker run --network <réseau du proxy> -e RQ_API_URL=http://php/api -e RQ_MCP_TRUST_PROXY=1 revision-quest-mcp
+docker run --network <réseau du proxy> -e RQ_API_URL=http://app.revisionquest.fr/api -e RQ_APP_URL=https://app.revisionquest.fr -e RQ_MCP_TRUST_PROXY=1 revision-quest-mcp
 ```
 
 | Variable | Rôle | Par défaut |
 |---|---|---|
-| `RQ_API_URL` | l'adresse **interne** de l'API (par exemple `http://php/api`) | `https://app.revisionquest.fr/api` |
+| `RQ_API_URL` | l'adresse **interne** de l'API, sous un nom d'hôte que l'API accepte (`TRUSTED_HOSTS`) : par exemple `http://app.revisionquest.fr/api`, ce nom étant un alias du conteneur de l'API sur le réseau interne | `https://app.revisionquest.fr/api` |
+| `RQ_APP_URL` | l'adresse publique des liens de chapitres (`https://app.revisionquest.fr`), quand `RQ_API_URL` est interne | l'origine de `RQ_API_URL` |
 | `RQ_MCP_HOST` | l'adresse d'écoute | `127.0.0.1` (`0.0.0.0` dans l'image) |
 | `RQ_MCP_PORT` | le port | `8787` |
 | `RQ_MCP_TRUST_PROXY` | `1` seulement si le conteneur n'est joignable que par le proxy : l'IP du client est alors le dernier élément de `X-Forwarded-For` | l'adresse de la connexion |
