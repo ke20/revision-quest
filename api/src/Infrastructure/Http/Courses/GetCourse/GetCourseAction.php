@@ -20,7 +20,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * GET /api/courses/{courseId} : un chapitre et son contenu.
  */
 #[AsController]
-#[IsGranted('ROLE_ADULT')]
+#[IsGranted('ROLE_COURSE_WRITER')]
 final readonly class GetCourseAction
 {
     public function __construct(
@@ -32,7 +32,7 @@ final readonly class GetCourseAction
     public function __invoke(CourseId $courseId, #[CurrentUser] AdultUser $user): JsonResponse
     {
         return new JsonResponse(
-            CourseJson::course($this->queryBus->ask(new GetCourseInput($user->id(), $courseId))),
+            CourseJson::forUser($this->queryBus->ask(new GetCourseInput($user->id(), $courseId)), $user),
             headers: ['Cache-Control' => 'no-store'],
         );
     }

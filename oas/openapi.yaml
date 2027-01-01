@@ -10,7 +10,8 @@ info:
     Conventions (voir `oas/README.md`) :
     - champs JSON en camelCase, identifiants en UUID v4, dates en ISO 8601 (UTC) ;
     - erreurs au format Problem Details (RFC 9457, `application/problem+json`) ;
-    - deux façons de s'identifier, par cookie HttpOnly : la session d'un adulte, la clé d'un appareil ;
+    - deux façons de s'identifier, par cookie HttpOnly : la session d'un adulte, la clé d'un appareil ; plus le jeton
+      d'assistant d'un adulte (en-tête `Authorization`), limité à ses chapitres ;
     - données d'un enfant réduites au minimum : pseudo, niveau scolaire, avatar de la liste du jeu, progression.
   license:
     name: MIT
@@ -24,7 +25,7 @@ tags:
   - name: auth
     description: Connexion des adultes par lien e-mail (pas de mot de passe).
   - name: me
-    description: Le compte de l'adulte connecté (export, suppression).
+    description: Le compte de l'adulte connecté (export, suppression, jetons d'assistant).
   - name: children
     description: Les profils des enfants, gérés par leurs parents (tous égaux).
   - name: invitations
@@ -68,6 +69,10 @@ paths:
     $ref: paths/me.yaml#/role
   /me/export:
     $ref: paths/me.yaml#/export
+  /me/assistant-tokens:
+    $ref: paths/me.yaml#/assistantTokens
+  /me/assistant-tokens/{tokenId}:
+    $ref: paths/me.yaml#/assistantToken
   /children:
     $ref: paths/children.yaml#/children
   /children/{childId}:
@@ -191,3 +196,14 @@ components:
       in: cookie
       name: rq_device
       description: Clé d'un appareil relié à un ou plusieurs enfants (cookie HttpOnly, Secure, SameSite=Strict, longue durée, révocable).
+    assistantToken:
+      type: http
+      scheme: bearer
+      bearerFormat: rq_at_ suivi de 43 caractères base64url
+      description: |
+        Jeton d'assistant d'un adulte (`createAssistantToken`), envoyé par son assistant IA dans l'en-tête
+        `Authorization: Bearer rq_at_…`. Accepté seulement par `listCourses`, `createCourse`, `getCourse` et
+        `updateCourse`, avec les mêmes contrôles qu'une session de cet adulte ; toute autre route répond 401 à une
+        requête qui le porte. Un jeton inconnu, expiré (90 jours) ou révoqué : 401. Aucun cookie n'est lu ni posé, et
+        l'en-tête `Origin` n'est pas demandé. L'assistant ne voit aucun destinataire : `children` et `classrooms` sont
+        vides dans ses réponses, il ne filtre pas par enfant et crée un chapitre donné à personne.

@@ -32,7 +32,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * 409 avec le chapitre actuel.
  */
 #[AsController]
-#[IsGranted('ROLE_ADULT')]
+#[IsGranted('ROLE_COURSE_WRITER')]
 final readonly class UpdateCourseAction
 {
     public function __construct(
@@ -58,7 +58,7 @@ final readonly class UpdateCourseAction
         }
 
         $output = $this->commandBus->dispatch(new UpdateCourseInput($user->id(), $courseId, $payload->baseVersion, $content));
-        $course = CourseJson::course($this->queryBus->ask(new GetCourseInput($user->id(), $courseId)));
+        $course = CourseJson::forUser($this->queryBus->ask(new GetCourseInput($user->id(), $courseId)), $user);
         if (!$output->written) {
             return Problem::of(ProblemType::CourseConflict, ['current' => $course]);
         }

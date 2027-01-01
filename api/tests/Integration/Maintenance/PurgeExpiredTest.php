@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Maintenance;
 
+use App\Application\Command\Account\CreateAssistantToken\CreateAssistantTokenInput;
 use App\Application\Command\Account\StartPersistentLogin\StartPersistentLoginInput;
 use App\Application\Command\Device\CreatePairingCode\CreatePairingCodeInput;
 use App\Application\Command\Device\PairDevice\PairDeviceInput;
@@ -14,6 +15,7 @@ use App\Application\Command\Family\InviteGuardian\InviteGuardianInput;
 use App\Application\Command\Maintenance\PurgeExpired\PurgeExpiredInput;
 use App\Application\Command\Maintenance\PurgeExpired\PurgeExpiredOutput;
 use App\Domain\Account\AdultId;
+use App\Domain\Account\AssistantTokenLabel;
 use App\Domain\Family\Avatar;
 use App\Domain\Family\ChildId;
 use App\Domain\Family\Level;
@@ -46,7 +48,11 @@ final class PurgeExpiredTest extends IntegrationTestCase
         $this->commandBus()->dispatch(new StartPersistentLoginInput(Email::fromString('parent@example.org'), 'old-series', 'token'));
         self::mockTime('2026-11-15 10:00:01');
         $this->commandBus()->dispatch(new StartPersistentLoginInput(Email::fromString('parent@example.org'), 'recent-series', 'token'));
+        // jetons d'assistant : l'un expiré le 14 décembre (90 jours), l'autre encore valable
+        self::mockTime('2026-09-15 10:00:00');
+        $this->commandBus()->dispatch(new CreateAssistantTokenInput($parent, AssistantTokenLabel::fromString('Ancien')));
         self::mockTime('2026-11-01 10:00:00');
+        $this->commandBus()->dispatch(new CreateAssistantTokenInput($parent, AssistantTokenLabel::fromString('Récent')));
 
         self::mockTime('2026-12-15 10:00:00');
         $this->commandBus()->dispatch(new InviteGuardianInput($parent, $zoe, Email::fromString('autre@example.org')));
@@ -56,16 +62,17 @@ final class PurgeExpiredTest extends IntegrationTestCase
         $output = $this->commandBus()->dispatch(new PurgeExpiredInput());
 
         // appareils : celui que Zoé a quitté, et le poste partagé vidé de Léo juste avant
-        self::assertEquals(new PurgeExpiredOutput(invitations: 1, pairingCodes: 1, classPostCodes: 0, sharedProfiles: 1, devices: 2, orphanChildren: 1, persistentLogins: 1, failedMessages: 1), $output);
+        self::assertEquals(new PurgeExpiredOutput(invitations: 1, pairingCodes: 1, classPostCodes: 0, sharedProfiles: 1, devices: 2, orphanChildren: 1, persistentLogins: 1, failedMessages: 1, assistantTokens: 1), $output);
         // restent : l'invitation et le code récents, Zoé sur son poste partagé, l'appareil de Mia (vide depuis sa
-        // suppression, il part la nuit suivante), la connexion gardée revue il y a moins de 30 jours
-        self::assertSame(['invitation' => 1, 'pairing_code' => 1, 'device_child' => 1, 'device' => 2, 'child' => 2, 'persistent_login' => 1], [
+        // suppression, il part la nuit suivante), la connexion gardée revue il y a moins de 30 jours, le jeton valable
+        self::assertSame(['invitation' => 1, 'pairing_code' => 1, 'device_child' => 1, 'device' => 2, 'child' => 2, 'persistent_login' => 1, 'assistant_token' => 1], [
             'invitation' => $this->rows('invitation'),
             'pairing_code' => $this->rows('pairing_code'),
             'device_child' => $this->rows('device_child'),
             'device' => $this->rows('device'),
             'child' => $this->rows('child'),
             'persistent_login' => $this->rows('persistent_login'),
+            'assistant_token' => $this->rows('assistant_token'),
         ]);
     }
 

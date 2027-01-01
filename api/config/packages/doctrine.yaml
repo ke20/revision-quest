@@ -5,6 +5,8 @@ doctrine:
         # objets valeur du domaine (le domaine nomme le type, l'infrastructure le convertit)
         types:
             adult_id: App\Infrastructure\Doctrine\Type\AdultIdType
+            assistant_token_id: App\Infrastructure\Doctrine\Type\AssistantTokenIdType
+            assistant_token_label: App\Infrastructure\Doctrine\Type\AssistantTokenLabelType
             avatar: App\Infrastructure\Doctrine\Type\AvatarType
             child_id: App\Infrastructure\Doctrine\Type\ChildIdType
             class_post_code_id: App\Infrastructure\Doctrine\Type\ClassPostCodeIdType

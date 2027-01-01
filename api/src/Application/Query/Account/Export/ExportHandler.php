@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Query\Account\Export;
 
 use App\Application\Bus\QueryHandler;
+use App\Application\Query\Account\AssistantTokenOutput;
 use App\Application\Query\Account\GetAccount\AccountOutput;
 use App\Application\Query\Classroom\ClassroomOutput;
 use App\Application\Query\Classroom\ListClassroomPosts\ClassroomPostOutput;
@@ -16,6 +17,7 @@ use App\Application\Query\Sync\SaveOutput;
 use App\Application\Service\CourseViewer;
 use App\Application\Service\GradeBookReader;
 use App\Domain\Account\AdultRepository;
+use App\Domain\Account\AssistantTokenRepository;
 use App\Domain\Classroom\Classroom;
 use App\Domain\Classroom\ClassroomRepository;
 use App\Domain\Course\CourseRepository;
@@ -42,6 +44,7 @@ final readonly class ExportHandler implements QueryHandler
         private GradeBookReader $gradeBooks,
         private CourseRepository $courses,
         private CourseViewer $courseViewer,
+        private AssistantTokenRepository $assistantTokens,
     ) {
     }
 
@@ -75,6 +78,7 @@ final readonly class ExportHandler implements QueryHandler
             ),
             // seulement les chapitres que l'adulte a écrits : ceux des autres sont leurs données
             courses: $this->courseViewer->view($adult->id(), $this->courses->findByAuthor($adult->id()), withContent: true),
+            assistantTokens: array_map(AssistantTokenOutput::of(...), $this->assistantTokens->findActiveByAdult($adult->id(), Clock::get()->now())),
         );
     }
 

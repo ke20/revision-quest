@@ -5,10 +5,24 @@ security:
         adults:
             id: App\Infrastructure\Security\AdultUserProvider
 
+    # ROLE_ADULT : session d'un adulte ; ROLE_ASSISTANT : jeton d'assistant, limité aux chapitres (ROLE_COURSE_WRITER)
+    role_hierarchy:
+        ROLE_ADULT: [ROLE_COURSE_WRITER]
+        ROLE_ASSISTANT: [ROLE_COURSE_WRITER]
+
     firewalls:
         dev:
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+        # Jeton d'assistant (en-tête Authorization: Bearer, sous /api) : sans état, aucun cookie lu ni posé, accepté
+        # seulement sur les routes de AssistantTokenAuthenticator::ROUTES (401 ailleurs).
+        assistant:
+            request_matcher: App\Infrastructure\Security\AssistantTokenRequestMatcher
+            stateless: true
+            provider: adults
+            entry_point: App\Infrastructure\Security\ProblemEntryPoint
+            custom_authenticators:
+                - App\Infrastructure\Security\AssistantTokenAuthenticator
         main:
             lazy: true
             provider: adults

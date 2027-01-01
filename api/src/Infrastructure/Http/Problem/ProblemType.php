@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Http\Problem;
 
+use App\Domain\Account\AssistantToken;
 use App\Domain\Classroom\Classroom;
 use App\Domain\Classroom\ClassroomChild;
 use App\Domain\Course\Course;
@@ -39,6 +40,7 @@ enum ProblemType: string
     case RecentLoginRequired = '/problems/recent-login-required';
     case TooManyCourses = '/problems/too-many-courses';
     case CourseConflict = '/problems/course-conflict';
+    case TooManyAssistantTokens = '/problems/too-many-assistant-tokens';
 
     public function status(): int
     {
@@ -47,7 +49,8 @@ enum ProblemType: string
             self::PrivacyNotAccepted, self::WrongPin, self::WrongRole, self::PupilBlocked, self::RecentLoginRequired => 403,
             self::LastGuardian, self::PinNotSet, self::SaveConflict, self::TooManyChildren, self::AlreadyGuardian, self::TooManyGuardians,
             self::TooManyClassrooms, self::ClassroomFull, self::ChildInTooManyClassrooms, self::AlreadyInClassroom, self::DisplayNameTaken,
-            self::RoleLocked, self::FamilyDevice, self::GradesUnavailable, self::TooManyGrades, self::TooManyCourses, self::CourseConflict => 409,
+            self::RoleLocked, self::FamilyDevice, self::GradesUnavailable, self::TooManyGrades, self::TooManyCourses, self::CourseConflict,
+            self::TooManyAssistantTokens => 409,
         };
     }
 
@@ -77,6 +80,7 @@ enum ProblemType: string
             self::RecentLoginRequired => 'Connexion par lien e-mail demandée.',
             self::TooManyCourses => 'Trop de chapitres.',
             self::CourseConflict => 'Le chapitre a changé depuis sa lecture.',
+            self::TooManyAssistantTokens => 'Trop de jetons d\'assistant.',
         };
     }
 
@@ -106,6 +110,7 @@ enum ProblemType: string
             self::RecentLoginRequired => 'Par sécurité, supprimer le compte demande une connexion par lien e-mail : déconnectez-vous, puis reconnectez-vous avec un nouveau lien.',
             self::TooManyCourses => \sprintf('Un adulte écrit au plus %d chapitres : supprimez ceux qui ne servent plus.', Course::MAX_PER_AUTHOR),
             self::CourseConflict => 'Un autre parent l\'a modifié : reprenez depuis le chapitre actuel (current).',
+            self::TooManyAssistantTokens => \sprintf('Un adulte a au plus %d jetons d\'assistant en cours : révoquez ceux qui ne servent plus.', AssistantToken::MAX_PER_ADULT),
         };
     }
 }

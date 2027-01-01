@@ -14,6 +14,8 @@ use App\Infrastructure\Http\ContractSchema;
 use App\Infrastructure\Http\Courses\CourseJson;
 use App\Infrastructure\Http\Courses\CourseRequest;
 use App\Infrastructure\Http\JsonPayload;
+use App\Infrastructure\Http\Problem\Problem;
+use App\Infrastructure\Http\Problem\ProblemType;
 use App\Infrastructure\Http\RateLimit;
 use App\Infrastructure\Security\AdultUser;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -26,10 +28,11 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * POST /api/courses : ajouter un chapitre, écrit dans l'éditeur ou importé.
+ * POST /api/courses : ajouter un chapitre, écrit dans l'éditeur ou importé. L'assistant IA de l'adulte le crée donné
+ * à personne : l'adulte choisit ensuite les destinataires.
  */
 #[AsController]
-#[IsGranted('ROLE_ADULT')]
+#[IsGranted('ROLE_COURSE_WRITER')]
 final readonly class CreateCourseAction
 {
     public function __construct(
@@ -55,6 +58,9 @@ final readonly class CreateCourseAction
         }
         $recipients = $body->body->recipients;
         \assert($recipients instanceof \stdClass);
+        if ($user->isAssistant() && ([] !== $recipients->childIds || [] !== $recipients->classroomIds)) {
+            return Problem::of(ProblemType::Validation, ['violations' => [['field' => 'recipients', 'message' => 'Un assistant enregistre le chapitre sans le donner : les destinataires se choisissent dans l\'espace adulte.']]]);
+        }
 
         $output = $this->commandBus->dispatch(new CreateCourseInput(
             $user->id(),
@@ -66,7 +72,7 @@ final readonly class CreateCourseAction
         ));
 
         return new JsonResponse(
-            CourseJson::course($this->queryBus->ask(new GetCourseInput($user->id(), $output->courseId))),
+            CourseJson::forUser($this->queryBus->ask(new GetCourseInput($user->id(), $output->courseId)), $user),
             201,
             ['Cache-Control' => 'no-store'],
         );

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\Problem;
 
 use App\Domain\Account\Exception\AdultNotFoundException;
+use App\Domain\Account\Exception\AssistantTokenNotFoundException;
 use App\Domain\Account\Exception\RoleLockedException;
+use App\Domain\Account\Exception\TooManyAssistantTokensException;
 use App\Domain\Account\Exception\WrongRoleException;
 use App\Domain\Classroom\Exception\AlreadyInClassroomException;
 use App\Domain\Classroom\Exception\ChildInTooManyClassroomsException;
@@ -145,6 +147,9 @@ final readonly class ProblemExceptionListener
             $exception instanceof CourseNotFoundException => Problem::response(404),
             $exception instanceof CourseReadOnlyException => Problem::response(403),
             $exception instanceof TooManyCoursesException => Problem::of(ProblemType::TooManyCourses),
+            $exception instanceof TooManyAssistantTokensException => Problem::of(ProblemType::TooManyAssistantTokens),
+            // un jeton d'un autre adulte : on ne révèle pas qu'il existe
+            $exception instanceof AssistantTokenNotFoundException => Problem::response(404),
             // un chapitre ou des destinataires qui ne suivent pas les règles : refusés comme un champ invalide
             $exception instanceof InvalidCourseException => Problem::of(ProblemType::Validation, ['violations' => [['field' => $exception->field, 'message' => $exception->getMessage()]]]),
             default => null,

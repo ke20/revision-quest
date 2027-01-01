@@ -69,7 +69,7 @@ Export:
     Toutes les données liées au compte (droit d'accès et de portabilité), en un seul document JSON. Les autres parents
     des enfants n'y figurent que par leur adresse masquée (`Guardian.emailHint`).
   type: object
-  required: [adult, children, classrooms, courses, exportedAt]
+  required: [adult, children, classrooms, courses, assistantTokens, exportedAt]
   properties:
     exportedAt:
       $ref: common.yaml#/DateTime
@@ -133,3 +133,61 @@ Export:
       type: array
       items:
         $ref: course.yaml#/CourseDetail
+    assistantTokens:
+      description: Les jetons d'assistant en cours, sans leur secret.
+      type: array
+      maxItems: 5
+      items:
+        $ref: '#/AssistantToken'
+AssistantTokenCreate:
+  type: object
+  additionalProperties: false
+  required: [label]
+  properties:
+    label:
+      description: Un nom pour reconnaître le jeton (l'assistant, l'ordinateur).
+      type: string
+      minLength: 1
+      maxLength: 60
+      examples: [Claude sur mon ordinateur]
+AssistantToken:
+  description: Un jeton d'assistant, sans son secret.
+  type: object
+  required: [id, label, createdAt, expiresAt, lastUsedAt]
+  properties:
+    id:
+      $ref: common.yaml#/Uuid
+    label:
+      type: string
+      minLength: 1
+      maxLength: 60
+    createdAt:
+      $ref: common.yaml#/DateTime
+    expiresAt:
+      description: 90 jours après la création.
+      allOf:
+        - $ref: common.yaml#/DateTime
+    lastUsedAt:
+      description: Dernière requête faite avec ce jeton, à l'heure près ; null s'il n'a jamais servi.
+      oneOf:
+        - $ref: common.yaml#/DateTime
+        - type: 'null'
+AssistantTokenCreated:
+  description: Le jeton créé, avec son secret, montré cette seule fois.
+  type: object
+  required: [id, label, token, createdAt, expiresAt]
+  properties:
+    id:
+      $ref: common.yaml#/Uuid
+    label:
+      type: string
+      minLength: 1
+      maxLength: 60
+    token:
+      description: Le secret à donner à l'assistant (`Authorization` `Bearer`). Jamais rendu de nouveau.
+      type: string
+      pattern: '^rq_at_[A-Za-z0-9_-]{43}$'
+    createdAt:
+      $ref: common.yaml#/DateTime
+    expiresAt:
+      $ref: common.yaml#/DateTime

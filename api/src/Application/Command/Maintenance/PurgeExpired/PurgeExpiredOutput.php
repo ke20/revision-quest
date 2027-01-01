@@ -17,6 +17,7 @@ final readonly class PurgeExpiredOutput implements Output
         public int $orphanChildren,
         public int $persistentLogins,
         public int $failedMessages,
+        public int $assistantTokens,
     ) {
     }
 }

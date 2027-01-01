@@ -7,9 +7,10 @@ courses:
       Les chapitres qu'il a écrits, ceux qu'un autre parent donne à un de ses enfants, et, pour un parent, ceux qu'un
       enseignant donne à une des classes de son enfant ou à son enfant lui-même, tant qu'il est dans une classe de cet
       enseignant qui a la matière du chapitre (en lecture seule). Du plus récemment modifié au plus ancien. `childId`
-      ne garde que les chapitres que cet enfant reçoit.
+      ne garde que les chapitres que cet enfant reçoit (400 avec un jeton d'assistant).
     security:
       - adultSession: []
+      - assistantToken: []
     parameters:
       - name: childId
         in: query
@@ -39,9 +40,11 @@ courses:
     description: |
       Écrit dans l'éditeur ou importé (fichier, texte collé, lien). L'adulte en est l'auteur. Au plus 100 chapitres
       écrits par adulte (409 `/problems/too-many-courses`). Limite de débit : 60 créations ou modifications par heure
-      et par adulte.
+      et par adulte. Avec un jeton d'assistant, `recipients` est vide (400 sinon) : l'adulte donne le chapitre dans
+      l'espace adulte.
     security:
       - adultSession: []
+      - assistantToken: []
     requestBody:
       required: true
       content:
@@ -86,6 +89,7 @@ course:
     summary: Un chapitre et son contenu
     security:
       - adultSession: []
+      - assistantToken: []
     responses:
       '200':
         description: Le chapitre.
@@ -105,6 +109,7 @@ course:
       Pour un adulte qui peut le modifier (`editable`, 403 sinon). Même limite de débit que `createCourse`.
     security:
       - adultSession: []
+      - assistantToken: []
     requestBody:
       required: true
       content:

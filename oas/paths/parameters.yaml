@@ -51,3 +51,9 @@ courseId:
   required: true
   schema:
     $ref: ../schemas/common.yaml#/Uuid
+tokenId:
+  name: tokenId
+  in: path
+  required: true
+  schema:
+    $ref: ../schemas/common.yaml#/Uuid

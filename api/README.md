@@ -85,6 +85,12 @@ Les erreurs sortent en Problem Details (RFC 9457).
   supprimées à la déconnexion de l'appareil ou avec le compte. Une reconnexion par ce cookie compte comme une visite
   pour les comptes inactifs. Supprimer le compte demande une connexion par lien (403 `/problems/recent-login-required`).
 - Une requête qui modifie (POST, PUT, PATCH, DELETE) doit porter l'en-tête `Origin` du site (contre le CSRF).
+- **Jeton d'assistant** (`POST /api/me/assistant-tokens`) : l'assistant IA de l'adulte l'envoie dans
+  `Authorization: Bearer rq_at_…`. Pare-feu `assistant` (security.yaml), sans état : aucun cookie lu ni posé, pas
+  d'en-tête `Origin` demandé. Accepté seulement sur `listCourses`, `createCourse`, `getCourse` et `updateCourse`
+  (`AssistantTokenAuthenticator::ROUTES`), 401 ailleurs ; réponses sans destinataires. Table `assistant_token` :
+  empreinte SHA-256 du jeton, 90 jours, 5 en cours par adulte, dernier usage noté au plus une fois par heure ;
+  supprimés à la révocation, avec le compte, ou par la purge de nuit une fois expirés.
 - En local, les e-mails arrivent dans Mailpit : https://mail.revision-quest.localhost
 
 ## Tâches de nuit
@@ -98,7 +104,7 @@ commande console qui se lance aussi à la main (`mise run api:console -- <comman
   transaction par enfant ;
 - 03:15 `app:purge-expired` : invitations et codes échus, enfants absents depuis 30 jours d'un poste partagé (sauf
   ceux reliés par leur classe), appareils sans enfant ni classe depuis un jour, enfants sans parent, connexions gardées sans visite depuis 30 jours,
-  messages en échec (`failed`) depuis 30 jours ;
+  messages en échec (`failed`) depuis 30 jours, jetons d'assistant expirés ;
 - 03:30 `cache:pool:prune` : entrées échues des caches (limites de débit, liens utilisés et état des tâches dans
   la table `cache_items` de PostgreSQL ; schémas du contrat en fichiers).
 

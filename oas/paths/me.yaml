@@ -140,3 +140,84 @@ role:
               $ref: ../schemas/problem.yaml#/Problem
       '415':
         $ref: ../responses/problems.yaml#/UnsupportedMediaType
+assistantTokens:
+  get:
+    tags: [me]
+    operationId: listAssistantTokens
+    summary: Les jetons d'assistant de l'adulte
+    description: Du plus récent au plus ancien, sans les jetons expirés. Le jeton lui-même n'est jamais rendu ici.
+    security:
+      - adultSession: []
+    responses:
+      '200':
+        description: La liste.
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 5
+              items:
+                $ref: ../schemas/account.yaml#/AssistantToken
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+  post:
+    tags: [me]
+    operationId: createAssistantToken
+    summary: Créer un jeton pour brancher son assistant IA
+    description: |
+      Un jeton (`assistantToken`) que l'assistant IA de l'adulte envoie pour lire et écrire ses chapitres (`listCourses`,
+      `createCourse`, `getCourse`, `updateCourse`), valable 90 jours. Le jeton n'est rendu que dans cette réponse ; le
+      serveur n'en garde que l'empreinte. Au plus 5 jetons en cours par adulte (409
+      `/problems/too-many-assistant-tokens`).
+    security:
+      - adultSession: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/account.yaml#/AssistantTokenCreate
+    responses:
+      '201':
+        description: Le jeton créé, avec son secret.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/account.yaml#/AssistantTokenCreated
+      '400':
+        $ref: ../responses/problems.yaml#/BadRequest
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '403':
+        description: >-
+          Politique de confidentialité à accepter (`/problems/privacy-not-accepted`), ou rôle du compte pas encore
+          choisi (`/problems/wrong-role`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '409':
+        description: Déjà 5 jetons en cours pour cet adulte (`/problems/too-many-assistant-tokens`).
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/problem.yaml#/Problem
+      '415':
+        $ref: ../responses/problems.yaml#/UnsupportedMediaType
+assistantToken:
+  parameters:
+    - $ref: parameters.yaml#/tokenId
+  delete:
+    tags: [me]
+    operationId: revokeAssistantToken
+    summary: Révoquer un jeton d'assistant
+    description: Le jeton ne sert plus, tout de suite. 404 pour un jeton d'un autre adulte.
+    security:
+      - adultSession: []
+    responses:
+      '204':
+        description: Jeton révoqué.
+      '401':
+        $ref: ../responses/problems.yaml#/Unauthorized
+      '404':
+        $ref: ../responses/problems.yaml#/NotFound

@@ -28,7 +28,7 @@ final readonly class PurgeExpiredCommand
         $output = $this->commandBus->dispatch(new PurgeExpiredInput());
         $this->logger->info('Données échues supprimées.', get_object_vars($output));
         $io->success(\sprintf(
-            'Supprimés : %d invitation(s), %d code(s) de liaison, %d code(s) de poste, %d profil(s) de poste partagé, %d appareil(s) vide(s), %d enfant(s) sans parent, %d connexion(s) gardée(s), %d message(s) en échec.',
+            'Supprimés : %d invitation(s), %d code(s) de liaison, %d code(s) de poste, %d profil(s) de poste partagé, %d appareil(s) vide(s), %d enfant(s) sans parent, %d connexion(s) gardée(s), %d message(s) en échec, %d jeton(s) d\'assistant expiré(s).',
             $output->invitations,
             $output->pairingCodes,
             $output->classPostCodes,
@@ -37,6 +37,7 @@ final readonly class PurgeExpiredCommand
             $output->orphanChildren,
             $output->persistentLogins,
             $output->failedMessages,
+            $output->assistantTokens,
         ));
 
         return Command::SUCCESS;

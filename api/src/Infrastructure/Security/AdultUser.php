@@ -6,12 +6,14 @@ namespace App\Infrastructure\Security;
 
 use App\Domain\Account\Adult;
 use App\Domain\Account\AdultId;
+use App\Domain\Account\AssistantTokenId;
 use App\Domain\Shared\Email;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * L'adulte vu par Symfony Security. Identifiant : l'e-mail. Un adulte sans compte (première connexion) n'a pas encore
- * d'id : le compte naît quand le lien est utilisé.
+ * d'id : le compte naît quand le lien est utilisé. Rôle ROLE_ADULT par sa session, ROLE_ASSISTANT par un jeton
+ * d'assistant (pare-feu assistant, security.yaml) ; les deux ont ROLE_COURSE_WRITER (role_hierarchy).
  */
 final readonly class AdultUser implements UserInterface
 {
@@ -22,12 +24,29 @@ final readonly class AdultUser implements UserInterface
         private string $email,
         private ?AdultId $id,
         private string $loginStamp,
+        private ?AssistantTokenId $assistantTokenId = null,
     ) {
     }
 
     public static function of(Adult $adult): self
     {
         return new self(self::nonEmpty($adult->email()->value), $adult->id(), (string) $adult->loginCount());
+    }
+
+    /**
+     * L'adulte à qui est ce jeton d'assistant, pour une requête de son assistant IA.
+     */
+    public static function assistant(AssistantTokenId $tokenId, AdultId $id, string $email): self
+    {
+        return new self(self::nonEmpty($email), $id, '', $tokenId);
+    }
+
+    /**
+     * Vrai pour une requête de l'assistant IA de l'adulte (jeton d'assistant) : elle ne voit aucun destinataire.
+     */
+    public function isAssistant(): bool
+    {
+        return $this->assistantTokenId instanceof AssistantTokenId;
     }
 
     /**
@@ -58,7 +77,7 @@ final readonly class AdultUser implements UserInterface
 
     public function getRoles(): array
     {
-        return ['ROLE_ADULT'];
+        return $this->isAssistant() ? ['ROLE_ASSISTANT'] : ['ROLE_ADULT'];
     }
 
     /**

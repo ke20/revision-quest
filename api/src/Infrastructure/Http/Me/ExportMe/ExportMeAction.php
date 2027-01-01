@@ -18,6 +18,7 @@ use App\Infrastructure\Http\Events\EventJson;
 use App\Infrastructure\Http\Grades\GradeJson;
 use App\Infrastructure\Http\JsonDate;
 use App\Infrastructure\Http\Me\AccountJson;
+use App\Infrastructure\Http\Me\AssistantTokenJson;
 use App\Infrastructure\Http\Sync\SyncJson;
 use App\Infrastructure\Security\AdultUser;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -60,6 +61,7 @@ final readonly class ExportMeAction
                     'posts' => array_map(ClassroomJson::post(...), $exported->posts),
                 ], $export->classrooms),
                 'courses' => array_map(CourseJson::course(...), $export->courses),
+                'assistantTokens' => array_map(AssistantTokenJson::of(...), $export->assistantTokens),
             ],
             headers: [
                 'Cache-Control' => 'no-store',

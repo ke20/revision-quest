@@ -6,7 +6,9 @@ BadRequest:
       schema:
         $ref: ../schemas/problem.yaml#/ValidationProblem
 Unauthorized:
-  description: Pas de session d'adulte (ou pas de clé d'appareil) valide.
+  description: >-
+    Pas de session d'adulte (ou pas de clé d'appareil) valide ; ou un jeton d'assistant inconnu, expiré, révoqué, ou
+    envoyé à une route qui ne l'accepte pas.
   content:
     application/problem+json:
       schema:
