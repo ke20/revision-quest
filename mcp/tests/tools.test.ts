@@ -431,7 +431,7 @@ describe("le jeton", () => {
 
 describe("le contrat du jeton d'assistant", () => {
   test("le lien d'un chapitre part de l'origine de RQ_API_URL", () => {
-    assert.equal(new Api({ url: "https://revisionquest.fr/api", token: TOKEN }).courseLink("abc"), "https://revisionquest.fr/suivi/chapitres/abc");
+    assert.equal(new Api({ url: "https://app.revisionquest.fr/api", token: TOKEN }).courseLink("abc"), "https://app.revisionquest.fr/suivi/chapitres/abc");
     assert.equal(new Api({ url: "https://app.revision-quest.localhost/api/", token: TOKEN }).courseLink("abc"), "https://app.revision-quest.localhost/suivi/chapitres/abc");
   });
 

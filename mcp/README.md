@@ -31,11 +31,11 @@ la même page. Il permet seulement de lister, lire, créer et modifier les chapi
 | Variable | Rôle | Par défaut |
 |---|---|---|
 | `RQ_TOKEN` | le jeton d'assistant | aucun : sans jeton, le guide et le brouillon marchent, pas la lecture ni l'enregistrement |
-| `RQ_API_URL` | l'adresse de l'API | `https://revisionquest.fr/api` |
+| `RQ_API_URL` | l'adresse de l'API | `https://app.revisionquest.fr/api` |
 
 `RQ_API_URL` est l'origine du site suivie de `/api` (en développement : l'origine de `/suivi` + `/api`). Le lien
 rendu par `enregistrer` est la page du chapitre dans l'espace parents, sur la même origine
-(`https://revisionquest.fr/suivi/chapitres/<id>`).
+(`https://app.revisionquest.fr/suivi/chapitres/<id>`).
 
 Le jeton n'ouvre que quatre routes : lister, lire, créer et modifier les chapitres (toute autre route répond 401). Un
 chapitre créé par l'assistant n'est donné à personne (`recipients` vides), et les réponses ne montrent aucun
@@ -52,7 +52,7 @@ dépôt :
     "revision-quest": {
       "command": "node",
       "args": ["/chemin/vers/revision-quest/mcp/src/index.ts"],
-      "env": { "RQ_API_URL": "https://revisionquest.fr/api", "RQ_TOKEN": "rq_at_…" }
+      "env": { "RQ_API_URL": "https://app.revisionquest.fr/api", "RQ_TOKEN": "rq_at_…" }
     }
   }
 }
@@ -63,7 +63,7 @@ Puis relancer Claude Desktop. La page « Assistant IA » de l'espace parents don
 ## Brancher Claude Code
 
 ```bash
-claude mcp add revision-quest --env RQ_API_URL=https://revisionquest.fr/api --env RQ_TOKEN=rq_at_… -- node "/chemin/vers/revision-quest/mcp/src/index.ts"
+claude mcp add revision-quest --env RQ_API_URL=https://app.revisionquest.fr/api --env RQ_TOKEN=rq_at_… -- node "/chemin/vers/revision-quest/mcp/src/index.ts"
 ```
 
 ## Sur HTTP, derrière un tunnel (claude.ai)

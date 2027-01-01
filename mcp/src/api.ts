@@ -46,7 +46,7 @@ export const TOKEN_REFUSED = "Jeton refusé (absent, expiré ou révoqué). Cré
 export const NO_TOKEN = "RQ_TOKEN manquant : créez un jeton dans l'espace parents (/suivi, « Mon compte » → « Assistant IA »), puis mettez-le dans la variable RQ_TOKEN de la configuration du serveur MCP et relancez l'assistant.";
 
 export interface ApiOptions {
-  /** L'adresse de l'API, par exemple https://revisionquest.fr/api. */
+  /** L'adresse de l'API, par exemple https://app.revisionquest.fr/api. */
   url: string;
   token: string | undefined;
   fetch?: typeof fetch;
