@@ -444,7 +444,11 @@ label.file-pick { display: inline-block; margin: 0; font-weight: 600; cursor: po
 .course-worlds li { margin: .3rem 0; }
 .course-worlds .tag { margin-left: .4rem; }
 .courses .child-main .tag { align-self: flex-start; margin-top: .2rem; }
-/* assistant IA : ce qu'il peut et ne peut pas faire */
+/* assistant IA : ce qu'il peut et ne peut pas faire, étapes de claude.ai, option avancée repliée */
 .assistant-rights { padding-left: 1.2rem; }
 .assistant-rights li { margin: .3rem 0; }
 .card code { overflow-wrap: anywhere; }
+.assistant-steps { padding-left: 1.4rem; }
+.assistant-steps li { margin: .3rem 0; }
+.assistant-advanced { margin-top: 1rem; }
+.assistant-advanced summary { cursor: pointer; font-weight: 600; }

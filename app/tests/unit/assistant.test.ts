@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { assistantApiUrl, claudeCodeCommand, claudeDesktopConfig, isLocalHost } from "../../src/assistant";
+import { assistantApiUrl, authorizationHeader, claudeCodeCommand, claudeDesktopConfig, isLocalHost, mcpServerUrl } from "../../src/assistant";
 
 const TOKEN = "rq_at_" + "a".repeat(43);
 
 describe("assistant configuration", () => {
+  it("gives the online server address and the header that carries the token", () => {
+    expect(mcpServerUrl("https://app.revisionquest.fr")).toBe("https://app.revisionquest.fr/mcp");
+    expect(mcpServerUrl("http://localhost:4173/")).toBe("http://localhost:4173/mcp");
+    expect(authorizationHeader(TOKEN)).toBe("Bearer " + TOKEN);
+  });
+
   it("builds the API address from the site origin", () => {
     expect(assistantApiUrl("https://revisionquest.fr")).toBe("https://revisionquest.fr/api");
     expect(assistantApiUrl("http://localhost:4173/")).toBe("http://localhost:4173/api");
