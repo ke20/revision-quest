@@ -14,7 +14,7 @@ test("the AI assistant: a token is created and shown once with its configuration
   await page.getByRole("link", { name: "Brancher mon assistant IA" }).click();
   await expect(page).toHaveURL(/\/suivi\/compte\/assistant$/);
   await expect(page.getByRole("heading", { name: "Assistant IA" })).toBeVisible();
-  await expect(page.locator(".assistant-rights li", { hasText: "Il ne peut pas" })).toContainText("voir vos enfants ni vos classes, donner un chapitre");
+  await expect(page.locator(".assistant-rights li", { hasText: "Il ne peut pas" })).toContainText("voir vos enfants ni vos classes, donner un chapitre, ni en supprimer un");
   await expect(page.locator(".assistant-tokens li")).toHaveCount(1);
   await expect(page.locator(".assistant-tokens li").first()).toContainText("Ancien ordinateur");
   await expect(page.locator(".assistant-tokens li").first()).toContainText("dernier usage le");
@@ -24,6 +24,8 @@ test("the AI assistant: a token is created and shown once with its configuration
   await expect(page.getByRole("heading", { name: "Jeton « Claude sur mon ordinateur »" })).toBeVisible();
   expect(api.requests.find((r) => r.method === "POST" && r.path === "/me/assistant-tokens")?.body).toEqual({ label: "Claude sur mon ordinateur" });
   await expect(page.getByLabel("Jeton", { exact: true })).toHaveValue(ASSISTANT_TOKEN);
+  await expect(page.locator(".assistant-setup")).toContainText("Node.js 22.18 ou plus récent");
+  await expect(page.locator(".assistant-setup")).toContainText("mcp/README.md");
   await page.locator(".assistant-created .prompt-box").first().getByRole("button", { name: "Copier" }).click();
   await expect(page.getByText("Jeton copié.")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(ASSISTANT_TOKEN);
@@ -32,6 +34,8 @@ test("the AI assistant: a token is created and shown once with its configuration
   const origin = new URL(page.url()).origin;
   const desktop = JSON.parse(await page.getByLabel("Configuration de Claude Desktop").inputValue());
   expect(desktop.mcpServers["revision-quest"]).toEqual({ command: "node", args: ["<chemin>/revision-quest/mcp/src/index.ts"], env: { RQ_API_URL: origin + "/api", RQ_TOKEN: ASSISTANT_TOKEN } });
+  // site hors de *.localhost : le certificat n'est jamais contourné
+  await expect(page.getByLabel("Configuration de Claude Desktop")).not.toHaveValue(/NODE_TLS_REJECT_UNAUTHORIZED/);
   await expect(page.getByLabel("Commande pour Claude Code")).toHaveValue(`claude mcp add revision-quest --env RQ_API_URL=${origin}/api --env RQ_TOKEN=${ASSISTANT_TOKEN} -- node "<chemin>/revision-quest/mcp/src/index.ts"`);
   await expect(page.locator(".assistant-tokens li")).toHaveCount(2);
   await expect(page.locator(".assistant-tokens li").first()).toContainText("jamais utilisé");

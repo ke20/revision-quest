@@ -5,6 +5,7 @@ import { after, afterEach, before, beforeEach, describe, test } from "node:test"
 import { Api, NO_TOKEN, TOKEN_REFUSED } from "../src/api.ts";
 import { FINAL_TEST_MISSING } from "../src/rules.ts";
 import { startFakeApi, TOKEN, type FakeApi } from "./fake-api.ts";
+import { Session } from "../src/session.ts";
 import { connect, exerciseIds, finalTest, lastJson, mcq, META, question, UUID_RE, world, type Connected } from "./helpers.ts";
 
 let api: FakeApi;
@@ -102,6 +103,17 @@ describe("nouveau_chapitre et opérations", () => {
     const dup = await c.call("ajouter_monde", { monde: world(1) });
     assert.equal(dup.isError, true);
     assert.match(dup.text, /id 1 en double/);
+  });
+
+  test("un monde sans id prend le plus grand id numérique + 1, jamais celui d'un monde supprimé", async () => {
+    await c.call("nouveau_chapitre", { niveau: "cm1", matiere: "sciences", meta: META });
+    for (let i = 1; i <= 5; i++) await c.call("ajouter_monde", { monde: world(i, [mcq()]) });
+    await c.call("supprimer_monde", { id: 3 });
+    await c.call("supprimer_monde", { id: 4 });
+    const { id: _id, ...noId } = world(0, [mcq()]);
+    const r = await c.call("ajouter_monde", { monde: noId });
+    assert.equal(r.isError, false, r.text);
+    assert.deepEqual(((await draft()).worlds as { id: unknown }[]).map((w) => w.id), [1, 2, 5, 6]);
   });
 
   test("ajouter_exercice : un UUID du serveur, même si l'exercice en apporte un ; position respectée", async () => {
@@ -313,6 +325,46 @@ describe("enregistrer", () => {
     const r = await c.call("enregistrer");
     assert.equal(r.isError, true);
     assert.match(r.text, /lecture seule/);
+    // sans exercice sans id, puis après une modification : jamais rien à enregistrer
+    const noId = api.add({ format: 1, lang: "fr", meta: META, worlds: [world(1, [mcq()])] }, { editable: false });
+    assert.equal((await c.call("ouvrir_chapitre", { id: noId.id })).isError, false);
+    assert.equal(c.session.draft?.dirty, false);
+    assert.equal((await c.call("modifier_meta", { champs: { title: "Essai" } })).isError, false);
+    assert.equal(c.session.draft?.dirty, false);
+    const other = api.add({ format: 1, lang: "fr", meta: META, worlds: [world(1, [{ id: "0b8c5a1e-3f2d-4c6b-9a7e-1d2c3b4a5f62", ...mcq() }])] });
+    const next = await c.call("ouvrir_chapitre", { id: other.id });
+    assert.equal(next.isError, false, next.text);
+    assert.equal(c.session.draft?.courseId, other.id);
+  });
+
+  test("un seul enregistrement à la fois ; pendant un enregistrement, le brouillon ne change pas", async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const slow: typeof fetch = async (input, init) => { await gate; return fetch(input, init); };
+    const session = new Session(new Api({ url: api.url, token: TOKEN, fetch: slow }));
+    session.newCourse("cm1", "sciences", META);
+    session.addWorld(world(1, [mcq()]));
+    const first = session.save();
+    const busy = "Un enregistrement est déjà en cours : attendez sa réponse.";
+    assert.deepEqual(await session.save(), { ok: false, text: busy });
+    assert.deepEqual(session.addExercise(1, mcq("Pendant ?")), { ok: false, text: busy });
+    assert.deepEqual(session.editMeta({ title: "Pendant" }, undefined), { ok: false, text: busy });
+    assert.deepEqual(session.forget(), { ok: false, text: busy });
+    assert.deepEqual(session.newCourse("cm1", "maths", META), { ok: false, text: busy });
+    release();
+    const done = await first;
+    assert.equal(done.ok, true, done.text);
+    assert.equal(api.requests.filter((q) => q.method === "POST").length, 1);
+    assert.equal(session.addExercise(1, mcq("Après ?")).ok, true);
+  });
+
+  test("après un refus de l'API, un nouvel enregistrement est possible", async () => {
+    const session = new Session(new Api({ url: api.url, token: "rq_at_" + "c".repeat(43) }));
+    session.newCourse("cm1", "sciences", META);
+    session.addWorld(world(1, [mcq()]));
+    assert.equal((await session.save()).text, TOKEN_REFUSED);
+    assert.equal((await session.save()).text, TOKEN_REFUSED);
+    assert.equal(session.addExercise(1, mcq("Encore ?")).ok, true);
   });
 });
 

@@ -2,7 +2,9 @@
 
 Un fichier = un chapitre. Le format (pack, mondes, exercices, figures, tableaux, boss, langues) est décrit dans
 `README.md`, le guide des parents et enseignants : le lire en entier avant d'écrire ou de corriger un chapitre. Une
-règle utile aussi à un humain va dans ce guide ; ce fichier garde la démarche et les pièges.
+règle utile aussi à un humain va dans ce guide ; ce fichier garde la démarche et les pièges. Une règle des packs qui
+change se reporte aussi dans la consigne pour une IA de `/suivi` (`app/src/llm-prompts.ts`) et dans le guide du
+serveur MCP (`mcp/guide/`, exemples vérifiés par `mise run mcp:qa`).
 
 ## Écrire
 
@@ -51,7 +53,7 @@ La clé `format`, juste après `path`, dit dans quel format un contenu est écri
   Un onglet ancien ignore un cours qu'il refuse et le perd à sa prochaine écriture de « Mes cours ».
 - Champ facultatif : les mêmes deux déploiements là où une clé inconnue est retirée (racine, par `MyCourses`, et par
   `/suivi` à l'import et au téléchargement : `CONTENT_KEYS` de `app/src/chapter-import.ts`, comparé au contrat par
-  Vitest) ou refusée (`meta`, figure, tableau par `PackRules` ; racine et `meta` par le contrat, 400). Dans un document, un monde,
+  Vitest, et recopié par `mcp/src/rules.ts`) ou refusée (`meta`, figure, tableau par `PackRules` ; racine et `meta` par le contrat, 400). Dans un document, un monde,
   une leçon ou un exercice, elle est conservée et sans effet : un seul suffit.
 
 ## Vérifier

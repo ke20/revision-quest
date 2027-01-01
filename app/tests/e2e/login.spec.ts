@@ -33,6 +33,7 @@ test("the privacy summary comes first, then the empty list; logging out goes bac
   await mockApi(page, { adult: { id: "6f1c2d3e-4b5a-4c6d-8e7f-9a0b1c2d3e4f", email: "new@example.org", role: "parent", createdAt: "2026-12-09T08:00:00Z", privacyAcceptedAt: null } });
   await page.goto("/suivi/");
   await expect(page).toHaveURL(/\/suivi\/confidentialite$/);
+  await expect(page.locator(".facts li", { hasText: "Les jetons d'assistant IA" })).toContainText("sous forme d'empreinte");
   await page.getByRole("button", { name: "J'accepte et je continue" }).click();
   await expect(page.getByRole("heading", { name: "Mes enfants" })).toBeVisible();
   await expect(page.getByText("Pas encore de profil")).toBeVisible();

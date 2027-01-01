@@ -2,7 +2,7 @@
   "name": "revision-quest-mcp",
   "version": "0.1.0",
   "private": true,
-  "description": "Révision Quest — serveur MCP local (stdio) : un assistant IA écrit et modifie les chapitres d'un adulte, validés par les règles des packs du jeu.",
+  "description": "Révision Quest — serveur MCP (stdio, ou HTTP avec --http) : un assistant IA écrit et modifie les chapitres d'un adulte, validés par les règles des packs du jeu.",
   "license": "MIT",
   "type": "module",
   "engines": {

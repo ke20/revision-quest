@@ -16,13 +16,24 @@ export function assistantApiUrl(origin: string): string {
   return origin.replace(/\/+$/, "") + API_BASE;
 }
 
+/** Vrai pour le site de développement (`*.localhost`), servi avec un certificat local. */
+export function isLocalHost(hostname: string): boolean {
+  return hostname.endsWith(".localhost");
+}
+
+/** Les variables d'environnement du serveur MCP ; `localTls` : certificat local accepté (`*.localhost` seulement). */
+function env(apiUrl: string, token: string, localTls: boolean): Record<string, string> {
+  return { RQ_API_URL: apiUrl, RQ_TOKEN: token, ...(localTls ? { NODE_TLS_REJECT_UNAUTHORIZED: "0" } : {}) };
+}
+
 /** Le bloc `mcpServers` de `claude_desktop_config.json`. */
-export function claudeDesktopConfig(apiUrl: string, token: string): string {
-  const config = { mcpServers: { [MCP_SERVER_NAME]: { command: "node", args: [MCP_SCRIPT], env: { RQ_API_URL: apiUrl, RQ_TOKEN: token } } } };
+export function claudeDesktopConfig(apiUrl: string, token: string, localTls = false): string {
+  const config = { mcpServers: { [MCP_SERVER_NAME]: { command: "node", args: [MCP_SCRIPT], env: env(apiUrl, token, localTls) } } };
   return JSON.stringify(config, null, 2);
 }
 
 /** La commande qui ajoute le serveur à Claude Code. */
-export function claudeCodeCommand(apiUrl: string, token: string): string {
-  return `claude mcp add ${MCP_SERVER_NAME} --env RQ_API_URL=${apiUrl} --env RQ_TOKEN=${token} -- node "${MCP_SCRIPT}"`;
+export function claudeCodeCommand(apiUrl: string, token: string, localTls = false): string {
+  const vars = Object.entries(env(apiUrl, token, localTls)).map(([name, value]) => `--env ${name}=${value}`).join(" ");
+  return `claude mcp add ${MCP_SERVER_NAME} ${vars} -- node "${MCP_SCRIPT}"`;
 }

@@ -33,9 +33,10 @@ qa:app`, `app:watch`, `app:e2e`, `app:e2e:api`).
   stocké. Impression : `@media print` dans `src/styles.css` (`.no-print`).
 - Chapitres des adultes (`/chapitres`) : vérifiés par les règles des packs du jeu (`/js/core/pack-rules.js`, chargé
   comme script par `src/pack-rules.ts`) ; un fichier `.js` au format strict se lit par `parseStrict`, jamais exécuté.
-  Lecture, mise en forme et téléchargement : `src/chapter-import.ts`. Les consignes pour une IA (`src/llm-prompts.ts`)
-  ont un exemple complet vérifié par Vitest contre ces règles : une règle des packs qui change se reporte dans la
-  consigne.
+  Lecture, mise en forme et téléchargement : `src/chapter-import.ts` ; le serveur MCP recopie sa mise en forme et ses
+  contrôles (`../mcp/src/rules.ts`, alignement vérifié par `mcp/tests/sync.test.ts`) : les changer ensemble. Les
+  consignes pour une IA (`src/llm-prompts.ts`) ont un exemple complet vérifié par Vitest contre ces règles : une règle
+  des packs qui change se reporte dans la consigne et dans le guide du serveur MCP (`../mcp/guide/`).
 - Charte du jeu (Fredoka, violet), plus sobre : pas de décor ni d'animation. Rien ne déborde sur un téléphone.
 - Textes en français, vouvoiement pour l'adulte.
 

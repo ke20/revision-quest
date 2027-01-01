@@ -4,7 +4,7 @@
 // stocké.
 import { onMounted, ref, shallowRef } from "vue";
 import { api, apiError, call, errorMessage, type AssistantToken, type AssistantTokenCreated } from "../api/client";
-import { assistantApiUrl, claudeCodeCommand, claudeDesktopConfig, MAX_ASSISTANT_TOKENS } from "../assistant";
+import { assistantApiUrl, claudeCodeCommand, claudeDesktopConfig, isLocalHost, MAX_ASSISTANT_TOKENS } from "../assistant";
 import PromptBox from "../components/PromptBox.vue";
 import { dateTime, longDate } from "../progress";
 import { sessionExpired } from "../session-expired";
@@ -21,6 +21,8 @@ const revoking = ref<string | null>(null);
 const revokeError = ref("");
 const done = ref("");
 const apiUrl = assistantApiUrl(location.origin);
+/** Site de développement (*.localhost) : son certificat local n'est pas reconnu par Node. */
+const localTls = isLocalHost(location.hostname);
 
 async function load(): Promise<void> {
   const { data, response, error: raw } = await call(api.GET("/me/assistant-tokens"));
@@ -81,29 +83,32 @@ async function revoke(token: AssistantToken): Promise<void> {
     <ul class="assistant-rights">
       <li><b>Il peut</b> lire vos chapitres, en créer et les modifier.</li>
       <li>
-        <b>Il ne peut pas</b> voir vos enfants ni vos classes, donner un chapitre, ni rien supprimer. Vous choisissez
-        à qui donner un chapitre dans « Mes chapitres ».
+        <b>Il ne peut pas</b> voir vos enfants ni vos classes, donner un chapitre, ni en supprimer un (il peut retirer
+        des mondes ou des exercices en le modifiant). Vous choisissez à qui donner un chapitre dans « Mes chapitres ».
       </li>
     </ul>
-    <p class="muted small">
-      Il se branche avec un jeton, valable 90 jours. Le serveur de l'assistant (dossier <code>mcp</code> de
-      Révision Quest) se lance sur votre ordinateur avec Node.js.
-    </p>
+    <p class="muted small">Il se branche avec un jeton, valable 90 jours.</p>
   </section>
 
   <section v-if="created" class="card narrow assistant-created">
     <h2>Jeton « {{ created.label }} »</h2>
     <p class="note warn">Copiez ce jeton maintenant : il n'est montré qu'une fois. Perdu, il suffit d'en créer un autre.</p>
     <PromptBox id="assistant-token" label="Jeton" :text="created.token" :rows="2" copied="Jeton copié." />
+    <h3>Avant de coller la configuration</h3>
+    <p class="small assistant-setup">
+      Le serveur de l'assistant (dossier <code>mcp</code> de Révision Quest) se lance sur votre ordinateur avec
+      Node.js 22.18 ou plus récent. Récupérez le dépôt de Révision Quest, lancez <code>npm ci</code> dans son dossier
+      <code>mcp</code>, puis suivez <code>mcp/README.md</code>.
+    </p>
     <h3>Claude Desktop</h3>
     <p class="small">
       Dans Claude Desktop : Réglages, Développeur, Modifier la configuration. Ajoutez ce bloc au fichier
       <code>claude_desktop_config.json</code>, puis relancez Claude Desktop.
     </p>
-    <PromptBox id="assistant-desktop" label="Configuration de Claude Desktop" :text="claudeDesktopConfig(apiUrl, created.token)" :rows="12" copied="Configuration copiée." />
+    <PromptBox id="assistant-desktop" label="Configuration de Claude Desktop" :text="claudeDesktopConfig(apiUrl, created.token, localTls)" :rows="12" copied="Configuration copiée." />
     <h3>Claude Code</h3>
     <p class="small">Dans un terminal :</p>
-    <PromptBox id="assistant-code" label="Commande pour Claude Code" :text="claudeCodeCommand(apiUrl, created.token)" :rows="4" copied="Commande copiée." />
+    <PromptBox id="assistant-code" label="Commande pour Claude Code" :text="claudeCodeCommand(apiUrl, created.token, localTls)" :rows="4" copied="Commande copiée." />
     <p class="muted small">
       Remplacez <code>&lt;chemin&gt;</code> par le dossier où se trouve Révision Quest sur votre ordinateur.
     </p>

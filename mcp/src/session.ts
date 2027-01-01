@@ -52,6 +52,8 @@ export class Session {
   readonly api: Api;
   private readonly uuid: () => string;
   draft: Draft | null = null;
+  /** Un enregistrement attend la réponse de l'API : le brouillon ne change pas d'ici là. */
+  private saving = false;
 
   constructor(api: Api, uuid: () => string = randomUUID) {
     this.api = api;
@@ -88,14 +90,21 @@ export class Session {
     return this.draft;
   }
 
+  /** Pendant un enregistrement, rien ne change le brouillon : la réponse de l'API effacerait ces changements. */
+  private notSaving(): void {
+    if (this.saving) throw new Refused("Un enregistrement est déjà en cours : attendez sa réponse.");
+  }
+
   /** Un nouveau brouillon remplace l'ancien seulement si celui-ci n'a rien à enregistrer. */
   private canReplace(): void {
+    this.notSaving();
     if (this.draft?.dirty) throw new Refused(`${this.status(this.draft)}\nEnregistrez-le (enregistrer) ou oubliez-le (abandonner) avant d'en ouvrir un autre.`);
   }
 
   /** Une opération sur une copie du contenu : gardée si elle n'ajoute pas d'erreur de forme. */
   private apply(change: (content: Content) => string): Reply {
     return this.guard(() => {
+      this.notSaving();
       const d = this.open();
       const before = check(d.content);
       const next = copy(d.content);
@@ -112,7 +121,8 @@ export class Session {
         };
       }
       d.content = next;
-      d.dirty = true;
+      // un chapitre en lecture seule ne s'enregistre pas : il n'a jamais de modification à enregistrer
+      d.dirty = d.editable;
       return { ok: true, text: this.report(d, after, done) };
     });
   }
@@ -206,7 +216,7 @@ export class Session {
       this.canReplace();
       const course = await this.api.getCourse(id);
       const { content, addedIds, dropped, nulls } = normalize(course.content as unknown as Json, this.uuid);
-      this.draft = { courseId: course.id, path: course.path, level: course.level, subject: course.subject, version: course.version, editable: course.editable, content, dirty: addedIds > 0 || dropped.length > 0 || nulls.length > 0 };
+      this.draft = { courseId: course.id, path: course.path, level: course.level, subject: course.subject, version: course.version, editable: course.editable, content, dirty: course.editable && (addedIds > 0 || dropped.length > 0 || nulls.length > 0) };
       const notes: string[] = [];
       if (!course.editable) notes.push("Lecture seule : ce compte ne peut pas modifier ce chapitre (enregistrer sera refusé).");
       if (addedIds) notes.push(`${addedIds} exercice${addedIds > 1 ? "s" : ""} sans id : id donné par le serveur.`);
@@ -247,8 +257,9 @@ export class Session {
     return this.apply((content) => {
       const w: Json = copy(world);
       if (w.id == null) {
+        // le plus grand id numérique + 1, comme l'éditeur (nextWorldId) : jamais l'id d'un monde supprimé
         const used = new Set(content.worlds.map((x) => (isObject(x) ? String(x.id) : "")));
-        let n = content.worlds.length + 1;
+        let n = content.worlds.reduce((m: number, x) => (isObject(x) && typeof x.id === "number" && x.id > m ? x.id : m), 0) + 1;
         while (used.has(String(n))) n++;
         w.id = n;
       }
@@ -408,6 +419,7 @@ export class Session {
 
   async save(): Promise<Reply> {
     return this.guardAsync(async () => {
+      this.notSaving();
       const d = this.open();
       if (!d.editable) throw new Refused("Ce chapitre est en lecture seule pour ce compte : il ne peut pas être enregistré.");
       const c = check(d.content);
@@ -415,6 +427,7 @@ export class Session {
         return { ok: false, text: ["Pas enregistré : le chapitre a encore des erreurs.", ...list("À compléter :", c.missing), ...list("Erreurs :", c.errors)].join("\n") };
       }
       let saved: CourseDetail;
+      this.saving = true;
       try {
         saved = d.courseId === null || d.version === null
           ? await this.api.createCourse(d.level, d.subject, d.content)
@@ -428,6 +441,8 @@ export class Session {
           ].join("\n") };
         }
         throw e;
+      } finally {
+        this.saving = false;
       }
       const created = d.courseId === null;
       d.courseId = saved.id;
@@ -445,9 +460,12 @@ export class Session {
   }
 
   forget(): Reply {
-    if (!this.draft) return { ok: true, text: "Aucun brouillon ouvert." };
-    const was = this.status(this.draft);
-    this.draft = null;
-    return { ok: true, text: `Brouillon oublié. ${was}` };
+    return this.guard(() => {
+      this.notSaving();
+      if (!this.draft) return { ok: true, text: "Aucun brouillon ouvert." };
+      const was = this.status(this.draft);
+      this.draft = null;
+      return { ok: true, text: `Brouillon oublié. ${was}` };
+    });
   }
 }

@@ -1,7 +1,8 @@
 # Serveur MCP de Révision Quest
 
-Un serveur [MCP](https://modelcontextprotocol.io) local qui branche un assistant IA (Claude Desktop, Claude Code ou
-tout client MCP en stdio) sur le compte d'un adulte de Révision Quest. L'assistant lit les règles d'écriture d'un
+Un serveur [MCP](https://modelcontextprotocol.io) local qui branche un assistant IA sur le compte d'un adulte de
+Révision Quest : en stdio (Claude Desktop, Claude Code, tout client MCP local), ou sur HTTP avec `--http` (un
+connecteur de claude.ai derrière un tunnel). L'assistant lit les règles d'écriture d'un
 chapitre, crée ou modifie un chapitre par petites opérations vérifiées, puis l'enregistre.
 
 Il ne donne jamais un chapitre et n'en supprime aucun : l'adulte choisit les enfants ou la classe dans l'espace
@@ -75,9 +76,12 @@ RQ_API_URL=… RQ_TOKEN=rq_at_… node src/index.ts --http
 ```
 
 - `RQ_MCP_PORT` : le port (8787 par défaut).
-- `RQ_MCP_SECRET` : le secret de l'adresse ; sans lui, un nouveau secret est tiré à chaque lancement.
+- `RQ_MCP_SECRET` : le secret de l'adresse, au moins 32 caractères base64url (lettres, chiffres, `-` et `_`) ; sans
+  lui, un nouveau secret est tiré à chaque lancement. Un secret plus court ou avec d'autres caractères arrête le
+  serveur avec un message. Pour en générer un :
+  `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`.
 - L'adresse affichée, `http://127.0.0.1:8787/mcp/<secret>`, est la seule qui répond (404 ailleurs). Chaque session MCP
-  a son brouillon.
+  a son brouillon ; 20 sessions au plus, celle qui a servi il y a le plus longtemps est fermée au-delà.
 - Un tunnel (`ngrok http 8787`) la rend joignable : le connecteur se règle sur `https://<domaine du tunnel>/mcp/<secret>`,
   sans authentification.
 
@@ -109,8 +113,11 @@ chapitres de ce jeton. C'est un mode d'essai : arrêter le tunnel coupe l'accès
 
 ### Le brouillon et la validation
 
-- Un seul brouillon, en mémoire dans le serveur. Un autre ne s'ouvre pas tant que le brouillon a des modifications
-  non enregistrées : `enregistrer` ou `abandonner` d'abord.
+- Un seul brouillon, en mémoire dans le serveur (un brouillon par session MCP en mode `--http`). Un autre ne s'ouvre
+  pas tant que le brouillon a des modifications non enregistrées : `enregistrer` ou `abandonner` d'abord. Un chapitre
+  ouvert en lecture seule n'a jamais de modification à enregistrer.
+- Pendant un enregistrement, un second `enregistrer` et toute opération qui modifie le brouillon sont refusés :
+  attendre la réponse.
 - Chaque opération travaille sur une copie du brouillon, vérifiée avec les mêmes contrôles que l'import de l'espace
   parents (`app/src/chapter-import.ts`, reproduits dans `src/rules.ts`) : format, langue, `meta`, règles des packs,
   100 documents et 300 000 caractères au plus, plus le caractère nul que l'API refuse.
@@ -135,10 +142,11 @@ mise run mcp:qa         # ESLint, tsc --noEmit, node --test
 npm start               # le serveur en stdio (dans mcp/)
 ```
 
-- `src/index.ts` : lancement en stdio, ou sur HTTP avec `--http` (`src/http.ts`). `src/server.ts` : les outils. `src/session.ts` : le brouillon et les
-  opérations. `src/rules.ts` : les règles des packs et les contrôles de l'import. `src/api.ts` : les appels à l'API.
-  `src/guide.ts` et `guide/*.md` : le guide.
+- `src/index.ts` : lancement en stdio, ou sur HTTP avec `--http` (`src/http.ts`). `src/server.ts` : les outils.
+  `src/session.ts` : le brouillon et les opérations. `src/rules.ts` : les règles des packs et les contrôles de
+  l'import. `src/api.ts` : les appels à l'API. `src/guide.ts` et `guide/*.md` : le guide.
 - Syntaxe TypeScript effaçable seulement (`erasableSyntaxOnly`), imports avec l'extension `.ts`.
 - Tests (`tests/`) : chaque outil par le protocole contre une fausse API (`tests/fake-api.ts`), chaque exemple JSON
-  du guide contre `pack-rules.js`, les constantes comparées à `app/src/chapter-import.ts` et au contrat, et un
-  passage de bout en bout en stdio avec le client du SDK MCP.
+  du guide contre `pack-rules.js`, `normalize`, les contrôles et les constantes comparés à ceux de
+  `app/src/chapter-import.ts` (importé par le test) et au contrat, un passage de bout en bout en stdio avec le client
+  du SDK MCP, et le mode `--http` (adresse secrète, sessions).

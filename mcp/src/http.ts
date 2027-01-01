@@ -12,7 +12,7 @@ import { Session } from "./session.ts";
 
 /** Taille maximale d'une requête : un chapitre fait au plus 300 000 caractères, encodés en JSON. */
 export const MAX_BODY_BYTES = 4 * 1024 * 1024;
-/** Sessions MCP gardées en même temps ; au-delà, la plus ancienne est fermée. */
+/** Sessions MCP gardées en même temps ; au-delà, celle qui a servi il y a le plus longtemps est fermée. */
 export const MAX_SESSIONS = 20;
 
 export interface HttpOptions {
@@ -24,6 +24,18 @@ export interface HttpOptions {
 
 /** Un secret d'adresse : 32 octets aléatoires en base64url. */
 export const newSecret = (): string => randomBytes(32).toString("base64url");
+
+/** Un secret d'adresse donné par RQ_MCP_SECRET : au moins 32 caractères base64url. */
+export const SECRET_RE = /^[A-Za-z0-9_-]{32,}$/;
+
+export const BAD_SECRET = "RQ_MCP_SECRET invalide : il faut au moins 32 caractères base64url (lettres, chiffres, - et _). Pour en générer un : node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64url'))\", ou laissez RQ_MCP_SECRET vide pour un secret nouveau à chaque lancement.";
+
+/** Le secret de l'adresse : RQ_MCP_SECRET s'il est valide, un nouveau s'il est absent ou vide, une erreur sinon. */
+export function readSecret(env: Record<string, string | undefined>): { secret: string } | { error: string } {
+  const given = env.RQ_MCP_SECRET;
+  if (!given) return { secret: newSecret() };
+  return SECRET_RE.test(given) ? { secret: given } : { error: BAD_SECRET };
+}
 
 function send(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
@@ -59,6 +71,11 @@ export function startHttp(options: HttpOptions): Promise<Server> {
     if (!matchesSecret(req.url, options.secret)) return send(res, 404, { error: "not found" });
     const sessionId = req.headers["mcp-session-id"];
     const existing = typeof sessionId === "string" ? transports.get(sessionId) : undefined;
+    if (existing && typeof sessionId === "string") {
+      // la session qui sert passe en fin de liste : l'éviction ferme celle qui a servi il y a le plus longtemps
+      transports.delete(sessionId);
+      transports.set(sessionId, existing);
+    }
     if (req.method === "GET" || req.method === "DELETE") {
       if (!existing) return send(res, 404, rpcError("Session MCP inconnue."));
       return existing.handleRequest(req, res);
