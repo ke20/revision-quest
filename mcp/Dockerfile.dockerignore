@@ -1,0 +1,9 @@
+# Contexte de build de mcp/Dockerfile (racine du dépôt) : seulement ce que l'image du serveur MCP utilise. Tout est
+# exclu, puis repris. Docker lit ce fichier à la place de .dockerignore pour ce Dockerfile.
+*
+!mcp/package.json
+!mcp/package-lock.json
+!mcp/src/
+!mcp/guide/
+!js/core/pack-rules.js
+!packs/levels-subjects.json

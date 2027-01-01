@@ -1,8 +1,8 @@
 # Serveur MCP de Révision Quest
 
-Un serveur [MCP](https://modelcontextprotocol.io) local qui branche un assistant IA sur le compte d'un adulte de
-Révision Quest : en stdio (Claude Desktop, Claude Code, tout client MCP local), ou sur HTTP avec `--http` (un
-connecteur de claude.ai derrière un tunnel). L'assistant lit les règles d'écriture d'un
+Un serveur [MCP](https://modelcontextprotocol.io) qui branche un assistant IA sur le compte d'un adulte de Révision
+Quest : en ligne (`--http --public`, un connecteur de claude.ai avec le jeton dans l'en-tête, rien à installer), en
+stdio (Claude Desktop, Claude Code, tout client MCP local), ou sur HTTP derrière un tunnel local (`--http`). L'assistant lit les règles d'écriture d'un
 chapitre, crée ou modifie un chapitre par petites opérations vérifiées, puis l'enregistre.
 
 Il ne donne jamais un chapitre et n'en supprime aucun : l'adulte choisit les enfants ou la classe dans l'espace
@@ -65,6 +65,49 @@ Puis relancer Claude Desktop. La page « Assistant IA » de l'espace parents don
 ```bash
 claude mcp add revision-quest --env RQ_API_URL=https://app.revisionquest.fr/api --env RQ_TOKEN=rq_at_… -- node "/chemin/vers/revision-quest/mcp/src/index.ts"
 ```
+
+## En ligne (connecteur claude.ai)
+
+### Pour l'adulte
+
+Rien à installer. Dans claude.ai, Réglages → Connecteurs → « Ajouter un connecteur personnalisé » :
+
+- URL : `https://app.revisionquest.fr/mcp`
+- méthode de connexion : « Aucune connexion » ;
+- en-tête : `Authorization` = `Bearer rq_at_…` (le jeton créé dans /suivi, « Mon compte » → « Assistant IA »).
+
+Le jeton est envoyé à chaque requête ; le révoquer dans /suivi coupe l'accès.
+
+### Pour l'hébergeur
+
+`node src/index.ts --http --public`, ou l'image `ghcr.io/<owner>/revision-quest-mcp:sha-<commit>` (`mcp/Dockerfile`,
+construite par la CI comme celle de l'API, poussée depuis `main`) :
+
+```sh
+docker build -f mcp/Dockerfile -t revision-quest-mcp .     # depuis la racine du dépôt
+docker run -p 8787:8787 -e RQ_API_URL=https://app.revisionquest.fr/api -e RQ_MCP_TRUST_PROXY=1 revision-quest-mcp
+```
+
+| Variable | Rôle | Par défaut |
+|---|---|---|
+| `RQ_API_URL` | l'adresse de l'API (réseau interne ou adresse publique) | `https://app.revisionquest.fr/api` |
+| `RQ_MCP_HOST` | l'adresse d'écoute | `127.0.0.1` (`0.0.0.0` dans l'image) |
+| `RQ_MCP_PORT` | le port | `8787` |
+| `RQ_MCP_TRUST_PROXY` | `1` derrière le proxy de l'hébergement : l'IP du client est le dernier élément de `X-Forwarded-For` | l'adresse de la connexion |
+
+Aucun `RQ_TOKEN` : chaque requête porte le jeton de l'adulte.
+
+- **Une seule instance** : les brouillons vivent en mémoire, dans la session MCP.
+- Le proxy envoie `/mcp` et `/mcp/health` au conteneur (`/health` et `/mcp/health` répondent `{"status":"ok"}`, la
+  sonde de l'image utilise `/health`).
+- Le serveur transmet l'IP du client à l'API en `X-Forwarded-For` : ajouter le conteneur MCP à `TRUSTED_PROXIES` de
+  l'API pour que ses limites par IP visent le client.
+- Sans en-tête ou avec un jeton mal formé : 401 + `WWW-Authenticate: Bearer`, sans appeler l'API. Une nouvelle
+  session vérifie le jeton auprès de l'API (`GET /courses`) : un jeton inconnu, expiré ou révoqué n'en ouvre pas.
+- Une session (son brouillon) est liée à l'empreinte SHA-256 du jeton qui l'a ouverte : un autre jeton reçoit 404.
+  Fermée après 2 h sans usage ; 5 sessions au plus par jeton et 500 en tout (la moins récemment utilisée est fermée).
+- Limites : 120 requêtes par minute et par jeton ; 30 requêtes refusées (401, 404) par minute et par IP, puis 429
+  (`Retry-After`). Requêtes de 4 Mo au plus. Aucun jeton dans les journaux ni dans les messages.
 
 ## Sur HTTP, derrière un tunnel (claude.ai)
 

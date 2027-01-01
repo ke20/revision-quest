@@ -1,7 +1,7 @@
 // Le serveur MCP sur HTTP (transport Streamable HTTP), pour un assistant qui se connecte par une adresse web (connecteur
 // personnalisé de claude.ai derrière un tunnel). Sans authentification du client : l'adresse porte un secret
 // (/mcp/<secret>), toute autre adresse répond 404, puis 429 au-delà de MISS_LIMIT requêtes par minute et par IP client
-// (MissLimiter) : deviner le secret reste hors de portée. Le serveur agit avec RQ_TOKEN, le jeton de l'adulte :
+// (Limiter) : deviner le secret reste hors de portée. Le serveur agit avec RQ_TOKEN, le jeton de l'adulte :
 // quiconque a l'adresse complète agit sur ses chapitres. Chaque session MCP a son brouillon.
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -31,33 +31,41 @@ export interface HttpOptions {
   now?: () => number;
 }
 
-/** Les requêtes sur une mauvaise adresse, par IP client, sur une fenêtre glissante en mémoire : MISS_LIMIT au plus par
-    MISS_WINDOW_MS. Une requête refusée n'est pas comptée : la fenêtre se libère quand sa plus ancienne requête sort.
-    Les entrées expirées sont retirées au plus une fois par fenêtre, et MAX_TRACKED_IPS IP au plus sont suivies. */
-export class MissLimiter {
+/** Des requêtes comptées par clé (une IP, l'empreinte d'un jeton) sur une fenêtre glissante en mémoire : `limit` au plus
+    par `windowMs` (par défaut MISS_LIMIT par MISS_WINDOW_MS). Une requête refusée n'est pas comptée : la fenêtre se
+    libère quand sa plus ancienne requête sort. Les entrées expirées sont retirées au plus une fois par fenêtre, et
+    `maxKeys` clés au plus sont suivies (MAX_TRACKED_IPS par défaut ; au-delà, celles vues il y a le plus longtemps
+    sont oubliées). */
+export class Limiter {
   private readonly hits = new Map<string, number[]>();
   private readonly now: () => number;
+  private readonly limit: number;
+  private readonly windowMs: number;
+  private readonly maxKeys: number;
   private lastSweep = 0;
 
-  constructor(now: () => number = Date.now) {
+  constructor(now: () => number = Date.now, limit = MISS_LIMIT, windowMs = MISS_WINDOW_MS, maxKeys = MAX_TRACKED_IPS) {
     this.now = now;
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.maxKeys = maxKeys;
   }
 
-  /** Une requête de cette IP sur une mauvaise adresse : null si elle est permise (et comptée), sinon le délai d'attente
-      en secondes (Retry-After). */
-  miss(ip: string): number | null {
+  /** Une requête de cette clé : null si elle est permise (et comptée), sinon le délai d'attente en secondes
+      (Retry-After). */
+  hit(key: string): number | null {
     const now = this.now();
-    if (now - this.lastSweep >= MISS_WINDOW_MS) this.sweep(now);
-    const recent = (this.hits.get(ip) ?? []).filter((t) => now - t < MISS_WINDOW_MS);
-    this.hits.delete(ip);
-    if (recent.length >= MISS_LIMIT) {
-      this.hits.set(ip, recent);
-      return Math.max(1, Math.ceil(((recent[0] ?? now) + MISS_WINDOW_MS - now) / 1000));
+    if (now - this.lastSweep >= this.windowMs) this.sweep(now);
+    const recent = (this.hits.get(key) ?? []).filter((t) => now - t < this.windowMs);
+    this.hits.delete(key);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return Math.max(1, Math.ceil(((recent[0] ?? now) + this.windowMs - now) / 1000));
     }
     recent.push(now);
-    // en fin de Map : les IP vues il y a le plus longtemps sont en tête, oubliées d'abord
-    this.hits.set(ip, recent);
-    while (this.hits.size > MAX_TRACKED_IPS) {
+    // en fin de Map : les clés vues il y a le plus longtemps sont en tête, oubliées d'abord
+    this.hits.set(key, recent);
+    while (this.hits.size > this.maxKeys) {
       const [oldest] = this.hits.keys();
       if (oldest === undefined) break;
       this.hits.delete(oldest);
@@ -65,15 +73,15 @@ export class MissLimiter {
     return null;
   }
 
-  /** Le nombre d'IP suivies. */
+  /** Le nombre de clés suivies. */
   get size(): number {
     return this.hits.size;
   }
 
   private sweep(now: number): void {
     this.lastSweep = now;
-    for (const [ip, times] of this.hits) {
-      if (!times.some((t) => now - t < MISS_WINDOW_MS)) this.hits.delete(ip);
+    for (const [key, times] of this.hits) {
+      if (!times.some((t) => now - t < this.windowMs)) this.hits.delete(key);
     }
   }
 }
@@ -106,14 +114,14 @@ export function readSecret(env: Record<string, string | undefined>): { secret: s
   return SECRET_RE.test(given) ? { secret: given } : { error: BAD_SECRET };
 }
 
-function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
+export function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
   res.writeHead(status, { "Content-Type": "application/json", ...headers }).end(JSON.stringify(body));
 }
 
-const rpcError = (message: string) => ({ jsonrpc: "2.0", error: { code: -32000, message }, id: null });
+export const rpcError = (message: string) => ({ jsonrpc: "2.0", error: { code: -32000, message }, id: null });
 
 /** Le corps JSON d'une requête, ou undefined s'il est vide ; une erreur au-delà de MAX_BODY_BYTES ou si le JSON est invalide. */
-async function readJson(req: IncomingMessage): Promise<unknown> {
+export async function readJson(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
@@ -135,11 +143,11 @@ function matchesSecret(url: string | undefined, secret: string): boolean {
 
 export function startHttp(options: HttpOptions): Promise<Server> {
   const transports = new Map<string, StreamableHTTPServerTransport>();
-  const limiter = new MissLimiter(options.now);
+  const limiter = new Limiter(options.now);
 
   const handler = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     if (!matchesSecret(req.url, options.secret)) {
-      const wait = limiter.miss(clientIp(req));
+      const wait = limiter.hit(clientIp(req));
       if (wait !== null) return send(res, 429, { error: "too many requests" }, { "Retry-After": String(wait) });
       return send(res, 404, { error: "not found" });
     }

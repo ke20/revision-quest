@@ -7,6 +7,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from "node:net";
 
 export const TOKEN = "rq_at_" + "a".repeat(43);
+/** Un second jeton accepté (un autre adulte, ou un autre jeton du même). */
+export const TOKEN2 = "rq_at_" + "d".repeat(43);
 
 export interface StoredCourse {
   id: string;
@@ -24,6 +26,7 @@ export interface Received {
   method: string;
   path: string;
   auth: string | undefined;
+  forwardedFor: string | undefined;
   body: unknown;
 }
 
@@ -32,6 +35,8 @@ export interface FakeApi {
   url: string;
   courses: Map<string, StoredCourse>;
   requests: Received[];
+  /** Les jetons acceptés (TOKEN et TOKEN2) : en retirer un le révoque. */
+  accepted: Set<string>;
   /** Un chapitre déjà en base, écrit par l'adulte (editable) ou reçu en lecture seule. */
   add(content: Record<string, unknown>, options?: { level?: string; subject?: string; editable?: boolean }): StoredCourse;
   close(): Promise<void>;
@@ -58,6 +63,7 @@ async function read(req: IncomingMessage): Promise<unknown> {
 export async function startFakeApi(): Promise<FakeApi> {
   const courses = new Map<string, StoredCourse>();
   const requests: Received[] = [];
+  const accepted = new Set([TOKEN, TOKEN2]);
   const now = () => new Date().toISOString();
   const add: FakeApi["add"] = (content, options = {}) => {
     const id = randomUUID();
@@ -71,8 +77,8 @@ export async function startFakeApi(): Promise<FakeApi> {
     void (async () => {
       const url = new URL(req.url ?? "/", "http://localhost");
       const body = await read(req);
-      requests.push({ method: req.method ?? "", path: url.pathname, auth: req.headers.authorization, body });
-      if (req.headers.authorization !== "Bearer " + TOKEN) return send(res, 401, { type: "about:blank", title: "Identification requise.", status: 401 });
+      requests.push({ method: req.method ?? "", path: url.pathname, auth: req.headers.authorization, forwardedFor: req.headers["x-forwarded-for"] as string | undefined, body });
+      if (![...accepted].some((t) => req.headers.authorization === "Bearer " + t)) return send(res, 401, { type: "about:blank", title: "Identification requise.", status: 401 });
       const one = /^\/api\/courses\/([0-9a-f-]+)$/.exec(url.pathname);
       const unauthorized = () => send(res, 401, { type: "about:blank", title: "Identification requise.", status: 401 });
       if (!(url.pathname === "/api/courses" && ["GET", "POST"].includes(req.method ?? "")) && !(one && ["GET", "PUT"].includes(req.method ?? ""))) return unauthorized();
@@ -111,6 +117,7 @@ export async function startFakeApi(): Promise<FakeApi> {
     url: `http://127.0.0.1:${port}/api`,
     courses,
     requests,
+    accepted,
     add,
     close: () => new Promise<void>((resolve, reject) => server.close((e) => (e ? reject(e) : resolve()))),
   };

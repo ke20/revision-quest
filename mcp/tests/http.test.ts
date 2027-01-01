@@ -9,7 +9,7 @@ import { after, before, test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { Api } from "../src/api.ts";
-import { BAD_SECRET, MAX_SESSIONS, MAX_TRACKED_IPS, MISS_LIMIT, MISS_WINDOW_MS, MissLimiter, clientIp, newSecret, readSecret, SECRET_RE, startHttp } from "../src/http.ts";
+import { BAD_SECRET, MAX_SESSIONS, MAX_TRACKED_IPS, MISS_LIMIT, MISS_WINDOW_MS, Limiter, clientIp, newSecret, readSecret, SECRET_RE, startHttp } from "../src/http.ts";
 import { startFakeApi, TOKEN, type FakeApi } from "./fake-api.ts";
 import { mcq, META, world } from "./helpers.ts";
 
@@ -139,15 +139,15 @@ test("http : au-delà de MISS_LIMIT mauvaises adresses par minute et par IP, 429
   }
 });
 
-test("MissLimiter : entrées expirées retirées, MAX_TRACKED_IPS IP au plus, les plus anciennes oubliées", () => {
+test("Limiter : entrées expirées retirées, MAX_TRACKED_IPS IP au plus, les plus anciennes oubliées", () => {
   let clock = 0;
-  const limiter = new MissLimiter(() => clock);
-  for (let i = 0; i < MAX_TRACKED_IPS + 5; i++) limiter.miss(`ip-${i}`);
+  const limiter = new Limiter(() => clock);
+  for (let i = 0; i < MAX_TRACKED_IPS + 5; i++) limiter.hit(`ip-${i}`);
   assert.equal(limiter.size, MAX_TRACKED_IPS);
-  for (let i = 0; i < MISS_LIMIT; i++) assert.equal(limiter.miss("ip-0"), null); // ip-0 oubliée : elle repart de zéro
-  assert.notEqual(limiter.miss("ip-0"), null);
+  for (let i = 0; i < MISS_LIMIT; i++) assert.equal(limiter.hit("ip-0"), null); // ip-0 oubliée : elle repart de zéro
+  assert.notEqual(limiter.hit("ip-0"), null);
   clock = MISS_WINDOW_MS * 2;
-  assert.equal(limiter.miss("autre"), null);
+  assert.equal(limiter.hit("autre"), null);
   assert.equal(limiter.size, 1);
 });
 
